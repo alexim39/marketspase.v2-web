@@ -96,6 +96,11 @@ export class ProductPageFacade {
     return product ? isPriced(product) : false;
   });
 
+  readonly canBuy = computed(() => {
+    const product = this.product();
+    return !!product && isPriced(product) && !isOutOfStock(product);
+  });
+
   readonly addedQuantity = computed(() => {
     const product = this.product();
     if (!product) return 0;
@@ -193,6 +198,10 @@ export class ProductPageFacade {
 
   buyNow(): void {
     this.addToCart(true);
+  }
+
+  goToCheckout(): void {
+    void this.router.navigate(['/dashboard/checkout']);
   }
 
   share(): void {

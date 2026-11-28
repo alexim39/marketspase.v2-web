@@ -2,12 +2,33 @@
   [eyebrow]="vm.category().label"
   [title]="vm.product()?.name ?? 'Product'"
   backLink="/dashboard/products"
-  backLabel="Back to products"
->
+  backLabel="Back to products">
+
+  <button
+    mobileActions
+    class="app-action"
+    type="button"
+    (click)="vm.share()"
+    aria-label="Share product">
+    <mat-icon aria-hidden="true">share</mat-icon>
+  </button>
+  <button
+    mobileActions
+    class="app-action cart-action"
+    type="button"
+    (click)="vm.goToCheckout()"
+    [disabled]="vm.cartCount() === 0"
+    [attr.aria-label]="vm.cartCount() === 0 ? 'Cart is empty' : 'Open cart with ' + vm.cartCount() + ' items'">
+    <mat-icon aria-hidden="true">shopping_bag</mat-icon>
+    @if (vm.cartCount() > 0) {
+      <span class="cart-badge">{{ vm.cartCount() }}</span>
+    }
+  </button>
+
   @if (vm.loading()) {
     <async-page-skeleton layout="product" [rows]="3" label="product" [showHeader]="false" />
   } @else if (vm.failed()) {
-    <div class="state-card">
+    <div class="state-card" role="alert">
       <mat-icon aria-hidden="true">inventory_2</mat-icon>
       <strong>This product could not be loaded</strong>
       <p>Check your connection and try again.</p>
@@ -15,103 +36,167 @@
       <a mat-stroked-button routerLink="/dashboard/products">Back to products</a>
     </div>
   } @else if (vm.product(); as item) {
-    <async-media-gallery [media]="vm.gallery()" [productName]="item.name" />
+    <div class="product-mobile">
+      <async-media-gallery class="product-gallery" [media]="vm.gallery()" [productName]="item.name" />
 
-    <section class="product-summary">
-      <span class="category">{{ vm.category().label }}</span>
-      <h1>{{ item.name }}</h1>
-      <p>{{ vm.summary() }}</p>
-      <div class="price-row">
-        @if (vm.priced()) {
-          <strong>{{ item.price | currency:'₦':'symbol':'1.0-0' }}</strong>
-        } @else {
-          <strong class="is-request">Price on request</strong>
-        }
-        <span class="stock" [class.is-out]="vm.outOfStock(item)">{{ vm.stock().label }}</span>
-      </div>
-    </section>
+      <section class="summary-card" aria-labelledby="product-title">
+        <div class="summary-top">
+          <div class="summary-tags">
+            <span class="category">{{ vm.category().label }}</span>
+            @if (item.featured) {
+              <span class="featured-pill"><mat-icon aria-hidden="true">star</mat-icon>Featured</span>
+            }
+          </div>
+          <span [class]="'stock-pill stock-pill--' + vm.stock().tone">{{ vm.stock().label }}</span>
+        </div>
 
-    @if (vm.priced() && !vm.outOfStock(item)) {
-      <section class="buy-box" aria-label="Purchase options">
-        <div class="qty">
-          <span>Quantity</span>
-          <div class="qty-controls">
-            <button mat-icon-button type="button" (click)="vm.decrement()" [disabled]="vm.quantity() <= 1" aria-label="Reduce quantity">
-              <mat-icon>remove</mat-icon>
+        <h1 id="product-title">{{ item.name }}</h1>
+        <p class="summary-copy">{{ vm.summary() }}</p>
+
+        <div class="price-row">
+          @if (vm.priced()) {
+            <strong>{{ item.price | currency:'₦':'symbol':'1.0-0' }}</strong>
+            <span>per unit</span>
+          } @else {
+            <strong class="is-request">Price on request</strong>
+          }
+        </div>
+
+        <div class="trust-row" aria-label="Store benefits">
+          <span><mat-icon aria-hidden="true">verified</mat-icon>Genuine product</span>
+          <span><mat-icon aria-hidden="true">account_balance_wallet</mat-icon>Wallet checkout</span>
+          <span><mat-icon aria-hidden="true">local_shipping</mat-icon>Tracked order</span>
+        </div>
+      </section>
+
+      @if (vm.canBuy()) {
+        <section class="purchase-card" aria-label="Purchase options">
+          <div class="quantity-row">
+            <div class="quantity-copy">
+              <strong>Quantity</strong>
+              <span>Up to {{ vm.maxQuantity() }} available</span>
+            </div>
+            <div class="qty-controls">
+              <button mat-icon-button type="button" (click)="vm.decrement()" [disabled]="vm.quantity() <= 1" aria-label="Reduce quantity">
+                <mat-icon aria-hidden="true">remove</mat-icon>
+              </button>
+              <strong aria-live="polite">{{ vm.quantity() }}</strong>
+              <button mat-icon-button type="button" (click)="vm.increment()" [disabled]="vm.quantity() >= vm.maxQuantity()" aria-label="Increase quantity">
+                <mat-icon aria-hidden="true">add</mat-icon>
+              </button>
+            </div>
+          </div>
+
+          <div class="purchase-actions">
+            <button mat-flat-button color="primary" type="button" class="add-btn" (click)="vm.addToCart()">
+              <mat-icon aria-hidden="true">add_shopping_cart</mat-icon>
+              Add to cart
             </button>
-            <strong aria-live="polite">{{ vm.quantity() }}</strong>
-            <button mat-icon-button type="button" (click)="vm.increment()" [disabled]="vm.quantity() >= vm.maxQuantity()" aria-label="Increase quantity">
-              <mat-icon>add</mat-icon>
+            <button mat-stroked-button type="button" class="buy-btn" (click)="vm.buyNow()">
+              Buy now
             </button>
           </div>
-        </div>
-        <button mat-flat-button color="primary" type="button" class="add" (click)="vm.addToCart()">
-          <mat-icon>add_shopping_cart</mat-icon> Add to cart
-        </button>
-        <button mat-stroked-button type="button" class="buy" (click)="vm.buyNow()">Buy now</button>
-        @if (vm.addedQuantity() > 0) {
-          <p class="cart-note">{{ vm.addedQuantity() }} already in your cart.</p>
-        }
-      </section>
-    } @else {
-      <section class="buy-box is-muted">
-        <p>{{ vm.outOfStock(item) ? 'This product is currently out of stock.' : 'This product is being repriced. Ask support for the current price before you order.' }}</p>
-        <a mat-stroked-button routerLink="/dashboard/support/ticket"><mat-icon>support_agent</mat-icon> Ask for price</a>
-      </section>
-    }
 
-    <div class="share-row">
-      <button mat-stroked-button type="button" (click)="vm.share()"><mat-icon>share</mat-icon> Share product</button>
-      <span class="muted">{{ vm.cartCount() }} in cart</span>
+          @if (vm.addedQuantity() > 0) {
+            <p class="cart-note"><mat-icon aria-hidden="true">check_circle</mat-icon>{{ vm.addedQuantity() }} already in your cart.</p>
+          }
+        </section>
+      } @else {
+        <section class="purchase-card purchase-card--muted">
+          <p>{{ vm.outOfStock(item) ? 'This product is currently out of stock.' : 'This product is being repriced. Ask support for the current price before you order.' }}</p>
+          <a mat-stroked-button routerLink="/dashboard/support/ticket">
+            <mat-icon aria-hidden="true">support_agent</mat-icon>
+            {{ vm.outOfStock(item) ? 'Contact support' : 'Ask for price' }}
+          </a>
+        </section>
+      }
+
+      @if (vm.benefits().length > 0) {
+        <section class="benefits-card" aria-labelledby="benefits-title">
+          <div class="section-head">
+            <p class="eyebrow">Included</p>
+            <h2 id="benefits-title">Why you’ll like it</h2>
+          </div>
+          <ul class="value-list">
+            @for (benefit of vm.benefits(); track benefit) {
+              <li><mat-icon aria-hidden="true">check_circle</mat-icon><span>{{ benefit }}</span></li>
+            }
+          </ul>
+        </section>
+      }
+
+      @if (vm.description()) {
+        <details class="info-card" open>
+          <summary>
+            <span><mat-icon aria-hidden="true">description</mat-icon>Description</span>
+            <mat-icon class="info-chev" aria-hidden="true">expand_more</mat-icon>
+          </summary>
+          <div class="rich-copy" [innerHTML]="vm.description()"></div>
+        </details>
+      }
+
+      @if (vm.howToUse()) {
+        <details class="info-card">
+          <summary>
+            <span><mat-icon aria-hidden="true">tips_and_updates</mat-icon>How to use it</span>
+            <mat-icon class="info-chev" aria-hidden="true">expand_more</mat-icon>
+          </summary>
+          <div class="rich-copy" [innerHTML]="vm.howToUse()"></div>
+        </details>
+      }
+
+      @if (vm.deliveryNote()) {
+        <details class="info-card">
+          <summary>
+            <span><mat-icon aria-hidden="true">local_shipping</mat-icon>Delivery &amp; support</span>
+            <mat-icon class="info-chev" aria-hidden="true">expand_more</mat-icon>
+          </summary>
+          <div class="rich-copy" [innerHTML]="vm.deliveryNote()"></div>
+        </details>
+      }
+
+      @if (vm.related().length > 0) {
+        <section class="related-section" aria-labelledby="related-title">
+          <div class="section-head">
+            <p class="eyebrow">More to explore</p>
+            <h2 id="related-title">You may also like</h2>
+          </div>
+          <div class="related-scroll">
+            @for (related of vm.related(); track related._id) {
+              <a class="related-card" [routerLink]="['/dashboard/products', related._id]">
+                <span class="related-media">
+                  @if (vm.imageOf(related)) {
+                    <img [src]="vm.imageOf(related)" [alt]="related.name" loading="lazy" (error)="vm.hideBrokenImage($event)" />
+                  } @else {
+                    <span class="related-fallback" aria-hidden="true"><mat-icon>inventory_2</mat-icon></span>
+                  }
+                </span>
+                <strong>{{ related.name }}</strong>
+                <span class="related-price">{{ vm.pricedItem(related) ? (related.price | currency:'₦':'symbol':'1.0-0') : 'Price on request' }}</span>
+              </a>
+            }
+          </div>
+        </section>
+      }
     </div>
+  }
 
-    @if (vm.benefits().length > 0) {
-      <section class="section">
-        <h2>Why you’ll like it</h2>
-        <ul class="value-list">
-          @for (benefit of vm.benefits(); track benefit) {
-            <li><mat-icon aria-hidden="true">check_circle</mat-icon><span>{{ benefit }}</span></li>
-          }
-        </ul>
-      </section>
-    }
+  <div mobileFooter class="dock-spacer" [class.has-dock]="vm.canBuy()"></div>
 
-    @if (vm.description()) {
-      <section class="section">
-        <h2>Description</h2>
-        <p class="body-copy">{{ vm.description() }}</p>
-      </section>
-    }
-
-    @if (vm.howToUse()) {
-      <section class="section">
-        <h2>How to use it</h2>
-        <p class="body-copy">{{ vm.howToUse() }}</p>
-      </section>
-    }
-
-    @if (vm.deliveryNote()) {
-      <section class="section">
-        <h2>Delivery &amp; support</h2>
-        <p class="body-copy">{{ vm.deliveryNote() }}</p>
-      </section>
-    }
-
-    @if (vm.related().length > 0) {
-      <section class="section">
-        <h2>You may also like</h2>
-        <div class="related-grid">
-          @for (related of vm.related(); track related._id) {
-            <a class="related-card" [routerLink]="['/dashboard/products', related._id]">
-              @if (vm.imageOf(related)) {
-                <img [src]="vm.imageOf(related)" [alt]="related.name" loading="lazy" (error)="vm.hideBrokenImage($event)" />
-              }
-              <strong>{{ related.name }}</strong>
-              <span>{{ vm.pricedItem(related) ? (related.price | currency:'₦':'symbol':'1.0-0') : 'Price on request' }}</span>
-            </a>
-          }
+  @if (vm.product(); as item) {
+    @if (vm.canBuy()) {
+      <div class="purchase-dock" role="region" aria-label="Purchase">
+        <div class="dock-inner">
+          <div class="sticky-price">
+            <span>{{ vm.quantity() }} ×</span>
+            <strong>{{ (item.price * vm.quantity()) | currency:'₦':'symbol':'1.0-0' }}</strong>
+          </div>
+          <button mat-flat-button color="primary" type="button" class="sticky-add" (click)="vm.addToCart()">
+            <mat-icon aria-hidden="true">add_shopping_cart</mat-icon>
+            Add to cart
+          </button>
         </div>
-      </section>
+      </div>
     }
   }
 </async-mobile-page-shell>
