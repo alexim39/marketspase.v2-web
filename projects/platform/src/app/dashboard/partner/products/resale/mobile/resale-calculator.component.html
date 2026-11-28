@@ -1,0 +1,81 @@
+<section class="calc dp-card" aria-label="Resale profit calculator">
+  <header class="calc-head">
+    <div>
+      <p class="eyebrow">Profit calculator</p>
+      <h2>Know your margin.</h2>
+      <p>Set a selling price and see what you keep.</p>
+    </div>
+    <span class="calc-mark" aria-hidden="true"><mat-icon>calculate</mat-icon></span>
+  </header>
+
+  <label class="field">
+    <span>Product</span>
+    <span class="select-wrap">
+      <select [value]="calcProductId()" (change)="selectCalcProduct($any($event.target).value)">
+        @for (product of products(); track product._id) {
+          <option [value]="product._id">{{ product.name }}</option>
+        }
+      </select>
+      <mat-icon aria-hidden="true">expand_more</mat-icon>
+    </span>
+  </label>
+
+  <div class="calc-row">
+    <label class="field price-field">
+      <span>Your selling price</span>
+      <span class="price-box">
+        <span aria-hidden="true">₦</span>
+        <input
+          type="number"
+          inputmode="decimal"
+          min="0"
+          step="0.01"
+          [value]="calcRetail() ?? ''"
+          (input)="setCalcRetail($any($event.target).value)"
+        >
+      </span>
+    </label>
+
+    <div class="field qty-field">
+      <span>Quantity</span>
+      <div class="stepper" role="group" aria-label="Calculator quantity">
+        <button type="button" (click)="decrement()" [disabled]="calcQuantity() <= 1" aria-label="Reduce quantity">
+          <mat-icon aria-hidden="true">remove</mat-icon>
+        </button>
+        <strong aria-live="polite">{{ calcQuantity() }}</strong>
+        <button type="button" (click)="increment()" aria-label="Increase quantity">
+          <mat-icon aria-hidden="true">add</mat-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  @if (calcProduct(); as calc) {
+    <div class="suggested-row">
+      <span>Suggested retail {{ retailOf(calc) | currency:'₦':'symbol':'1.0-0' }}</span>
+      <button type="button" (click)="useSuggested()">Use suggested</button>
+    </div>
+
+    <div class="calc-result">
+      <div>
+        <span>You pay</span>
+        <strong>{{ partnerPrice(calc) | currency:'₦':'symbol':'1.0-0' }}</strong>
+        <small>per unit</small>
+      </div>
+      <div class="calc-profit">
+        <span>You keep</span>
+        <strong>{{ calcProfit() | currency:'₦':'symbol':'1.0-0' }}</strong>
+        <small>{{ calcQuantity() }} {{ calcQuantity() === 1 ? 'unit' : 'units' }}</small>
+      </div>
+      <div>
+        <span>Margin</span>
+        <strong>{{ calcMarginPercent() | number:'1.0-0' }}%</strong>
+        <small>of retail</small>
+      </div>
+    </div>
+
+    @if (calcProfit() <= 0) {
+      <p class="hint">Set a selling price above the partner price to see your margin.</p>
+    }
+  }
+</section>

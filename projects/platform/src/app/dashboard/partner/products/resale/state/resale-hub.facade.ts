@@ -85,6 +85,12 @@ export class ResaleHubFacade {
     return Math.max(((retail - this.partnerPrice(product)) / retail) * 100, 0);
   });
 
+  readonly topMarginPercent = computed(() => {
+    const rows = this.products();
+    if (rows.length === 0) return 0;
+    return Math.max(...rows.map((product) => this.marginPercent(product)));
+  });
+
   constructor() {
     if (this.isPartner() && this.kycReady()) this.load();
     else this.loading.set(false);
@@ -156,6 +162,17 @@ export class ResaleHubFacade {
   setQuery(value: string): void { this.query.set(String(value ?? '')); }
   setCategory(key: string): void { this.category.set(key); }
   setSort(value: string): void { this.sort.set(String(value ?? 'recommended') as SortKey); }
+
+  resetFilters(): void {
+    this.query.set('');
+    this.category.set('all');
+  }
+
+  quantityInCart(product: ResaleProductInterface): number {
+    return this.cart().find((item) => (
+      item._id === product._id && (item.saleMode ?? 'personal') === 'resale'
+    ))?.quantity ?? 0;
+  }
 
   initCalculator(product: ResaleProductInterface): void {
     this.calcProductId.set(product._id);
