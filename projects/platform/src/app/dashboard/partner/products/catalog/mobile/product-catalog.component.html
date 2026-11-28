@@ -1,0 +1,200 @@
+<async-mobile-page-shell eyebrow="MarketSpase shop" title="Store" [showBack]="false">
+  <a
+    mobileActions
+    class="app-action"
+    routerLink="/dashboard/products/order-history"
+    aria-label="My orders">
+    <mat-icon aria-hidden="true">receipt_long</mat-icon>
+  </a>
+  <button
+    mobileActions
+    class="app-action cart-action"
+    type="button"
+    (click)="vm.goToCheckout()"
+    [disabled]="vm.cartCount() === 0"
+    [attr.aria-label]="vm.cartCount() === 0 ? 'Cart is empty' : 'Open cart with ' + vm.cartCount() + ' items'">
+    <mat-icon aria-hidden="true">shopping_bag</mat-icon>
+    @if (vm.cartCount() > 0) {
+      <span class="cart-badge">{{ vm.cartCount() }}</span>
+    }
+  </button>
+
+  <section class="store-hero" aria-labelledby="store-hero-title">
+    <div class="hero-copy">
+      <p class="eyebrow">Genuine products</p>
+      <h2 id="store-hero-title">For you and your business.</h2>
+      <p>Shop for yourself or stock your store. Wallet checkout and tracked orders.</p>
+      <div class="hero-promises" aria-label="Store benefits">
+        <span><mat-icon aria-hidden="true">verified</mat-icon>Genuine</span>
+        <span><mat-icon aria-hidden="true">account_balance_wallet</mat-icon>Wallet</span>
+        <span><mat-icon aria-hidden="true">local_shipping</mat-icon>Tracked</span>
+      </div>
+    </div>
+    <span class="hero-icon" aria-hidden="true"><mat-icon>storefront</mat-icon></span>
+  </section>
+
+  <div class="store-toolbar">
+    <label class="search-pill">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <input
+        type="search"
+        [value]="vm.query()"
+        (input)="vm.setQuery($any($event.target).value)"
+        placeholder="Search the store"
+        aria-label="Search products" />
+      @if (vm.query()) {
+        <button type="button" class="search-clear" (click)="vm.clearQuery()" aria-label="Clear search">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      }
+    </label>
+    <button
+      type="button"
+      class="sort-btn"
+      [matMenuTriggerFor]="sortMenu"
+      aria-label="Sort products">
+      <mat-icon aria-hidden="true">sort</mat-icon>
+    </button>
+    <mat-menu #sortMenu="matMenu">
+      @for (option of sortOptions; track option.key) {
+        <button mat-menu-item type="button" (click)="vm.setSort(option.key)">
+          <mat-icon [class.is-hidden]="vm.sort() !== option.key">check</mat-icon>
+          <span>{{ option.label }}</span>
+        </button>
+      }
+    </mat-menu>
+  </div>
+
+  <div class="chip-row" role="group" aria-label="Product categories">
+    @for (category of vm.categories(); track category.key) {
+      <button
+        type="button"
+        class="category-chip"
+        [class.active]="vm.category() === category.key"
+        [attr.aria-pressed]="vm.category() === category.key"
+        (click)="vm.setCategory(category.key)">
+        {{ category.label }}
+        <span>{{ category.count }}</span>
+      </button>
+    }
+  </div>
+
+  @if (vm.loading()) {
+    <async-page-skeleton layout="cards" [rows]="4" label="products" [showHeader]="false" />
+  } @else if (vm.failed()) {
+    <div class="state-card" role="alert">
+      <mat-icon aria-hidden="true">cloud_off</mat-icon>
+      <strong>We could not load the store</strong>
+      <p>Check your connection and try again.</p>
+      <button mat-flat-button color="primary" type="button" (click)="vm.load()">Try again</button>
+    </div>
+  } @else if (vm.visible().length === 0) {
+    <div class="state-card">
+      <mat-icon aria-hidden="true">{{ vm.query().trim() || vm.category() !== 'all' ? 'search_off' : 'inventory_2' }}</mat-icon>
+      <strong>{{ vm.query().trim() || vm.category() !== 'all' ? 'No products match this view' : 'The shelf is being stocked' }}</strong>
+      <p>
+        @if (vm.query().trim() || vm.category() !== 'all') {
+          Try a different search or clear the filters.
+        } @else {
+          New products will appear here as soon as they are added.
+        }
+      </p>
+      @if (vm.query().trim() || vm.category() !== 'all') {
+        <button mat-stroked-button type="button" (click)="vm.resetFilters()">Clear filters</button>
+      } @else {
+        <a mat-stroked-button routerLink="/dashboard/support/ticket">Contact support</a>
+      }
+    </div>
+  } @else {
+    <div class="results-head">
+      <div>
+        <p class="eyebrow">Catalog</p>
+        <h2>{{ vm.resultTitle() }}</h2>
+      </div>
+      <div class="results-meta">
+        <span>{{ vm.visible().length }} shown</span>
+        @if (vm.query().trim() || vm.category() !== 'all') {
+          <button type="button" class="clear-filters" (click)="vm.resetFilters()">Clear</button>
+        }
+      </div>
+    </div>
+
+    <div class="product-grid">
+      @for (product of vm.visible(); track product._id) {
+        <article class="product-card">
+          <a class="product-media" [routerLink]="['/dashboard/products', product._id]">
+            @if (vm.imageOf(product)) {
+              <img
+                [src]="vm.imageOf(product)"
+                [alt]="product.name"
+                loading="lazy"
+                (error)="vm.hideBrokenImage($event)" />
+            } @else {
+              <span class="media-fallback" aria-hidden="true"><mat-icon>inventory_2</mat-icon></span>
+            }
+
+            <span class="media-badges">
+              @if (product.featured) {
+                <span class="badge badge--featured"><mat-icon aria-hidden="true">star</mat-icon>Featured</span>
+              }
+              @if (vm.outOfStock(product)) {
+                <span class="badge badge--out">Out of stock</span>
+              }
+            </span>
+
+            @if (vm.hasVideo(product)) {
+              <span class="video-pill" aria-label="Video available"><mat-icon aria-hidden="true">play_circle</mat-icon></span>
+            }
+          </a>
+
+          <a class="product-copy" [routerLink]="['/dashboard/products', product._id]">
+            <small>{{ vm.categoryOf(product).label }}</small>
+            <strong>{{ product.name }}</strong>
+          </a>
+
+          <div class="product-foot">
+            <div class="price-block">
+              <strong class="price">
+                @if (vm.priced(product)) {
+                  {{ vm.priceOf(product) | currency:'₦':'symbol':'1.0-0' }}
+                } @else {
+                  Price on request
+                }
+              </strong>
+              <span [class]="'stock stock--' + vm.stockOf(product).tone">{{ vm.stockOf(product).label }}</span>
+            </div>
+            <button
+              type="button"
+              class="quick-add"
+              [class.in-cart]="vm.quantityInCart(product) > 0"
+              [disabled]="vm.outOfStock(product) || !vm.priced(product)"
+              (click)="vm.addToCart(product, $event)"
+              [attr.aria-label]="vm.quantityInCart(product) > 0 ? 'Add another ' + product.name : 'Add ' + product.name + ' to cart'">
+              <mat-icon aria-hidden="true">{{ vm.quantityInCart(product) > 0 ? 'add_shopping_cart' : 'add' }}</mat-icon>
+              @if (vm.quantityInCart(product) > 0) {
+                <span class="quick-add-count">{{ vm.quantityInCart(product) }}</span>
+              }
+            </button>
+          </div>
+        </article>
+      }
+    </div>
+
+    @if (vm.hasMore()) {
+      <button mat-stroked-button type="button" class="load-more" (click)="vm.loadMore()" [disabled]="vm.loadingMore()">
+        {{ vm.loadingMore() ? 'Loading more…' : 'Load more products' }}
+      </button>
+    }
+  }
+
+  <div mobileFooter>
+    @if (vm.cartCount() > 0) {
+      <async-mobile-sticky-action ariaLabel="Cart" [aboveBottomNav]="true">
+        <button mat-flat-button color="primary" type="button" class="checkout-btn" (click)="vm.goToCheckout()">
+          <mat-icon aria-hidden="true">shopping_bag</mat-icon>
+          View cart · {{ vm.cartCount() }} · {{ vm.cartTotal() | currency:'₦':'symbol':'1.0-0' }}
+        </button>
+      </async-mobile-sticky-action>
+    }
+  </div>
+</async-mobile-page-shell>
