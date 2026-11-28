@@ -1,0 +1,55 @@
+@if (product(); as product) {
+  <article class="stock-card" [class.highlight]="highlight()">
+    <div class="stock-main">
+      <a class="thumb" [routerLink]="['/dashboard/products', product._id]" [attr.aria-label]="'View ' + product.name">
+        <mat-icon class="thumb-fallback" aria-hidden="true">inventory_2</mat-icon>
+        <img [src]="imageOf(product)" [alt]="product.name" loading="lazy" (error)="hideBrokenImage($event)">
+        <span class="badge">{{ categoryOf(product) }}</span>
+        @if (hasVideo(product)) {
+          <span class="video-badge" aria-hidden="true"><mat-icon>play_arrow</mat-icon></span>
+        }
+      </a>
+
+      <div class="stock-copy">
+        <div class="meta-row">
+          <span [class]="'stock-chip stock-chip--' + stockOf(product).tone">{{ stockOf(product).label }}</span>
+          @if (product.featured) {
+            <span class="featured-pill"><mat-icon aria-hidden="true">star</mat-icon>Featured</span>
+          }
+        </div>
+        <h3><a [routerLink]="['/dashboard/products', product._id]">{{ product.name }}</a></h3>
+        <p class="summary">{{ summaryOf(product) }}</p>
+        @if (highlight()) {
+          <span class="selected-pill"><mat-icon aria-hidden="true">check_circle</mat-icon>Selected for resale</span>
+        }
+      </div>
+    </div>
+
+    <div class="price-grid">
+      <div><span>You pay</span><strong>{{ partnerPrice(product) | currency:'₦':'symbol':'1.0-0' }}</strong></div>
+      <div><span>Suggested retail</span><strong>{{ retailOf(product) | currency:'₦':'symbol':'1.0-0' }}</strong></div>
+    </div>
+
+    <div class="margin-row" [class.is-warning]="marginOf(product) <= 0">
+      <span>Your margin</span>
+      @if (marginOf(product) > 0) {
+        <strong>{{ marginOf(product) | currency:'₦':'symbol':'1.0-0' }} <small>{{ marginPercent(product) }}%</small></strong>
+      } @else {
+        <span class="margin-warn">Set your retail above partner price</span>
+      }
+      @if (quantityInCart(product) > 0) {
+        <span class="in-cart"><mat-icon aria-hidden="true">check_circle</mat-icon>{{ quantityInCart(product) }} in cart</span>
+      }
+    </div>
+
+    <div class="stock-actions">
+      <button mat-flat-button color="primary" type="button" class="add-btn" (click)="addToCart(product, $event)" [disabled]="outOfStock(product) || partnerPrice(product) <= 0">
+        <mat-icon aria-hidden="true">{{ outOfStock(product) ? 'block' : 'add_shopping_cart' }}</mat-icon>
+        {{ outOfStock(product) ? 'Out of stock' : 'Add to resale cart' }}
+      </button>
+      <button mat-stroked-button type="button" class="share-btn" (click)="share(product)" aria-label="Copy share caption">
+        <mat-icon aria-hidden="true">share</mat-icon>
+      </button>
+    </div>
+  </article>
+}
