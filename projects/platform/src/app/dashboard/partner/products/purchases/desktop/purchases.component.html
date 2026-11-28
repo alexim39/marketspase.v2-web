@@ -1,0 +1,296 @@
+<section class="orders-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/dashboard">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a routerLink="/dashboard/products">Products</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">My orders</span>
+  </nav>
+
+  <header class="page-head">
+    <div class="head-copy">
+      <p class="eyebrow">Products · Purchase history</p>
+      <h1>My orders.</h1>
+      <p class="subtitle">
+        Every purchase, receipt and reorder in one desktop workspace. Track delivery,
+        keep proof of payment and restock in a click.
+      </p>
+    </div>
+    <div class="head-actions">
+      @if (vm.loading() && vm.orders().length > 0) {
+        <span class="refresh-state" aria-live="polite">
+          <span class="spinner" aria-hidden="true"></span>
+          Refreshing
+        </span>
+      }
+      <button mat-stroked-button type="button" (click)="refresh()" [disabled]="vm.loading()">
+        <mat-icon aria-hidden="true">refresh</mat-icon>
+        Refresh
+      </button>
+      <a mat-flat-button color="primary" routerLink="/dashboard/products">
+        <mat-icon aria-hidden="true">storefront</mat-icon>
+        Shop products
+      </a>
+    </div>
+  </header>
+
+  @if (vm.loading() && vm.orders().length === 0) {
+    <async-page-skeleton layout="dashboard" [rows]="4" label="your orders" [showHeader]="false" />
+  } @else if (vm.error() && vm.orders().length === 0) {
+    <section class="state-card error-state dp-card" role="alert">
+      <span class="state-icon" aria-hidden="true"><mat-icon>cloud_off</mat-icon></span>
+      <h2>Could not load your orders</h2>
+      <p>{{ vm.error() }}</p>
+      <div class="state-actions">
+        <button mat-flat-button color="primary" type="button" (click)="refresh()">Try again</button>
+        <a mat-stroked-button routerLink="/dashboard/products">Browse products</a>
+      </div>
+    </section>
+  } @else {
+    @if (vm.error()) {
+      <div class="inline-error" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <span>{{ vm.error() }}</span>
+        <button type="button" (click)="refresh()">Retry</button>
+      </div>
+    }
+
+    @if (vm.orders().length === 0) {
+      <section class="empty-state dp-card">
+        <div class="empty-visual" aria-hidden="true">
+          <mat-icon>receipt_long</mat-icon>
+        </div>
+        <p class="eyebrow">Purchase history</p>
+        <h2>Your order history starts here.</h2>
+        <p class="empty-copy">
+          When you complete a checkout, the order appears here with its delivery
+          progress, itemised receipt and a one-click reorder.
+        </p>
+        <div class="empty-steps" aria-label="How order history works">
+          <div><strong>Shop</strong><span>Buy for yourself or resale</span></div>
+          <div><strong>Track</strong><span>Follow every delivery update</span></div>
+          <div><strong>Reorder</strong><span>Rebuild an order in a click</span></div>
+        </div>
+        <div class="state-actions">
+          <a mat-flat-button color="primary" routerLink="/dashboard/products">Browse products</a>
+          <a mat-stroked-button routerLink="/dashboard/products/resell">Shop resale stock</a>
+        </div>
+      </section>
+    } @else {
+      <section class="metrics" aria-label="Purchase summary">
+        <article class="metric">
+          <span class="metric-icon" aria-hidden="true"><mat-icon>receipt_long</mat-icon></span>
+          <div>
+            <span class="metric-label">All orders</span>
+            <strong>{{ totalOrders() }}</strong>
+            <small>{{ totalUnits() }} {{ totalUnits() === 1 ? 'item' : 'items' }} purchased</small>
+          </div>
+        </article>
+
+        <article class="metric metric--pending">
+          <span class="metric-icon" aria-hidden="true"><mat-icon>schedule</mat-icon></span>
+          <div>
+            <span class="metric-label">In progress</span>
+            <strong>{{ pendingCount() }}</strong>
+            <small>
+              {{ pendingCount() > 0
+                ? (pendingValue() | currency:'₦':'symbol':'1.0-0') + ' awaiting delivery'
+                : 'Nothing awaiting delivery' }}
+            </small>
+          </div>
+        </article>
+
+        <article class="metric metric--spend">
+          <span class="metric-icon" aria-hidden="true"><mat-icon>account_balance_wallet</mat-icon></span>
+          <div>
+            <span class="metric-label">Total spent</span>
+            <strong>{{ totalSpent() | currency:'₦':'symbol':'1.0-0' }}</strong>
+            <small>Excludes cancelled orders</small>
+          </div>
+        </article>
+
+        <article class="metric metric--margin">
+          <span class="metric-icon" aria-hidden="true"><mat-icon>trending_up</mat-icon></span>
+          <div>
+            <span class="metric-label">Resale margin</span>
+            <strong>{{ resaleMarginTotal() | currency:'₦':'symbol':'1.0-0' }}</strong>
+            <small>At suggested retail</small>
+          </div>
+        </article>
+      </section>
+
+      <section class="orders-workspace">
+        <div class="orders-board">
+          <header class="board-head">
+            <div>
+              <p class="eyebrow">Order index</p>
+              <h2>All purchases</h2>
+              <p class="board-meta">
+                {{ rows().length }} of {{ totalOrders() }} orders
+                <span aria-hidden="true">·</span>
+                {{ sortLabel() }}
+              </p>
+            </div>
+            <span class="board-count" aria-label="{{ totalUnits() }} items purchased">
+              <mat-icon aria-hidden="true">inventory_2</mat-icon>
+              {{ totalUnits() }}
+            </span>
+          </header>
+
+          <div class="board-tools">
+            <label class="search-box">
+              <mat-icon aria-hidden="true">search</mat-icon>
+              <input
+                #searchInput
+                type="search"
+                [value]="query()"
+                (input)="setQuery($any($event.target).value)"
+                placeholder="Search orders, products or recipients…"
+                aria-label="Search orders"
+              >
+              @if (query()) {
+                <button type="button" class="search-clear" (click)="clearQuery()" aria-label="Clear search">
+                  <mat-icon aria-hidden="true">close</mat-icon>
+                </button>
+              } @else {
+                <kbd aria-hidden="true">/</kbd>
+              }
+            </label>
+
+            <label class="sort-box">
+              <mat-icon aria-hidden="true">swap_vert</mat-icon>
+              <select
+                [value]="sort()"
+                (change)="setSort($any($event.target).value)"
+                aria-label="Sort orders"
+              >
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="highest">Highest total</option>
+                <option value="lowest">Lowest total</option>
+              </select>
+              <mat-icon aria-hidden="true">expand_more</mat-icon>
+            </label>
+          </div>
+
+          <div class="board-filters" role="group" aria-label="Filter orders">
+            @for (tab of tabs(); track tab.key) {
+              <button
+                type="button"
+                [class.active]="activeTab() === tab.key"
+                [attr.aria-pressed]="activeTab() === tab.key"
+                (click)="setTab(tab.key)"
+              >
+                <span>{{ tab.label }}</span>
+                <strong>{{ tab.count }}</strong>
+              </button>
+            }
+          </div>
+
+          <div class="order-list">
+            @if (rows().length === 0) {
+              <div class="board-empty">
+                <mat-icon aria-hidden="true">{{ query() ? 'search_off' : 'receipt_long' }}</mat-icon>
+                @if (query()) {
+                  <h3>No orders match “{{ query() }}”</h3>
+                  <p>Try another order number, product name or recipient.</p>
+                  <button mat-stroked-button type="button" (click)="clearQuery()">Clear search</button>
+                } @else {
+                  <h3>No {{ activeTab() }} orders</h3>
+                  <p>Try another status filter or open your full order index.</p>
+                  <button mat-stroked-button type="button" (click)="setTab('all')">View all orders</button>
+                }
+              </div>
+            } @else {
+              @for (row of rows(); track row.id) {
+                <button
+                  type="button"
+                  class="order-row"
+                  [attr.data-order-id]="row.id"
+                  [class.active]="selectedIdValue() === row.id"
+                  [attr.aria-current]="selectedIdValue() === row.id ? 'true' : null"
+                  (click)="selectOrder(row.id)"
+                >
+                  <span class="row-thumb">
+                    <mat-icon class="row-thumb-fallback" aria-hidden="true">inventory_2</mat-icon>
+                    @if (row.firstImage) {
+                      <img [src]="row.firstImage" alt="" loading="lazy" (error)="hideBrokenImage($event)">
+                    }
+                    @if (row.extraProducts > 0) {
+                      <span class="row-thumb-count">+{{ row.extraProducts }}</span>
+                    }
+                  </span>
+
+                  <span class="row-copy">
+                    <span class="row-top">
+                      <strong>{{ row.number }}</strong>
+                      <span [class]="'row-status row-status--' + row.tone">{{ row.statusLabel }}</span>
+                      @if (row.resale) {
+                        <span class="row-resale">Resale</span>
+                      }
+                    </span>
+                    <span class="row-product">
+                      {{ row.firstItemName }}
+                      @if (row.extraProducts > 0) {
+                        <span>+{{ row.extraProducts }} more</span>
+                      }
+                    </span>
+                    <span class="row-meta">
+                      {{ row.order.createdAt | date:'mediumDate' }}
+                      <span aria-hidden="true">·</span>
+                      {{ row.itemCount }} {{ row.itemCount === 1 ? 'item' : 'items' }}
+                    </span>
+                  </span>
+
+                  <span class="row-money">
+                    <span>Total</span>
+                    <strong>{{ row.total | currency:'₦':'symbol':'1.0-0' }}</strong>
+                    @if (row.resale && row.margin > 0) {
+                      <small class="row-margin">+{{ row.margin | currency:'₦':'symbol':'1.0-0' }} margin</small>
+                    } @else {
+                      <small>Wallet</small>
+                    }
+                  </span>
+
+                  <mat-icon class="row-chevron" aria-hidden="true">chevron_right</mat-icon>
+                </button>
+              }
+            }
+          </div>
+        </div>
+
+        @if (selectedOrder()) {
+          <button
+            type="button"
+            class="detail-backdrop"
+            aria-label="Close order details"
+            (click)="closeDetail()"
+          ></button>
+        }
+
+        <aside
+          #detailPane
+          class="detail-pane"
+          [class.is-open]="!!selectedOrder()"
+          [attr.role]="narrow() && selectedOrder() ? 'dialog' : 'complementary'"
+          [attr.aria-modal]="narrow() && selectedOrder() ? 'true' : null"
+          aria-label="Order details"
+          tabindex="-1"
+        >
+          @if (selectedOrder(); as order) {
+            <async-purchase-order-detail [order]="order" (closed)="closeDetail()" />
+          } @else {
+            <div class="detail-empty">
+              <span class="detail-empty-icon" aria-hidden="true"><mat-icon>receipt_long</mat-icon></span>
+              <h2>{{ query() || activeTab() !== 'all' ? 'No order selected' : 'Select an order' }}</h2>
+              <p>
+                Choose an order from the index to see its delivery timeline, itemised
+                receipt and reorder actions.
+              </p>
+            </div>
+          }
+        </aside>
+      </section>
+    }
+  }
+</section>

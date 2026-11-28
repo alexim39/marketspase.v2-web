@@ -1,0 +1,187 @@
+<article class="order-detail">
+  <header class="detail-head">
+    <div class="detail-identity">
+      <div class="detail-kicker">
+        <span [class]="'status-dot status-dot--' + status().tone" aria-hidden="true"></span>
+        <span [class]="'status-chip status-chip--' + status().tone">{{ status().label }}</span>
+        @if (resale()) {
+          <span class="resale-chip">Resale</span>
+        }
+      </div>
+      <div class="number-row">
+        <h2>{{ number() }}</h2>
+        <button
+          type="button"
+          class="copy-btn"
+          aria-label="Copy order number"
+          title="Copy order number"
+          (click)="copyOrderNumber()"
+        >
+          <mat-icon aria-hidden="true">content_copy</mat-icon>
+        </button>
+      </div>
+      <p class="placed-line">
+        <mat-icon aria-hidden="true">calendar_today</mat-icon>
+        {{ order().createdAt | date:'fullDate' }}
+        <span aria-hidden="true">·</span>
+        {{ itemCount() }} {{ itemCount() === 1 ? 'item' : 'items' }}
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="detail-close"
+      aria-label="Close order details"
+      (click)="closed.emit()"
+    >
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  <div [class]="'status-banner status-banner--' + status().tone" role="status">
+    <span class="status-banner-icon" aria-hidden="true">
+      <mat-icon>{{ status().icon }}</mat-icon>
+    </span>
+    <div>
+      <strong>{{ status().title }}</strong>
+      <p>{{ status().message }}</p>
+    </div>
+  </div>
+
+  <ol class="timeline" aria-label="Order progress">
+    @for (step of timeline(); track step.label; let last = $last) {
+      <li [class]="'timeline-step timeline-step--' + step.state">
+        <span class="timeline-dot" aria-hidden="true">
+          <mat-icon>{{ step.state === 'bad' ? 'close' : step.state === 'done' ? 'check' : step.state === 'current' ? 'schedule' : 'radio_button_unchecked' }}</mat-icon>
+        </span>
+        <span class="timeline-copy">
+          <strong>{{ step.label }}</strong>
+          @if (step.at) {
+            <small>{{ step.at | date:'mediumDate' }}</small>
+          } @else {
+            <small>{{ step.hint || (step.state === 'waiting' ? 'Waiting' : 'In progress') }}</small>
+          }
+        </span>
+      </li>
+      @if (!last) {
+        <span class="timeline-line" [class.is-done]="step.state === 'done' || step.state === 'bad'" aria-hidden="true"></span>
+      }
+    }
+  </ol>
+
+  <section class="detail-section" aria-labelledby="items-heading">
+    <header class="section-head">
+      <div>
+        <p class="eyebrow">Order items</p>
+        <h3 id="items-heading">{{ itemCount() }} {{ itemCount() === 1 ? 'item' : 'items' }}</h3>
+      </div>
+      <span class="section-note">
+        <mat-icon aria-hidden="true">{{ resale() ? 'verified_user' : 'receipt_long' }}</mat-icon>
+        {{ resale() ? 'Partner pricing' : 'Itemised receipt' }}
+      </span>
+    </header>
+
+    <ul class="item-list">
+      @for (line of lines(); track $index) {
+        <li>
+          <span class="item-thumb">
+            <mat-icon class="thumb-fallback" aria-hidden="true">inventory_2</mat-icon>
+            @if (line.image) {
+              <img
+                [src]="line.image"
+                [alt]="line.name"
+                loading="lazy"
+                (error)="hideBrokenImage($event)"
+              >
+            }
+          </span>
+          <span class="item-copy">
+            <strong>{{ line.name }}</strong>
+            <span>Qty {{ line.quantity }} · {{ line.unitPrice | currency:'₦':'symbol':'1.0-0' }} each</span>
+            @if (line.resale && line.retailPrice > 0) {
+              <small>
+                Retail {{ line.retailPrice | currency:'₦':'symbol':'1.0-0' }}
+                · Margin {{ line.margin | currency:'₦':'symbol':'1.0-0' }}
+              </small>
+            }
+          </span>
+          <strong class="item-total">{{ line.total | currency:'₦':'symbol':'1.0-0' }}</strong>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="totals" aria-label="Order totals">
+    <div>
+      <span>Items subtotal</span>
+      <span>{{ subtotal() | currency:'₦':'symbol':'1.0-0' }}</span>
+    </div>
+    @if (fees() !== 0) {
+      <div>
+        <span>{{ fees() > 0 ? 'Delivery & fees' : 'Discount' }}</span>
+        <span>{{ (fees() > 0 ? fees() : -fees()) | currency:'₦':'symbol':'1.0-0' }}</span>
+      </div>
+    }
+    <div class="totals-grand">
+      <span>Total paid</span>
+      <strong>{{ total() | currency:'₦':'symbol':'1.0-0' }}</strong>
+    </div>
+    <p class="paid-note">
+      <mat-icon aria-hidden="true">account_balance_wallet</mat-icon>
+      Paid from your MarketSpase wallet
+    </p>
+  </section>
+
+  @if (order().shipping; as shipping) {
+    <section class="detail-section delivery-section" aria-labelledby="delivery-heading">
+      <header class="section-head">
+        <div>
+          <p class="eyebrow">Delivery</p>
+          <h3 id="delivery-heading">{{ shipping.fullName || 'Delivery details' }}</h3>
+        </div>
+        <mat-icon class="section-end-icon" aria-hidden="true">local_shipping</mat-icon>
+      </header>
+      <div class="delivery-card">
+        <div class="delivery-lines">
+          <p>{{ shippingLine() || 'Address not recorded' }}</p>
+          @if (shipping.phone) {
+            <p>{{ shipping.phone }}</p>
+          }
+          @if (shipping.notes) {
+            <p class="delivery-note">“{{ shipping.notes }}”</p>
+          }
+        </div>
+      </div>
+    </section>
+  }
+
+  @if (resale() && resaleMargin() > 0) {
+    <section class="resale-card" aria-label="Resale margin">
+      <span class="resale-icon" aria-hidden="true"><mat-icon>trending_up</mat-icon></span>
+      <div>
+        <span>Resale margin at suggested retail</span>
+        <strong>{{ resaleMargin() | currency:'₦':'symbol':'1.0-0' }}</strong>
+        <p>This is your trade income when you sell. MarketSpase does not charge it.</p>
+      </div>
+    </section>
+  }
+
+  <footer class="detail-actions">
+    <button mat-flat-button color="primary" type="button" class="buy-again" (click)="reorder()">
+      <mat-icon aria-hidden="true">replay</mat-icon>
+      Buy again
+    </button>
+    <button mat-stroked-button type="button" (click)="receipt()">
+      <mat-icon aria-hidden="true">receipt_long</mat-icon>
+      Receipt
+    </button>
+    <a
+      class="support-link"
+      [routerLink]="['/dashboard/support/ticket']"
+      [queryParams]="{ order: number() }"
+    >
+      <mat-icon aria-hidden="true">support_agent</mat-icon>
+      Order support
+    </a>
+  </footer>
+</article>
