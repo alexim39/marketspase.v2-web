@@ -1,17 +1,17 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { DeviceService } from '@marketspase/shared/core/ui/device.service';
-import { LaunchPathComponent } from './launch-path.component';
+import { LaunchPathDesktopComponent } from './desktop/launch-path.component';
 import { LaunchPathMobileComponent } from './mobile/launch-path.component';
 
 @Component({
   selector: 'async-launch-path-index',
   changeDetection: ChangeDetectionStrategy.Default,
-  imports: [LaunchPathComponent, LaunchPathMobileComponent],
+  imports: [LaunchPathDesktopComponent, LaunchPathMobileComponent],
   template: `
     @if (device.isMobileView()) {
       <async-launch-path-mobile />
     } @else {
-      <async-launch-path />
+      <async-launch-path-desktop />
     }
   `,
 })
