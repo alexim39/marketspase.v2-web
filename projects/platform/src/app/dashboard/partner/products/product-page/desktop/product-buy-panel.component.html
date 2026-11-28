@@ -1,0 +1,160 @@
+@if (product(); as item) {
+  <section class="buy-panel dp-card" aria-label="Purchase this product">
+    <div class="buy-top">
+      <span class="store-chip">
+        <mat-icon aria-hidden="true">verified</mat-icon>
+        MarketSpase Store
+      </span>
+      <div class="top-actions">
+        @if (cartCount() > 0) {
+          <a
+            class="panel-cart"
+            routerLink="/dashboard/checkout"
+            [attr.aria-label]="'Open cart with ' + cartCount() + ' items'"
+          >
+            <mat-icon aria-hidden="true">shopping_bag</mat-icon>
+            {{ cartCount() }}
+          </a>
+        }
+        <span [class]="'stock-chip stock-chip--' + stock().tone">{{ stock().label }}</span>
+      </div>
+    </div>
+
+    <div class="identity-row">
+      <span class="category">{{ category().label }}</span>
+      @if (item.featured) {
+        <span class="featured-chip"><mat-icon aria-hidden="true">star</mat-icon>Featured</span>
+      }
+    </div>
+
+    <h1>{{ item.name }}</h1>
+    <p class="summary">{{ summary() }}</p>
+    <span class="sku">SKU {{ item.sku || '—' }}</span>
+
+    <div class="price-row">
+      @if (priced()) {
+        <div class="price">
+          <strong>{{ item.price | currency:'₦':'symbol':'1.0-0' }}</strong>
+          <span>per unit</span>
+        </div>
+      } @else {
+        <strong class="price price--request">Price on request</strong>
+      }
+      @if (addedQuantity() > 0) {
+        <a class="cart-pill" routerLink="/dashboard/checkout">
+          <mat-icon aria-hidden="true">check_circle</mat-icon>
+          {{ addedQuantity() }} in cart
+        </a>
+      }
+    </div>
+
+    @if (priced() && !outOfStock(item)) {
+      <div class="purchase-box">
+        <div class="qty-row">
+          <div class="qty-copy">
+            <strong>Quantity</strong>
+            <span>Up to {{ maxQuantity() }} available</span>
+          </div>
+          <div class="stepper" role="group" aria-label="Quantity">
+            <button
+              type="button"
+              aria-label="Reduce quantity"
+              [disabled]="quantity() <= 1"
+              (click)="decrement()"
+            >
+              <mat-icon aria-hidden="true">remove</mat-icon>
+            </button>
+            <strong aria-live="polite">{{ quantity() }}</strong>
+            <button
+              type="button"
+              aria-label="Increase quantity"
+              [disabled]="quantity() >= maxQuantity()"
+              (click)="increment()"
+            >
+              <mat-icon aria-hidden="true">add</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <div class="total-row">
+          <span>Order total</span>
+          <strong>{{ total() | currency:'₦':'symbol':'1.0-0' }}</strong>
+        </div>
+
+        <div class="purchase-actions">
+          <button mat-flat-button color="primary" type="button" class="add-btn" (click)="addToCart()">
+            <mat-icon aria-hidden="true">add_shopping_cart</mat-icon>
+            Add to cart
+          </button>
+          <button mat-stroked-button type="button" class="buy-btn" (click)="buyNow()">
+            Buy now
+          </button>
+        </div>
+
+        @if (addedQuantity() > 0) {
+          <p class="cart-note">
+            <mat-icon aria-hidden="true">check_circle</mat-icon>
+            {{ addedQuantity() }} already in your cart.
+            <a routerLink="/dashboard/checkout">Review cart</a>
+          </p>
+        }
+      </div>
+    } @else if (outOfStock(item)) {
+      <div class="unavailable">
+        <mat-icon aria-hidden="true">block</mat-icon>
+        <div>
+          <strong>Currently out of stock</strong>
+          <p>Contact support and we’ll let you know when this product is available again.</p>
+        </div>
+      </div>
+      <a mat-stroked-button routerLink="/dashboard/support/ticket" class="unavailable-btn">
+        <mat-icon aria-hidden="true">support_agent</mat-icon>
+        Contact support
+      </a>
+    } @else {
+      <div class="unavailable">
+        <mat-icon aria-hidden="true">sell</mat-icon>
+        <div>
+          <strong>This product is being repriced</strong>
+          <p>Ask support for the current price before you place an order.</p>
+        </div>
+      </div>
+      <a mat-flat-button color="primary" routerLink="/dashboard/support/ticket" class="unavailable-btn">
+        <mat-icon aria-hidden="true">support_agent</mat-icon>
+        Ask for price
+      </a>
+    }
+
+    <ul class="assurance">
+      <li><mat-icon aria-hidden="true">account_balance_wallet</mat-icon>Paid from your wallet balance</li>
+      <li><mat-icon aria-hidden="true">local_shipping</mat-icon>Track delivery in My orders</li>
+      <li><mat-icon aria-hidden="true">support_agent</mat-icon>Support if anything goes wrong</li>
+    </ul>
+
+    <div class="panel-actions">
+      <button mat-stroked-button type="button" (click)="share()">
+        <mat-icon aria-hidden="true">share</mat-icon>
+        Share product
+      </button>
+      <a mat-button routerLink="/dashboard/products">
+        <mat-icon aria-hidden="true">arrow_back</mat-icon>
+        Back to shop
+      </a>
+    </div>
+
+    @if (isPartner() && item.resaleEnabled) {
+      <a
+        class="resale-banner"
+        routerLink="/dashboard/products/resell"
+        [queryParams]="{ product: item._id }"
+      >
+        <mat-icon class="resale-icon" aria-hidden="true">storefront</mat-icon>
+        <span>
+          <strong>Buying for resale?</strong>
+          <small>See partner price, suggested retail and your margin.</small>
+        </span>
+        <mat-icon aria-hidden="true">chevron_right</mat-icon>
+      </a>
+    }
+  </section>
+}

@@ -1,219 +1,243 @@
 <section class="product-page">
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <a routerLink="/dashboard">Dashboard</a>
-    <span>/</span>
+    <span aria-hidden="true">/</span>
     <a routerLink="/dashboard/products">Products</a>
-    <span>/</span>
+    <span aria-hidden="true">/</span>
     <span aria-current="page">{{ product()?.name || 'Product' }}</span>
   </nav>
 
   @if (loading()) {
     <async-page-skeleton layout="product" label="product" [showHeader]="false" />
   } @else if (failed() || !product()) {
-    <section class="dp-card state-card">
-      <mat-icon>search_off</mat-icon>
-      <h1>Product not found</h1>
-      <p class="muted">This product may have been removed or is no longer available. Browse the shop for something similar.</p>
+    <section class="dp-card state-card" role="alert">
+      <mat-icon aria-hidden="true">search_off</mat-icon>
+      <h1>We couldn’t load this product</h1>
+      <p>It may have been removed, or your connection dropped. Try again or browse the shop for something similar.</p>
       <div class="state-actions">
         <a mat-flat-button color="primary" routerLink="/dashboard/products">Back to shop</a>
         <button mat-stroked-button type="button" (click)="retry()">Try again</button>
       </div>
     </section>
-  } @else {
-    @if (product(); as item) {
-      <div class="product-layout">
-        <section class="gallery dp-card" aria-label="Product media">
-          <async-media-gallery
-            [media]="gallery()"
-            [fallback]="item.img"
-            [productName]="item.name"
-          />
-          @if (item.featured) {
-            <span class="featured-badge">Featured</span>
-          }
-        </section>
-
-        <section class="product-info">
-          <div class="info-head">
-            <span class="eyebrow">{{ category().label }}</span>
-            <h1>{{ item.name }}</h1>
-            <p class="summary">{{ summary() }}</p>
-
-            <div class="price-row">
-              @if (priced()) {
-                <strong class="price">{{ item.price | currency:'₦':'symbol':'1.0-0' }}</strong>
-              } @else {
-                <strong class="price price--request">Price on request</strong>
-              }
-              <span [class]="'dp-status dp-status--' + stock().tone">{{ stock().label }}</span>
-            </div>
-          </div>
-
-          <div class="buy-box dp-card">
-            @if (priced()) {
-              <div class="qty-row">
-                <span>Quantity</span>
-                <div class="stepper">
-                  <button
-                    mat-icon-button
-                    type="button"
-                    aria-label="Reduce quantity"
-                    [disabled]="quantity() <= 1"
-                    (click)="decrement()"
-                  >
-                    <mat-icon>remove</mat-icon>
-                  </button>
-                  <strong aria-live="polite">{{ quantity() }}</strong>
-                  <button
-                    mat-icon-button
-                    type="button"
-                    aria-label="Increase quantity"
-                    [disabled]="quantity() >= maxQuantity()"
-                    (click)="increment()"
-                  >
-                    <mat-icon>add</mat-icon>
-                  </button>
-                </div>
-              </div>
-
-              <button
-                mat-flat-button
-                color="primary"
-                type="button"
-                class="buy-primary"
-                [disabled]="outOfStock(item)"
-                (click)="addToCart()"
-              >
-                <mat-icon>add_shopping_cart</mat-icon>
-                {{ outOfStock(item) ? 'Out of stock' : 'Add to cart' }}
-              </button>
-
-              <button
-                mat-stroked-button
-                type="button"
-                class="buy-secondary"
-                [disabled]="outOfStock(item)"
-                (click)="buyNow()"
-              >
-                Buy now
-              </button>
-
-              @if (addedQuantity() > 0) {
-                <p class="cart-note">
-                  {{ addedQuantity() }} already in your cart.
-                  <a routerLink="/dashboard/checkout">Review cart</a>
-                </p>
-              }
-            } @else {
-              <p class="request-note">
-                This product is being repriced. Ask support for the current price before you order.
-              </p>
-              <a mat-flat-button color="primary" routerLink="/dashboard/support/ticket" class="buy-primary">
-                <mat-icon>support_agent</mat-icon> Ask for price
-              </a>
+  } @else if (product(); as item) {
+    <div class="product-layout">
+      <section class="gallery-card dp-card" aria-label="Product media">
+        <div class="gallery-head">
+          <p class="eyebrow">Product gallery</p>
+          <div class="gallery-flags">
+            @if (item.featured) {
+              <span class="flag flag--featured"><mat-icon aria-hidden="true">star</mat-icon>Featured</span>
             }
-
-            <ul class="assurance">
-              <li><mat-icon>account_balance_wallet</mat-icon> Paid from your wallet</li>
-              <li><mat-icon>local_shipping</mat-icon> Track delivery in My orders</li>
-              <li><mat-icon>support_agent</mat-icon> Support if anything goes wrong</li>
-            </ul>
-          </div>
-
-          <div class="share-row">
-            <button mat-stroked-button type="button" (click)="share()">
-              <mat-icon>share</mat-icon> Share product
-            </button>
-            <a mat-button routerLink="/dashboard/products"><mat-icon>arrow_back</mat-icon> Back to shop</a>
-          </div>
-
-          @if (isPartner() && item.resaleEnabled) {
-            <a
-              class="resale-banner dp-card"
-              routerLink="/dashboard/products/resell"
-              [queryParams]="{ product: item._id }"
-            >
-              <mat-icon class="resale-icon">storefront</mat-icon>
-              <span>
-                <strong>Buying for resale?</strong>
-                <small>See partner price, suggested retail and your margin.</small>
-              </span>
-              <mat-icon>chevron_right</mat-icon>
-            </a>
-          }
-        </section>
-      </div>
-
-      <section class="detail-grid">
-        <div class="dp-card detail-card">
-          <h2>What you get</h2>
-          <ul class="benefit-list">
-            @for (benefit of benefits(); track benefit) {
-              <li><mat-icon>check_circle</mat-icon><span>{{ benefit }}</span></li>
+            @if (hasVideo(item)) {
+              <span class="flag"><mat-icon aria-hidden="true">play_circle</mat-icon>Video included</span>
             }
-          </ul>
-
-          @if (description()) {
-            <div class="prose" [innerHTML]="description()"></div>
-          } @else {
-            <p class="muted">Detailed product information will appear here soon. Ask support if you need more before ordering.</p>
-          }
+          </div>
         </div>
 
-        <div class="dp-card detail-card">
-          <details open>
-            <summary><span>How to use</span><mat-icon>expand_more</mat-icon></summary>
-            <p>{{ howToUse() }}</p>
-          </details>
+        <async-media-gallery
+          [media]="gallery()"
+          [fallback]="imageOf(item)"
+          [productName]="item.name"
+        />
 
-          <details>
-            <summary><span>Delivery &amp; returns</span><mat-icon>expand_more</mat-icon></summary>
-            <p>{{ deliveryNote() }}</p>
-          </details>
+        <p class="gallery-hint">
+          <mat-icon aria-hidden="true">zoom_in</mat-icon>
+          Select a thumbnail or click the image to expand.
+        </p>
+      </section>
 
-          <details>
-            <summary><span>Need help?</span><mat-icon>expand_more</mat-icon></summary>
-            <p>
-              Message support before you order if you are unsure about a product.
-              <a routerLink="/dashboard/support/ticket">Contact support</a>.
-            </p>
-          </details>
+      <async-product-buy-panel />
+    </div>
+
+    <div class="detail-layout">
+      <section class="details-panel dp-card" aria-label="Product information">
+        <div class="tab-bar" role="group" aria-label="Product information sections">
+          <button
+            type="button"
+            [class.active]="tab() === 'overview'"
+            [attr.aria-pressed]="tab() === 'overview'"
+            (click)="setTab('overview')"
+          >
+            <mat-icon aria-hidden="true">description</mat-icon>
+            Overview
+          </button>
+          <button
+            type="button"
+            [class.active]="tab() === 'how'"
+            [attr.aria-pressed]="tab() === 'how'"
+            (click)="setTab('how')"
+          >
+            <mat-icon aria-hidden="true">tips_and_updates</mat-icon>
+            How to use
+          </button>
+          <button
+            type="button"
+            [class.active]="tab() === 'delivery'"
+            [attr.aria-pressed]="tab() === 'delivery'"
+            (click)="setTab('delivery')"
+          >
+            <mat-icon aria-hidden="true">local_shipping</mat-icon>
+            Delivery &amp; support
+          </button>
+        </div>
+
+        <div class="tab-body">
+          @switch (tab()) {
+            @case ('overview') {
+              @if (benefits().length > 0) {
+                <div class="benefits-grid">
+                  @for (benefit of benefits(); track benefit) {
+                    <div class="benefit">
+                      <mat-icon aria-hidden="true">check_circle</mat-icon>
+                      <span>{{ benefit }}</span>
+                    </div>
+                  }
+                </div>
+              }
+
+              @if (description()) {
+                <div class="prose" [innerHTML]="description()"></div>
+              } @else {
+                <p class="muted">Detailed product information will appear here soon. Ask support if you need more before ordering.</p>
+              }
+            }
+
+            @case ('how') {
+              <div class="copy-block">
+                <span class="copy-mark" aria-hidden="true"><mat-icon>tips_and_updates</mat-icon></span>
+                <div>
+                  <h2>How to use {{ item.name }}</h2>
+                  <div class="prose copy-prose" [innerHTML]="howToUse()"></div>
+                  <a mat-stroked-button routerLink="/dashboard/support/ticket">
+                    <mat-icon aria-hidden="true">support_agent</mat-icon>
+                    Ask about this product
+                  </a>
+                </div>
+              </div>
+            }
+
+            @case ('delivery') {
+              <div class="delivery-grid">
+                <div class="delivery-item">
+                  <mat-icon aria-hidden="true">local_shipping</mat-icon>
+                  <h3>Delivery &amp; returns</h3>
+                  <div class="prose delivery-copy" [innerHTML]="deliveryNote()"></div>
+                </div>
+                <div class="delivery-item">
+                  <mat-icon aria-hidden="true">account_balance_wallet</mat-icon>
+                  <h3>Payment</h3>
+                  <p class="copy">Orders are paid directly from your wallet balance. Top up before checkout if your balance is low.</p>
+                  <a mat-button routerLink="/dashboard/wallet/deposit">Top up wallet</a>
+                </div>
+                <div class="delivery-item">
+                  <mat-icon aria-hidden="true">support_agent</mat-icon>
+                  <h3>Support</h3>
+                  <p class="copy">Unsure about a product, delivery or return? Message support before you order.</p>
+                  <a mat-button routerLink="/dashboard/support/ticket">Contact support</a>
+                </div>
+              </div>
+            }
+          }
         </div>
       </section>
 
-      @if (related().length > 0) {
-        <section class="related">
-          <div class="related-head">
-            <div>
-              <p class="eyebrow">More like this</p>
-              <h2>You may also like</h2>
-            </div>
-            <a mat-button routerLink="/dashboard/products">See all products</a>
-          </div>
+      <aside class="detail-side">
+        <section class="glance-card dp-card" aria-label="Product facts">
+          <p class="eyebrow">At a glance</p>
+          <h2>Product details</h2>
 
-          <div class="related-grid">
-            @for (item of related(); track item._id) {
-              <a class="related-card dp-card" [routerLink]="['/dashboard/products', item._id]">
-                <div class="related-thumb">
-                  <mat-icon class="related-fallback">inventory_2</mat-icon>
-                  <img [src]="imageOf(item)" [alt]="item.name" loading="lazy" (error)="hideBrokenImage($event)">
-                  @if (hasVideo(item)) {
-                    <span class="related-video"><mat-icon>play_arrow</mat-icon></span>
-                  }
-                </div>
-                <div class="related-copy">
-                  <strong>{{ item.name }}</strong>
-                  @if (pricedItem(item)) {
-                    <span>{{ item.price | currency:'₦':'symbol':'1.0-0' }}</span>
-                  } @else {
-                    <span>Price on request</span>
-                  }
-                </div>
-              </a>
-            }
+          <dl class="facts">
+            <div>
+              <dt>Category</dt>
+              <dd>{{ category().label }}</dd>
+            </div>
+            <div>
+              <dt>SKU</dt>
+              <dd>{{ item.sku || '—' }}</dd>
+            </div>
+            <div>
+              <dt>Availability</dt>
+              <dd><span [class]="'stock-text stock-text--' + stock().tone">{{ stock().label }}</span></dd>
+            </div>
+            <div>
+              <dt>Checkout</dt>
+              <dd>Wallet balance</dd>
+            </div>
+          </dl>
+
+          <div class="glance-actions">
+            <a mat-stroked-button routerLink="/dashboard/products/order-history">
+              <mat-icon aria-hidden="true">package_2</mat-icon>
+              My orders
+            </a>
+            <a mat-button routerLink="/dashboard/products/guides">
+              <mat-icon aria-hidden="true">menu_book</mat-icon>
+              Buying guide
+            </a>
+            <a mat-button routerLink="/dashboard/support/ticket">
+              <mat-icon aria-hidden="true">support_agent</mat-icon>
+              Contact support
+            </a>
           </div>
         </section>
-      }
+
+        <section class="promise-card dp-card" aria-label="Why shop here">
+          <p class="eyebrow">Why shop here</p>
+          <ul class="promises">
+            <li>
+              <span class="promise-mark" aria-hidden="true"><mat-icon>verified</mat-icon></span>
+              <div><strong>Genuine products</strong><p>Sourced and fulfilled by MarketSpase.</p></div>
+            </li>
+            <li>
+              <span class="promise-mark" aria-hidden="true"><mat-icon>account_balance_wallet</mat-icon></span>
+              <div><strong>Wallet checkout</strong><p>Pay instantly without entering card details.</p></div>
+            </li>
+            <li>
+              <span class="promise-mark" aria-hidden="true"><mat-icon>local_shipping</mat-icon></span>
+              <div><strong>Tracked orders</strong><p>Follow every status change in My orders.</p></div>
+            </li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+
+    @if (related().length > 0) {
+      <section class="related" aria-labelledby="related-title">
+        <div class="related-head">
+          <div>
+            <p class="eyebrow">More like this</p>
+            <h2 id="related-title">You may also like</h2>
+          </div>
+          <a mat-button routerLink="/dashboard/products">See all products</a>
+        </div>
+
+        <div class="related-grid">
+          @for (relatedItem of related(); track relatedItem._id) {
+            <a class="related-card dp-card" [routerLink]="['/dashboard/products', relatedItem._id]">
+              <span class="related-thumb">
+                <mat-icon class="related-fallback" aria-hidden="true">inventory_2</mat-icon>
+                <img
+                  [src]="imageOf(relatedItem)"
+                  [alt]="relatedItem.name"
+                  loading="lazy"
+                  (error)="hideBrokenImage($event)"
+                >
+                @if (hasVideo(relatedItem)) {
+                  <span class="related-video" aria-hidden="true"><mat-icon>play_arrow</mat-icon></span>
+                }
+                <span class="related-arrow" aria-hidden="true"><mat-icon>arrow_outward</mat-icon></span>
+              </span>
+              <span class="related-copy">
+                <small>{{ categoryOf(relatedItem).label }}</small>
+                <strong>{{ relatedItem.name }}</strong>
+                <span class="related-price">
+                  {{ pricedItem(relatedItem) ? (relatedItem.price | currency:'₦':'symbol':'1.0-0') : 'Price on request' }}
+                </span>
+              </span>
+            </a>
+          }
+        </div>
+      </section>
     }
   }
 </section>
