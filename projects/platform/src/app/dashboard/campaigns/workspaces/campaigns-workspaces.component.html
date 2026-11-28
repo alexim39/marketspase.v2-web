@@ -1,0 +1,217 @@
+@if (tab === 'campaigns') {
+  <section class="workspace panel" aria-labelledby="portfolio-title">
+    <header class="workspace-head">
+      <div>
+        <p class="eyebrow">Portfolio</p>
+        <h2 id="portfolio-title">Funded campaigns</h2>
+        <p>Open analytics on any campaign to see joins, activations and 7-day activity.</p>
+      </div>
+      <div class="workspace-actions">
+        <span class="count-pill">{{ campaigns.length }}</span>
+        <button mat-flat-button color="primary" type="button" (click)="newCampaign.emit()">
+          <mat-icon aria-hidden="true">add</mat-icon>
+          Fund new campaign
+        </button>
+      </div>
+    </header>
+
+    @if (campaigns.length === 0) {
+      <div class="empty-state">
+        <span class="empty-icon" aria-hidden="true"><mat-icon>campaign</mat-icon></span>
+        <h3>No funded campaigns yet</h3>
+        <p>Build your first campaign in the Studio. Funding holds the budget and starts fair partner allocation.</p>
+        <button mat-flat-button color="primary" type="button" (click)="newCampaign.emit()">Open Studio</button>
+      </div>
+    } @else {
+      <div class="campaign-grid">
+        @for (campaign of campaigns; track campaign.id) {
+          <article class="campaign-card">
+            <header class="campaign-top">
+              <div class="campaign-copy">
+                <h3>{{ campaign.name }}</h3>
+                <p>{{ campaign.category || 'General growth' }}</p>
+              </div>
+              <span [class]="'status-chip status-chip--' + statusTone(campaign.status)">{{ campaign.status }}</span>
+            </header>
+
+            <div class="campaign-metrics">
+              <div><span>Budget</span><strong>₦{{ campaign.budget.total | number: '1.0-0' }}</strong></div>
+              <div><span>Spent</span><strong>₦{{ campaign.budget.spent | number: '1.0-0' }}</strong></div>
+              <div><span>Remaining</span><strong>₦{{ campaign.budget.remaining | number: '1.0-0' }}</strong></div>
+              <div><span>Partners</span><strong>{{ campaign.capacity.allocated }}<i>/{{ campaign.capacity.total }}</i></strong></div>
+            </div>
+
+            <div class="campaign-progress">
+              <div class="progress-copy"><span>Budget used</span><strong>{{ budgetPercent(campaign) }}%</strong></div>
+              <div class="progress-bar" aria-hidden="true"><span [style.width.%]="budgetPercent(campaign)"></span></div>
+              <div class="progress-copy"><span>Slots filled</span><strong>{{ slotsPercent(campaign) }}%</strong></div>
+              <div class="progress-bar" aria-hidden="true"><span [style.width.%]="slotsPercent(campaign)"></span></div>
+            </div>
+
+            <div class="campaign-meta">
+              <span><mat-icon aria-hidden="true">calendar_today</mat-icon>{{ flightLabel(campaign) }}</span>
+              <span><mat-icon aria-hidden="true">map</mat-icon>{{ statesLabel(campaign) }}</span>
+            </div>
+
+            <footer class="campaign-actions">
+              <button mat-stroked-button type="button" (click)="analytics.emit(campaign)">
+                <mat-icon aria-hidden="true">insights</mat-icon>
+                Analytics
+              </button>
+              @if (campaign.trackingUrl || campaign.status === 'Active' || campaign.status === 'Paused' || campaign.status === 'Pending') {
+                <button mat-icon-button type="button" [matMenuTriggerFor]="campaignMenu" aria-label="More campaign actions">
+                  <mat-icon aria-hidden="true">more_horiz</mat-icon>
+                </button>
+                <mat-menu #campaignMenu="matMenu">
+                  @if (campaign.trackingUrl) {
+                    <a mat-menu-item [href]="campaign.trackingUrl" target="_blank" rel="noopener">
+                      <mat-icon aria-hidden="true">open_in_new</mat-icon>
+                      Open join page
+                    </a>
+                    <button mat-menu-item type="button" (click)="copyLink.emit(campaign)">
+                      <mat-icon aria-hidden="true">link</mat-icon>
+                      {{ copiedCampaignId === campaign.id ? 'Copied' : 'Copy campaign link' }}
+                    </button>
+                  }
+                  @if (campaign.status === 'Active') {
+                    <button mat-menu-item type="button" (click)="pauseCampaign.emit(campaign)" [disabled]="busy">
+                      <mat-icon aria-hidden="true">pause</mat-icon>
+                      Pause
+                    </button>
+                  }
+                  @if (campaign.status === 'Paused') {
+                    <button mat-menu-item type="button" (click)="resumeCampaign.emit(campaign)" [disabled]="busy">
+                      <mat-icon aria-hidden="true">play_arrow</mat-icon>
+                      Resume
+                    </button>
+                  }
+                  @if (campaign.status === 'Pending') {
+                    <button mat-menu-item type="button" class="danger" (click)="cancelCampaign.emit(campaign)" [disabled]="busy">
+                      <mat-icon aria-hidden="true">cancel</mat-icon>
+                      Cancel & refund
+                    </button>
+                  }
+                </mat-menu>
+              }
+            </footer>
+          </article>
+        }
+      </div>
+    }
+  </section>
+}
+
+@if (tab === 'roi') {
+  <section class="workspace panel" aria-labelledby="roi-title">
+    <header class="workspace-head">
+      <div>
+        <p class="eyebrow">Growth investment</p>
+        <h2 id="roi-title">ROI cockpit</h2>
+        <p>See what your acquisition budget is producing and where to fund again.</p>
+      </div>
+      <div class="workspace-actions">
+        <span class="count-pill">{{ campaigns.length }}</span>
+        <button mat-flat-button color="primary" type="button" (click)="newCampaign.emit()">
+          <mat-icon aria-hidden="true">add</mat-icon>
+          Fund new campaign
+        </button>
+      </div>
+    </header>
+
+    @if (campaigns.length === 0) {
+      <div class="empty-state">
+        <span class="empty-icon" aria-hidden="true"><mat-icon>query_stats</mat-icon></span>
+        <h3>No campaign data yet</h3>
+        <p>Fund your first campaign to start measuring joins, activations, commission and retention.</p>
+        <button mat-flat-button color="primary" type="button" (click)="newCampaign.emit()">Open Studio</button>
+      </div>
+    } @else {
+      <div class="roi-summary">
+        <div><span>Spent</span><strong>₦{{ roiTotals.spent | number: '1.0-0' }}</strong></div>
+        <div><span>Signups</span><strong>{{ roiTotals.signups }}</strong></div>
+        <div><span>Activated</span><strong>{{ roiTotals.activated }}</strong></div>
+        <div><span>Commission</span><strong>₦{{ roiTotals.commission | number: '1.0-0' }}</strong></div>
+        <div><span>Payback</span><strong>{{ roiTotals.payback === null ? '—' : roiTotals.payback + '%' }}</strong></div>
+        <div><span>Cost / activation</span><strong>{{ roiTotals.costPerActivated === null ? '—' : '₦' + (roiTotals.costPerActivated | number: '1.0-0') }}</strong></div>
+        <div><span>7-day retention</span><strong>{{ roiTotals.retentionRate === null ? '—' : roiTotals.retentionRate + '%' }}</strong></div>
+      </div>
+
+      @if (roiLoading) {
+        <p class="loading-note">Loading campaign outcomes…</p>
+      }
+
+      <div class="table-shell">
+        <table class="roi-table">
+          <thead>
+            <tr>
+              <th>Campaign</th>
+              <th>Spent</th>
+              <th>Signups</th>
+              <th>Activated</th>
+              <th>Activation</th>
+              <th>Cost / activation</th>
+              <th>Commission</th>
+              <th>Payback</th>
+              <th>7-day retention</th>
+              <th>Signal</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (campaign of campaigns; track campaign.id) {
+              <tr>
+                <td><strong>{{ campaign.name }}</strong><small>{{ campaign.status }}</small></td>
+                <td>₦{{ campaign.budget.spent | number: '1.0-0' }}</td>
+                <td>{{ roiFor(campaign.id)?.summary?.signups ?? '—' }}</td>
+                <td>{{ roiFor(campaign.id)?.summary?.activated ?? '—' }}</td>
+                <td>{{ activationLabel(campaign) }}</td>
+                <td>{{ costPerActivated(campaign) === null ? '—' : '₦' + (costPerActivated(campaign) | number: '1.0-0') }}</td>
+                <td>₦{{ campaignEarnings(campaign.id) | number: '1.0-0' }}</td>
+                <td>{{ payback(campaign) === null ? '—' : payback(campaign) + '%' }}</td>
+                <td>{{ retentionLabel(campaign) }}</td>
+                <td><span [class]="'signal signal--' + roiSignal(campaign).tone">{{ roiSignal(campaign).label }}</span></td>
+                <td><button mat-button type="button" (click)="analytics.emit(campaign)">Analytics</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="fine">Commission is your own commission attributable to partners placed by each campaign. Activation and retention are leading indicators; keep campaigns funded while both stay healthy.</p>
+    }
+  </section>
+}
+
+@if (tab === 'placement') {
+  <section class="workspace panel" aria-labelledby="placement-title">
+    <header class="workspace-head">
+      <div>
+        <p class="eyebrow">Team placement</p>
+        <h2 id="placement-title">Partners placed under you</h2>
+        <p>Automatic placement follows wait time, contribution, fit, capacity and support quality.</p>
+      </div>
+      <span class="count-pill">{{ placedPartners.length }}</span>
+    </header>
+
+    @if (placedPartners.length === 0) {
+      <div class="empty-state">
+        <span class="empty-icon" aria-hidden="true"><mat-icon>group_add</mat-icon></span>
+        <h3>No partners placed yet</h3>
+        <p>Keep a campaign funded and the allocation engine will fill your capacity with activated partners.</p>
+      </div>
+    } @else {
+      <div class="placement-list">
+        @for (placement of placedPartners; track placement.id) {
+          <article class="placement-row">
+            <span class="avatar" aria-hidden="true">{{ initials(placement.partner?.name) }}</span>
+            <div class="placement-copy">
+              <strong>{{ placement.partner?.name || 'Partner' }}</strong>
+              <p>{{ placement.partner?.state || 'State unknown' }} · {{ placement.campaign?.name }}</p>
+            </div>
+            <span class="placement-date">{{ placement.allocatedAt | date: 'mediumDate' }}</span>
+            <span class="score-pill">Score {{ placement.score.total }}</span>
+          </article>
+        }
+      </div>
+    }
+  </section>
+}
