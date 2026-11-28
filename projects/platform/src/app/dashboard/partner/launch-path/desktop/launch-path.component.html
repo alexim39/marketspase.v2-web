@@ -1,0 +1,243 @@
+<section class="path-desk">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/dashboard">Dashboard</a>
+    <mat-icon aria-hidden="true">chevron_right</mat-icon>
+    <span aria-current="page">Launch path</span>
+  </nav>
+
+  <header class="page-head">
+    <div class="head-copy">
+      <p class="eyebrow"><mat-icon aria-hidden="true">route</mat-icon> Guided launch</p>
+      <h1>Your launch path</h1>
+      <p class="lede">A clear route from setup to first commission. Select any milestone to see what it unlocks and what to do next.</p>
+    </div>
+    <div class="head-actions">
+      <a mat-stroked-button routerLink="/dashboard/compensation">
+        <mat-icon aria-hidden="true">payments</mat-icon>
+        Earnings hub
+      </a>
+      <a mat-stroked-button routerLink="/dashboard/goals">
+        <mat-icon aria-hidden="true">flag</mat-icon>
+        Set a goal
+      </a>
+      <button mat-icon-button type="button" (click)="reload()" [disabled]="loading()" aria-label="Refresh launch path">
+        <mat-icon aria-hidden="true" [class.spin]="loading()">refresh</mat-icon>
+      </button>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <async-page-skeleton layout="dashboard" [rows]="4" label="your launch path" [showHeader]="false" />
+  } @else if (error(); as err) {
+    <div class="alert" role="alert">
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      <p>{{ err }}</p>
+      <button mat-stroked-button type="button" (click)="reload()">Retry</button>
+    </div>
+  } @else if (state(); as path) {
+    <section class="path-hero" aria-label="Launch progress">
+      <div class="hero-progress">
+        <div
+          class="progress-ring"
+          [style.background]="ringGradient(path.percent)"
+          role="img"
+          [attr.aria-label]="path.percent + ' percent complete'">
+          <span class="ring-core">
+            <strong>{{ path.percent }}%</strong>
+            <small>complete</small>
+          </span>
+        </div>
+        <div class="hero-copy">
+          <p class="hero-eyebrow">Launch progress</p>
+          <strong class="hero-count">{{ path.completed }} <small>of {{ path.total }} milestones</small></strong>
+          <span class="hero-state" [class.is-complete]="path.percent >= 100">
+            {{ path.percent >= 100 ? 'Path complete' : 'In progress' }}
+          </span>
+          <span class="rank-pill"><mat-icon aria-hidden="true">workspace_premium</mat-icon>{{ path.rank }}</span>
+        </div>
+      </div>
+
+      <div class="hero-next">
+        @if (path.next; as next) {
+          <p class="hero-next-kicker">Next step · {{ stepNumber(next) }} of {{ path.total }}</p>
+          <h2>{{ next.title }}</h2>
+          <p>{{ next.detail }}</p>
+          <a mat-flat-button color="primary" [routerLink]="next.link" (click)="trackNext(next)">
+            {{ next.action }}
+            <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+          </a>
+        } @else {
+          <p class="hero-next-kicker">Launch path complete</p>
+          <h2>Every milestone is done</h2>
+          <p>You have finished the guided launch. Keep building toward Builder and consistent weekly activity.</p>
+          <div class="hero-complete-actions">
+            <a mat-flat-button color="primary" routerLink="/dashboard/goals">Set a goal</a>
+            <a mat-stroked-button routerLink="/dashboard/progress">View progress</a>
+          </div>
+        }
+      </div>
+    </section>
+
+    <div class="path-workspace">
+      <aside class="step-rail panel" aria-labelledby="steps-title">
+        <div class="rail-head">
+          <div>
+            <p class="eyebrow">Path steps</p>
+            <h2 id="steps-title">Your milestones</h2>
+          </div>
+          <span class="count-pill">{{ path.completed }}/{{ path.total }}</span>
+        </div>
+
+        <div class="filter-bar" role="group" aria-label="Filter milestones">
+          <button type="button" [class.active]="filter() === 'all'" [attr.aria-pressed]="filter() === 'all'" (click)="setFilter('all')">
+            All <span>{{ path.total }}</span>
+          </button>
+          <button type="button" [class.active]="filter() === 'todo'" [attr.aria-pressed]="filter() === 'todo'" (click)="setFilter('todo')">
+            To do <span>{{ todoCount() }}</span>
+          </button>
+          <button type="button" [class.active]="filter() === 'done'" [attr.aria-pressed]="filter() === 'done'" (click)="setFilter('done')">
+            Done <span>{{ doneCount() }}</span>
+          </button>
+        </div>
+
+        @if (filteredEmpty()) {
+          <div class="rail-empty">
+            <mat-icon aria-hidden="true">{{ filter() === 'done' ? 'hourglass_empty' : 'task_alt' }}</mat-icon>
+            <p>{{ filter() === 'done' ? 'No completed steps yet.' : 'Nothing left on this path.' }}</p>
+            <button mat-stroked-button type="button" (click)="setFilter('all')">Show all</button>
+          </div>
+        } @else {
+          <div class="step-list">
+            @for (milestone of visibleMilestones(); track milestone.key) {
+              <button
+                type="button"
+                class="step-row"
+                [class.is-selected]="selected()?.key === milestone.key"
+                [class.is-done]="milestone.done"
+                [class.is-current]="milestone.current"
+                [attr.aria-current]="milestone.current ? 'step' : null"
+                (click)="selectMilestone(milestone)">
+                <span class="step-node">
+                  @if (milestone.done) {
+                    <mat-icon aria-hidden="true">check</mat-icon>
+                  } @else if (milestone.current) {
+                    <span class="node-dot"></span>
+                  } @else {
+                    {{ stepNumber(milestone) }}
+                  }
+                </span>
+                <span class="step-copy">
+                  <strong>{{ milestone.title }}</strong>
+                  <small>Step {{ stepNumber(milestone) }} · {{ statusLabel(milestone) }}</small>
+                </span>
+                <mat-icon class="step-chev" aria-hidden="true">chevron_right</mat-icon>
+              </button>
+            }
+          </div>
+        }
+      </aside>
+
+      <section class="detail-panel panel" aria-labelledby="detail-title">
+        @if (selected(); as milestone) {
+          <div class="detail-top">
+            <span class="detail-icon" [class.is-done]="milestone.done" [class.is-current]="milestone.current" aria-hidden="true">
+              <mat-icon>{{ milestone.done ? 'check' : milestone.icon }}</mat-icon>
+            </span>
+            <div class="detail-heading">
+              <div class="detail-kicker">
+                Step {{ stepNumber(milestone) }} of {{ path.total }}
+                <span [class]="'status-chip status-chip--' + statusTone(milestone)">{{ statusLabel(milestone) }}</span>
+              </div>
+              <h2 id="detail-title">{{ milestone.title }}</h2>
+            </div>
+          </div>
+
+          <p class="detail-copy">{{ milestone.detail }}</p>
+
+          <div class="unlock-card">
+            <span class="unlock-icon" aria-hidden="true"><mat-icon>auto_awesome</mat-icon></span>
+            <div>
+              <strong>What this unlocks</strong>
+              <p>{{ unlockCopy(milestone) }}</p>
+            </div>
+          </div>
+
+          <div class="detail-actions">
+            @if (milestone.current) {
+              <a mat-flat-button color="primary" [routerLink]="milestone.link" (click)="trackNext(milestone)">
+                {{ milestone.action }}
+                <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+              </a>
+              <span class="action-note"><mat-icon aria-hidden="true">bolt</mat-icon>This is your next guided step.</span>
+            } @else if (milestone.done) {
+              <span class="done-note"><mat-icon aria-hidden="true">check_circle</mat-icon>Completed</span>
+              <a mat-stroked-button [routerLink]="milestone.link">Open step</a>
+            } @else {
+              <span class="locked-note">
+                <mat-icon aria-hidden="true">lock</mat-icon>
+                @if (prerequisite(milestone); as previous) {
+                  Locked until <strong>{{ previous }}</strong> is complete.
+                } @else {
+                  Complete the previous steps to unlock this milestone.
+                }
+              </span>
+            }
+          </div>
+        } @else {
+          <div class="detail-empty">
+            <mat-icon aria-hidden="true">touch_app</mat-icon>
+            <h2>Select a milestone</h2>
+            <p>Choose a step from the path to see its guidance and action.</p>
+          </div>
+        }
+      </section>
+
+      <aside class="summary-rail">
+        <section class="summary-card panel" aria-labelledby="summary-title">
+          <div class="rail-head">
+            <div>
+              <p class="eyebrow">Path summary</p>
+              <h2 id="summary-title">Progress</h2>
+            </div>
+          </div>
+          <div class="summary-lines">
+            <div><span>Completed</span><strong>{{ path.completed }}</strong></div>
+            <div><span>Remaining</span><strong>{{ path.total - path.completed }}</strong></div>
+            <div><span>Current rank</span><strong>{{ path.rank }}</strong></div>
+            <div><span>Next milestone</span><strong>{{ path.next?.title || 'Path complete' }}</strong></div>
+          </div>
+          <p class="summary-note">Live from your account, pipeline, store and earnings.</p>
+        </section>
+
+        <section class="support-card panel" aria-labelledby="support-title">
+          <div class="rail-head">
+            <span class="support-icon" aria-hidden="true"><mat-icon>support_agent</mat-icon></span>
+            <div>
+              <p class="eyebrow">Need a hand?</p>
+              <h2 id="support-title">Your guide</h2>
+            </div>
+          </div>
+          <p>Your mentor and Ora can help with the current step. Every action is prepared for your approval before anything happens.</p>
+          <div class="support-actions">
+            <a mat-stroked-button routerLink="/dashboard/ora">Ask Ora</a>
+            <a mat-button routerLink="/dashboard/team/handoffs">Mentor tasks</a>
+          </div>
+        </section>
+
+        <details class="why-card panel">
+          <summary>
+            <span><mat-icon aria-hidden="true">lightbulb</mat-icon>Why this path</span>
+            <mat-icon class="why-chev" aria-hidden="true">expand_more</mat-icon>
+          </summary>
+          <ul>
+            <li><strong>Activation</strong> unlocks commissions, allocation and the partner toolkit.</li>
+            <li><strong>First prospect</strong> starts the pipeline with a real person you can help.</li>
+            <li><strong>First customer</strong> proves the product engine with real revenue.</li>
+            <li><strong>First commission</strong> confirms your payout path end to end.</li>
+            <li><strong>Builder</strong> opens Level 2 team commissions.</li>
+          </ul>
+        </details>
+      </aside>
+    </div>
+  }
+</section>
