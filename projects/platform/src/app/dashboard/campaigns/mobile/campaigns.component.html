@@ -1,0 +1,591 @@
+<section class="campaigns-mobile">
+  <div class="page-top">
+    <a class="icon-btn" routerLink="/dashboard" aria-label="Back to dashboard">
+      <mat-icon aria-hidden="true">arrow_back</mat-icon>
+    </a>
+    <p class="eyebrow">Partner acquisition</p>
+    <button
+      class="icon-btn"
+      type="button"
+      (click)="refresh()"
+      [disabled]="loading()"
+      [attr.aria-busy]="loading()"
+      aria-label="Refresh campaigns">
+      <mat-icon aria-hidden="true" [class.spin]="loading()">refresh</mat-icon>
+    </button>
+  </div>
+
+  <header class="page-head">
+    <h1>Growth campaigns</h1>
+    <p class="lede">Fund central acquisition and receive activated partners through fair allocation.</p>
+  </header>
+
+  @if (loading()) {
+    <async-page-skeleton layout="cards" [rows]="4" label="campaigns" [showHeader]="false" />
+  } @else {
+    @if (error(); as err) {
+      <div class="alert" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <p>{{ err }}</p>
+        <button type="button" class="alert-close" (click)="error.set(null)" aria-label="Dismiss error">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      </div>
+    }
+
+    @if (!eligible()) {
+      <section class="gate-card">
+        <span class="gate-icon" aria-hidden="true"><mat-icon>verified_user</mat-icon></span>
+        <h2>Finish activation to fund campaigns</h2>
+        <p>
+          @if (partner()?.accountState !== 'partner') {
+            Activate your partner account with an activation plan before funding growth campaigns.
+          } @else {
+            Complete the identity step in activation to unlock campaign funding.
+          }
+        </p>
+        <div class="gate-steps">
+          <div [class.done]="partner()?.accountState === 'partner'">
+            <mat-icon aria-hidden="true">{{ partner()?.accountState === 'partner' ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+            <span>Partner account activated</span>
+          </div>
+          <div [class.done]="partner()?.kycStatus === 'verified'">
+            <mat-icon aria-hidden="true">{{ partner()?.kycStatus === 'verified' ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+            <span>Identity verified</span>
+          </div>
+        </div>
+        <a mat-flat-button color="primary" routerLink="/dashboard/activate">Open activation</a>
+      </section>
+    } @else {
+      <section class="wallet-hero" aria-label="Acquisition wallet">
+        <div class="wallet-head">
+          <div>
+            <p class="hero-eyebrow">Acquisition wallet</p>
+            <strong class="wallet-value">₦{{ wallet() | number: '1.0-0' }}</strong>
+            <span class="wallet-note">available to fund campaigns</span>
+          </div>
+          <span class="hero-badge"><mat-icon aria-hidden="true">verified</mat-icon>Ready</span>
+        </div>
+
+        <div class="wallet-stats">
+          <div><span>Funded</span><strong>₦{{ totals().total | number: '1.0-0' }}</strong></div>
+          <div><span>Remaining</span><strong>₦{{ totals().remaining | number: '1.0-0' }}</strong></div>
+          <div><span>Active</span><strong>{{ totals().active }}</strong></div>
+        </div>
+
+        <div class="hero-actions">
+          <button class="hero-btn hero-btn--primary" type="button" (click)="startCampaign()">
+            <mat-icon aria-hidden="true">add</mat-icon>
+            Fund a campaign
+          </button>
+          <a class="hero-btn hero-btn--ghost" routerLink="/dashboard/wallet/deposit">Add funds</a>
+        </div>
+      </section>
+
+      @if (allocation()?.allocation; as placed) {
+        <section class="allocation-card allocation-card--placed">
+          <span class="allocation-icon" aria-hidden="true"><mat-icon>hub</mat-icon></span>
+          <div class="allocation-copy">
+            <div class="allocation-top">
+              <strong>Placed under {{ placed.owner?.name || 'a campaign owner' }}</strong>
+              <span class="score-pill">Score {{ placed.score.total }}</span>
+            </div>
+            <p>{{ placed.campaign?.name }} · {{ placed.allocatedAt | date: 'mediumDate' }}</p>
+            @if (placed.explanation?.length) {
+              <details class="why">
+                <summary>Why this match?</summary>
+                <ul>
+                  @for (reason of placed.explanation; track reason) {
+                    <li>{{ reason }}</li>
+                  }
+                </ul>
+              </details>
+            }
+          </div>
+        </section>
+      } @else if (allocation()?.queue; as queue) {
+        <section class="allocation-card allocation-card--queued">
+          <span class="allocation-icon" aria-hidden="true"><mat-icon>hourglass_top</mat-icon></span>
+          <div class="allocation-copy">
+            <strong>You are in the allocation queue</strong>
+            <p>
+              @if (queue.position) { Position #{{ queue.position }} · }
+              waiting since {{ queue.enteredAt | date: 'mediumDate' }}. You can fund a campaign while you wait.
+            </p>
+          </div>
+        </section>
+      } @else {
+        <section class="allocation-card allocation-card--none">
+          <span class="allocation-icon" aria-hidden="true"><mat-icon>info</mat-icon></span>
+          <div class="allocation-copy">
+            <strong>No active placement yet</strong>
+            <p>You will be queued automatically when your activation is valid. You can still fund a campaign now.</p>
+          </div>
+        </section>
+      }
+
+      <nav class="tab-bar" role="tablist" aria-label="Campaign sections">
+        <button
+          type="button"
+          role="tab"
+          [class.active]="tab() === 'studio'"
+          [attr.aria-selected]="tab() === 'studio'"
+          (click)="setTab('studio')">
+          <mat-icon aria-hidden="true">rocket_launch</mat-icon>
+          Studio
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [class.active]="tab() === 'campaigns'"
+          [attr.aria-selected]="tab() === 'campaigns'"
+          (click)="setTab('campaigns')">
+          <mat-icon aria-hidden="true">campaign</mat-icon>
+          Campaigns <span class="tab-count">{{ campaigns().length }}</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [class.active]="tab() === 'roi'"
+          [attr.aria-selected]="tab() === 'roi'"
+          (click)="setTab('roi')">
+          <mat-icon aria-hidden="true">query_stats</mat-icon>
+          ROI
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [class.active]="tab() === 'placement'"
+          [attr.aria-selected]="tab() === 'placement'"
+          (click)="setTab('placement')">
+          <mat-icon aria-hidden="true">group_add</mat-icon>
+          Placement
+        </button>
+      </nav>
+
+      <div class="tab-content" id="campaign-content">
+        @switch (tab()) {
+          @case ('studio') {
+            <section class="wizard" id="campaign-studio" [formGroup]="form" aria-labelledby="wizard-title">
+              <div class="wizard-head">
+                <div>
+                  <p class="eyebrow">Campaign studio</p>
+                  <h2 id="wizard-title">{{ stepTitle() }}</h2>
+                </div>
+                <span class="step-pill">Step {{ step() }} of 4</span>
+              </div>
+
+              <div class="step-track" aria-hidden="true">
+                @for (n of wizardSteps; track n) {
+                  <span [class.is-done]="step() > n" [class.is-active]="step() === n"></span>
+                }
+              </div>
+              <p class="wizard-lede">{{ stepLede() }}</p>
+
+              @if (step() === 1) {
+                <div class="form-stack">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Campaign name</mat-label>
+                    <input matInput formControlName="name" maxlength="80" placeholder="e.g. Lagos young professionals" />
+                    @if (form.controls.name.touched && form.controls.name.invalid) {
+                      <mat-error>Enter a campaign name.</mat-error>
+                    }
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline">
+                    <mat-label>Theme</mat-label>
+                    <mat-select formControlName="category">
+                      @for (category of categories; track category) {
+                        <mat-option [value]="category">{{ category }}</mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+              }
+
+              @if (step() === 2) {
+                <div class="form-stack">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Partner slots</mat-label>
+                    <input matInput type="number" formControlName="capacityTotal" [min]="minProspects" max="20" />
+                    <mat-icon
+                      matSuffix
+                      class="info-icon"
+                      [matTooltip]="'The total number of activated partners this campaign can receive. Each allocated partner costs ₦' + (costPerProspect | number) + '.'"
+                      aria-label="Partner slots information">info_outline</mat-icon>
+                    <mat-hint>Min {{ minProspects }} · ₦{{ costPerProspect | number }} each.</mat-hint>
+                    @if (form.controls.capacityTotal.touched && form.controls.capacityTotal.invalid) {
+                      <mat-error>Use 2 to 20 slots.</mat-error>
+                    }
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline">
+                    <mat-label>Maximum per week</mat-label>
+                    <input matInput type="number" formControlName="maxPerWeek" [min]="1" [max]="formSlots()" />
+                    <mat-icon
+                      matSuffix
+                      class="info-icon"
+                      [matTooltip]="'The maximum number of new partners allocated in one week. This spreads the campaign budget and allocation.'"
+                      aria-label="Maximum per week information">info_outline</mat-icon>
+                    <mat-hint>Weekly cap for this campaign.</mat-hint>
+                    @if (form.controls.maxPerWeek.touched && (form.controls.maxPerWeek.invalid || maxWeekInvalid())) {
+                      <mat-error>Use 1 to {{ formSlots() }} per week.</mat-error>
+                    }
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline">
+                    <mat-label>Preferred states</mat-label>
+                    <mat-select formControlName="targetStates" multiple (selectionChange)="onStatesChange($event.value)">
+                      <mat-option [value]="allStates">All states</mat-option>
+                      @for (state of states; track state) {
+                        <mat-option [value]="state">{{ state }}</mat-option>
+                      }
+                    </mat-select>
+                    <mat-hint>Others are a fallback.</mat-hint>
+                    @if (form.controls.targetStates.touched && form.controls.targetStates.invalid) {
+                      <mat-error>Choose at least one state.</mat-error>
+                    }
+                  </mat-form-field>
+                </div>
+              }
+
+              @if (step() === 3) {
+                <div class="form-stack">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Budget (₦)</mat-label>
+                    <input matInput type="number" formControlName="budgetAmount" [min]="requiredBudget()" step="550" />
+                    <mat-hint>Min ₦{{ requiredBudget() | number: '1.0-0' }} for {{ formSlots() }} slots.</mat-hint>
+                    @if (form.controls.budgetAmount.touched && !budgetCoverage()) {
+                      <mat-error>Budget must cover all slots.</mat-error>
+                    }
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline">
+                    <mat-label>Start date</mat-label>
+                    <input matInput [matDatepicker]="startPicker" formControlName="startAt" />
+                    <mat-datepicker-toggle matIconSuffix [for]="startPicker" />
+                    <mat-datepicker #startPicker />
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline">
+                    <mat-label>End date</mat-label>
+                    <input matInput [matDatepicker]="endPicker" formControlName="endAt" [min]="form.controls.startAt.value ?? today" />
+                    <mat-datepicker-toggle matIconSuffix [for]="endPicker" />
+                    <mat-datepicker #endPicker />
+                    @if (!form.controls.noEndDate.value && form.controls.endAt.touched && !form.controls.endAt.value) {
+                      <mat-error>Pick an end date or tick no end.</mat-error>
+                    }
+                    @if (dateRangeInvalid()) {
+                      <mat-error>End date must follow the start.</mat-error>
+                    }
+                  </mat-form-field>
+
+                  <mat-checkbox formControlName="noEndDate" (change)="onNoEndDateChange($event.checked)">
+                    No end date — run until the budget or partner slots are exhausted
+                  </mat-checkbox>
+
+                  <div class="wallet-cover">
+                    <div class="wallet-cover-main">
+                      <span>Wallet balance</span>
+                      <strong>₦{{ wallet() | number: '1.0-0' }}</strong>
+                    </div>
+                    @if (shortfall(); as gap) {
+                      <div class="shortfall">
+                        <span>Need ₦{{ gap | number: '1.0-0' }} more</span>
+                        <a mat-stroked-button routerLink="/dashboard/wallet/deposit">Add funds</a>
+                      </div>
+                    } @else {
+                      <span class="covered"><mat-icon aria-hidden="true">check_circle</mat-icon>Budget covered</span>
+                    }
+                  </div>
+                </div>
+              }
+
+              @if (step() === 4) {
+                <div class="form-stack">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Campaign brief</mat-label>
+                    <textarea
+                      matInput
+                      rows="4"
+                      formControlName="brief"
+                      maxlength="600"
+                      placeholder="Audience, angle, offer and what the ad should say."></textarea>
+                    <mat-hint>Optional.</mat-hint>
+                  </mat-form-field>
+
+                  <section class="review-card" aria-label="Campaign review">
+                    <h3>Review</h3>
+                    <div class="review-row"><span>Campaign</span><strong>{{ form.controls.name.value || '—' }}</strong></div>
+                    <div class="review-row"><span>Theme</span><strong>{{ form.controls.category.value }}</strong></div>
+                    <div class="review-row"><span>Budget held</span><strong>₦{{ formBudget() | number: '1.0-0' }}</strong></div>
+                    <div class="review-row"><span>Partner slots</span><strong>{{ formSlots() }} · max {{ formMaxPerWeek() }}/week</strong></div>
+                    <div class="review-row"><span>Audience</span><strong>{{ reviewStates() }}</strong></div>
+                    <div class="review-row">
+                      <span>Schedule</span>
+                      <strong>
+                        @if (form.controls.noEndDate.value) {
+                          {{ reviewDate(form.controls.startAt.value) }} · continuous
+                        } @else {
+                          {{ reviewDate(form.controls.startAt.value) }} – {{ reviewDate(form.controls.endAt.value) }}
+                        }
+                      </strong>
+                    </div>
+                    <div class="review-row"><span>Cost per partner</span><strong>₦{{ costPerProspect | number }}</strong></div>
+                  </section>
+
+                  <div class="wallet-cover">
+                    <div class="wallet-cover-main">
+                      <span>Wallet balance</span>
+                      <strong>₦{{ wallet() | number: '1.0-0' }}</strong>
+                    </div>
+                    @if (shortfall(); as gap) {
+                      <div class="shortfall">
+                        <span>Need ₦{{ gap | number: '1.0-0' }} more</span>
+                        <a mat-stroked-button routerLink="/dashboard/wallet/deposit">Add funds</a>
+                      </div>
+                    } @else {
+                      <span class="covered"><mat-icon aria-hidden="true">check_circle</mat-icon>Budget covered</span>
+                    }
+                  </div>
+
+                  <p class="fine">
+                    The full budget leaves your wallet now and is held for ad operations. Unspent budget is returned
+                    when a campaign is cancelled or closed.
+                  </p>
+                </div>
+              }
+
+              @if (stepError(); as message) {
+                <p class="step-error" role="alert">{{ message }}</p>
+              }
+
+              <div class="wizard-actions">
+                @if (step() > 1) {
+                  <button mat-stroked-button type="button" (click)="prevStep()">Back</button>
+                }
+                @if (step() < 4) {
+                  <button mat-flat-button color="primary" type="button" class="wizard-next" (click)="nextStep()">Continue</button>
+                } @else {
+                  <button
+                    mat-flat-button
+                    color="primary"
+                    type="button"
+                    class="wizard-next"
+                    (click)="fund()"
+                    [disabled]="busy() || shortfall() > 0">
+                    {{ busy() ? 'Funding campaign…' : 'Fund campaign' }}
+                  </button>
+                }
+              </div>
+            </section>
+          }
+
+          @case ('campaigns') {
+            <section class="panel" aria-labelledby="campaigns-title">
+              <div class="section-head">
+                <div>
+                  <p class="eyebrow">Portfolio</p>
+                  <h2 id="campaigns-title">Funded campaigns</h2>
+                </div>
+                <span class="count-pill">{{ campaigns().length }}</span>
+              </div>
+
+              @if (campaigns().length === 0) {
+                <div class="empty-card">
+                  <mat-icon aria-hidden="true">campaign</mat-icon>
+                  <h3>No funded campaigns yet</h3>
+                  <p>Set up your first campaign in the Studio. Funding holds the budget and starts fair partner allocation.</p>
+                  <button mat-flat-button color="primary" type="button" (click)="startCampaign()">Open Studio</button>
+                </div>
+              } @else {
+                <div class="campaign-list">
+                  @for (campaign of campaigns(); track campaign.id) {
+                    <article class="campaign-card">
+                      <div class="campaign-top">
+                        <div class="campaign-copy">
+                          <strong>{{ campaign.name }}</strong>
+                          <p>{{ campaign.category || 'General growth' }}</p>
+                        </div>
+                        <span [class]="'status-chip status-chip--' + statusTone(campaign.status)">{{ campaign.status }}</span>
+                      </div>
+
+                      <div class="progress-block">
+                        <div class="progress-copy">
+                          <span>Budget</span>
+                          <strong>₦{{ campaign.budget.spent | number: '1.0-0' }} of ₦{{ campaign.budget.total | number: '1.0-0' }}</strong>
+                        </div>
+                        <div class="progress-bar" aria-hidden="true">
+                          <span [style.width.%]="budgetPercent(campaign)"></span>
+                        </div>
+                      </div>
+
+                      <div class="progress-block">
+                        <div class="progress-copy">
+                          <span>Partners</span>
+                          <strong>{{ campaign.capacity.allocated }} of {{ campaign.capacity.total }}</strong>
+                        </div>
+                        <div class="progress-bar" aria-hidden="true">
+                          <span [style.width.%]="slotsPercent(campaign)"></span>
+                        </div>
+                      </div>
+
+                      <div class="campaign-meta">
+                        <span>{{ flightLabel(campaign) }}</span>
+                        <span>{{ statesLabel(campaign) }}</span>
+                      </div>
+
+                      <div class="campaign-actions">
+                        <button mat-stroked-button type="button" (click)="openAnalytics(campaign)">
+                          <mat-icon aria-hidden="true">insights</mat-icon>
+                          Analytics
+                        </button>
+                        @if (campaign.trackingUrl || campaign.status === 'Active' || campaign.status === 'Paused' || campaign.status === 'Pending') {
+                          <button mat-icon-button type="button" [matMenuTriggerFor]="campaignMenu" aria-label="More campaign actions">
+                            <mat-icon aria-hidden="true">more_vert</mat-icon>
+                          </button>
+                          <mat-menu #campaignMenu="matMenu">
+                            @if (campaign.trackingUrl) {
+                              <a mat-menu-item [href]="campaign.trackingUrl" target="_blank" rel="noopener">
+                                <mat-icon aria-hidden="true">open_in_new</mat-icon>
+                                Open join page
+                              </a>
+                              <button mat-menu-item type="button" (click)="copyTracking(campaign)">
+                                <mat-icon aria-hidden="true">link</mat-icon>
+                                {{ copiedCampaignId() === campaign.id ? 'Copied' : 'Copy campaign link' }}
+                              </button>
+                            }
+                            @if (campaign.status === 'Active') {
+                              <button mat-menu-item type="button" (click)="pause(campaign)" [disabled]="busy()">
+                                <mat-icon aria-hidden="true">pause</mat-icon>
+                                Pause
+                              </button>
+                            }
+                            @if (campaign.status === 'Paused') {
+                              <button mat-menu-item type="button" (click)="resume(campaign)" [disabled]="busy()">
+                                <mat-icon aria-hidden="true">play_arrow</mat-icon>
+                                Resume
+                              </button>
+                            }
+                            @if (campaign.status === 'Pending') {
+                              <button mat-menu-item type="button" class="danger" (click)="cancel(campaign)" [disabled]="busy()">
+                                <mat-icon aria-hidden="true">cancel</mat-icon>
+                                Cancel & refund
+                              </button>
+                            }
+                          </mat-menu>
+                        }
+                      </div>
+                    </article>
+                  }
+                </div>
+              }
+            </section>
+          }
+
+          @case ('roi') {
+            <section class="panel" aria-labelledby="roi-title">
+              <div class="section-head">
+                <div>
+                  <p class="eyebrow">Growth investment</p>
+                  <h2 id="roi-title">ROI cockpit</h2>
+                </div>
+                <span class="count-pill">{{ campaigns().length }}</span>
+              </div>
+
+              @if (campaigns().length === 0) {
+                <div class="empty-card">
+                  <mat-icon aria-hidden="true">query_stats</mat-icon>
+                  <h3>No campaign data yet</h3>
+                  <p>Fund your first campaign to start measuring joins, activations and retention.</p>
+                  <button mat-flat-button color="primary" type="button" (click)="startCampaign()">Open Studio</button>
+                </div>
+              } @else {
+                <div class="roi-summary">
+                  <div><span>Spent</span><strong>₦{{ roiTotals().spent | number: '1.0-0' }}</strong></div>
+                  <div><span>Signups</span><strong>{{ roiTotals().signups }}</strong></div>
+                  <div><span>Activated</span><strong>{{ roiTotals().activated }}</strong></div>
+                  <div><span>Commission</span><strong>₦{{ roiTotals().commission | number: '1.0-0' }}</strong></div>
+                  <div><span>Payback</span><strong>{{ roiTotals().payback === null ? '—' : roiTotals().payback + '%' }}</strong></div>
+                  <div><span>Cost / activation</span><strong>{{ roiTotals().costPerActivated === null ? '—' : '₦' + (roiTotals().costPerActivated | number: '1.0-0') }}</strong></div>
+                </div>
+
+                @if (roiLoading()) {
+                  <p class="loading-note">Loading campaign outcomes…</p>
+                }
+
+                <div class="roi-list">
+                  @for (campaign of campaigns(); track campaign.id) {
+                    <article class="roi-card">
+                      <div class="roi-head">
+                        <div>
+                          <strong>{{ campaign.name }}</strong>
+                          <small>{{ campaign.status }}</small>
+                        </div>
+                        <span [class]="'signal signal--' + roiSignal(campaign).tone">{{ roiSignal(campaign).label }}</span>
+                      </div>
+
+                      <div class="roi-grid">
+                        <div><span>Spent</span><strong>₦{{ campaign.budget.spent | number: '1.0-0' }}</strong></div>
+                        <div><span>Signups</span><strong>{{ roiFor(campaign.id)?.summary?.signups ?? '—' }}</strong></div>
+                        <div><span>Activated</span><strong>{{ roiFor(campaign.id)?.summary?.activated ?? '—' }}</strong></div>
+                        <div><span>Activation</span><strong>{{ activationLabel(campaign) }}</strong></div>
+                        <div><span>Commission</span><strong>₦{{ campaignEarnings(campaign.id) | number: '1.0-0' }}</strong></div>
+                        <div><span>7-day retention</span><strong>{{ retentionLabel(campaign) }}</strong></div>
+                      </div>
+
+                      <div class="roi-foot">
+                        <span>Payback {{ payback(campaign) === null ? '—' : payback(campaign) + '%' }}</span>
+                        <button mat-stroked-button type="button" (click)="openAnalytics(campaign)">View analytics</button>
+                      </div>
+                    </article>
+                  }
+                </div>
+
+                <p class="fine">
+                  Commission is your own commission attributable to partners placed by each campaign. Activation and
+                  retention are leading indicators; keep campaigns funded while both stay healthy.
+                </p>
+              }
+            </section>
+          }
+
+          @case ('placement') {
+            <section class="panel" aria-labelledby="placement-title">
+              <div class="section-head">
+                <div>
+                  <p class="eyebrow">Team placement</p>
+                  <h2 id="placement-title">Partners placed under you</h2>
+                </div>
+                <span class="count-pill">{{ placedPartners().length }}</span>
+              </div>
+
+              @if (placedPartners().length === 0) {
+                <div class="empty-card">
+                  <mat-icon aria-hidden="true">group_add</mat-icon>
+                  <h3>No partners placed yet</h3>
+                  <p>Keep a campaign funded and the allocation engine will fill your capacity with activated partners.</p>
+                </div>
+              } @else {
+                <div class="placed-list">
+                  @for (placement of placedPartners(); track placement.id) {
+                    <article class="placed-row">
+                      <span class="avatar" aria-hidden="true">{{ initials(placement.partner?.name) }}</span>
+                      <div class="placed-copy">
+                        <strong>{{ placement.partner?.name || 'Partner' }}</strong>
+                        <p>{{ placement.partner?.state || 'State unknown' }} · {{ placement.campaign?.name }}</p>
+                        <small>{{ placement.allocatedAt | date: 'mediumDate' }}</small>
+                      </div>
+                      <span class="score-pill">Score {{ placement.score.total }}</span>
+                    </article>
+                  }
+                </div>
+                <p class="fine">Placement is automatic and follows wait time, contribution, fit, capacity and support quality.</p>
+              }
+            </section>
+          }
+        }
+      </div>
+    }
+  }
+</section>
