@@ -1,0 +1,227 @@
+<section class="settings">
+  <header class="settings-head">
+    <div>
+      <p class="eyebrow">Brand</p>
+      <h2>Store settings</h2>
+      <p class="meta">Shape the storefront customers see when they open your link.</p>
+    </div>
+    <div class="head-actions">
+      @if (storeUrl()) {
+        <a mat-stroked-button [href]="storeUrl()" target="_blank" rel="noopener">
+          <mat-icon aria-hidden="true">open_in_new</mat-icon>
+          View store
+        </a>
+      }
+      <button mat-flat-button color="primary" type="button" (click)="saveSettings()" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : 'Save settings' }}
+      </button>
+    </div>
+  </header>
+
+  <div class="settings-grid">
+    <div class="settings-main">
+      <section class="settings-card dp-card">
+        <div class="card-head">
+          <p class="eyebrow">Storefront media</p>
+          <h3>Logo &amp; banner</h3>
+          <p>Images save immediately. Use a square logo and a wide banner.</p>
+        </div>
+
+        <div class="banner-preview" [class.is-empty]="!form().banner">
+          @if (form().banner) {
+            <img [src]="imageUrl(form().banner)" alt="Store banner preview" (error)="hideBrokenImage($event)">
+          } @else {
+            <span class="banner-placeholder"><mat-icon aria-hidden="true">panorama</mat-icon><span>Add a wide store banner</span></span>
+          }
+          <div class="banner-actions">
+            <button class="media-btn" type="button" (click)="bannerInput.click()" [disabled]="uploadingKind() !== null">
+              <mat-icon aria-hidden="true">upload</mat-icon>
+              {{ uploadingKind() === 'banner' ? 'Uploading…' : (form().banner ? 'Change banner' : 'Upload banner') }}
+            </button>
+            @if (form().banner) {
+              <button class="media-btn media-btn--danger" type="button" (click)="removeImage('banner')" [disabled]="uploadingKind() !== null">Remove</button>
+            }
+          </div>
+          <input #bannerInput type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden (change)="uploadImage($event, 'banner')">
+        </div>
+
+        <div class="logo-row">
+          <div class="logo-preview">
+            @if (form().logo) {
+              <img [src]="imageUrl(form().logo)" alt="Store logo preview" (error)="hideBrokenImage($event)">
+            } @else {
+              <mat-icon aria-hidden="true">storefront</mat-icon>
+            }
+          </div>
+          <div class="logo-copy">
+            <strong>Store logo</strong>
+            <span>Square image · JPG, PNG, WebP or GIF · max 5MB</span>
+          </div>
+          <button mat-stroked-button type="button" (click)="logoInput.click()" [disabled]="uploadingKind() !== null">
+            {{ uploadingKind() === 'logo' ? 'Uploading…' : (form().logo ? 'Change logo' : 'Upload logo') }}
+          </button>
+          @if (form().logo) {
+            <button mat-button type="button" (click)="removeImage('logo')" [disabled]="uploadingKind() !== null">Remove</button>
+          }
+          <input #logoInput type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden (change)="uploadImage($event, 'logo')">
+        </div>
+      </section>
+
+      <section class="settings-card dp-card">
+        <div class="card-head">
+          <p class="eyebrow">Identity</p>
+          <h3>Store details</h3>
+        </div>
+        <div class="form-grid">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Store name</mat-label>
+            <input matInput [value]="form().name" (input)="setForm('name', $any($event.target).value)" maxlength="120">
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Tagline</mat-label>
+            <input matInput [value]="form().tagline" (input)="setForm('tagline', $any($event.target).value)" maxlength="180">
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="span-2">
+            <mat-label>Store story</mat-label>
+            <textarea matInput rows="4" [value]="form().bio" (input)="setForm('bio', $any($event.target).value)" maxlength="4000"></textarea>
+          </mat-form-field>
+        </div>
+      </section>
+
+      <section class="settings-card dp-card">
+        <div class="card-head">
+          <p class="eyebrow">Contact</p>
+          <h3>Contact &amp; social</h3>
+        </div>
+        <div class="form-grid">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>WhatsApp</mat-label>
+            <input matInput inputmode="tel" [value]="form().whatsapp" (input)="setForm('whatsapp', $any($event.target).value)" maxlength="40">
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Phone</mat-label>
+            <input matInput inputmode="tel" [value]="form().phone" (input)="setForm('phone', $any($event.target).value)" maxlength="40">
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Instagram</mat-label>
+            <input matInput [value]="form().instagram" (input)="setForm('instagram', $any($event.target).value)" maxlength="500">
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>TikTok</mat-label>
+            <input matInput [value]="form().tiktok" (input)="setForm('tiktok', $any($event.target).value)" maxlength="500">
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Facebook</mat-label>
+            <input matInput [value]="form().facebook" (input)="setForm('facebook', $any($event.target).value)" maxlength="500">
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>X / Twitter</mat-label>
+            <input matInput [value]="form().x" (input)="setForm('x', $any($event.target).value)" maxlength="500">
+          </mat-form-field>
+        </div>
+      </section>
+
+      <section class="settings-card dp-card">
+        <div class="card-head">
+          <p class="eyebrow">Fulfilment</p>
+          <h3>Delivery &amp; returns</h3>
+        </div>
+        <div class="form-grid">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="span-2">
+            <mat-label>Delivery note</mat-label>
+            <textarea matInput rows="3" [value]="form().deliveryNote" (input)="setForm('deliveryNote', $any($event.target).value)" maxlength="2000"></textarea>
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Delivery fee (₦)</mat-label>
+            <input matInput type="number" inputmode="decimal" min="0" step="0.01" [value]="form().deliveryFee" (input)="setForm('deliveryFee', $any($event.target).value)">
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="span-2">
+            <mat-label>Return policy</mat-label>
+            <textarea matInput rows="3" [value]="form().returnPolicy" (input)="setForm('returnPolicy', $any($event.target).value)" maxlength="2000"></textarea>
+          </mat-form-field>
+        </div>
+      </section>
+
+      <section class="settings-card dp-card">
+        <div class="card-head">
+          <p class="eyebrow">Automation</p>
+          <h3>Selling preferences</h3>
+        </div>
+        <div class="toggle-card">
+          <mat-checkbox [checked]="form().autoPublish" (change)="setForm('autoPublish', $event.checked)">
+            <span class="toggle-copy">
+              <strong>Auto-publish new stock</strong>
+              <small>Publish new listings immediately when stock is received. Leave off to review first.</small>
+            </span>
+          </mat-checkbox>
+        </div>
+      </section>
+
+      <div class="settings-footer">
+        <p><mat-icon aria-hidden="true">info</mat-icon>Images save automatically. Save to apply the rest of your changes.</p>
+        <div class="footer-actions">
+          @if (store()?.status === 'published') {
+            <button mat-stroked-button type="button" (click)="setStoreStatus('draft')" [disabled]="saving()">Hide store</button>
+          } @else {
+            <button mat-stroked-button type="button" (click)="publishStore()" [disabled]="saving()">{{ saving() ? 'Publishing…' : 'Publish store' }}</button>
+          }
+          <button mat-flat-button color="primary" type="button" (click)="saveSettings()" [disabled]="saving()">
+            {{ saving() ? 'Saving…' : 'Save settings' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="settings-aside">
+      <div class="preview-panel dp-card">
+        <div class="preview-head">
+          <p class="eyebrow">Live preview</p>
+          <span [class]="'preview-status ' + statusClass()">
+            <span class="status-dot" aria-hidden="true"></span>
+            {{ statusLabel() }}
+          </span>
+        </div>
+
+        <div class="preview-banner" [class.is-empty]="!form().banner">
+          @if (form().banner) {
+            <img [src]="imageUrl(form().banner)" alt="" (error)="hideBrokenImage($event)">
+          } @else {
+            <mat-icon aria-hidden="true">storefront</mat-icon>
+          }
+          <span class="preview-logo">
+            {{ (form().name || store()?.slug || 'S').slice(0, 1).toUpperCase() }}
+            @if (form().logo) {
+              <img [src]="imageUrl(form().logo)" alt="" (error)="hideBrokenImage($event)">
+            }
+          </span>
+        </div>
+
+        <div class="preview-body">
+          <strong>{{ form().name || store()?.slug || 'Your store' }}</strong>
+          <p>{{ form().tagline || 'Add a tagline so customers know what your store is about.' }}</p>
+          <a class="preview-url" [href]="storeUrl()" target="_blank" rel="noopener">{{ storeUrl() }}</a>
+        </div>
+
+        <div class="preview-actions">
+          <button mat-flat-button color="primary" type="button" class="preview-save" (click)="saveSettings()" [disabled]="saving()">
+            {{ saving() ? 'Saving…' : 'Save changes' }}
+          </button>
+          @if (store()?.status === 'published') {
+            <button mat-stroked-button type="button" (click)="setStoreStatus('draft')" [disabled]="saving()">Hide store</button>
+          } @else {
+            <button mat-stroked-button type="button" (click)="publishStore()" [disabled]="saving()">{{ saving() ? 'Publishing…' : 'Publish store' }}</button>
+          }
+        </div>
+
+        <p class="preview-note">The preview reflects unsaved changes. Save to update your public store.</p>
+      </div>
+
+      <div class="help-card dp-card">
+        <p class="eyebrow">Publishing</p>
+        <h3>{{ readiness().percent }}% ready</h3>
+        <p>Your store is listed in the marketplace when it is live and has at least one in-stock published listing.</p>
+        <button mat-stroked-button type="button" (click)="setTab('overview')">Review readiness</button>
+      </div>
+    </aside>
+  </div>
+</section>

@@ -1,0 +1,145 @@
+<section class="listings">
+  <header class="section-head">
+    <div>
+      <p class="eyebrow">Catalog</p>
+      <h2>Your listings</h2>
+      <p class="meta">{{ products().length }} {{ products().length === 1 ? 'product' : 'products' }} · {{ counts().published }} live · {{ counts().paused }} paused</p>
+    </div>
+    <a mat-flat-button color="primary" routerLink="/dashboard/products/resell">
+      <mat-icon aria-hidden="true">add</mat-icon>
+      Add stock
+    </a>
+  </header>
+
+  @if (products().length === 0) {
+    <section class="empty dp-card">
+      <mat-icon aria-hidden="true">inventory_2</mat-icon>
+      <h3>No listings yet</h3>
+      <p>Buy wholesale stock, then confirm the delivery to create your first listing draft.</p>
+      <div class="empty-actions">
+        <a mat-flat-button color="primary" routerLink="/dashboard/products/resell">Buy stock</a>
+        <button mat-stroked-button type="button" (click)="setTab('receipts')">Stock receipts</button>
+      </div>
+    </section>
+  } @else {
+    <div class="listing-tools">
+      <div class="listing-search">
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <input
+          type="search"
+          [value]="query()"
+          (input)="setQuery($any($event.target).value)"
+          placeholder="Search listings by name or category…"
+          aria-label="Search listings"
+        >
+        @if (query()) {
+          <button type="button" class="search-clear" (click)="clearQuery()" aria-label="Clear search">
+            <mat-icon aria-hidden="true">close</mat-icon>
+          </button>
+        }
+      </div>
+
+      <div class="filter-chips" role="group" aria-label="Filter listings by status">
+        @for (filter of filterOptions(); track filter.key) {
+          <button
+            type="button"
+            class="filter-chip"
+            [class.active]="statusFilter() === filter.key"
+            [attr.aria-pressed]="statusFilter() === filter.key"
+            (click)="setFilter(filter.key)"
+          >
+            {{ filter.label }}
+            <span>{{ filter.count }}</span>
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (filteredProducts().length === 0) {
+      <section class="empty dp-card">
+        <mat-icon aria-hidden="true">search_off</mat-icon>
+        <h3>No listings match</h3>
+        <p>Try another search or clear the status filter.</p>
+        <button mat-stroked-button type="button" (click)="resetFilters()">Clear filters</button>
+      </section>
+    } @else {
+      <div class="table-card dp-card" role="table" aria-label="Store listings">
+        <div class="table-head" role="row">
+          <span role="columnheader">Product</span>
+          <span role="columnheader">Status</span>
+          <span role="columnheader">Stock</span>
+          <span role="columnheader">Retail price</span>
+          <span role="columnheader">Actions</span>
+        </div>
+
+        <div class="table-body" role="rowgroup">
+          @for (product of filteredProducts(); track product.id) {
+            <article class="listing-row" role="row">
+              <div class="product-cell" role="cell">
+                <span class="thumb">
+                  @if (product.image) {
+                    <img [src]="imageUrl(product.image)" [alt]="product.name" loading="lazy">
+                  } @else {
+                    <mat-icon aria-hidden="true">inventory_2</mat-icon>
+                  }
+                </span>
+                <span class="product-copy">
+                  <strong>{{ product.name }}</strong>
+                  <small>{{ product.category }}</small>
+                </span>
+              </div>
+
+              <div class="status-cell" role="cell">
+                <span [class]="'status-chip status-chip--' + tone(product.status)">{{ statusLabel(product.status) }}</span>
+              </div>
+
+              <div class="stock-cell" role="cell" [class.is-out]="product.stock <= 0">
+                <strong>{{ product.stock }}</strong>
+                <small>units</small>
+              </div>
+
+              <div class="price-cell" role="cell">
+                <span class="price-input">
+                  <span aria-hidden="true">₦</span>
+                  <input
+                    type="number"
+                    inputmode="decimal"
+                    min="0"
+                    step="0.01"
+                    [value]="priceFor(product)"
+                    (input)="setPrice(product.id, $any($event.target).value)"
+                    [attr.aria-label]="'Retail price of ' + product.name"
+                  >
+                </span>
+                <button mat-stroked-button type="button" (click)="saveListing(product)" [disabled]="busyId() === product.id">
+                  {{ busyId() === product.id ? 'Saving…' : 'Save' }}
+                </button>
+              </div>
+
+              <div class="action-cell" role="cell">
+                @if (product.status === 'published') {
+                  <button mat-stroked-button type="button" (click)="toggleListing(product)" [disabled]="busyId() === product.id || product.stock <= 0">
+                    <mat-icon aria-hidden="true">pause_circle</mat-icon>
+                    Pause
+                  </button>
+                } @else {
+                  <button mat-flat-button color="primary" type="button" (click)="toggleListing(product)" [disabled]="busyId() === product.id || product.stock <= 0">
+                    <mat-icon aria-hidden="true">visibility</mat-icon>
+                    Publish
+                  </button>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      </div>
+
+      @if (hasFilters()) {
+        <p class="filter-note">
+          Showing {{ filteredProducts().length }} of {{ products().length }} listings.
+          <button type="button" (click)="resetFilters()">Clear filters</button>
+        </p>
+      }
+    }
+  }
+</section>
