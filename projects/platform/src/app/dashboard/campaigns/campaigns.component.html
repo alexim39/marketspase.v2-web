@@ -1,0 +1,452 @@
+<section class="campaign-desk">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/dashboard">Dashboard</a>
+    <mat-icon aria-hidden="true">chevron_right</mat-icon>
+    <span>Growth</span>
+    <mat-icon aria-hidden="true">chevron_right</mat-icon>
+    <span aria-current="page">Campaigns</span>
+  </nav>
+
+  <header class="page-head">
+    <div class="head-copy">
+      <p class="eyebrow"><mat-icon aria-hidden="true">rocket_launch</mat-icon> Partner acquisition</p>
+      <h1>Campaign desk</h1>
+      <p class="lede">Fund acquisition, receive activated partners and measure what the spend produces.</p>
+    </div>
+    <div class="head-actions">
+      <a mat-stroked-button routerLink="/dashboard">
+        <mat-icon aria-hidden="true">arrow_back</mat-icon>
+        Dashboard
+      </a>
+      <button mat-stroked-button type="button" (click)="refresh()" [disabled]="loading()">
+        <mat-icon aria-hidden="true" [class.spin]="loading()">refresh</mat-icon>
+        Refresh
+      </button>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <async-page-skeleton layout="cards" [rows]="4" label="campaigns" [showHeader]="false" />
+  } @else {
+    @if (error(); as err) {
+      <div class="alert" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <p>{{ err }}</p>
+        <button type="button" class="alert-close" (click)="error.set(null)" aria-label="Dismiss error">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      </div>
+    }
+
+    @if (!eligible()) {
+      <section class="gate panel">
+        <span class="gate-icon" aria-hidden="true"><mat-icon>verified_user</mat-icon></span>
+        <div class="gate-copy">
+          <p class="eyebrow">Activation required</p>
+          <h2>Unlock campaign funding</h2>
+          <p>
+            @if (partner()?.accountState !== 'partner') {
+              Activate your partner account with an activation plan before funding growth campaigns.
+            } @else {
+              Complete the identity step in activation to unlock campaign funding.
+            }
+          </p>
+          <div class="gate-steps">
+            <div [class.done]="partner()?.accountState === 'partner'">
+              <mat-icon aria-hidden="true">{{ partner()?.accountState === 'partner' ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+              <span>Partner account activated</span>
+            </div>
+            <div [class.done]="partner()?.kycStatus === 'verified'">
+              <mat-icon aria-hidden="true">{{ partner()?.kycStatus === 'verified' ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+              <span>Identity verified</span>
+            </div>
+          </div>
+          <a mat-flat-button color="primary" routerLink="/dashboard/activate">Open activation</a>
+        </div>
+      </section>
+    } @else {
+      <section class="overview" aria-label="Acquisition overview">
+        <div class="wallet-card">
+          <span class="wallet-glow" aria-hidden="true"></span>
+          <div class="wallet-head">
+            <div>
+              <p class="wallet-eyebrow">Acquisition wallet</p>
+              <strong class="wallet-value">₦{{ wallet() | number: '1.0-0' }}</strong>
+              <span class="wallet-note">available to fund campaigns</span>
+            </div>
+            <span class="ready-pill"><mat-icon aria-hidden="true">verified</mat-icon>Ready</span>
+          </div>
+
+          <div class="wallet-metrics">
+            <div><span>Funded</span><strong>₦{{ totals().total | number: '1.0-0' }}</strong></div>
+            <div><span>Spent</span><strong>₦{{ totals().spent | number: '1.0-0' }}</strong></div>
+            <div><span>Remaining</span><strong>₦{{ totals().remaining | number: '1.0-0' }}</strong></div>
+            <div><span>Active campaigns</span><strong>{{ totals().active }}</strong></div>
+          </div>
+
+          <div class="wallet-actions">
+            <button class="hero-btn hero-btn--primary" type="button" (click)="startStudio()">
+              <mat-icon aria-hidden="true">add</mat-icon>
+              Fund a campaign
+            </button>
+            <a class="hero-btn hero-btn--ghost" routerLink="/dashboard/wallet/deposit">Add funds</a>
+          </div>
+        </div>
+
+        @if (allocation()?.allocation; as placed) {
+          <aside class="allocation-card allocation-card--placed">
+            <div class="allocation-head">
+              <span class="allocation-icon" aria-hidden="true"><mat-icon>hub</mat-icon></span>
+              <span class="score-pill">Score {{ placed.score.total }}</span>
+            </div>
+            <h2>Placed under {{ placed.owner?.name || 'a campaign owner' }}</h2>
+            <p class="allocation-meta">{{ placed.campaign?.name }} · {{ placed.allocatedAt | date: 'mediumDate' }}</p>
+            @if (placed.explanation?.length) {
+              <details class="why">
+                <summary>Why this match?</summary>
+                <ul>
+                  @for (reason of placed.explanation; track reason) {
+                    <li>{{ reason }}</li>
+                  }
+                </ul>
+              </details>
+            }
+          </aside>
+        } @else if (allocation()?.queue; as queue) {
+          <aside class="allocation-card allocation-card--queued">
+            <div class="allocation-head">
+              <span class="allocation-icon" aria-hidden="true"><mat-icon>hourglass_top</mat-icon></span>
+              <span class="score-pill">{{ queue.position ? '#' + queue.position : 'Queued' }}</span>
+            </div>
+            <h2>You are in the allocation queue</h2>
+            <p class="allocation-meta">
+              Waiting since {{ queue.enteredAt | date: 'mediumDate' }}. You can fund a campaign while you wait.
+            </p>
+          </aside>
+        } @else {
+          <aside class="allocation-card allocation-card--none">
+            <div class="allocation-head">
+              <span class="allocation-icon" aria-hidden="true"><mat-icon>info</mat-icon></span>
+            </div>
+            <h2>No active placement yet</h2>
+            <p class="allocation-meta">You will be queued automatically when your activation is valid. You can still fund a campaign now.</p>
+          </aside>
+        }
+      </section>
+
+      <nav class="workspace-tabs" role="tablist" aria-label="Campaign sections">
+        <button type="button" role="tab" [class.active]="tab() === 'studio'" [attr.aria-selected]="tab() === 'studio'" (click)="setTab('studio')">
+          <mat-icon aria-hidden="true">rocket_launch</mat-icon>
+          Studio
+        </button>
+        <button type="button" role="tab" [class.active]="tab() === 'campaigns'" [attr.aria-selected]="tab() === 'campaigns'" (click)="setTab('campaigns')">
+          <mat-icon aria-hidden="true">campaign</mat-icon>
+          My campaigns <span class="tab-count">{{ campaigns().length }}</span>
+        </button>
+        <button type="button" role="tab" [class.active]="tab() === 'roi'" [attr.aria-selected]="tab() === 'roi'" (click)="setTab('roi')">
+          <mat-icon aria-hidden="true">query_stats</mat-icon>
+          ROI
+        </button>
+        <button type="button" role="tab" [class.active]="tab() === 'placement'" [attr.aria-selected]="tab() === 'placement'" (click)="setTab('placement')">
+          <mat-icon aria-hidden="true">group_add</mat-icon>
+          Placement <span class="tab-count">{{ placedPartners().length }}</span>
+        </button>
+      </nav>
+
+      @if (tab() === 'studio') {
+          <div class="studio-grid">
+            <aside class="step-rail panel" aria-label="Campaign setup steps">
+              <div class="rail-head">
+                <p class="eyebrow">Campaign studio</p>
+                <h2>Setup</h2>
+              </div>
+              <div class="step-list">
+                @for (n of wizardSteps; track n) {
+                  <button
+                    type="button"
+                    class="step-btn"
+                    [class.is-active]="step() === n"
+                    [class.is-done]="step() > n"
+                    [disabled]="n > step()"
+                    (click)="goToStep(n)">
+                    <span class="step-no">
+                      @if (step() > n) { <mat-icon aria-hidden="true">check</mat-icon> } @else { {{ n }} }
+                    </span>
+                    <span class="step-copy">
+                      <strong>{{ wizardTitles[n - 1] }}</strong>
+                      <small>{{ step() > n ? 'Completed' : step() === n ? 'In progress' : 'Upcoming' }}</small>
+                    </span>
+                  </button>
+                }
+              </div>
+              <p class="rail-note">Nothing is charged until you fund the campaign.</p>
+            </aside>
+
+            <section class="studio-panel panel" aria-labelledby="studio-title">
+              <header class="studio-head">
+                <div>
+                  <p class="eyebrow">Step {{ step() }} of 4</p>
+                  <h2 id="studio-title">{{ stepTitle() }}</h2>
+                  <p class="studio-lede">{{ stepLede() }}</p>
+                </div>
+                <span class="step-progress">{{ step() }}/4</span>
+              </header>
+
+              <div class="step-track" aria-hidden="true">
+                @for (n of wizardSteps; track n) {
+                  <span [class.is-done]="step() > n" [class.is-active]="step() === n"></span>
+                }
+              </div>
+
+              <div class="form-grid" [formGroup]="form">
+                @if (step() === 1) {
+                  <mat-form-field appearance="outline" class="span-2">
+                    <mat-label>Campaign name</mat-label>
+                    <input matInput formControlName="name" maxlength="80" placeholder="e.g. Lagos young professionals" />
+                    <mat-hint>Short, specific and easy to recognise later.</mat-hint>
+                    @if (form.controls.name.touched && form.controls.name.invalid) {
+                      <mat-error>Enter a campaign name.</mat-error>
+                    }
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline" class="span-2">
+                    <mat-label>Theme</mat-label>
+                    <mat-select formControlName="category">
+                      @for (category of categories; track category) {
+                        <mat-option [value]="category">{{ category }}</mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                }
+
+                @if (step() === 2) {
+                  <mat-form-field appearance="outline">
+                    <mat-label>Partner slots</mat-label>
+                    <input matInput type="number" formControlName="capacityTotal" [min]="minProspects" max="20" />
+                    <mat-icon matSuffix class="info-icon" [matTooltip]="'The number of activated partners this campaign can receive. Each slot costs ₦' + (costPerProspect | number) + '.'" aria-label="Partner slots information">info_outline</mat-icon>
+                    <mat-hint>Min {{ minProspects }} · ₦{{ costPerProspect | number }} each.</mat-hint>
+                    @if (form.controls.capacityTotal.touched && form.controls.capacityTotal.invalid) {
+                      <mat-error>Use 2 to 20 slots.</mat-error>
+                    }
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline">
+                    <mat-label>Maximum per week</mat-label>
+                    <input matInput type="number" formControlName="maxPerWeek" [min]="1" [max]="formSlots()" />
+                    <mat-icon matSuffix class="info-icon" [matTooltip]="'The maximum number of new partners allocated in one week. This spreads the budget across the campaign.'" aria-label="Maximum per week information">info_outline</mat-icon>
+                    <mat-hint>Weekly allocation cap.</mat-hint>
+                    @if (form.controls.maxPerWeek.touched && (form.controls.maxPerWeek.invalid || maxWeekInvalid())) {
+                      <mat-error>Use 1 to {{ formSlots() }} per week.</mat-error>
+                    }
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline" class="span-2">
+                    <mat-label>Preferred states</mat-label>
+                    <mat-select formControlName="targetStates" multiple (selectionChange)="onStatesChange($event.value)">
+                      <mat-option [value]="allStates">All states</mat-option>
+                      @for (state of states; track state) {
+                        <mat-option [value]="state">{{ state }}</mat-option>
+                      }
+                    </mat-select>
+                    <mat-hint>Other eligible states are used as a fallback.</mat-hint>
+                    @if (form.controls.targetStates.touched && form.controls.targetStates.invalid) {
+                      <mat-error>Choose at least one state.</mat-error>
+                    }
+                  </mat-form-field>
+
+                  <div class="form-note span-2">
+                    <mat-icon aria-hidden="true">auto_awesome</mat-icon>
+                    <p>Fair allocation uses wait time, capped contribution, preferred states, capacity and support quality.</p>
+                  </div>
+                }
+
+                @if (step() === 3) {
+                  <mat-form-field appearance="outline">
+                    <mat-label>Budget (₦)</mat-label>
+                    <input matInput type="number" formControlName="budgetAmount" [min]="requiredBudget()" step="550" />
+                    <mat-hint>Min ₦{{ requiredBudget() | number: '1.0-0' }} for {{ formSlots() }} slots.</mat-hint>
+                    @if (form.controls.budgetAmount.touched && !budgetCoverage()) {
+                      <mat-error>Budget must cover all slots.</mat-error>
+                    }
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline">
+                    <mat-label>Start date</mat-label>
+                    <input matInput [matDatepicker]="startPicker" formControlName="startAt" />
+                    <mat-datepicker-toggle matIconSuffix [for]="startPicker" />
+                    <mat-datepicker #startPicker />
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline">
+                    <mat-label>End date</mat-label>
+                    <input matInput [matDatepicker]="endPicker" formControlName="endAt" [min]="form.controls.startAt.value ?? today" />
+                    <mat-datepicker-toggle matIconSuffix [for]="endPicker" />
+                    <mat-datepicker #endPicker />
+                    @if (!form.controls.noEndDate.value && form.controls.endAt.touched && !form.controls.endAt.value) {
+                      <mat-error>Pick an end date or tick no end.</mat-error>
+                    }
+                    @if (dateRangeInvalid()) {
+                      <mat-error>End date must follow the start.</mat-error>
+                    }
+                  </mat-form-field>
+
+                  <mat-checkbox formControlName="noEndDate" class="span-2 no-end" (change)="onNoEndDateChange($event.checked)">
+                    No end date — run until the budget or partner slots are exhausted
+                  </mat-checkbox>
+
+                  <div class="wallet-cover span-2">
+                    <div class="wallet-cover-main">
+                      <span>Wallet balance</span>
+                      <strong>₦{{ wallet() | number: '1.0-0' }}</strong>
+                    </div>
+                    @if (shortfall(); as gap) {
+                      <div class="shortfall">
+                        <span>Need ₦{{ gap | number: '1.0-0' }} more</span>
+                        <a mat-stroked-button routerLink="/dashboard/wallet/deposit">Add funds</a>
+                      </div>
+                    } @else {
+                      <span class="covered"><mat-icon aria-hidden="true">check_circle</mat-icon>Budget covered</span>
+                    }
+                  </div>
+                }
+
+                @if (step() === 4) {
+                  <mat-form-field appearance="outline" class="span-2">
+                    <mat-label>Campaign brief</mat-label>
+                    <textarea matInput rows="4" formControlName="brief" maxlength="600" placeholder="Audience, angle, offer and what the ad should say."></textarea>
+                    <mat-hint>Optional. Helps ad operations shape the campaign.</mat-hint>
+                  </mat-form-field>
+
+                  <section class="review-card span-2" aria-label="Campaign review">
+                    <h3>Review</h3>
+                    <div class="review-grid">
+                      <div><span>Campaign</span><strong>{{ form.controls.name.value || '—' }}</strong></div>
+                      <div><span>Theme</span><strong>{{ form.controls.category.value }}</strong></div>
+                      <div><span>Budget held</span><strong>₦{{ formBudget() | number: '1.0-0' }}</strong></div>
+                      <div><span>Partner slots</span><strong>{{ formSlots() }} · max {{ formMaxPerWeek() }}/week</strong></div>
+                      <div><span>Audience</span><strong>{{ reviewStates() }}</strong></div>
+                      <div>
+                        <span>Schedule</span>
+                        <strong>
+                          @if (form.controls.noEndDate.value) {
+                            {{ reviewDate(form.controls.startAt.value) }} · continuous
+                          } @else {
+                            {{ reviewDate(form.controls.startAt.value) }} – {{ reviewDate(form.controls.endAt.value) }}
+                          }
+                        </strong>
+                      </div>
+                    </div>
+                  </section>
+
+                  <div class="wallet-cover span-2">
+                    <div class="wallet-cover-main">
+                      <span>Wallet balance</span>
+                      <strong>₦{{ wallet() | number: '1.0-0' }}</strong>
+                    </div>
+                    @if (shortfall(); as gap) {
+                      <div class="shortfall">
+                        <span>Need ₦{{ gap | number: '1.0-0' }} more</span>
+                        <a mat-stroked-button routerLink="/dashboard/wallet/deposit">Add funds</a>
+                      </div>
+                    } @else {
+                      <span class="covered"><mat-icon aria-hidden="true">check_circle</mat-icon>Budget covered</span>
+                    }
+                  </div>
+
+                  <p class="fine span-2">The full budget leaves your wallet now and is held for ad operations. Unspent budget returns when a campaign is cancelled or closed.</p>
+                }
+              </div>
+
+              @if (stepError(); as message) {
+                <p class="step-error" role="alert">{{ message }}</p>
+              }
+
+              <footer class="studio-actions">
+                @if (step() > 1) {
+                  <button mat-stroked-button type="button" (click)="prevStep()">Back</button>
+                }
+                @if (step() < 4) {
+                  <button mat-flat-button color="primary" type="button" class="next-btn" (click)="nextStep()">Continue</button>
+                } @else {
+                  <button mat-flat-button color="primary" type="button" class="next-btn" (click)="fund()" [disabled]="busy() || shortfall() > 0">
+                    {{ busy() ? 'Funding campaign…' : 'Fund campaign' }}
+                  </button>
+                }
+              </footer>
+            </section>
+
+            <aside class="fund-rail panel" aria-label="Funding summary">
+              <div class="rail-head">
+                <p class="eyebrow">Funding summary</p>
+                <h2>{{ form.controls.name.value || 'New campaign' }}</h2>
+              </div>
+
+              <div class="summary-lines">
+                <div><span>Budget held</span><strong>₦{{ formBudget() | number: '1.0-0' }}</strong></div>
+                <div><span>Cost per partner</span><strong>₦{{ costPerProspect | number }}</strong></div>
+                <div><span>Partner slots</span><strong>{{ formSlots() }}</strong></div>
+                <div><span>Max per week</span><strong>{{ formMaxPerWeek() }}</strong></div>
+                <div><span>Audience</span><strong>{{ reviewStates() }}</strong></div>
+                <div>
+                  <span>Schedule</span>
+                  <strong>
+                    @if (form.controls.noEndDate.value) {
+                      {{ reviewDate(form.controls.startAt.value) }} · continuous
+                    } @else {
+                      {{ reviewDate(form.controls.startAt.value) }} – {{ reviewDate(form.controls.endAt.value) }}
+                    }
+                  </strong>
+                </div>
+              </div>
+
+              <div class="rail-wallet">
+                <div><span>Wallet balance</span><strong>₦{{ wallet() | number: '1.0-0' }}</strong></div>
+                @if (shortfall(); as gap) {
+                  <span class="shortfall">Need ₦{{ gap | number: '1.0-0' }} more</span>
+                } @else {
+                  <span class="covered"><mat-icon aria-hidden="true">check_circle</mat-icon>Covered</span>
+                }
+              </div>
+
+              @if (step() < 4) {
+                <button mat-flat-button color="primary" type="button" class="rail-fund" (click)="nextStep()">Continue setup</button>
+                <p class="rail-hint">Step {{ step() }} of 4 · review before funding.</p>
+              } @else {
+                <button mat-flat-button color="primary" type="button" class="rail-fund" (click)="fund()" [disabled]="busy() || shortfall() > 0">
+                  {{ busy() ? 'Funding campaign…' : 'Fund campaign' }}
+                </button>
+                <p class="rail-hint">Full budget leaves your wallet now.</p>
+              }
+
+              <details class="rail-next">
+                <summary>What happens next</summary>
+                <ol>
+                  <li>Your budget is held for ad operations.</li>
+                  <li>The campaign activates when funding clears.</li>
+                  <li>Fair allocation places activated partners.</li>
+                  <li>Unspent budget returns when the campaign closes.</li>
+                </ol>
+              </details>
+            </aside>
+          </div>
+        } @else {
+          <async-campaign-workspaces
+            [tab]="$any(tab())"
+            [campaigns]="campaigns()"
+            [placedPartners]="placedPartners()"
+            [roi]="roi()"
+            [roiTotals]="roiTotals()"
+            [compensation]="compensation()"
+            [roiLoading]="roiLoading()"
+            [busy]="busy()"
+            [copiedCampaignId]="copiedCampaignId()"
+            (newCampaign)="startStudio()"
+            (analytics)="openAnalytics($event)"
+            (copyLink)="copyTracking($event)"
+            (pauseCampaign)="pause($event)"
+            (resumeCampaign)="resume($event)"
+            (cancelCampaign)="cancel($event)" />
+        }
+    }
+  }
+</section>
