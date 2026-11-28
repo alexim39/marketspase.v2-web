@@ -1,0 +1,173 @@
+@if (order(); as o) {
+  <article class="order-card">
+    <header class="order-head">
+      <div class="order-title">
+        <div class="title-row">
+          <strong>{{ o.orderNumber }}</strong>
+          <span [class]="'status-chip status-chip--' + statusTone(o.status)">{{ statusLabel(o.status) }}</span>
+        </div>
+        <span class="order-meta">{{ o.createdAt | date:'mediumDate' }} · {{ totalUnits(o) }} {{ totalUnits(o) === 1 ? 'item' : 'items' }}</span>
+      </div>
+      <div class="order-money">
+        <span>Order total</span>
+        <strong>{{ o.amounts.total | currency:'₦':'symbol':'1.0-0' }}</strong>
+        <small>You earn {{ o.amounts.partnerPending | currency:'₦':'symbol':'1.0-0' }}</small>
+      </div>
+    </header>
+
+    <div class="escrow-row">
+      <span [class]="'escrow-chip ' + (o.escrow.status === 'released' ? 'is-released' : o.escrow.status === 'held' ? 'is-held' : 'is-neutral')">
+        <mat-icon aria-hidden="true">{{ o.escrow.status === 'released' ? 'account_balance_wallet' : 'schedule' }}</mat-icon>
+        {{ escrowLabel(o) }}
+      </span>
+      @if (o.escrow.releaseAt && o.escrow.status !== 'released') {
+        <span>Releases {{ o.escrow.releaseAt | date:'mediumDate' }}</span>
+      }
+    </div>
+
+    @if (o.status === 'paid' || o.status === 'processing' || o.status === 'shipped' || o.status === 'delivered') {
+      <ol class="progress" aria-label="Order progress">
+        @for (step of progressSteps; track step.key; let i = $index) {
+          <li [class.done]="progressIndex(o.status) > i + 1" [class.current]="progressIndex(o.status) === i + 1">
+            <span class="progress-dot">
+              @if (progressIndex(o.status) > i + 1) {
+                <mat-icon aria-hidden="true">check</mat-icon>
+              }
+            </span>
+            <span class="progress-label">{{ step.label }}</span>
+          </li>
+        }
+      </ol>
+    }
+
+    <section class="customer-card" aria-labelledby="deliver-to-{{ o.id }}">
+      <div class="section-head">
+        <p class="eyebrow" [id]="'deliver-to-' + o.id">Deliver to</p>
+        <div class="contact-actions">
+          <a [href]="'tel:' + o.customer.phone" [attr.aria-label]="'Call ' + o.customer.name">
+            <mat-icon aria-hidden="true">call</mat-icon>
+            Call
+          </a>
+          <a [href]="'mailto:' + o.customer.email" [attr.aria-label]="'Email ' + o.customer.name">
+            <mat-icon aria-hidden="true">mail</mat-icon>
+            Email
+          </a>
+        </div>
+      </div>
+      <strong>{{ o.customer.name }}</strong>
+      <p>{{ o.customer.street }}, {{ o.customer.city }}, {{ o.customer.state }}</p>
+      <p class="contact-line">{{ o.customer.phone }} · {{ o.customer.email }}</p>
+      @if (o.customer.note) {
+        <p class="delivery-note">“{{ o.customer.note }}”</p>
+      }
+    </section>
+
+    <section class="items-card" aria-label="Order items">
+      <div class="section-head">
+        <p class="eyebrow">Items</p>
+        <span>{{ o.items.length }} {{ o.items.length === 1 ? 'line' : 'lines' }}</span>
+      </div>
+
+      <ul class="item-list">
+        @for (item of o.items; track item.storeProductId) {
+          <li>
+            <span class="item-thumb">
+              <mat-icon aria-hidden="true">inventory_2</mat-icon>
+              @if (item.image) {
+                <img [src]="imageUrl(item.image)" [alt]="item.name" loading="lazy" (error)="hideBrokenImage($event)">
+              }
+            </span>
+            <span class="item-copy">
+              <strong>{{ item.name }}</strong>
+              <span>{{ item.quantity }} × {{ item.unitPrice | currency:'₦':'symbol':'1.0-0' }}</span>
+            </span>
+            <strong class="item-total">{{ item.lineTotal | currency:'₦':'symbol':'1.0-0' }}</strong>
+          </li>
+        }
+      </ul>
+
+      <details class="breakdown">
+        <summary>
+          <span>Payment breakdown</span>
+          <mat-icon aria-hidden="true">expand_more</mat-icon>
+        </summary>
+        <div class="fee-row"><span>Merchandise</span><strong>{{ o.amounts.merchandise | currency:'₦':'symbol':'1.0-0' }}</strong></div>
+        <div class="fee-row"><span>Delivery</span><strong>{{ o.amounts.delivery | currency:'₦':'symbol':'1.0-0' }}</strong></div>
+        <div class="fee-row"><span>Service fee</span><strong>−{{ o.amounts.serviceFee | currency:'₦':'symbol':'1.0-0' }}</strong></div>
+        <div class="fee-row"><span>Payment fee</span><strong>−{{ o.amounts.paymentFee | currency:'₦':'symbol':'1.0-0' }}</strong></div>
+        <div class="fee-row total-row"><span>Customer total</span><strong>{{ o.amounts.total | currency:'₦':'symbol':'1.0-0' }}</strong></div>
+        <div class="fee-row earn-row"><span>Your pending earnings</span><strong>{{ o.amounts.partnerPending | currency:'₦':'symbol':'1.0-0' }}</strong></div>
+      </details>
+    </section>
+
+    <footer class="fulfilment">
+      @if (o.status === 'paid') {
+        <p class="action-copy">Start preparing this order. The customer sees each status change.</p>
+        <button mat-flat-button color="primary" type="button" class="primary-action" (click)="transition(o, 'processing')" [disabled]="busyId() === o.id">
+          <mat-icon aria-hidden="true">{{ busyId() === o.id ? 'hourglass_top' : 'inventory_2' }}</mat-icon>
+          {{ busyId() === o.id ? 'Updating…' : 'Start processing' }}
+        </button>
+      } @else if (o.status === 'processing') {
+        <p class="action-copy">Add the courier and tracking number to dispatch this order.</p>
+        <label class="field" [for]="'courier-' + o.id">
+          <span>Courier</span>
+          <input
+            [id]="'courier-' + o.id"
+            [value]="draft(o).courier"
+            (input)="setDraft(o.id, 'courier', $any($event.target).value)"
+            maxlength="120"
+            placeholder="GIG, DHL, local rider"
+          >
+        </label>
+        <label class="field" [for]="'tracking-' + o.id">
+          <span>Tracking number</span>
+          <input
+            [id]="'tracking-' + o.id"
+            [value]="draft(o).trackingNumber"
+            (input)="setDraft(o.id, 'trackingNumber', $any($event.target).value)"
+            maxlength="120"
+            placeholder="Tracking or waybill number"
+          >
+        </label>
+        <button mat-flat-button color="primary" type="button" class="primary-action" (click)="transition(o, 'shipped')" [disabled]="busyId() === o.id">
+          <mat-icon aria-hidden="true">{{ busyId() === o.id ? 'hourglass_top' : 'local_shipping' }}</mat-icon>
+          {{ busyId() === o.id ? 'Updating…' : 'Mark shipped' }}
+        </button>
+        <p class="hint">Both fields are needed before dispatch.</p>
+      } @else if (o.status === 'shipped') {
+        <div class="tracking-card">
+          <mat-icon aria-hidden="true">local_shipping</mat-icon>
+          <div>
+            <span>{{ o.fulfilment.courier || 'Courier' }}</span>
+            <strong>{{ o.fulfilment.trackingNumber || 'No tracking number' }}</strong>
+          </div>
+        </div>
+        <button mat-flat-button color="primary" type="button" class="primary-action" (click)="transition(o, 'delivered')" [disabled]="busyId() === o.id">
+          <mat-icon aria-hidden="true">{{ busyId() === o.id ? 'hourglass_top' : 'verified' }}</mat-icon>
+          {{ busyId() === o.id ? 'Updating…' : 'Mark delivered' }}
+        </button>
+      } @else if (o.status === 'delivered') {
+        <div class="delivered-card">
+          <mat-icon aria-hidden="true">verified</mat-icon>
+          <div>
+            <strong>Delivered {{ o.deliveredAt | date:'mediumDate' }}</strong>
+            @if (o.escrow.releaseAt) {
+              <span>Escrow releases {{ o.escrow.releaseAt | date:'mediumDate' }}</span>
+            }
+          </div>
+        </div>
+      } @else {
+        <div class="info-note">
+          <mat-icon aria-hidden="true">{{ o.status === 'pending_payment' ? 'schedule' : 'info' }}</mat-icon>
+          <span>
+            @if (o.status === 'pending_payment') {
+              Waiting for the customer to complete payment.
+            } @else {
+              This order is {{ statusLabel(o.status).toLowerCase() }}.
+            }
+          </span>
+        </div>
+      }
+    </footer>
+  </article>
+}

@@ -63,7 +63,7 @@ export class StoreOrdersFacade {
     }));
   }
 
-  transition(order: StoreOrderSummary, status: 'processing' | 'shipped' | 'delivered'): void {
+  async transition(order: StoreOrderSummary, status: 'processing' | 'shipped' | 'delivered'): Promise<void> {
     if (this.busyId()) return;
     if (status === 'shipped') {
       const draft = this.draft(order);
@@ -72,7 +72,17 @@ export class StoreOrdersFacade {
         return;
       }
     }
-    if (status === 'delivered' && !window.confirm('Mark this order as delivered? The 7-day escrow release window starts now.')) return;
+    if (status === 'delivered') {
+      const confirmed = await this.ui.confirm({
+        title: 'Mark order delivered?',
+        message: 'The escrow release window starts when you confirm delivery. Make sure the customer has received the order.',
+        confirmText: 'Mark delivered',
+        cancelText: 'Not yet',
+        tone: 'warning',
+        icon: 'local_shipping',
+      });
+      if (!confirmed) return;
+    }
 
     const draft = this.draft(order);
     const body: Record<string, unknown> = { status };
