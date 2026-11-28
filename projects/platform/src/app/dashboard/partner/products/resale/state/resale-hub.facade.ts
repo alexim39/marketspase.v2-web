@@ -174,6 +174,29 @@ export class ResaleHubFacade {
     ))?.quantity ?? 0;
   }
 
+  incrementCartLine(item: ProductInterface): void {
+    this.cartApi.addToCart({ ...item, saleMode: item.saleMode ?? 'personal' });
+  }
+
+  decrementCartLine(item: ProductInterface): void {
+    const key = `${item._id}:${item.saleMode ?? 'personal'}`;
+    const cart = this.cartApi.getCart();
+    const line = cart.find((entry) => `${entry._id}:${entry.saleMode ?? 'personal'}` === key);
+    if (!line) return;
+
+    const quantity = line.quantity ?? 1;
+    if (quantity <= 1) {
+      this.cartApi.updateCart(cart.filter((entry) => `${entry._id}:${entry.saleMode ?? 'personal'}` !== key));
+      return;
+    }
+
+    this.cartApi.updateCart(cart.map((entry) => (
+      `${entry._id}:${entry.saleMode ?? 'personal'}` === key
+        ? { ...entry, quantity: quantity - 1 }
+        : entry
+    )));
+  }
+
   initCalculator(product: ResaleProductInterface): void {
     this.calcProductId.set(product._id);
     this.calcRetail.set(this.retailOf(product));
