@@ -1,219 +1,281 @@
-<section class="catalog-page">
-  <header class="catalog-hero dp-card">
-    <div class="hero-copy">
-      <p class="eyebrow">Products · Shop</p>
-      <h1>Buy for you. Stock for resale.</h1>
-      <p class="subtitle">
-        Genuine products, wallet checkout and one place for every order.
-        Start with what you need today.
-      </p>
-      <div class="hero-actions">
-        <button mat-flat-button color="primary" type="button" (click)="scrollToCatalog()">
-          <mat-icon>storefront</mat-icon> Shop products
-        </button>
-        <a mat-stroked-button routerLink="/dashboard/products/order-history">
-          <mat-icon>package_2</mat-icon> My orders
-        </a>
-      </div>
-    </div>
+<section class="store-page">
+  <async-store-hero
+    [loading]="loading()"
+    [productsCount]="storeCount()"
+    [categoriesCount]="categories().length - 1"
+    [availableCount]="availableCount()"
+    [spotlight]="spotlight()"
+    (browse)="scrollToCatalog()"
+  />
 
-    <aside class="hero-cart">
-      <span class="eyebrow">Your cart</span>
-      <div class="cart-numbers">
-        <strong>{{ cartCount() }}</strong>
-        <span>{{ cartCount() === 1 ? 'item' : 'items' }}</span>
-      </div>
-      <p class="cart-total">{{ cartTotal() | currency:'₦':'symbol':'1.0-0' }}</p>
-      <button mat-flat-button color="primary" type="button" [disabled]="cartCount() === 0" (click)="goToCheckout()">
-        <mat-icon>shopping_bag</mat-icon> Review cart
-      </button>
-      <p class="cart-note">Wallet checkout. No card details needed.</p>
-    </aside>
-  </header>
-
-  <section class="trust-strip" aria-label="Why shop here">
-    <div><mat-icon>verified</mat-icon><span>Genuine products</span></div>
-    <div><mat-icon>account_balance_wallet</mat-icon><span>Pay from your wallet</span></div>
-    <div><mat-icon>local_shipping</mat-icon><span>Track every order</span></div>
-  </section>
-
-  <section class="catalog-controls dp-card" id="catalog">
-    <mat-form-field appearance="outline" class="search-field">
-      <mat-label>Search products</mat-label>
-      <mat-icon matPrefix>search</mat-icon>
-      <input
-        matInput
-        type="search"
-        [ngModel]="query()"
-        (ngModelChange)="setQuery($event)"
-        placeholder="Coffee, personal care, wellness tech…"
-      >
-    </mat-form-field>
-
-    <mat-form-field appearance="outline" class="sort-field">
-      <mat-label>Sort by</mat-label>
-      <mat-select [ngModel]="sort()" (ngModelChange)="setSort($event)">
-        <mat-option value="recommended">Recommended</mat-option>
-        <mat-option value="price-asc">Price: low to high</mat-option>
-        <mat-option value="price-desc">Price: high to low</mat-option>
-        <mat-option value="name">Name A–Z</mat-option>
-      </mat-select>
-    </mat-form-field>
-  </section>
-
-  <div class="category-strip" role="tablist" aria-label="Product categories">
-    @for (entry of categories(); track entry.key) {
-      <button
-        type="button"
-        class="category-chip"
-        role="tab"
-        [attr.aria-selected]="category() === entry.key"
-        [class.active]="category() === entry.key"
-        (click)="setCategory(entry.key)"
-      >
-        {{ entry.label }}
-        <span>{{ entry.count }}</span>
-      </button>
-    }
-  </div>
-
-  @if (loading()) {
-    <section class="catalog-results" aria-label="Loading products">
-      <div class="product-grid">
-        @for (placeholder of [1, 2, 3, 4, 5, 6, 7, 8]; track placeholder) {
-          <div class="product-card dp-card skeleton-card" aria-hidden="true">
-            <div class="skeleton skeleton-image"></div>
-            <div class="skeleton-body">
-              <div class="skeleton skeleton-line short"></div>
-              <div class="skeleton skeleton-line"></div>
-              <div class="skeleton skeleton-line medium"></div>
-            </div>
+  <div class="store-body">
+    <main class="store-main">
+      <section class="store-tools" id="catalog" aria-label="Search and filter products">
+        <div class="tools-top">
+          <div class="store-search">
+            <mat-icon aria-hidden="true">search</mat-icon>
+            <input
+              type="search"
+              [ngModel]="query()"
+              (ngModelChange)="setQuery($event)"
+              placeholder="Search products, categories or SKU…"
+              aria-label="Search products"
+            >
+            @if (query()) {
+              <button type="button" class="search-clear" (click)="clearQuery()" aria-label="Clear search">
+                <mat-icon aria-hidden="true">close</mat-icon>
+              </button>
+            }
           </div>
-        }
-      </div>
-    </section>
-  } @else if (failed()) {
-    <section class="dp-card state-card">
-      <mat-icon>cloud_off</mat-icon>
-      <h2>We could not load the shop</h2>
-      <p class="muted">Check your connection and try again.</p>
-      <button mat-flat-button color="primary" type="button" (click)="load()">
-        <mat-icon>refresh</mat-icon> Retry
-      </button>
-    </section>
-  } @else if (products().length === 0) {
-    <section class="dp-card state-card">
-      <mat-icon>inventory_2</mat-icon>
-      <h2>The shelf is being stocked</h2>
-      <p class="muted">New products will appear here as soon as they are added. In the meantime, read the product guides or ask support.</p>
-      <div class="state-actions">
-        <a mat-flat-button color="primary" routerLink="/dashboard/products/guides">Product guides</a>
-        <a mat-stroked-button routerLink="/dashboard/support/ticket">Contact support</a>
-      </div>
-    </section>
-  } @else {
-    <section class="catalog-results" aria-live="polite">
-      <div class="results-head">
-        <div>
-          <p class="eyebrow">Catalog</p>
-          <h2>{{ resultTitle() }}</h2>
+
+          <button
+            type="button"
+            class="sort-trigger"
+            [matMenuTriggerFor]="sortMenu"
+            aria-label="Sort products"
+            matTooltip="Sort products"
+          >
+            <mat-icon aria-hidden="true">sort</mat-icon>
+            <span class="sort-text">Sort: <strong>{{ activeSortLabel() }}</strong></span>
+            <mat-icon class="chev" aria-hidden="true">expand_more</mat-icon>
+          </button>
+
+          <div class="view-switch" role="group" aria-label="Product layout">
+            <button
+              type="button"
+              [class.active]="view() === 'grid'"
+              [attr.aria-pressed]="view() === 'grid'"
+              (click)="setView('grid')"
+              aria-label="Grid view"
+              matTooltip="Grid view"
+            >
+              <mat-icon aria-hidden="true">grid_view</mat-icon>
+            </button>
+            <button
+              type="button"
+              [class.active]="view() === 'list'"
+              [attr.aria-pressed]="view() === 'list'"
+              (click)="setView('list')"
+              aria-label="List view"
+              matTooltip="List view"
+            >
+              <mat-icon aria-hidden="true">view_list</mat-icon>
+            </button>
+          </div>
         </div>
-        <span class="muted">
-          {{ visible().length }} {{ visible().length === 1 ? 'product' : 'products' }}
-        </span>
-      </div>
 
-      @if (visible().length === 0) {
-        <div class="dp-card state-card compact">
-          <mat-icon>search_off</mat-icon>
-          <h2>No products match</h2>
-          <p class="muted">Try a different search or clear the category filter.</p>
-          <button mat-stroked-button type="button" (click)="setQuery(''); setCategory('all')">Clear filters</button>
-        </div>
-      } @else {
-        <div class="product-grid">
-          @for (product of visible(); track product._id) {
-            <article class="product-card dp-card">
-              <a class="thumb" [routerLink]="['/dashboard/products', product._id]" [attr.aria-label]="'View ' + product.name">
-                <mat-icon class="thumb-fallback">inventory_2</mat-icon>
-                <img
-                  [src]="imageOf(product)"
-                  [alt]="product.name"
-                  loading="lazy"
-                  (error)="hideBrokenImage($event)"
-                >
-                <span class="badge badge--category">{{ categoryOf(product).label }}</span>
-                @if (product.featured) {
-                  <span class="badge badge--featured">Featured</span>
-                }
-                @if (hasVideo(product)) {
-                  <span class="badge badge--video"><mat-icon>play_arrow</mat-icon> Video</span>
-                }
-              </a>
-
-              <div class="card-body">
-                <div class="card-topline">
-                  <span [class]="'stock-chip dp-status dp-status--' + stockOf(product).tone">
-                    {{ stockOf(product).label }}
-                  </span>
-                  @if (quantityInCart(product) > 0) {
-                    <span class="in-cart">{{ quantityInCart(product) }} in cart</span>
-                  }
-                </div>
-
-                <h3><a [routerLink]="['/dashboard/products', product._id]">{{ product.name }}</a></h3>
-                <p class="card-summary">{{ summaryOf(product) }}</p>
-
-                <div class="card-footer">
-                  @if (priced(product)) {
-                    <strong class="price">{{ product.price | currency:'₦':'symbol':'1.0-0' }}</strong>
-                    <button
-                      mat-flat-button
-                      color="primary"
-                      type="button"
-                      class="add-btn"
-                      [disabled]="outOfStock(product)"
-                      (click)="addToCart(product, $event)"
-                      [attr.aria-label]="'Add ' + product.name + ' to cart'"
-                    >
-                      <mat-icon>{{ outOfStock(product) ? 'block' : 'add_shopping_cart' }}</mat-icon>
-                      <span>{{ outOfStock(product) ? 'Out of stock' : 'Add' }}</span>
-                    </button>
-                  } @else {
-                    <strong class="price price--request">Price on request</strong>
-                    <a
-                      mat-stroked-button
-                      routerLink="/dashboard/support/ticket"
-                      class="ask-btn"
-                      [attr.aria-label]="'Ask for the price of ' + product.name"
-                    >Ask</a>
-                  }
-                </div>
-              </div>
-            </article>
+        <div class="category-row" role="group" aria-label="Product categories">
+          @for (entry of categories(); track entry.key) {
+            <button
+              type="button"
+              class="category-chip"
+              [class.active]="category() === entry.key"
+              [attr.aria-pressed]="category() === entry.key"
+              (click)="setCategory(entry.key)"
+            >
+              {{ entry.label }}
+              <span>{{ entry.count }}</span>
+            </button>
           }
         </div>
-      }
-      @if (hasMore()) {
-        <div class="load-more-row">
-          <button mat-stroked-button type="button" (click)="loadMore()" [disabled]="loadingMore()">
-            <mat-icon>{{ loadingMore() ? 'hourglass_top' : 'expand_more' }}</mat-icon>
-            {{ loadingMore() ? 'Loading more.' : 'Load more products' }}
-          </button>
-        </div>
-      }
-    </section>
+      </section>
 
-    <section class="help-strip dp-card">
-      <div>
-        <p class="eyebrow">Need a hand?</p>
-        <h2>Not sure what to pick?</h2>
-        <p class="muted">Read the buying guide for delivery, returns and product care, or ask support before you order.</p>
-      </div>
-      <div class="help-actions">
-        <a mat-stroked-button routerLink="/dashboard/products/guides"><mat-icon>menu_book</mat-icon> Product guides</a>
-        <a mat-button routerLink="/dashboard/support/ticket">Contact support</a>
-      </div>
-    </section>
-  }
+      <mat-menu #sortMenu="matMenu" panelClass="store-sort-menu">
+        @for (option of sortOptions; track option.key) {
+          <button mat-menu-item type="button" (click)="setSort(option.key)">
+            <mat-icon [class.is-hidden]="sort() !== option.key">check</mat-icon>
+            <span>{{ option.label }}</span>
+          </button>
+        }
+      </mat-menu>
+
+      @if (loading()) {
+        <section class="product-grid" aria-label="Loading products" aria-busy="true">
+          @for (placeholder of [1, 2, 3, 4, 5, 6]; track placeholder) {
+            <div class="product-card skeleton-card" aria-hidden="true">
+              <div class="skeleton skeleton-image"></div>
+              <div class="skeleton-body">
+                <div class="skeleton skeleton-line short"></div>
+                <div class="skeleton skeleton-line"></div>
+                <div class="skeleton skeleton-line medium"></div>
+              </div>
+            </div>
+          }
+        </section>
+      } @else if (failed()) {
+        <section class="dp-card state-card" role="alert">
+          <mat-icon aria-hidden="true">cloud_off</mat-icon>
+          <h2>We couldn’t load the store</h2>
+          <p>Check your connection and try again.</p>
+          <button mat-flat-button color="primary" type="button" (click)="load()">
+            <mat-icon aria-hidden="true">refresh</mat-icon>
+            Try again
+          </button>
+        </section>
+      } @else if (products().length === 0 && !query().trim()) {
+        <section class="dp-card state-card">
+          <mat-icon aria-hidden="true">storefront</mat-icon>
+          <h2>The shelf is being stocked</h2>
+          <p>New products will appear here as soon as they are added. In the meantime, read the buying guide or ask support before you order.</p>
+          <div class="state-actions">
+            <a mat-flat-button color="primary" routerLink="/dashboard/products/guides">Product guides</a>
+            <a mat-stroked-button routerLink="/dashboard/support/ticket">Contact support</a>
+          </div>
+        </section>
+      } @else {
+        <section class="results" aria-live="polite">
+          <div class="results-head">
+            <div>
+              <p class="eyebrow">Catalog</p>
+              <h2>{{ resultTitle() }}</h2>
+              <p class="results-meta">
+                {{ visible().length }} {{ visible().length === 1 ? 'product' : 'products' }} · {{ activeCategoryLabel() }}
+              </p>
+            </div>
+            @if (hasActiveFilters()) {
+              <button type="button" class="reset-filters" (click)="resetFilters()">
+                <mat-icon aria-hidden="true">filter_alt_off</mat-icon>
+                Clear filters
+              </button>
+            }
+          </div>
+
+          @if (visible().length === 0) {
+            <div class="dp-card state-card compact">
+              <mat-icon aria-hidden="true">search_off</mat-icon>
+              <h2>No products match this view</h2>
+              <p>Try another search or clear the category filter.</p>
+              <button mat-stroked-button type="button" (click)="resetFilters()">Clear filters</button>
+            </div>
+          } @else {
+            <div class="product-grid" [class.is-list]="view() === 'list'">
+              @for (product of visible(); track product._id) {
+                <article class="product-card">
+                  <a class="thumb" [routerLink]="['/dashboard/products', product._id]" [attr.aria-label]="'View ' + product.name">
+                    <mat-icon class="thumb-fallback" aria-hidden="true">inventory_2</mat-icon>
+                    <img
+                      [src]="imageOf(product)"
+                      [alt]="product.name"
+                      loading="lazy"
+                      (error)="hideBrokenImage($event)"
+                    >
+                    <span class="badge badge--category">{{ categoryOf(product).label }}</span>
+                    @if (product.featured) {
+                      <span class="badge badge--featured">Featured</span>
+                    }
+                    @if (hasVideo(product)) {
+                      <span class="badge badge--video"><mat-icon aria-hidden="true">play_arrow</mat-icon> Video</span>
+                    }
+                  </a>
+
+                  <div class="card-body">
+                    <div class="card-topline">
+                      <span [class]="'stock-chip dp-status dp-status--' + stockOf(product).tone">
+                        {{ stockOf(product).label }}
+                      </span>
+                    </div>
+
+                    <h3><a [routerLink]="['/dashboard/products', product._id]">{{ product.name }}</a></h3>
+                    <p class="card-summary">{{ summaryOf(product) }}</p>
+
+                    <div class="card-footer">
+                      @if (priced(product)) {
+                        <div class="price-block">
+                          <strong class="price">{{ product.price | currency:'₦':'symbol':'1.0-0' }}</strong>
+                          <small>per unit</small>
+                        </div>
+
+                        @if (outOfStock(product)) {
+                          <button mat-flat-button color="primary" type="button" class="add-btn" disabled>
+                            <mat-icon aria-hidden="true">block</mat-icon>
+                            <span>Out of stock</span>
+                          </button>
+                        } @else if (quantityInCart(product) > 0) {
+                          <div class="card-stepper" role="group" [attr.aria-label]="'Quantity of ' + product.name + ' in cart'">
+                            <button
+                              type="button"
+                              (click)="decrementInCart(product)"
+                              [attr.aria-label]="'Remove one ' + product.name + ' from cart'"
+                            >
+                              <mat-icon aria-hidden="true">remove</mat-icon>
+                            </button>
+                            <strong aria-live="polite">{{ quantityInCart(product) }}</strong>
+                            <button
+                              type="button"
+                              (click)="addToCart(product, $event)"
+                              [attr.aria-label]="'Add one more ' + product.name + ' to cart'"
+                            >
+                              <mat-icon aria-hidden="true">add</mat-icon>
+                            </button>
+                          </div>
+                        } @else {
+                          <button
+                            mat-flat-button
+                            color="primary"
+                            type="button"
+                            class="add-btn"
+                            (click)="addToCart(product, $event)"
+                            [attr.aria-label]="'Add ' + product.name + ' to cart'"
+                          >
+                            <mat-icon aria-hidden="true">add_shopping_cart</mat-icon>
+                            <span>Add</span>
+                          </button>
+                        }
+                      } @else {
+                        <div class="price-block">
+                          <strong class="price price--request">Price on request</strong>
+                          <small>Ask support</small>
+                        </div>
+                        <a
+                          mat-stroked-button
+                          routerLink="/dashboard/support/ticket"
+                          class="ask-btn"
+                          [attr.aria-label]="'Ask for the price of ' + product.name"
+                        >Ask</a>
+                      }
+                    </div>
+                  </div>
+                </article>
+              }
+            </div>
+          }
+
+          @if (hasMore()) {
+            <div class="load-more-row">
+              <button mat-stroked-button type="button" (click)="loadMore()" [disabled]="loadingMore()">
+                <mat-icon aria-hidden="true">{{ loadingMore() ? 'hourglass_top' : 'expand_more' }}</mat-icon>
+                {{ loadingMore() ? 'Loading more…' : 'Load more products' }}
+              </button>
+            </div>
+          }
+        </section>
+      }
+    </main>
+
+    <aside class="store-aside">
+      <async-store-cart
+        [cart]="cart()"
+        [cartCount]="cartCount()"
+        [cartTotal]="cartTotal()"
+        (increment)="incrementCartLine($event)"
+        (decrement)="decrementCartLine($event)"
+        (checkout)="goToCheckout()"
+        (browse)="scrollToCatalog()"
+      />
+
+      <section class="support-panel dp-card">
+        <div class="support-head">
+          <span class="support-mark" aria-hidden="true"><mat-icon>support_agent</mat-icon></span>
+          <div>
+            <strong>Need a hand?</strong>
+            <p>Delivery, returns, product care or a price request — we’re here.</p>
+          </div>
+        </div>
+        <div class="support-actions">
+          <a mat-stroked-button routerLink="/dashboard/products/guides">Buying guide</a>
+          <a mat-button routerLink="/dashboard/support/ticket">Contact support</a>
+        </div>
+      </section>
+    </aside>
+  </div>
 </section>

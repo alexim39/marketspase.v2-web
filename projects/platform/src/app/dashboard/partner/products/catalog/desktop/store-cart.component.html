@@ -1,0 +1,74 @@
+<section class="cart-panel dp-card" aria-label="Shopping cart">
+  <header class="cart-head">
+    <div>
+      <p class="eyebrow">Your cart</p>
+      <h2>{{ cartCount() }} {{ cartCount() === 1 ? 'item' : 'items' }}</h2>
+    </div>
+    <span class="cart-mark" aria-hidden="true"><mat-icon>shopping_bag</mat-icon></span>
+  </header>
+
+  @if (cart().length === 0) {
+    <div class="cart-empty">
+      <span class="cart-empty-mark" aria-hidden="true"><mat-icon>shopping_bag</mat-icon></span>
+      <strong>Your cart is empty</strong>
+      <p>Add products to build an order. Checkout is instant from your wallet.</p>
+      <button mat-stroked-button type="button" (click)="browse.emit()">Browse products</button>
+    </div>
+  } @else {
+    <ul class="cart-lines">
+      @for (item of cart(); track item._id + ':' + (item.saleMode ?? 'personal')) {
+        <li class="cart-line">
+          <a class="cart-thumb" [routerLink]="['/dashboard/products', item._id]" [attr.aria-label]="'View ' + item.name">
+            <mat-icon aria-hidden="true">inventory_2</mat-icon>
+            @if (imageOf(item)) {
+              <img [src]="imageOf(item)" [alt]="item.name" loading="lazy" (error)="hideBrokenImage($event)">
+            }
+          </a>
+          <div class="cart-line-copy">
+            <a class="cart-line-name" [routerLink]="['/dashboard/products', item._id]">{{ item.name }}</a>
+            <span class="cart-unit">{{ priceOf(item) | currency:'₦':'symbol':'1.0-0' }} each</span>
+            <div class="cart-qty" role="group" [attr.aria-label]="'Quantity of ' + item.name">
+              <button
+                type="button"
+                (click)="decrement.emit(item)"
+                [attr.aria-label]="'Remove one ' + item.name"
+              >
+                <mat-icon aria-hidden="true">remove</mat-icon>
+              </button>
+              <span aria-live="polite">{{ item.quantity ?? 1 }}</span>
+              <button
+                type="button"
+                (click)="increment.emit(item)"
+                [attr.aria-label]="'Add one more ' + item.name"
+              >
+                <mat-icon aria-hidden="true">add</mat-icon>
+              </button>
+            </div>
+          </div>
+          <strong class="cart-line-total">
+            {{ (priceOf(item) * (item.quantity ?? 1)) | currency:'₦':'symbol':'1.0-0' }}
+          </strong>
+        </li>
+      }
+    </ul>
+
+    <div class="cart-summary">
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <strong>{{ cartTotal() | currency:'₦':'symbol':'1.0-0' }}</strong>
+      </div>
+      <p class="cart-note">
+        <mat-icon aria-hidden="true">verified_user</mat-icon>
+        Wallet checkout. Delivery is confirmed at the next step.
+      </p>
+      <button mat-flat-button color="primary" type="button" class="checkout-btn" (click)="checkout.emit()">
+        <mat-icon aria-hidden="true">shopping_bag</mat-icon>
+        Review cart
+      </button>
+      <a mat-button routerLink="/dashboard/products/order-history" class="orders-link">
+        <mat-icon aria-hidden="true">package_2</mat-icon>
+        My orders
+      </a>
+    </div>
+  }
+</section>

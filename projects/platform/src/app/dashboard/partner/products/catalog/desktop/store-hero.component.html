@@ -1,0 +1,77 @@
+<header class="store-hero">
+  <div class="hero-main">
+    <div class="hero-topline">
+      <span class="store-mark" aria-hidden="true"><mat-icon>storefront</mat-icon></span>
+      <p class="hero-eyebrow">MarketSpase · Partner store</p>
+    </div>
+
+    <h1>Everything you need, ready when you are.</h1>
+    <p class="hero-subtitle">
+      Genuine products, live stock and wallet checkout in one place.
+      Shop for yourself or stock your shelf — every order is tracked end to end.
+    </p>
+
+    <div class="hero-actions">
+      <button type="button" class="hero-cta hero-cta--primary" (click)="browse.emit()">
+        <mat-icon aria-hidden="true">storefront</mat-icon>
+        Browse products
+      </button>
+      <a class="hero-cta hero-cta--ghost" routerLink="/dashboard/products/order-history">
+        <mat-icon aria-hidden="true">package_2</mat-icon>
+        My orders
+      </a>
+    </div>
+
+    <div class="hero-stats" role="list" aria-label="Store summary">
+      <div role="listitem">
+        <strong>{{ loading() ? '—' : productsCount() }}</strong>
+        <span>Products</span>
+      </div>
+      <div role="listitem">
+        <strong>{{ loading() ? '—' : categoriesCount() }}</strong>
+        <span>Categories</span>
+      </div>
+      <div role="listitem">
+        <strong>{{ loading() ? '—' : availableCount() }}</strong>
+        <span>Ready to ship</span>
+      </div>
+    </div>
+  </div>
+
+  <aside class="hero-spotlight" aria-label="Featured product">
+    @if (loading()) {
+      <div class="spotlight spotlight--loading" aria-live="polite">
+        <mat-icon aria-hidden="true">hourglass_top</mat-icon>
+        <strong>Loading the featured product…</strong>
+      </div>
+    } @else if (spotlight(); as pick) {
+      <a class="spotlight" [routerLink]="['/dashboard/products', pick._id]">
+        <span class="spotlight-media">
+          <mat-icon class="spotlight-fallback" aria-hidden="true">inventory_2</mat-icon>
+          @if (imageOf(pick)) {
+            <img [src]="imageOf(pick)" [alt]="pick.name" (error)="hideBrokenImage($event)">
+          }
+          <span class="spotlight-badge">{{ pick.featured ? 'Featured' : 'Store pick' }}</span>
+          @if (hasVideo(pick)) {
+            <span class="spotlight-video" aria-hidden="true"><mat-icon>play_arrow</mat-icon></span>
+          }
+        </span>
+        <span class="spotlight-copy">
+          <small>{{ categoryLabel(pick) }}</small>
+          <strong>{{ pick.name }}</strong>
+          <span class="spotlight-price">
+            {{ priced(pick) ? (pick.price | currency:'₦':'symbol':'1.0-0') : 'Price on request' }}
+          </span>
+          <span class="spotlight-summary">{{ summaryOf(pick) }}</span>
+          <span class="spotlight-link">View product <mat-icon aria-hidden="true">arrow_forward</mat-icon></span>
+        </span>
+      </a>
+    } @else {
+      <div class="spotlight spotlight--empty">
+        <mat-icon aria-hidden="true">inventory_2</mat-icon>
+        <strong>New arrivals coming soon</strong>
+        <span>The shelf is being stocked. Check back shortly.</span>
+      </div>
+    }
+  </aside>
+</header>

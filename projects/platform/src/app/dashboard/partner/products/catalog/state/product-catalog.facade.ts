@@ -33,6 +33,10 @@ export class ProductCatalogFacade {
   readonly failed = signal(false);
   readonly hasMore = signal(false);
   readonly products = signal<ProductInterface[]>([]);
+  private readonly catalog = signal<ProductInterface[]>([]);
+  private readonly storefront = computed(() => (
+    this.catalog().length > 0 ? this.catalog() : this.products()
+  ));
   readonly query = signal('');
   readonly category = signal('all');
   readonly sort = signal<SortKey>('recommended');
@@ -46,7 +50,8 @@ export class ProductCatalogFacade {
 
   readonly categories = computed(() => {
     const counts = new Map<string, { key: string; label: string; count: number }>();
-    for (const product of this.products()) {
+    const source = this.storefront();
+    for (const product of source) {
       const category = productCategory(product);
       const row = counts.get(category.key) ?? { ...category, count: 0 };
       row.count += 1;
@@ -61,7 +66,7 @@ export class ProductCatalogFacade {
     });
 
     return [
-      { key: 'all', label: 'All products', count: this.products().length },
+      { key: 'all', label: 'All products', count: source.length },
       ...ordered,
     ];
   });
@@ -101,6 +106,21 @@ export class ProductCatalogFacade {
     this.categories().find((category) => category.key === this.category())?.label ?? 'Products'
   ));
 
+  readonly hasActiveFilters = computed(() => (
+    !!this.query().trim() || this.category() !== 'all'
+  ));
+
+  readonly spotlight = computed(() => {
+    const rows = this.storefront();
+    return rows.find((product) => product.featured) ?? rows[0] ?? null;
+  });
+
+  readonly availableCount = computed(() => (
+    this.storefront().filter((product) => !isOutOfStock(product)).length
+  ));
+
+  readonly storeCount = computed(() => this.storefront().length);
+
   readonly resultTitle = computed(() => {
     if (this.query().trim()) return `Results for “${this.query().trim()}”`;
     return this.category() === 'all' ? 'Everything in the shop' : this.activeCategoryLabel();
@@ -130,6 +150,7 @@ export class ProductCatalogFacade {
           if (token !== this.loadToken) return;
           const rows = (response.data ?? []).filter((product) => product.status !== 'inactive' && product.status !== 'archived');
           this.products.set(rows);
+          if (!this.query().trim()) this.catalog.set(rows);
           this.nextSkip = response.data?.length ?? rows.length;
           this.hasMore.set(response.meta?.hasMore === true);
           this.loading.set(false);
@@ -154,6 +175,7 @@ export class ProductCatalogFacade {
           const rows = (response.data ?? []).filter((product) => product.status !== 'inactive' && product.status !== 'archived');
           const seen = new Set(this.products().map((product) => product._id));
           this.products.update((current) => [...current, ...rows.filter((product) => !seen.has(product._id))]);
+          if (!this.query().trim()) this.catalog.set(this.products());
           this.nextSkip += response.data?.length ?? rows.length;
           this.hasMore.set(response.meta?.hasMore === true);
           this.loadingMore.set(false);
@@ -244,6 +266,33 @@ export class ProductCatalogFacade {
 
     this.cartApi.addToCart({ ...product, saleMode: 'personal' });
     this.ui.success(`${product.name} added to your cart.`);
+  }
+
+  incrementCartLine(item: ProductInterface): void {
+    this.cartApi.addToCart({ ...item, saleMode: item.saleMode ?? 'personal' });
+  }
+
+  decrementCartLine(item: ProductInterface): void {
+    const key = `${item._id}:${item.saleMode ?? 'personal'}`;
+    const cart = this.cartApi.getCart();
+    const line = cart.find((entry) => `${entry._id}:${entry.saleMode ?? 'personal'}` === key);
+    if (!line) return;
+
+    const quantity = line.quantity ?? 1;
+    if (quantity <= 1) {
+      this.cartApi.updateCart(cart.filter((entry) => `${entry._id}:${entry.saleMode ?? 'personal'}` !== key));
+      return;
+    }
+
+    this.cartApi.updateCart(cart.map((entry) => (
+      `${entry._id}:${entry.saleMode ?? 'personal'}` === key
+        ? { ...entry, quantity: quantity - 1 }
+        : entry
+    )));
+  }
+
+  decrementInCart(product: ProductInterface): void {
+    this.decrementCartLine({ ...product, saleMode: 'personal' });
   }
 
   hideBrokenImage(event: Event): void {
