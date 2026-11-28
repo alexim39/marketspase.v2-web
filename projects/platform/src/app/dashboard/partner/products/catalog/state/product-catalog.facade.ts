@@ -171,6 +171,19 @@ export class ProductCatalogFacade {
     this.search$.next(next.trim());
   }
 
+  clearQuery(): void {
+    if (!this.query()) return;
+    this.query.set('');
+    this.load();
+  }
+
+  resetFilters(): void {
+    this.query.set('');
+    this.category.set('all');
+    this.sort.set('recommended');
+    this.load();
+  }
+
   setCategory(key: string): void {
     this.category.set(key);
   }
