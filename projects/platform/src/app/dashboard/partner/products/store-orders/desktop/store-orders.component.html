@@ -1,9 +1,9 @@
 <section class="store-orders-page">
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <a routerLink="/dashboard">Dashboard</a>
-    <span>/</span>
+    <span aria-hidden="true">/</span>
     <a routerLink="/dashboard/products">Products</a>
-    <span>/</span>
+    <span aria-hidden="true">/</span>
     <span aria-current="page">Store orders</span>
   </nav>
 
@@ -11,76 +11,108 @@
     <div>
       <p class="eyebrow">Products · My store</p>
       <h1>Store orders.</h1>
-      <p class="subtitle">
-        Fulfil customer orders, add tracking and start the escrow release clock when delivery is complete.
-      </p>
+      <p class="subtitle">Fulfil customer orders, add tracking and start the escrow release clock when delivery is complete.</p>
     </div>
-    <a mat-stroked-button routerLink="/dashboard/products/my-store">
-      <mat-icon>storefront</mat-icon> My store
-    </a>
+    <div class="head-actions">
+      <button mat-stroked-button type="button" (click)="reload()" [disabled]="loading()">
+        <mat-icon aria-hidden="true">refresh</mat-icon>
+        Refresh
+      </button>
+      <a mat-flat-button color="primary" routerLink="/dashboard/products/my-store">
+        <mat-icon aria-hidden="true">storefront</mat-icon>
+        My store
+      </a>
+    </div>
   </header>
 
-  @if (error(); as message) {
-    <async-error-state [message]="message" context="your store orders">
-      <button mat-stroked-button type="button" (click)="reload()">Try again</button>
-      <a mat-button routerLink="/dashboard/products">Back to products</a>
-    </async-error-state>
-  }
-
   @if (loading()) {
-    <async-page-skeleton layout="list" [rows]="4" label="store orders" [showHeader]="false" />
+    <async-page-skeleton layout="dashboard" [rows]="4" label="store orders" [showHeader]="false" />
+  } @else if (error() && orders().length === 0 && !earnings()) {
+    <async-error-state [message]="error() || ''" context="your store orders">
+      <button mat-stroked-button type="button" (click)="reload()">Try again</button>
+      <a mat-button routerLink="/dashboard/products/my-store">Back to my store</a>
+    </async-error-state>
   } @else {
-    @if (earnings(); as e) {
-      <section class="earnings-grid">
-        <article class="dp-card earning-card">
-          <span class="earning-icon pending"><mat-icon>schedule</mat-icon></span>
-          <div><span>Held in escrow</span><strong>{{ e.pending | currency:'₦':'symbol':'1.0-0' }}</strong></div>
-        </article>
-        <article class="dp-card earning-card">
-          <span class="earning-icon released"><mat-icon>account_balance_wallet</mat-icon></span>
-          <div><span>Released to wallet</span><strong>{{ e.released | currency:'₦':'symbol':'1.0-0' }}</strong></div>
-        </article>
-        <article class="dp-card earning-card">
-          <span class="earning-icon delivery"><mat-icon>local_shipping</mat-icon></span>
-          <div><span>Awaiting delivery</span><strong>{{ e.awaitingDelivery }}</strong></div>
-        </article>
-        <article class="dp-card earning-card">
-          <span class="earning-icon orders"><mat-icon>receipt_long</mat-icon></span>
-          <div><span>Paid orders</span><strong>{{ e.paidOrders }}</strong></div>
-        </article>
-      </section>
-      <p class="escrow-note">
-        Escrow releases {{ e.escrowHoldDays }} days after you mark an order delivered. Payment processing fees are recorded separately.
-      </p>
+    @if (error(); as message) {
+      <div class="inline-error" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <span>{{ message }}</span>
+        <button type="button" (click)="reload()">Retry</button>
+      </div>
     }
 
-    <async-store-orders-insight />
+    @if (earnings(); as e) {
+      <section class="earnings-hero">
+        <div class="hero-intro">
+          <div class="hero-eyebrow-row">
+            <p class="hero-eyebrow">Store earnings</p>
+            <span class="hero-flag" [class.is-clear]="actionOrderCount() === 0 && openReturns().length === 0">
+              <mat-icon aria-hidden="true">{{ actionOrderCount() > 0 ? 'pending_actions' : openReturns().length > 0 ? 'assignment_return' : 'check_circle' }}</mat-icon>
+              {{ actionOrderCount() > 0 ? actionOrderCount() + ' to fulfil' : openReturns().length > 0 ? openReturns().length + ' open ' + (openReturns().length === 1 ? 'return' : 'returns') : 'All clear' }}
+            </span>
+          </div>
+          <h2>Cash and fulfilment at a glance.</h2>
+          <p>Escrow protects every customer payment until delivery is confirmed.</p>
+          <p class="escrow-note">
+            <mat-icon aria-hidden="true">info</mat-icon>
+            Escrow releases {{ e.escrowHoldDays }} days after you mark an order delivered. Fees are recorded separately.
+          </p>
+        </div>
+
+        <div class="hero-amounts">
+          <div class="amount-card">
+            <span><mat-icon aria-hidden="true">schedule</mat-icon>Held in escrow</span>
+            <strong>{{ e.pending | currency:'₦':'symbol':'1.0-0' }}</strong>
+            <small>{{ e.pendingOrders }} {{ e.pendingOrders === 1 ? 'order' : 'orders' }}</small>
+          </div>
+          <div class="amount-card amount-card--released">
+            <span><mat-icon aria-hidden="true">account_balance_wallet</mat-icon>Released to wallet</span>
+            <strong>{{ e.released | currency:'₦':'symbol':'1.0-0' }}</strong>
+            <small>Ready to withdraw</small>
+          </div>
+        </div>
+
+        <div class="hero-stats">
+          <div><strong>{{ e.paidOrders }}</strong><span>Paid orders</span></div>
+          <div><strong>{{ e.awaitingDelivery }}</strong><span>Awaiting delivery</span></div>
+          <div><strong>{{ openReturns().length }}</strong><span>Open returns</span></div>
+        </div>
+      </section>
+    }
 
     @if (openReturns().length > 0) {
-      <section class="dp-card returns-card">
+      <section class="returns-card dp-card">
         <div class="returns-head">
           <div>
             <p class="eyebrow">Returns</p>
             <h2>Return requests</h2>
           </div>
-          <span class="dp-status dp-status--warn">{{ openReturns().length }} open</span>
+          <span class="section-count">{{ openReturns().length }} open</span>
         </div>
+
         @for (request of openReturns(); track request.id) {
           <article class="return-row">
             <div class="return-main">
-              <strong>{{ request.orderNumber }} · {{ request.reason }}</strong>
-              <span class="muted small">{{ request.customerEmail || 'Customer' }} · {{ request.requestedAt | date:'medium' }}</span>
-              @if (request.note) { <p>{{ request.note }}</p> }
-              <span class="muted small">Status: {{ request.status }}</span>
+              <div class="return-title-row">
+                <strong>{{ request.orderNumber }} · {{ request.reason | titlecase }}</strong>
+                <span [class]="'return-status return-status--' + (request.status === 'requested' ? 'warn' : request.status === 'approved' ? 'info' : 'ok')">
+                  {{ request.status | titlecase }}
+                </span>
+              </div>
+              <span class="return-meta">{{ request.customerEmail || 'Customer' }} · {{ request.requestedAt | date:'medium' }}</span>
+              @if (request.note) {
+                <p class="return-note">“{{ request.note }}”</p>
+              }
             </div>
             <div class="return-actions">
+              <button mat-button type="button" (click)="selectReturnOrder(request.orderId)">View order</button>
               @if (request.status === 'requested') {
                 <button mat-flat-button color="primary" type="button" (click)="decideReturn(request, 'approve')" [disabled]="busyId() === 'return:' + request.id">Approve</button>
                 <button mat-stroked-button type="button" (click)="decideReturn(request, 'reject')" [disabled]="busyId() === 'return:' + request.id">Decline</button>
               } @else if (request.status === 'approved') {
                 <button mat-flat-button color="primary" type="button" (click)="decideReturn(request, 'receive')" [disabled]="busyId() === 'return:' + request.id">Mark received</button>
               } @else if (request.status === 'received') {
-                <span class="muted small">Waiting for MarketSpase to refund the customer.</span>
+                <span class="return-wait">Waiting for MarketSpase to refund the customer.</span>
               }
             </div>
           </article>
@@ -88,20 +120,22 @@
       </section>
     }
 
-    <div class="tabs" role="group" aria-label="Order filters">
-      <button type="button" [class.active]="filter() === 'action'" [attr.aria-pressed]="filter() === 'action'" (click)="setFilter('action')">
-        Needs action <span>{{ actionCount() }}</span>
-      </button>
-      <button type="button" [class.active]="filter() === 'delivered'" [attr.aria-pressed]="filter() === 'delivered'" (click)="setFilter('delivered')">Delivered</button>
-      <button type="button" [class.active]="filter() === 'all'" [attr.aria-pressed]="filter() === 'all'" (click)="setFilter('all')">All orders</button>
-    </div>
-
-    @if (visibleOrders().length === 0) {
-      <section class="dp-card empty-state">
-        <mat-icon>{{ filter() === 'action' ? 'task_alt' : 'receipt_long' }}</mat-icon>
-        @if (filter() === 'action') {
-          <h2>Nothing needs action</h2>
-          <p>You are clear for now. Delivered orders and their escrow windows are under the Delivered tab.</p>
+    @if (filteredOrders().length === 0) {
+      <section class="empty-state dp-card">
+        <mat-icon aria-hidden="true">{{ query() ? 'search_off' : filter() === 'action' ? 'task_alt' : 'receipt_long' }}</mat-icon>
+        @if (query()) {
+          <h2>No orders match “{{ query() }}”</h2>
+          <p>Try another order number, customer name, email or phone number.</p>
+          <button mat-stroked-button type="button" (click)="clearQuery()">Clear search</button>
+        } @else if (filter() === 'action') {
+          <h2>No orders need action</h2>
+          <p>
+            @if (openReturns().length > 0) {
+              Return requests are waiting above. Delivered orders are under the Delivered filter.
+            } @else {
+              You are clear for now. Delivered orders and their escrow windows are under the Delivered filter.
+            }
+          </p>
           <button mat-stroked-button type="button" (click)="setFilter('delivered')">View delivered orders</button>
         } @else if (filter() === 'delivered') {
           <h2>No delivered orders yet</h2>
@@ -114,98 +148,104 @@
         }
       </section>
     } @else {
-      <div class="order-list">
-        @for (order of visibleOrders(); track order.id) {
-          <article class="dp-card order-card">
-            <div class="order-head">
-              <div>
-                <div class="title-line">
-                  <strong>{{ order.orderNumber }}</strong>
-                  <span class="dp-status" [class.dp-status--ok]="order.status === 'delivered'" [class.dp-status--warn]="['pending_payment','processing','shipped'].includes(order.status)" [class.dp-status--neutral]="order.status === 'paid'">
-                    {{ statusLabel(order.status) }}
+      <section class="queue-workspace" id="order-workspace">
+        <aside class="queue-pane dp-card" aria-label="Order queue">
+          <header class="queue-head">
+            <div>
+              <p class="eyebrow">Queue</p>
+              <h2>Orders</h2>
+            </div>
+            <span class="section-count">{{ filteredOrders().length }} {{ filteredOrders().length === 1 ? 'order' : 'orders' }}</span>
+          </header>
+
+          <div class="queue-search">
+            <mat-icon aria-hidden="true">search</mat-icon>
+            <input
+              type="search"
+              [value]="query()"
+              (input)="setQuery($any($event.target).value)"
+              placeholder="Search order, customer or phone…"
+              aria-label="Search orders"
+            >
+            @if (query()) {
+              <button type="button" class="search-clear" (click)="clearQuery()" aria-label="Clear search">
+                <mat-icon aria-hidden="true">close</mat-icon>
+              </button>
+            }
+          </div>
+
+          <div class="queue-filters" role="group" aria-label="Order filters">
+            <button
+              type="button"
+              [class.active]="filter() === 'action'"
+              [attr.aria-pressed]="filter() === 'action'"
+              (click)="setFilter('action')"
+            >
+              To fulfil
+              <strong>{{ actionOrderCount() }}</strong>
+            </button>
+            <button
+              type="button"
+              [class.active]="filter() === 'delivered'"
+              [attr.aria-pressed]="filter() === 'delivered'"
+              (click)="setFilter('delivered')"
+            >
+              Delivered
+              <strong>{{ deliveredCount() }}</strong>
+            </button>
+            <button
+              type="button"
+              [class.active]="filter() === 'all'"
+              [attr.aria-pressed]="filter() === 'all'"
+              (click)="setFilter('all')"
+            >
+              All orders
+              <strong>{{ orders().length }}</strong>
+            </button>
+          </div>
+
+          <div class="queue-list">
+            @for (order of filteredOrders(); track order.id) {
+              <button
+                type="button"
+                class="order-row"
+                [class.active]="selectedOrder()?.id === order.id"
+                [attr.aria-current]="selectedOrder()?.id === order.id ? 'true' : null"
+                (click)="selectOrder(order.id)"
+              >
+                <span class="row-thumb">
+                  <mat-icon aria-hidden="true">inventory_2</mat-icon>
+                  @if (firstItemImage(order)) {
+                    <img [src]="firstItemImage(order)" alt="" loading="lazy" (error)="hideBrokenImage($event)">
+                  }
+                </span>
+                <span class="row-copy">
+                  <span class="row-top">
+                    <strong>{{ order.orderNumber }}</strong>
+                    <span [class]="'status-chip status-chip--' + statusTone(order.status)">{{ statusLabel(order.status) }}</span>
                   </span>
-                  <span class="escrow-pill" [class.released]="order.escrow.status === 'released'">{{ escrowLabel(order) }}</span>
-                </div>
-                <span class="muted small">{{ order.createdAt | date:'medium' }} · {{ totalUnits(order) }} units</span>
-              </div>
-              <div class="order-total">
-                <span>Total</span>
-                <strong>{{ order.amounts.total | currency:'₦':'symbol':'1.0-0' }}</strong>
-                <small>You earn {{ order.amounts.partnerPending | currency:'₦':'symbol':'1.0-0' }}</small>
-              </div>
-            </div>
+                  <span class="row-customer">{{ order.customer.name }}</span>
+                  <span class="row-meta">{{ order.createdAt | date:'mediumDate' }} · {{ totalUnits(order) }} {{ totalUnits(order) === 1 ? 'item' : 'items' }}</span>
+                </span>
+                <span class="row-money">
+                  <strong>{{ order.amounts.total | currency:'₦':'symbol':'1.0-0' }}</strong>
+                  <span>{{ escrowLabel(order) }}</span>
+                </span>
+              </button>
+            }
+          </div>
+        </aside>
 
-            <div class="order-body">
-              <div class="customer-block">
-                <p class="eyebrow">Deliver to</p>
-                <strong>{{ order.customer.name }}</strong>
-                <p>{{ order.customer.street }}, {{ order.customer.city }}, {{ order.customer.state }}</p>
-                <p><a [href]="'tel:' + order.customer.phone">{{ order.customer.phone }}</a> · <a [href]="'mailto:' + order.customer.email">{{ order.customer.email }}</a></p>
-                @if (order.customer.note) {
-                  <p class="note">“{{ order.customer.note }}”</p>
-                }
-              </div>
+        <section class="detail-pane" aria-label="Selected order">
+          @if (selectedOrder(); as order) {
+            <async-store-order-detail-desktop [order]="order" />
+          }
+        </section>
+      </section>
+    }
 
-              <div class="item-block">
-                <p class="eyebrow">Items</p>
-                @for (item of order.items; track item.storeProductId) {
-                  <div class="order-item">
-                    <span>{{ item.quantity }} × {{ item.name }}</span>
-                    <strong>{{ item.lineTotal | currency:'₦':'symbol':'1.0-0' }}</strong>
-                  </div>
-                }
-                <div class="order-item muted"><span>Service fee</span><strong>−{{ order.amounts.serviceFee | currency:'₦':'symbol':'1.0-0' }}</strong></div>
-                <div class="order-item muted"><span>Payment fee</span><strong>−{{ order.amounts.paymentFee | currency:'₦':'symbol':'1.0-0' }}</strong></div>
-              </div>
-            </div>
-
-            <div class="order-footer">
-              <div class="fulfilment">
-                @if (order.status === 'paid') {
-                  <span class="muted small">Mark the order as processing when you start preparing it.</span>
-                  <button mat-flat-button color="primary" type="button" (click)="transition(order, 'processing')" [disabled]="busyId() === order.id">
-                    Start processing
-                  </button>
-                } @else if (order.status === 'processing') {
-                  <mat-form-field appearance="outline" class="tracking-field">
-                    <mat-label>Courier</mat-label>
-                    <input matInput [value]="draft(order).courier" (input)="setDraft(order.id, 'courier', $any($event.target).value)" maxlength="120" placeholder="GIG, DHL, local rider" />
-                  </mat-form-field>
-                  <mat-form-field appearance="outline" class="tracking-field">
-                    <mat-label>Tracking number</mat-label>
-                    <input matInput [value]="draft(order).trackingNumber" (input)="setDraft(order.id, 'trackingNumber', $any($event.target).value)" maxlength="120" placeholder="Tracking or waybill number" />
-                  </mat-form-field>
-                  <button mat-flat-button color="primary" type="button" (click)="transition(order, 'shipped')" [disabled]="busyId() === order.id">
-                    Mark shipped
-                  </button>
-                } @else if (order.status === 'shipped') {
-                  <div class="tracking-display">
-                    <mat-icon>local_shipping</mat-icon>
-                    <span>{{ order.fulfilment.courier }} · {{ order.fulfilment.trackingNumber || 'No tracking number' }}</span>
-                  </div>
-                  <button mat-flat-button color="primary" type="button" (click)="transition(order, 'delivered')" [disabled]="busyId() === order.id">
-                    Mark delivered
-                  </button>
-                } @else if (order.status === 'delivered') {
-                  <div class="delivered-note">
-                    <mat-icon>verified</mat-icon>
-                    <span>
-                      Delivered {{ order.deliveredAt | date:'mediumDate' }}.
-                      @if (order.escrow.releaseAt) {
-                        Escrow releases {{ order.escrow.releaseAt | date:'mediumDate' }}.
-                      }
-                    </span>
-                  </div>
-                } @else if (order.status === 'pending_payment') {
-                  <span class="muted small">Waiting for the customer to complete Paystack checkout.</span>
-                } @else {
-                  <span class="muted small">This order is {{ statusLabel(order.status).toLowerCase() }}.</span>
-                }
-              </div>
-            </div>
-          </article>
-        }
-      </div>
+    @if (orders().length > 0) {
+      <async-store-orders-insight />
     }
   }
 </section>
