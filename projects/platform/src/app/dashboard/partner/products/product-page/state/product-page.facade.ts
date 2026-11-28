@@ -16,6 +16,7 @@ import {
   productHowToUse,
   productImage,
   productMedia,
+  productRichText,
   productSummary,
   stockLabel,
 } from '../../product-display';
@@ -74,12 +75,12 @@ export class ProductPageFacade {
 
   readonly howToUse = computed(() => {
     const product = this.product();
-    return product ? productHowToUse(product) : '';
+    return product ? productRichText(productHowToUse(product)) : '';
   });
 
   readonly deliveryNote = computed(() => {
     const product = this.product();
-    return product ? productDeliveryNote(product) : '';
+    return product ? productRichText(productDeliveryNote(product)) : '';
   });
 
   readonly maxQuantity = computed(() => {
@@ -131,6 +132,10 @@ export class ProductPageFacade {
 
   outOfStock(product: ProductInterface): boolean {
     return isOutOfStock(product);
+  }
+
+  categoryOf(product: ProductInterface) {
+    return productCategory(product);
   }
 
   pricedItem(product: ProductInterface): boolean {

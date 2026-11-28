@@ -141,15 +141,20 @@ export const productSummary = (product: ProductInterface): string => {
   return `Genuine ${productCategory(product).label.toLowerCase()} from the MarketSpase catalog.`;
 };
 
-export const productDescription = (product: ProductInterface): string => {
-  const description = String(product.desc ?? '').trim();
-  if (!description) return '';
-  if (/<[a-z][\s\S]*>/i.test(description)) return description;
+/** Rich HTML for product copy, converting plain text into readable paragraphs. */
+export const productRichText = (value: string): string => {
+  const text = String(value ?? '').trim();
+  if (!text) return '';
+  if (/<[a-z][\s\S]*>/i.test(text)) return text;
 
-  return description
+  return text
     .split(/\n{2,}/)
     .map((paragraph) => `<p>${escapeHtml(paragraph).replace(/\n/g, '<br>')}</p>`)
     .join('');
+};
+
+export const productDescription = (product: ProductInterface): string => {
+  return productRichText(String(product.desc ?? ''));
 };
 
 export const productBenefits = (product: ProductInterface): string[] => {
