@@ -1,0 +1,158 @@
+<section class="settings">
+  <header class="settings-head">
+    <div>
+      <p class="eyebrow">Brand</p>
+      <h2>Store settings</h2>
+      <p class="meta">Everything customers see when they visit your shop.</p>
+    </div>
+    @if (storeUrl()) {
+      <a mat-button [href]="storeUrl()" target="_blank" rel="noopener">
+        <mat-icon aria-hidden="true">open_in_new</mat-icon>
+        Preview
+      </a>
+    }
+  </header>
+
+  <section class="settings-card dp-card">
+    <div class="card-head">
+      <p class="eyebrow">Storefront media</p>
+      <h3>Logo &amp; banner</h3>
+      <p>Images are saved immediately. Use a square logo and a wide banner.</p>
+    </div>
+
+    <div class="banner-preview" [class.is-empty]="!form().banner">
+      @if (form().banner) {
+        <img [src]="imageUrl(form().banner)" alt="Store banner preview">
+      } @else {
+        <span class="banner-placeholder"><mat-icon aria-hidden="true">panorama</mat-icon><span>Add a wide store banner</span></span>
+      }
+      <div class="banner-actions">
+        <button class="media-btn" type="button" (click)="bannerInput.click()" [disabled]="uploadingKind() !== null">
+          <mat-icon aria-hidden="true">upload</mat-icon>
+          {{ uploadingKind() === 'banner' ? 'Uploading…' : (form().banner ? 'Change' : 'Upload') }}
+        </button>
+        @if (form().banner) {
+          <button class="media-btn media-btn--danger" type="button" (click)="removeImage('banner')" [disabled]="uploadingKind() !== null">Remove</button>
+        }
+      </div>
+      <input #bannerInput type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden (change)="uploadImage($event, 'banner')">
+    </div>
+
+    <div class="logo-row">
+      <div class="logo-preview">
+        @if (form().logo) {
+          <img [src]="imageUrl(form().logo)" alt="Store logo preview">
+        } @else {
+          <mat-icon aria-hidden="true">storefront</mat-icon>
+        }
+      </div>
+      <div class="logo-copy">
+        <strong>Store logo</strong>
+        <span>Square image · JPG, PNG, WebP or GIF · max 5MB</span>
+      </div>
+      <button mat-stroked-button type="button" (click)="logoInput.click()" [disabled]="uploadingKind() !== null">
+        {{ uploadingKind() === 'logo' ? 'Uploading…' : (form().logo ? 'Change' : 'Upload') }}
+      </button>
+      @if (form().logo) {
+        <button mat-button type="button" (click)="removeImage('logo')" [disabled]="uploadingKind() !== null">Remove</button>
+      }
+      <input #logoInput type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden (change)="uploadImage($event, 'logo')">
+    </div>
+  </section>
+
+  <section class="settings-card dp-card">
+    <div class="card-head">
+      <p class="eyebrow">Identity</p>
+      <h3>Store details</h3>
+    </div>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="full">
+      <mat-label>Store name</mat-label>
+      <input matInput [value]="form().name" (input)="setForm('name', $any($event.target).value)" maxlength="120">
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="full">
+      <mat-label>Tagline</mat-label>
+      <input matInput [value]="form().tagline" (input)="setForm('tagline', $any($event.target).value)" maxlength="180">
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="full">
+      <mat-label>Store story</mat-label>
+      <textarea matInput rows="4" [value]="form().bio" (input)="setForm('bio', $any($event.target).value)" maxlength="4000"></textarea>
+    </mat-form-field>
+  </section>
+
+  <section class="settings-card dp-card">
+    <div class="card-head">
+      <p class="eyebrow">Contact</p>
+      <h3>How customers reach you</h3>
+    </div>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="full">
+      <mat-label>WhatsApp</mat-label>
+      <input matInput inputmode="tel" [value]="form().whatsapp" (input)="setForm('whatsapp', $any($event.target).value)" maxlength="40">
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="full">
+      <mat-label>Phone</mat-label>
+      <input matInput inputmode="tel" [value]="form().phone" (input)="setForm('phone', $any($event.target).value)" maxlength="40">
+    </mat-form-field>
+  </section>
+
+  <section class="settings-card dp-card">
+    <div class="card-head">
+      <p class="eyebrow">Social</p>
+      <h3>Social profiles</h3>
+    </div>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="full">
+      <mat-label>Instagram</mat-label>
+      <input matInput [value]="form().instagram" (input)="setForm('instagram', $any($event.target).value)" maxlength="500">
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="full">
+      <mat-label>TikTok</mat-label>
+      <input matInput [value]="form().tiktok" (input)="setForm('tiktok', $any($event.target).value)" maxlength="500">
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="full">
+      <mat-label>Facebook</mat-label>
+      <input matInput [value]="form().facebook" (input)="setForm('facebook', $any($event.target).value)" maxlength="500">
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="full">
+      <mat-label>X / Twitter</mat-label>
+      <input matInput [value]="form().x" (input)="setForm('x', $any($event.target).value)" maxlength="500">
+    </mat-form-field>
+  </section>
+
+  <section class="settings-card dp-card">
+    <div class="card-head">
+      <p class="eyebrow">Fulfilment</p>
+      <h3>Delivery &amp; returns</h3>
+    </div>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="full">
+      <mat-label>Delivery note</mat-label>
+      <textarea matInput rows="3" [value]="form().deliveryNote" (input)="setForm('deliveryNote', $any($event.target).value)" maxlength="2000"></textarea>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="full">
+      <mat-label>Delivery fee (₦)</mat-label>
+      <input matInput type="number" inputmode="decimal" min="0" step="0.01" [value]="form().deliveryFee" (input)="setForm('deliveryFee', $any($event.target).value)">
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="full">
+      <mat-label>Return policy</mat-label>
+      <textarea matInput rows="3" [value]="form().returnPolicy" (input)="setForm('returnPolicy', $any($event.target).value)" maxlength="2000"></textarea>
+    </mat-form-field>
+  </section>
+
+  <section class="settings-card dp-card">
+    <div class="card-head">
+      <p class="eyebrow">Automation</p>
+      <h3>Selling preferences</h3>
+    </div>
+    <div class="toggle-card">
+      <mat-checkbox [checked]="form().autoPublish" (change)="setForm('autoPublish', $event.checked)">
+        <span class="toggle-copy">
+          <strong>Auto-publish new stock</strong>
+          <small>Publish new listings immediately when stock is received. Leave off to review first.</small>
+        </span>
+      </mat-checkbox>
+    </div>
+  </section>
+
+  <p class="save-note">
+    <mat-icon aria-hidden="true">info</mat-icon>
+    Images save automatically. Use the save bar below to apply the rest of your changes.
+  </p>
+</section>
