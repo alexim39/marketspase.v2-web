@@ -131,6 +131,14 @@ export class StoreOrdersFacade {
     return labels[status] ?? status;
   }
 
+  copyOrderAddress(order: StoreOrderSummary): void {
+    const customer = order.customer;
+    const address = `${customer.name}\n${customer.street}\n${customer.city}, ${customer.state}\n${customer.phone}`;
+    const done = () => this.ui.success('Delivery address copied');
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(address).then(done, done);
+    else done();
+  }
+
   escrowLabel(order: StoreOrderSummary): string {
     if (order.escrow.status === 'released') return 'Released';
     if (order.escrow.status === 'held') return 'In escrow';

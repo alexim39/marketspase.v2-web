@@ -1,0 +1,580 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.order-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding: 16px;
+}
+
+/* ── Header ────────────────────────────────────────────────────────────── */
+.detail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.detail-title {
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.title-row h2 {
+  margin: 0;
+  font-family: var(--ms-font-display);
+  font-size: 1.2rem;
+  letter-spacing: -0.03em;
+}
+
+.status-chip {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.52rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.status-chip--ok {
+  background: var(--ms-success-soft);
+  color: var(--ms-success);
+}
+
+.status-chip--warn {
+  background: var(--ms-warning-soft);
+  color: var(--ms-warning);
+}
+
+.status-chip--bad {
+  background: var(--ms-error-soft);
+  color: var(--ms-error);
+}
+
+.status-chip--neutral {
+  background: var(--ms-surface-3);
+  color: var(--ms-text-muted);
+}
+
+.escrow-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.52rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.escrow-chip mat-icon {
+  width: 12px;
+  height: 12px;
+  font-size: 12px;
+}
+
+.escrow-chip.is-held {
+  background: var(--ms-warning-soft);
+  color: var(--ms-warning);
+}
+
+.escrow-chip.is-released {
+  background: var(--ms-success-soft);
+  color: var(--ms-success);
+}
+
+.escrow-chip.is-neutral {
+  background: var(--ms-surface-3);
+  color: var(--ms-text-muted);
+}
+
+.detail-meta {
+  margin: 4px 0 0;
+  color: var(--ms-text-muted);
+  font-size: 0.64rem;
+}
+
+.detail-money {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0;
+  flex: none;
+  text-align: right;
+}
+
+.detail-money > span {
+  color: var(--ms-text-muted);
+  font-size: 0.54rem;
+  font-weight: 750;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.detail-money strong {
+  font-family: var(--ms-font-display);
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.detail-money small {
+  color: var(--ms-success);
+  font-size: 0.62rem;
+  font-weight: 700;
+}
+
+/* ── Progress ──────────────────────────────────────────────────────────── */
+.progress {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.progress li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.progress li:not(:last-child)::after {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--ms-line);
+  content: '';
+  z-index: 0;
+}
+
+.progress li.done:not(:last-child)::after {
+  background: var(--ms-primary);
+}
+
+.progress-dot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border: 2px solid var(--ms-line);
+  border-radius: 50%;
+  background: var(--ms-surface);
+}
+
+.progress-dot mat-icon {
+  width: 12px;
+  height: 12px;
+  font-size: 12px;
+}
+
+.progress li.done .progress-dot,
+.progress li.current .progress-dot {
+  border-color: var(--ms-primary);
+  background: var(--ms-primary);
+  color: var(--ms-ink-text);
+}
+
+.progress li.current .progress-dot {
+  box-shadow: 0 0 0 4px var(--ms-primary-soft);
+}
+
+.progress-label {
+  color: var(--ms-text-muted);
+  font-size: 0.57rem;
+  font-weight: 650;
+}
+
+.progress li.done .progress-label {
+  color: var(--ms-text-muted);
+}
+
+.progress li.current .progress-label {
+  color: var(--ms-primary-strong);
+  font-weight: 800;
+}
+
+/* ── Detail body ───────────────────────────────────────────────────────── */
+.detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 12px;
+}
+
+.customer-card,
+.items-card {
+  padding: 12px;
+  border: 1px solid var(--ms-line);
+  border-radius: 12px;
+  background: var(--ms-canvas);
+  min-width: 0;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+  flex-wrap: wrap;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--ms-primary-strong);
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.section-head > span {
+  color: var(--ms-text-muted);
+  font-size: 0.56rem;
+}
+
+.contact-actions {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.contact-actions a,
+.contact-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 30px;
+  padding: 0 7px;
+  border: 1px solid var(--ms-line);
+  border-radius: 7px;
+  background: var(--ms-surface);
+  color: var(--ms-text);
+  font: inherit;
+  font-size: 0.56rem;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.contact-actions a:hover,
+.contact-actions button:hover {
+  border-color: var(--ms-primary);
+}
+
+.contact-actions mat-icon {
+  width: 13px;
+  height: 13px;
+  color: var(--ms-primary-strong);
+  font-size: 13px;
+}
+
+.customer-name {
+  display: block;
+  font-size: 0.78rem;
+}
+
+.customer-card p {
+  margin: 3px 0 0;
+  color: var(--ms-text-muted);
+  font-size: 0.66rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.customer-card .contact-line {
+  font-size: 0.62rem;
+}
+
+.customer-card .delivery-note {
+  margin-top: 6px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: var(--ms-surface);
+  color: var(--ms-text);
+  font-size: 0.64rem;
+  font-style: italic;
+}
+
+.item-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+}
+
+.item-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.item-thumb {
+  position: relative;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--ms-surface-3);
+  color: var(--ms-text-muted);
+}
+
+.item-thumb mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+.item-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.item-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.item-copy strong {
+  overflow: hidden;
+  font-size: 0.69rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item-copy span {
+  color: var(--ms-text-muted);
+  font-size: 0.57rem;
+}
+
+.item-total {
+  flex: none;
+  font-size: 0.66rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Payment breakdown ─────────────────────────────────────────────────── */
+.breakdown {
+  padding: 0 2px;
+}
+
+.breakdown summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 38px;
+  color: var(--ms-text-muted);
+  font-size: 0.64rem;
+  font-weight: 650;
+  list-style: none;
+  cursor: pointer;
+}
+
+.breakdown summary::-webkit-details-marker {
+  display: none;
+}
+
+.breakdown summary mat-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+  transition: transform 150ms ease;
+}
+
+.breakdown[open] summary mat-icon {
+  transform: rotate(180deg);
+}
+
+.fee-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px 14px;
+  padding: 9px 0 2px;
+  border-top: 1px solid var(--ms-line);
+}
+
+.fee-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--ms-text-muted);
+  font-size: 0.63rem;
+}
+
+.fee-row strong {
+  color: var(--ms-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.fee-row--total,
+.fee-row--earn {
+  padding-top: 5px;
+  border-top: 1px solid var(--ms-line);
+}
+
+.fee-row--earn strong {
+  color: var(--ms-success);
+}
+
+/* ── Fulfilment ────────────────────────────────────────────────────────── */
+.fulfilment {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px;
+  border: 1px solid var(--ms-line);
+  border-radius: 12px;
+  background: var(--ms-canvas);
+}
+
+.fulfilment-copy {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex: 1;
+}
+
+.fulfilment-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--ms-primary-soft);
+  color: var(--ms-primary-strong);
+}
+
+.fulfilment-copy--success .fulfilment-icon {
+  background: var(--ms-success-soft);
+  color: var(--ms-success);
+}
+
+.fulfilment-icon mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+.fulfilment-copy strong {
+  display: block;
+  font-size: 0.72rem;
+}
+
+.fulfilment-copy p {
+  margin: 2px 0 0;
+  color: var(--ms-text-muted);
+  font-size: 0.62rem;
+  line-height: 1.4;
+}
+
+.fulfilment-btn {
+  min-height: 40px;
+  font-size: 0.66rem;
+  flex: none;
+}
+
+.fulfilment-btn mat-icon {
+  width: 16px;
+  height: 16px;
+  margin-right: 3px;
+  font-size: 16px;
+}
+
+.tracking-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 7px;
+  width: 100%;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.field span {
+  color: var(--ms-text-muted);
+  font-size: 0.55rem;
+  font-weight: 650;
+}
+
+.field input {
+  width: 100%;
+  height: 38px;
+  padding: 0 9px;
+  border: 1px solid var(--ms-line);
+  border-radius: 8px;
+  outline: none;
+  background: var(--ms-surface);
+  color: var(--ms-text);
+  font: inherit;
+  font-size: 0.72rem;
+}
+
+.field input:focus {
+  border-color: var(--ms-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ms-primary) 13%, transparent);
+}
+
+@media (max-width: 900px) {
+  .detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fee-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tracking-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fulfilment {
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .breakdown summary mat-icon {
+    transition: none;
+  }
+}
