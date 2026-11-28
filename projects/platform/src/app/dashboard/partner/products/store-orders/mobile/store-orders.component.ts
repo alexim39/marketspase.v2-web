@@ -1,32 +1,39 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
+import { CurrencyPipe, DatePipe, TitleCasePipe } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
 import { RouterModule } from '@angular/router';
 import { ErrorStateComponent } from '@marketspase/shared/ui/error-state/error-state.component';
+import { MobilePageShellComponent } from '@marketspase/shared/ui/mobile-page-shell/mobile-page-shell.component';
 import { PageSkeletonComponent } from '@marketspase/shared/ui/page-skeleton/page-skeleton.component';
 import { StoreOrdersFacade } from '../state/store-orders.facade';
 import { StoreOrdersInsightComponent } from '../insight/store-orders-insight.component';
+import { StoreOrderCardComponent } from './store-order-card.component';
 
+/**
+ * Native mobile store order queue.
+ *
+ * Earnings, returns and a fulfilment-first order list. Each order card owns its
+ * progress timeline, customer details and shipment actions.
+ */
 @Component({
   selector: 'async-store-orders-mobile',
-  templateUrl: './store-orders.component.html',
-  styleUrls: ['./store-orders.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CurrencyPipe,
     DatePipe,
+    TitleCasePipe,
     MatButtonModule,
-    MatFormFieldModule,
     MatIconModule,
-    MatInputModule,
+    MobilePageShellComponent,
     PageSkeletonComponent,
     ErrorStateComponent,
     RouterModule,
+    StoreOrderCardComponent,
     StoreOrdersInsightComponent,
   ],
+  templateUrl: './store-orders.component.html',
+  styleUrls: ['./store-orders.component.scss'],
 })
 export class StoreOrdersMobileComponent implements OnInit {
   private readonly facade = inject(StoreOrdersFacade);
@@ -35,22 +42,23 @@ export class StoreOrdersMobileComponent implements OnInit {
   protected readonly error = this.facade.error;
   protected readonly busyId = this.facade.busyId;
   protected readonly orders = this.facade.orders;
-  protected readonly returns = this.facade.returns;
   protected readonly earnings = this.facade.earnings;
   protected readonly filter = this.facade.filter;
-  protected readonly drafts = this.facade.drafts;
-  protected readonly actionCount = this.facade.actionCount;
   protected readonly openReturns = this.facade.openReturns;
   protected readonly visibleOrders = this.facade.visibleOrders;
+
+  protected readonly actionOrderCount = computed(() => (
+    this.orders().filter((order) => ['paid', 'processing', 'shipped'].includes(order.status)).length
+  ));
+
+  protected readonly deliveredCount = computed(() => (
+    this.orders().filter((order) => order.status === 'delivered').length
+  ));
 
   ngOnInit(): void { this.facade.ensureLoaded(); }
   protected reload(): void { this.facade.reload(); }
   protected setFilter(filter: Parameters<StoreOrdersFacade['setFilter']>[0]): void { this.facade.setFilter(filter); }
-  protected draft(order: Parameters<StoreOrdersFacade['draft']>[0]) { return this.facade.draft(order); }
-  protected setDraft(orderId: string, field: 'courier' | 'trackingNumber', value: unknown): void { this.facade.setDraft(orderId, field, value); }
-  protected transition(order: Parameters<StoreOrdersFacade['transition']>[0], status: 'processing' | 'shipped' | 'delivered'): void { this.facade.transition(order, status); }
-  protected decideReturn(request: Parameters<StoreOrdersFacade['decideReturn']>[0], action: 'approve' | 'reject' | 'receive'): void { this.facade.decideReturn(request, action); }
-  protected statusLabel(status: string): string { return this.facade.statusLabel(status); }
-  protected escrowLabel(order: Parameters<StoreOrdersFacade['escrowLabel']>[0]): string { return this.facade.escrowLabel(order); }
-  protected totalUnits(order: Parameters<StoreOrdersFacade['totalUnits']>[0]): number { return this.facade.totalUnits(order); }
+  protected decideReturn(request: Parameters<StoreOrdersFacade['decideReturn']>[0], action: 'approve' | 'reject' | 'receive'): void {
+    this.facade.decideReturn(request, action);
+  }
 }
