@@ -1,0 +1,126 @@
+﻿<async-mobile-page-shell
+  eyebrow="Products"
+  title="My orders"
+  backLink="/dashboard/products"
+  backLabel="Back to products">
+
+  <button
+    mobileActions
+    class="app-action"
+    type="button"
+    (click)="load()"
+    [disabled]="loading()"
+    aria-label="Refresh orders"
+  >
+    <mat-icon aria-hidden="true">refresh</mat-icon>
+  </button>
+  <a
+    mobileActions
+    class="app-action"
+    routerLink="/dashboard/products"
+    aria-label="Shop products"
+  >
+    <mat-icon aria-hidden="true">storefront</mat-icon>
+  </a>
+
+  <div class="orders-page">
+    <header class="orders-hero">
+      <div class="hero-top">
+        <span class="hero-mark" aria-hidden="true"><mat-icon>receipt_long</mat-icon></span>
+        <p class="hero-eyebrow">Purchase history</p>
+      </div>
+      <h2>Every order, in one place.</h2>
+      <p>Track delivery, keep receipts and send the same items back to your cart in a tap.</p>
+      <a class="hero-shop" routerLink="/dashboard/products">
+        <mat-icon aria-hidden="true">storefront</mat-icon>
+        Shop products
+      </a>
+      <div class="hero-stats">
+        <div>
+          <strong>{{ loading() ? '—' : orders().length }}</strong>
+          <span>Orders</span>
+        </div>
+        <div>
+          <strong>{{ loading() ? '—' : pendingCount() }}</strong>
+          <span>Pending</span>
+        </div>
+        <div>
+          <strong>{{ loading() ? '—' : (totalSpent() | currency:'₦':'symbol':'1.0-0') }}</strong>
+          <span>Total spent</span>
+        </div>
+      </div>
+    </header>
+
+    @if (loading()) {
+      <async-page-skeleton layout="list" [rows]="4" label="your orders" [showHeader]="false" />
+    } @else if (error()) {
+      <section class="state-card">
+        <span class="state-icon" aria-hidden="true"><mat-icon>cloud_off</mat-icon></span>
+        <h2>Could not load your orders</h2>
+        <p>{{ error() }}</p>
+        <button mat-flat-button color="primary" type="button" (click)="load()">Try again</button>
+        <a mat-stroked-button routerLink="/dashboard/products">Browse products</a>
+      </section>
+    } @else if (orders().length === 0) {
+      <section class="state-card">
+        <span class="state-icon" aria-hidden="true"><mat-icon>receipt_long</mat-icon></span>
+        <h2>No orders yet</h2>
+        <p>When you buy a product, it appears here with its delivery status and receipt.</p>
+        <a mat-flat-button color="primary" routerLink="/dashboard/products">Browse products</a>
+      </section>
+    } @else {
+      <div class="order-search">
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <input
+          type="search"
+          [value]="query()"
+          (input)="setQuery($any($event.target).value)"
+          placeholder="Search orders or products"
+          aria-label="Search orders"
+        >
+        @if (query()) {
+          <button type="button" class="search-clear" (click)="clearQuery()" aria-label="Clear search">
+            <mat-icon aria-hidden="true">close</mat-icon>
+          </button>
+        }
+      </div>
+
+      <nav class="order-tabs" aria-label="Order filters">
+        @for (tab of tabs(); track tab.key) {
+          <button
+            type="button"
+            [class.active]="activeTab() === tab.key"
+            [attr.aria-pressed]="activeTab() === tab.key"
+            (click)="setTab(tab.key)"
+          >
+            <span>{{ tab.label }}</span>
+            <strong>{{ tab.count }}</strong>
+          </button>
+        }
+      </nav>
+
+      @if (visibleOrders().length === 0) {
+        <section class="state-card compact">
+          <span class="state-icon" aria-hidden="true"><mat-icon>{{ query() ? 'search_off' : 'receipt_long' }}</mat-icon></span>
+          <h2>{{ query() ? 'No orders match' : 'No ' + (activeTab() | titlecase) + ' orders' }}</h2>
+          <p>
+            {{ query()
+              ? 'Try another order number or product name.'
+              : 'Try another status tab or view all of your orders.' }}
+          </p>
+          @if (query()) {
+            <button mat-stroked-button type="button" (click)="clearQuery()">Clear search</button>
+          } @else {
+            <button mat-stroked-button type="button" (click)="viewAll()">View all orders</button>
+          }
+        </section>
+      } @else {
+        <div class="order-list">
+          @for (order of visibleOrders(); track order._id) {
+            <async-purchase-order-card [order]="order" />
+          }
+        </div>
+      }
+    }
+  </div>
+</async-mobile-page-shell>

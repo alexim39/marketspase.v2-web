@@ -1,0 +1,150 @@
+@if (order(); as o) {
+  <article class="order-card">
+    <header class="order-head">
+      <div class="order-title">
+        <div class="title-row">
+          <strong>{{ orderNumber(o) }}</strong>
+          <span [class]="'status-chip status-chip--' + statusTone(o.orderStatus)">{{ o.orderStatus }}</span>
+          @if (isResaleOrder(o)) {
+            <span class="resale-chip">Resale</span>
+          }
+        </div>
+        <span class="order-meta">{{ o.createdAt | date:'mediumDate' }} · {{ itemCount(o) }} {{ itemCount(o) === 1 ? 'item' : 'items' }}</span>
+      </div>
+      <div class="order-total">
+        <span>Total</span>
+        <strong>{{ orderTotal(o) | currency:'₦':'symbol':'1.0-0' }}</strong>
+      </div>
+    </header>
+
+    @if ((o.products ?? []).length > 0) {
+      <div class="order-preview">
+        <div class="thumb-row" aria-hidden="true">
+          @for (item of o.products.slice(0, 3); track $index) {
+            <span class="thumb">
+              <mat-icon class="thumb-fallback">inventory_2</mat-icon>
+              @if (itemImage(item); as image) {
+                <img [src]="image" [alt]="itemName(item)" loading="lazy" (error)="hideBrokenImage($event)">
+              }
+            </span>
+          }
+          @if ((o.products ?? []).length > 3) {
+            <span class="thumb thumb-count">+{{ o.products.length - 3 }}</span>
+          }
+        </div>
+        <div class="preview-copy">
+          <strong>{{ itemName(o.products[0]) }}</strong>
+          @if (extraItemCount(o) > 0) {
+            <span>+{{ extraItemCount(o) }} more {{ extraItemCount(o) === 1 ? 'item' : 'items' }}</span>
+          }
+        </div>
+      </div>
+    }
+
+    <ol class="timeline" aria-label="Order progress">
+      @for (step of timeline(o); track step.label; let last = $last) {
+        <li [class.done]="step.done" [class.bad]="step.bad">
+          <span class="dot">
+            <mat-icon aria-hidden="true">{{ step.done ? (step.bad ? 'close' : 'check') : 'schedule' }}</mat-icon>
+          </span>
+          <span class="step-copy">
+            <strong>{{ step.label }}</strong>
+            @if (step.at) {
+              <small>{{ step.at | date:'mediumDate' }}</small>
+            } @else if (step.done) {
+              <small>Complete</small>
+            } @else {
+              <small>Waiting</small>
+            }
+          </span>
+        </li>
+        @if (!last) {
+          <span class="timeline-line" [class.done]="step.done" aria-hidden="true"></span>
+        }
+      }
+    </ol>
+
+    <details class="order-details">
+      <summary>
+        <span>Items &amp; delivery</span>
+        <mat-icon aria-hidden="true">expand_more</mat-icon>
+      </summary>
+
+      <div class="details-body">
+        <ul class="item-list">
+          @for (item of (o.products ?? []); track $index) {
+            <li>
+              <span class="item-thumb">
+                <mat-icon aria-hidden="true">inventory_2</mat-icon>
+                @if (itemImage(item); as image) {
+                  <img [src]="image" [alt]="itemName(item)" loading="lazy" (error)="hideBrokenImage($event)">
+                }
+              </span>
+              <span class="item-copy">
+                <strong>{{ itemName(item) }}</strong>
+                <span>Qty {{ item.quantity }} · {{ itemUnitPrice(item) | currency:'₦':'symbol':'1.0-0' }} each</span>
+                @if (item.saleMode === 'resale') {
+                  <small>Resale stock</small>
+                }
+              </span>
+              <strong class="item-total">{{ itemTotal(item) | currency:'₦':'symbol':'1.0-0' }}</strong>
+            </li>
+          }
+        </ul>
+
+        <div class="order-totals">
+          <div>
+            <span>Items subtotal</span>
+            <span>{{ itemsSubtotal(o) | currency:'₦':'symbol':'1.0-0' }}</span>
+          </div>
+          @if (orderFees(o) !== 0) {
+            <div>
+              <span>{{ orderFees(o) > 0 ? 'Delivery & fees' : 'Discount' }}</span>
+              <span>{{ (orderFees(o) > 0 ? orderFees(o) : -orderFees(o)) | currency:'₦':'symbol':'1.0-0' }}</span>
+            </div>
+          }
+          <div class="order-totals__grand">
+            <strong>Order total</strong>
+            <strong>{{ orderTotal(o) | currency:'₦':'symbol':'1.0-0' }}</strong>
+          </div>
+        </div>
+
+        @if (o.shipping; as shipping) {
+          <div class="shipping-block">
+            <p class="eyebrow">Deliver to</p>
+            <strong>{{ shipping.fullName || 'Customer' }}</strong>
+            <p>{{ shippingLine(o) }}</p>
+            @if (shipping.phone) { <p>{{ shipping.phone }}</p> }
+            @if (shipping.notes) { <p class="note">“{{ shipping.notes }}”</p> }
+          </div>
+        }
+
+        @if (isResaleOrder(o)) {
+          <div class="resale-margin">
+            <span>Your resale margin <small>at suggested retail</small></span>
+            <strong>{{ resaleMargin(o) | currency:'₦':'symbol':'1.0-0' }}</strong>
+          </div>
+        }
+      </div>
+    </details>
+
+    <footer class="card-actions">
+      <button mat-flat-button color="primary" type="button" class="reorder-btn" (click)="reorder(o)">
+        <mat-icon aria-hidden="true">replay</mat-icon>
+        Buy again
+      </button>
+      <button mat-stroked-button type="button" class="receipt-btn" (click)="downloadReceipt(o)">
+        <mat-icon aria-hidden="true">receipt_long</mat-icon>
+        Receipt
+      </button>
+      <a
+        class="support-link"
+        [routerLink]="['/dashboard/support/ticket']"
+        [queryParams]="{ order: orderNumber(o) }"
+      >
+        <mat-icon aria-hidden="true">support_agent</mat-icon>
+        Need help with this order?
+      </a>
+    </footer>
+  </article>
+}
