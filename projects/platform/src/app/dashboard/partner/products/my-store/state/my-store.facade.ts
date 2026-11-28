@@ -64,14 +64,22 @@ export class MyStoreFacade {
     const username = String(this.auth.currentUser()?.username ?? '').trim();
     return username ? publicLeadPageUrl(username) : '';
   });
-  readonly readiness = computed(() => {
+  readonly readinessChecks = computed(() => {
     const f = this.form();
-    const checks = [
-      Boolean(f.name.trim()), Boolean(f.tagline.trim()), Boolean(f.bio.trim()),
-      Boolean(f.whatsapp.trim()), Boolean(f.deliveryNote.trim()), Boolean(f.returnPolicy.trim()),
-      this.counts().published > 0,
+    return [
+      { key: 'name', label: 'Store name', done: Boolean(f.name.trim()) },
+      { key: 'tagline', label: 'Tagline', done: Boolean(f.tagline.trim()) },
+      { key: 'bio', label: 'Store story', done: Boolean(f.bio.trim()) },
+      { key: 'whatsapp', label: 'WhatsApp contact', done: Boolean(f.whatsapp.trim()) },
+      { key: 'delivery', label: 'Delivery note', done: Boolean(f.deliveryNote.trim()) },
+      { key: 'returns', label: 'Return policy', done: Boolean(f.returnPolicy.trim()) },
+      { key: 'listing', label: 'At least one published listing', done: this.counts().published > 0 },
     ];
-    const done = checks.filter(Boolean).length;
+  });
+
+  readonly readiness = computed(() => {
+    const checks = this.readinessChecks();
+    const done = checks.filter((check) => check.done).length;
     return { done, total: checks.length, percent: Math.round((done / checks.length) * 100) };
   });
 
@@ -87,7 +95,14 @@ export class MyStoreFacade {
     this.load();
   }
 
-  setTab(tab: Tab): void { this.tab.set(tab); }
+  setTab(tab: Tab): void {
+    this.tab.set(tab);
+    if (typeof document === 'undefined') return;
+    requestAnimationFrame(() => {
+      document.getElementById('store-sections')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+  reload(): void { this.load(); }
   setForm(field: keyof StoreForm, value: unknown): void { this.form.update((form) => ({ ...form, [field]: value })); }
   setPrice(id: string, value: unknown): void { this.priceDrafts.update((drafts) => ({ ...drafts, [id]: String(value ?? '') })); }
   priceFor(product: StoreProduct): string { return this.priceDrafts()[product.id] ?? String(product.retailPrice ?? ''); }
@@ -195,7 +210,7 @@ export class MyStoreFacade {
     if (this.saving()) return;
     this.saving.set(true);
     this.error.set(null);
-    this.storeApi.updateStore({ status }).pipe(finalize(() => this.saving.set(false))).subscribe({
+    this.storeApi.updateStore({ ...this.form(), status }).pipe(finalize(() => this.saving.set(false))).subscribe({
       next: (response) => {
         this.applyStore(response.data);
         this.ui.success(status === 'published' ? 'Store is live' : 'Store hidden from the directory');

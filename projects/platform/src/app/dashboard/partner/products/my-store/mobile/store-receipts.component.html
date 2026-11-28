@@ -1,0 +1,62 @@
+<section class="receipts">
+  <header class="section-head">
+    <div>
+      <p class="eyebrow">Wholesale</p>
+      <h2>Stock receipts</h2>
+      <p class="meta">{{ counts().pendingReceipts }} awaiting receipt</p>
+    </div>
+    <a mat-stroked-button routerLink="/dashboard/products/resell">
+      <mat-icon aria-hidden="true">add</mat-icon>
+      Buy stock
+    </a>
+  </header>
+
+  @if (receipts().length === 0) {
+    <div class="empty dp-card">
+      <mat-icon aria-hidden="true">local_shipping</mat-icon>
+      <h3>No stock deliveries yet</h3>
+      <p>Buy wholesale stock to fill your shelf. Deliveries appear here for you to confirm.</p>
+      <a mat-flat-button color="primary" routerLink="/dashboard/products/resell">Buy resale stock</a>
+    </div>
+  } @else {
+    <div class="receipt-list">
+      @for (receipt of receipts(); track receipt.id) {
+        <article class="receipt-card dp-card">
+          <div class="receipt-head">
+            <span class="receipt-icon" aria-hidden="true"><mat-icon>local_shipping</mat-icon></span>
+            <div class="receipt-copy">
+              <strong>{{ receipt.orderNumber }}</strong>
+              <span>{{ receipt.createdAt | date:'mediumDate' }} · {{ receiptUnits(receipt) }} units</span>
+            </div>
+            @if (receipt.receivedAt) {
+              <span class="status-chip status-chip--ok">Received</span>
+            } @else {
+              <span class="status-chip status-chip--warn">Awaiting</span>
+            }
+          </div>
+
+          <ul class="receipt-items">
+            @for (item of receipt.items; track item.productId) {
+              <li>
+                <span>{{ item.quantity }} × {{ item.name }}</span>
+                <span>{{ item.suggestedRetail | currency:'₦':'symbol':'1.0-0' }}</span>
+              </li>
+            }
+          </ul>
+
+          @if (receipt.receivedAt) {
+            <p class="received-note">
+              <mat-icon aria-hidden="true">check_circle</mat-icon>
+              Stock added {{ receipt.receivedAt | date:'mediumDate' }}
+            </p>
+          } @else {
+            <button mat-flat-button color="primary" type="button" class="confirm-btn" (click)="confirmReceipt(receipt)" [disabled]="busyId() === receipt.id">
+              <mat-icon aria-hidden="true">inventory</mat-icon>
+              {{ busyId() === receipt.id ? 'Confirming…' : 'Confirm receipt' }}
+            </button>
+          }
+        </article>
+      }
+    </div>
+  }
+</section>

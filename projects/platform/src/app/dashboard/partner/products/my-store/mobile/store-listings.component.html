@@ -1,0 +1,86 @@
+<section class="listings">
+  <header class="section-head">
+    <div>
+      <p class="eyebrow">Catalog</p>
+      <h2>Your listings</h2>
+      <p class="meta">{{ products().length }} {{ products().length === 1 ? 'product' : 'products' }} · {{ counts().published }} live</p>
+    </div>
+    <a mat-stroked-button routerLink="/dashboard/products/resell">
+      <mat-icon aria-hidden="true">add</mat-icon>
+      Add stock
+    </a>
+  </header>
+
+  @if (products().length === 0) {
+    <div class="empty dp-card">
+      <mat-icon aria-hidden="true">inventory_2</mat-icon>
+      <h3>No listings yet</h3>
+      <p>Buy wholesale stock, then confirm the delivery to create your first listing draft.</p>
+      <div class="empty-actions">
+        <a mat-flat-button color="primary" routerLink="/dashboard/products/resell">Buy stock</a>
+        <button mat-stroked-button type="button" (click)="setTab('receipts')">Stock receipts</button>
+      </div>
+    </div>
+  } @else {
+    <div class="listing-list">
+      @for (product of products(); track product.id) {
+        <article class="listing-card dp-card">
+          <div class="listing-head">
+            <span class="thumb">
+              @if (product.image) {
+                <img [src]="imageUrl(product.image)" [alt]="product.name" loading="lazy">
+              } @else {
+                <mat-icon aria-hidden="true">inventory_2</mat-icon>
+              }
+            </span>
+            <div class="listing-copy">
+              <div class="name-row">
+                <strong>{{ product.name }}</strong>
+                <span [class]="'status-chip status-chip--' + tone(product.status)">{{ statusLabel(product.status) }}</span>
+              </div>
+              <span class="listing-meta">{{ product.category }} · {{ product.stock }} in stock</span>
+            </div>
+          </div>
+
+          <div class="price-row">
+            <label class="price-label" [for]="'retail-' + product.id">Retail price</label>
+            <div class="price-input">
+              <span aria-hidden="true">₦</span>
+              <input
+                [id]="'retail-' + product.id"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                step="0.01"
+                [value]="priceFor(product)"
+                (input)="setPrice(product.id, $any($event.target).value)"
+              >
+            </div>
+            <button mat-stroked-button type="button" (click)="saveListing(product)" [disabled]="busyId() === product.id">
+              {{ busyId() === product.id ? 'Saving…' : 'Save' }}
+            </button>
+          </div>
+
+          @if (product.stock <= 0) {
+            <p class="stock-warning">
+              <mat-icon aria-hidden="true">warning</mat-icon>
+              Out of stock. Confirm a stock receipt before publishing.
+            </p>
+          }
+
+          @if (product.status === 'published') {
+            <button mat-stroked-button type="button" class="toggle-btn" (click)="toggleListing(product)" [disabled]="busyId() === product.id || product.stock <= 0">
+              <mat-icon aria-hidden="true">pause_circle</mat-icon>
+              Pause listing
+            </button>
+          } @else {
+            <button mat-flat-button color="primary" type="button" class="toggle-btn" (click)="toggleListing(product)" [disabled]="busyId() === product.id || product.stock <= 0">
+              <mat-icon aria-hidden="true">visibility</mat-icon>
+              Publish listing
+            </button>
+          }
+        </article>
+      }
+    </div>
+  }
+</section>
