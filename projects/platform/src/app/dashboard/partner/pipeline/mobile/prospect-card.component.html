@@ -1,0 +1,77 @@
+<article class="prospect-card" [class.is-priority]="row().highPriority">
+  <div class="prospect-top">
+    <span class="avatar" aria-hidden="true">{{ row().initials }}</span>
+    <div class="identity">
+      <span class="name-row">
+        <strong>{{ row().name }}</strong>
+        @if (row().highPriority) {
+          <span class="priority-chip" title="High priority">
+            <mat-icon aria-hidden="true">local_fire_department</mat-icon>
+          </span>
+        }
+      </span>
+      <span class="contact-line">{{ row().phone || 'No phone' }} · {{ row().source }}</span>
+    </div>
+    <span [class]="'stage-chip stage-chip--' + row().stageTone">{{ row().stageLabel }}</span>
+  </div>
+
+  <div class="prospect-context">
+    <span class="context-item" [class.context-item--muted]="row().interest === 'No contact logged'">
+      <mat-icon aria-hidden="true">forum</mat-icon>
+      {{ row().interest }}
+    </span>
+    @if (row().reminder; as reminder) {
+      @if (reminder.bucket === 'overdue') {
+        <span class="context-item context-item--overdue">
+          <mat-icon aria-hidden="true">alarm</mat-icon>
+          {{ reminder.daysOverdue }}d overdue
+        </span>
+      } @else if (reminder.bucket === 'today') {
+        <span class="context-item context-item--today">
+          <mat-icon aria-hidden="true">alarm</mat-icon>
+          Follow up today
+        </span>
+      } @else {
+        <span class="context-item">
+          <mat-icon aria-hidden="true">event</mat-icon>
+          {{ reminder.date | date:'mediumDate' }}
+        </span>
+      }
+    } @else {
+      <span class="context-item context-item--muted">
+        <mat-icon aria-hidden="true">event_busy</mat-icon>
+        No follow-up set
+      </span>
+    }
+  </div>
+
+  @if (row().consentMissing) {
+    <p class="consent-warning">
+      <mat-icon aria-hidden="true">lock</mat-icon>
+      Contact consent not recorded — open this prospect to review.
+    </p>
+  }
+
+  <div class="prospect-actions">
+    @if (row().canContact) {
+      <a class="contact-action" [href]="row().telHref" [attr.aria-label]="'Call ' + row().name">
+        <mat-icon aria-hidden="true">call</mat-icon>
+        Call
+      </a>
+      <a
+        class="contact-action"
+        [href]="row().waHref"
+        target="_blank"
+        rel="noopener"
+        [attr.aria-label]="'WhatsApp ' + row().name"
+      >
+        <mat-icon aria-hidden="true">chat</mat-icon>
+        WhatsApp
+      </a>
+    }
+    <a class="open-action" [routerLink]="['/dashboard/prospects/detail', row().lead.id]">
+      Open
+      <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+    </a>
+  </div>
+</article>
