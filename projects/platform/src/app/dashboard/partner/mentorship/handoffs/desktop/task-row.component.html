@@ -1,0 +1,38 @@
+@if (task(); as task) {
+  <button type="button" class="task-row" [class.is-active]="active()" (click)="selected.emit(task)" [attr.aria-label]="'Open welcome task for ' + (task.member?.name || 'new member')">
+    <async-avatar
+      class="member-avatar"
+      [photo]="task.member?.profileImage"
+      [name]="task.member?.name ?? 'New team member'"
+      size="sm"
+      [presence]="facade.presenceOf(task.partnerId)"
+    />
+    <span class="row-main">
+      <span class="name-line">
+        <strong>{{ task.member?.name ?? 'New team member' }}</strong>
+        <span [class]="'status-chip status-' + task.status">{{ facade.statusLabel(task.status) }}</span>
+        @if (facade.isOverdue(task)) {
+          <span class="overdue-chip"><mat-icon aria-hidden="true">schedule</mat-icon>24h due</span>
+        }
+      </span>
+      <span class="handle-line">
+        &#64;{{ task.member?.username || 'member' }} · {{ facade.ageLabel(task) }}
+      </span>
+      <span class="badge-line">
+        <span class="source-chip">{{ facade.sourceLabel(task.source) }}</span>
+        <span class="pref-chip"><mat-icon aria-hidden="true">{{ facade.preferenceIcon(task.preference) }}</mat-icon>{{ task.preferenceLabel }}</span>
+        @if (facade.isActivated(task)) {
+          <span class="ok-chip"><mat-icon aria-hidden="true">verified</mat-icon>Activated</span>
+        }
+      </span>
+    </span>
+    <span class="row-side">
+      <span class="welcome-state" [class.is-sent]="!!task.sentAt">
+        <mat-icon aria-hidden="true">{{ task.sentAt ? 'forward_to_inbox' : 'mail' }}</mat-icon>
+        {{ task.sentAt ? 'Welcome sent' : 'Needs welcome' }}
+      </span>
+      <span class="last-contact">{{ task.lastContactAt ? 'Contacted ' + (task.lastContactAt | date:'MMM d') : 'No contact yet' }}</span>
+    </span>
+    <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+  </button>
+}

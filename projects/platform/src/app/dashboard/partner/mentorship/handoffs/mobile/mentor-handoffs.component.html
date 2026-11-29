@@ -1,0 +1,150 @@
+<async-mobile-page-shell
+  eyebrow="Onboarding"
+  title="Member tasks"
+  backLink="/dashboard/team"
+  backLabel="Back to team"
+>
+  <button mobileActions type="button" class="app-action" (click)="load()" [disabled]="facade.loading()" aria-label="Refresh tasks">
+    <mat-icon [class.spin]="facade.loading()" aria-hidden="true">refresh</mat-icon>
+  </button>
+  <button mobileActions type="button" class="app-action" [matMenuTriggerFor]="pageMenu" aria-label="Task page actions">
+    <mat-icon aria-hidden="true">more_vert</mat-icon>
+  </button>
+
+  <mat-menu #pageMenu="matMenu">
+    <button mat-menu-item type="button" (click)="load()">
+      <mat-icon>refresh</mat-icon>Refresh tasks
+    </button>
+    <a mat-menu-item routerLink="/dashboard/team">
+      <mat-icon>groups</mat-icon>Team overview
+    </a>
+    <a mat-menu-item routerLink="/dashboard/mentorship/partners/my-partners">
+      <mat-icon>diversity_3</mat-icon>My partners
+    </a>
+  </mat-menu>
+
+  <div class="handoffs-mobile">
+    @if (facade.initialLoading()) {
+      <async-page-skeleton layout="list" [rows]="4" label="new member tasks" [showHeader]="false" />
+    } @else if (facade.error() && facade.tasks().length === 0) {
+      <async-error-state [message]="facade.error() ?? ''" context="your new member tasks">
+        <button type="button" class="secondary-btn" (click)="load()">Try again</button>
+        <a class="cancel-link" routerLink="/dashboard/team">Back to team</a>
+      </async-error-state>
+    } @else {
+      @if (facade.error(); as message) {
+        <div class="error-banner" role="alert">
+          <mat-icon aria-hidden="true">error_outline</mat-icon>
+          <span>{{ message }}</span>
+          <button type="button" (click)="load()">Retry</button>
+        </div>
+      }
+
+      @if (facade.notice(); as message) {
+        <div class="notice-banner" role="status">
+          <mat-icon aria-hidden="true">check_circle</mat-icon>
+          <span>{{ message }}</span>
+          <button type="button" (click)="facade.notice.set(null)" aria-label="Dismiss notice"><mat-icon aria-hidden="true">close</mat-icon></button>
+        </div>
+      }
+
+      <section class="pulse-strip" aria-label="Task summary">
+        <div class="pulse-tile">
+          <span class="pulse-icon" aria-hidden="true"><mat-icon>assignment</mat-icon></span>
+          <div><strong>{{ facade.meta()?.total ?? facade.tasks().length }}</strong><span>Tasks</span><small>In this view</small></div>
+        </div>
+        <div class="pulse-tile" [class.is-attention]="facade.overdueCount() > 0">
+          <span class="pulse-icon pulse-icon--bad" aria-hidden="true"><mat-icon>schedule</mat-icon></span>
+          <div><strong>{{ facade.overdueCount() }}</strong><span>Welcome due</span><small>24h+ waiting</small></div>
+        </div>
+        <div class="pulse-tile">
+          <span class="pulse-icon pulse-icon--ok" aria-hidden="true"><mat-icon>task_alt</mat-icon></span>
+          <div><strong>{{ facade.contactedCount() }}</strong><span>Contacted</span><small>In this view</small></div>
+        </div>
+        <div class="pulse-tile">
+          <span class="pulse-icon pulse-icon--info" aria-hidden="true"><mat-icon>verified</mat-icon></span>
+          <div><strong>{{ facade.activatedCount() }}</strong><span>Activated</span><small>Members</small></div>
+        </div>
+      </section>
+
+      <section class="playbook-card" aria-labelledby="playbook-title">
+        <header class="playbook-head">
+          <span class="playbook-icon" aria-hidden="true"><mat-icon>rocket_launch</mat-icon></span>
+          <div>
+            <span class="eyebrow">First 24 hours</span>
+            <h2 id="playbook-title">Welcome playbook</h2>
+          </div>
+          <span class="playbook-chip">3 steps</span>
+        </header>
+        <div class="playbook-steps">
+          <span><b>1</b>Send an approved welcome</span>
+          <span><b>2</b>Mark the task contacted</span>
+          <span><b>3</b>Check activation</span>
+        </div>
+      </section>
+
+      <div class="filter-bar">
+        <div class="filter-group" role="group" aria-label="Filter tasks">
+          @for (filter of facade.filters; track filter.value) {
+            <button
+              type="button"
+              class="filter-btn"
+              [class.is-active]="facade.statusFilter() === filter.value"
+              [attr.aria-pressed]="facade.statusFilter() === filter.value"
+              (click)="setFilter(filter.value)">
+              {{ filter.value === '' ? 'All' : (filter.value === 'pending' ? 'Pending' : 'Contacted') }}
+            </button>
+          }
+        </div>
+        @if (facade.meta(); as meta) {
+          <span class="filter-total">{{ meta.total }} {{ meta.total === 1 ? 'task' : 'tasks' }}</span>
+        }
+      </div>
+
+      <div class="list-head">
+        <h2>Onboarding queue</h2>
+        <span>{{ facade.tasks().length }} loaded</span>
+      </div>
+
+      @if (facade.loading()) {
+        <async-page-skeleton layout="list" [rows]="3" label="tasks" [showHeader]="false" />
+      } @else if (facade.tasks().length === 0) {
+        <div class="empty-card">
+          <span class="empty-icon" aria-hidden="true"><mat-icon>{{ facade.statusFilter() ? 'filter_alt_off' : 'group_add' }}</mat-icon></span>
+          <h3>{{ facade.statusFilter() ? 'No tasks in this view' : 'No new member tasks yet' }}</h3>
+          <p>{{ facade.statusFilter()
+            ? 'Try another filter or check back after the next referral or allocation.'
+            : 'When someone joins your team through a referral or campaign allocation, their welcome task appears here.' }}</p>
+          @if (facade.statusFilter()) {
+            <button type="button" class="empty-cta" (click)="setFilter('')">Show all tasks</button>
+          } @else {
+            <a class="empty-cta" routerLink="/dashboard/team"><mat-icon aria-hidden="true">groups</mat-icon>Open team</a>
+          }
+        </div>
+      } @else {
+        <div class="task-list">
+          @for (task of facade.tasks(); track task.id) {
+            <async-mentor-task-card [task]="task" (opened)="openTask($event)" />
+          }
+        </div>
+
+        <div class="list-footer">
+          <span>Showing {{ facade.tasks().length }} of {{ facade.meta()?.total ?? facade.tasks().length }}</span>
+          @if (facade.meta()?.hasMore) {
+            <button type="button" class="load-more" (click)="loadMore()" [disabled]="facade.loadingMore()">
+              <mat-icon aria-hidden="true">{{ facade.loadingMore() ? 'hourglass_top' : 'expand_more' }}</mat-icon>
+              {{ facade.loadingMore() ? 'Loading more…' : 'Load more tasks' }}
+            </button>
+          }
+        </div>
+      }
+    }
+  </div>
+
+  @if (activeTask(); as task) {
+    <div class="sheet-layer">
+      <div class="sheet-backdrop" (click)="closeTask()" aria-hidden="true"></div>
+      <async-mentor-handoff-sheet [task]="task" (closed)="closeTask()" />
+    </div>
+  }
+</async-mobile-page-shell>
