@@ -1,113 +1,237 @@
-<section class="guides-page">
-  <header class="page-head">
-    <div>
-      <p class="eyebrow">Products · Guides</p>
-      <h1>Buy with confidence.</h1>
-      <p class="subtitle">
-        Everything you need to choose a product, pay from your wallet and follow your order
-        from confirmation to delivery.
-      </p>
-    </div>
-    <a mat-flat-button color="primary" routerLink="/dashboard/products">
-      <mat-icon>storefront</mat-icon> Go to shop
-    </a>
-  </header>
+<async-mobile-page-shell
+  eyebrow="Products"
+  title="Guides"
+  backLink="/dashboard/products"
+  backLabel="Back to products">
 
-  <section class="guide-grid" aria-label="Product guides">
-    <article class="dp-card guide-card">
-      <span class="guide-icon"><mat-icon>search</mat-icon></span>
-      <h2>Before you buy</h2>
-      <p class="muted">
-        Open a product to see what it is, who it is for and what is available.
-        Stock labels tell you whether an item is ready to order.
-      </p>
-      <ul>
-        <li>Read the short summary and the full description.</li>
-        <li>Check the price and stock label before adding to cart.</li>
-        <li>Ask support if anything is unclear.</li>
-      </ul>
-    </article>
+  <a
+    mobileActions
+    class="app-action"
+    routerLink="/dashboard/support/ticket"
+    aria-label="Contact support"
+  >
+    <mat-icon aria-hidden="true">support_agent</mat-icon>
+  </a>
+  <a
+    mobileActions
+    class="app-action"
+    routerLink="/dashboard/products"
+    aria-label="Browse products"
+  >
+    <mat-icon aria-hidden="true">storefront</mat-icon>
+  </a>
 
-    <article class="dp-card guide-card">
-      <span class="guide-icon"><mat-icon>account_balance_wallet</mat-icon></span>
-      <h2>Pay and track</h2>
-      <p class="muted">
-        Product orders are paid from your MarketSpase wallet. No card details are
-        collected at checkout.
-      </p>
-      <ul>
-        <li>Add products to your cart and review the total.</li>
-        <li>Confirm the order from your wallet balance.</li>
-        <li>Follow status changes in My orders.</li>
-      </ul>
-    </article>
-
-    <article class="dp-card guide-card">
-      <span class="guide-icon"><mat-icon>spa</mat-icon></span>
-      <h2>Use and care</h2>
-      <p class="muted">
-        Follow the instructions on the pack. If you are unsure whether a product
-        is right for you, ask before ordering.
-      </p>
-      <ul>
-        <li>Keep the pack and its instructions.</li>
-        <li>Stop and seek advice if you react badly.</li>
-        <li>Contact support about a damaged or wrong item.</li>
-      </ul>
-    </article>
-  </section>
-
-  <section class="dp-card flow-card">
-    <div>
-      <p class="eyebrow">The ordering loop</p>
-      <h2>Choose → cart → pay → track</h2>
-    </div>
-    <ol class="flow-list">
-      <li><span>1</span><div><strong>Choose a product</strong><p class="muted">Browse by category or search the shop.</p></div></li>
-      <li><span>2</span><div><strong>Review your cart</strong><p class="muted">Set quantities and check the total.</p></div></li>
-      <li><span>3</span><div><strong>Pay from wallet</strong><p class="muted">Confirm the order from your available balance.</p></div></li>
-      <li><span>4</span><div><strong>Follow delivery</strong><p class="muted">Track Pending, Fulfilled or Cancelled in My orders.</p></div></li>
-    </ol>
-  </section>
-
-  <section class="dp-card detail-card">
-    <h2>Delivery, cancellations and refunds</h2>
-    <details open>
-      <summary><span>How delivery works</span><mat-icon>expand_more</mat-icon></summary>
+  <div class="guides-page">
+    <header class="guides-hero">
+      <div class="hero-top">
+        <span class="hero-mark" aria-hidden="true"><mat-icon>menu_book</mat-icon></span>
+        <p class="hero-eyebrow">Product handbook</p>
+      </div>
+      <h2>Buy with confidence.</h2>
       <p>
-        Orders are processed after confirmation. Physical products are delivered to the
-        address on your profile; digital products and guides appear in your account.
+        Short, practical answers for choosing products, paying from your wallet
+        and getting help fast.
       </p>
-    </details>
-    <details>
-      <summary><span>Can I cancel an order?</span><mat-icon>expand_more</mat-icon></summary>
-      <p>
-        You can cancel while an order is still Pending. Once it is Fulfilled, contact support
-        to discuss a return. Cancelled orders are refunded to your wallet in full.
-      </p>
-    </details>
-    <details>
-      <summary><span>What if something is wrong?</span><mat-icon>expand_more</mat-icon></summary>
-      <p>
-        Open <a routerLink="/dashboard/products/order-history">My orders</a>, find the order and
-        contact support with the order details. Keep the product and packaging until the issue is resolved.
-      </p>
-    </details>
-  </section>
+      <div class="hero-actions">
+        <a class="hero-btn hero-btn--primary" routerLink="/dashboard/products">
+          <mat-icon aria-hidden="true">storefront</mat-icon>
+          Shop now
+        </a>
+        <a class="hero-btn hero-btn--ghost" routerLink="/dashboard/products/order-history">
+          <mat-icon aria-hidden="true">package_2</mat-icon>
+          My orders
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div><strong>{{ guideCount }}</strong><span>Guides</span></div>
+        <div><strong>{{ faqs.length }}</strong><span>Answers</span></div>
+        <div><strong>{{ categories().length - 1 }}</strong><span>Topics</span></div>
+      </div>
+    </header>
 
-  <section class="callout dp-card">
-    <div class="callout-icon"><mat-icon>storefront</mat-icon></div>
-    <div>
-      <p class="eyebrow">Buying for resale?</p>
-      <h2>Resale is live for partners.</h2>
-      <p class="muted">
-        Buy at partner price, choose your selling price and keep the difference. The Resell hub shows
-        your margin and gives you a share caption for each product.
-      </p>
+    <div class="guide-search">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <input
+        type="search"
+        [value]="query()"
+        (input)="setQuery($any($event.target).value)"
+        placeholder="Search guides, e.g. delivery"
+        aria-label="Search guides"
+      >
+      @if (query()) {
+        <button type="button" class="search-clear" (click)="clearQuery()" aria-label="Clear search">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      }
     </div>
-    <div class="callout-actions">
-      <a mat-flat-button color="primary" routerLink="/dashboard/products/resell">Open resell hub</a>
-      <a mat-stroked-button routerLink="/dashboard/support/ticket">Contact support</a>
-    </div>
-  </section>
-</section>
+
+    <nav class="category-chips" aria-label="Guide categories">
+      @for (category of categories(); track category.key) {
+        <button
+          type="button"
+          [class.active]="activeCategory() === category.key"
+          [attr.aria-pressed]="activeCategory() === category.key"
+          (click)="setCategory(category.key)"
+        >
+          {{ category.label }}
+          <span>{{ category.count }}</span>
+        </button>
+      }
+    </nav>
+
+    <p class="result-line" aria-live="polite">
+      <span>{{ filteredGuides().length }} of {{ guideCount }} guides</span>
+      <span aria-hidden="true">·</span>
+      <span>{{ activeCategoryLabel() }}</span>
+    </p>
+
+    @if (filteredGuides().length === 0) {
+      <section class="state-card">
+        <span class="state-icon" aria-hidden="true"><mat-icon>search_off</mat-icon></span>
+        <h2>
+          {{ query()
+            ? 'No guides match “' + query() + '”'
+            : 'No guides in this topic yet' }}
+        </h2>
+        <p>Try “delivery”, “wallet” or “resale”, or clear your filters to see everything.</p>
+        <button mat-stroked-button type="button" (click)="clearFilters()">Clear filters</button>
+      </section>
+    } @else {
+      <section class="guide-list" aria-label="Product guides">
+        @for (guide of filteredGuides(); track guide.id) {
+          <article class="guide-card" [class.is-open]="expandedId() === guide.id">
+            <button
+              type="button"
+              class="guide-toggle"
+              [attr.aria-expanded]="expandedId() === guide.id"
+              [attr.aria-controls]="'guide-body-' + guide.id"
+              (click)="toggleGuide(guide.id)"
+            >
+              <span class="guide-icon" aria-hidden="true"><mat-icon>{{ guide.icon }}</mat-icon></span>
+              <span class="guide-copy">
+                <span class="guide-meta">{{ guide.categoryLabel }} · {{ guide.readTime }}</span>
+                <strong>{{ guide.title }}</strong>
+                <span class="guide-summary">{{ guide.summary }}</span>
+              </span>
+              <mat-icon class="guide-chevron" aria-hidden="true">expand_more</mat-icon>
+            </button>
+
+            @if (expandedId() === guide.id) {
+              <div class="guide-body" [id]="'guide-body-' + guide.id">
+                <ol class="guide-steps">
+                  @for (step of guide.steps; track $index) {
+                    <li>
+                      <span class="step-number" aria-hidden="true">{{ $index + 1 }}</span>
+                      <span class="step-copy">
+                        <strong>{{ step.title }}</strong>
+                        <span>{{ step.body }}</span>
+                      </span>
+                    </li>
+                  }
+                </ol>
+
+                <div class="guide-tip">
+                  <mat-icon aria-hidden="true">lightbulb</mat-icon>
+                  <div><strong>Good to know</strong><p>{{ guide.tip }}</p></div>
+                </div>
+
+                <a class="guide-action" [routerLink]="guide.actionLink">
+                  <mat-icon aria-hidden="true">{{ guide.actionIcon }}</mat-icon>
+                  {{ guide.actionLabel }}
+                  <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+                </a>
+              </div>
+            }
+          </article>
+        }
+      </section>
+    }
+
+    <section class="journey-card" aria-labelledby="journey-title">
+      <header>
+        <p class="eyebrow">The ordering loop</p>
+        <h2 id="journey-title">From shelf to doorstep.</h2>
+      </header>
+      <div class="journey-grid">
+        <div class="journey-step">
+          <span class="step-index" aria-hidden="true">01</span>
+          <mat-icon aria-hidden="true">search</mat-icon>
+          <strong>Discover</strong>
+          <span>Browse or search the shop.</span>
+        </div>
+        <div class="journey-step">
+          <span class="step-index" aria-hidden="true">02</span>
+          <mat-icon aria-hidden="true">shopping_bag</mat-icon>
+          <strong>Review cart</strong>
+          <span>Check quantities and the total.</span>
+        </div>
+        <div class="journey-step">
+          <span class="step-index" aria-hidden="true">03</span>
+          <mat-icon aria-hidden="true">account_balance_wallet</mat-icon>
+          <strong>Pay</strong>
+          <span>Settle securely from your wallet.</span>
+        </div>
+        <div class="journey-step">
+          <span class="step-index" aria-hidden="true">04</span>
+          <mat-icon aria-hidden="true">local_shipping</mat-icon>
+          <strong>Track</strong>
+          <span>Follow Pending to Fulfilled.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq-card" aria-labelledby="faq-title">
+      <header class="section-head">
+        <div>
+          <p class="eyebrow">Quick answers</p>
+          <h2 id="faq-title">The things people ask most.</h2>
+        </div>
+        <span class="section-count">{{ faqs.length }}</span>
+      </header>
+
+      <div class="faq-list">
+        @for (faq of faqs; track faq.id; let first = $first) {
+          <details [open]="first">
+            <summary>
+              <span>{{ faq.question }}</span>
+              <mat-icon aria-hidden="true">expand_more</mat-icon>
+            </summary>
+            <p>{{ faq.answer }}</p>
+          </details>
+        }
+      </div>
+
+      <div class="faq-links">
+        <a routerLink="/dashboard/products/order-history">
+          <mat-icon aria-hidden="true">package_2</mat-icon>
+          Open My orders
+        </a>
+        <a routerLink="/dashboard/support/ticket">
+          <mat-icon aria-hidden="true">support_agent</mat-icon>
+          Contact support
+        </a>
+      </div>
+    </section>
+
+    <p class="disclaimer">
+      <mat-icon aria-hidden="true">info</mat-icon>
+      Guides are general information, not medical advice. Speak to a qualified
+      professional for health concerns.
+    </p>
+
+    <section class="support-card">
+      <div class="support-head">
+        <span class="support-icon" aria-hidden="true"><mat-icon>support_agent</mat-icon></span>
+        <div>
+          <p class="eyebrow">Still stuck?</p>
+          <h2>Talk to a human.</h2>
+        </div>
+      </div>
+      <p>Share your order number and what happened. We will help you find the next step.</p>
+      <div class="support-actions">
+        <a mat-flat-button color="primary" routerLink="/dashboard/support/ticket">Contact support</a>
+        <a mat-stroked-button routerLink="/dashboard/products/order-history">My orders</a>
+      </div>
+    </section>
+  </div>
+</async-mobile-page-shell>
