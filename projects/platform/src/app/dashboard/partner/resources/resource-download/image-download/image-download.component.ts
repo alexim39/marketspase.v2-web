@@ -120,6 +120,7 @@ export class ImageDownloadComponent {
         link: this.partnerLink(),
       },
       panelClass: 'ms-content-dialog',
+      ariaLabel: image.title,
       width: mobile ? '100vw' : '760px',
       maxWidth: mobile ? '100vw' : '92vw',
       maxHeight: mobile ? '92dvh' : '88vh',
