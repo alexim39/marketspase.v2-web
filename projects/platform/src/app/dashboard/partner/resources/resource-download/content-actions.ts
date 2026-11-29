@@ -38,7 +38,7 @@ export function openWhatsApp(value: string): void {
 }
 
 export function messageWithLink(description: string, link: string): string {
-  return `${String(description ?? '').trim()}\n\nStart here: ${link}`;
+  return `${String(description ?? '').trim()}\n\n${link}`;
 }
 
 export function captionWithLink(title: string, link: string): string {

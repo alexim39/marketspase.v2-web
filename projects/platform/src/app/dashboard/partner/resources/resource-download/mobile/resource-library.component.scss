@@ -157,9 +157,10 @@
 
 /* ── Tabs + panels ─────────────────────────────────────────────────────── */
 .tabs-sticky {
-  position: relative;
-  z-index: 5;
-  padding: 1px 0 2px;
+  position: sticky;
+  top: calc(var(--ms-mobile-appbar-height) + var(--ms-safe-top));
+  z-index: 15;
+  padding: 3px 0 4px;
   background: var(--ms-canvas);
 }
 .tabs-sticky ::ng-deep async-mobile-segmented-tabs .ms-mobile-tabs {

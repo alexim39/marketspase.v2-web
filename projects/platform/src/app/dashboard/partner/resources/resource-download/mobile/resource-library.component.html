@@ -44,10 +44,10 @@
       />
     </div>
 
-    <div class="mobile-panel" [hidden]="tab() !== 'texts'">
+    <div class="mobile-panel" role="tabpanel" aria-label="Messages" [hidden]="tab() !== 'texts'">
       <async-text-download [partner]="partner()" />
     </div>
-    <div class="mobile-panel" [hidden]="tab() !== 'images'">
+    <div class="mobile-panel" role="tabpanel" aria-label="Images" [hidden]="tab() !== 'images'">
       <async-image-download [partner]="partner()" />
     </div>
 
