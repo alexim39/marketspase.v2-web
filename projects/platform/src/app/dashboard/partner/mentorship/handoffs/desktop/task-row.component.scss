@@ -1,0 +1,144 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.task-row {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px;
+  border: 1px solid var(--ms-line);
+  border-radius: 11px;
+  background: var(--ms-surface);
+  color: var(--ms-text);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.task-row:hover {
+  border-color: var(--ms-line-strong);
+  background: var(--ms-surface-2);
+}
+
+.task-row.is-active {
+  border-color: var(--ms-primary);
+  background: var(--ms-primary-soft);
+}
+
+.member-avatar {
+  display: inline-flex;
+  flex: none;
+  font-size: 0.88rem;
+}
+
+.row-main {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.name-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.name-line strong {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--ms-text);
+  font-size: 0.7rem;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status-chip,
+.overdue-chip,
+.source-chip,
+.pref-chip,
+.ok-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 0.51rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.status-chip { background: var(--ms-canvas); color: var(--ms-text-muted); }
+.status-pending { background: var(--ms-warning-soft); color: var(--ms-warning); }
+.status-contacted { background: var(--ms-success-soft); color: var(--ms-success); }
+.status-closed { background: var(--ms-canvas); color: var(--ms-text-muted); }
+.overdue-chip { background: var(--ms-error-soft); color: var(--ms-error); }
+.overdue-chip mat-icon { width: 10px; height: 10px; font-size: 10px; }
+
+.handle-line {
+  overflow: hidden;
+  color: var(--ms-text-muted);
+  font-size: 0.55rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.badge-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 1px;
+}
+
+.source-chip { background: var(--ms-canvas); color: var(--ms-text-muted); }
+.pref-chip { background: var(--ms-info-soft); color: var(--ms-primary-strong); }
+.ok-chip { background: var(--ms-success-soft); color: var(--ms-success); }
+.pref-chip mat-icon,
+.ok-chip mat-icon { width: 10px; height: 10px; font-size: 10px; }
+
+.row-side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
+}
+
+.welcome-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--ms-warning);
+  font-size: 0.55rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.welcome-state.is-sent { color: var(--ms-success); }
+.welcome-state mat-icon { width: 11px; height: 11px; font-size: 11px; }
+.last-contact { color: var(--ms-text-muted); font-size: 0.51rem; white-space: nowrap; }
+
+.chev {
+  flex: none;
+  margin-top: 12px;
+  color: var(--ms-text-muted);
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--ms-primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1080px) {
+  .row-side { display: none; }
+}

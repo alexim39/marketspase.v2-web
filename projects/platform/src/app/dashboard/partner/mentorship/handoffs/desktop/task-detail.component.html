@@ -1,0 +1,169 @@
+@if (task(); as task) {
+  <article class="task-detail" aria-label="Welcome task details">
+    <header class="detail-head">
+      <async-avatar
+        class="member-avatar"
+        [photo]="task.member?.profileImage"
+        [name]="task.member?.name ?? 'New team member'"
+        size="md"
+        [presence]="facade.presenceOf(task.partnerId)"
+      />
+      <div class="member-copy">
+        <div class="name-line">
+          <h2>{{ task.member?.name ?? 'New team member' }}</h2>
+          <span [class]="'status-chip status-' + task.status">{{ facade.statusLabel(task.status) }}</span>
+          @if (facade.isOverdue(task)) {
+            <span class="overdue-chip"><mat-icon aria-hidden="true">schedule</mat-icon>24h due</span>
+          }
+        </div>
+        <span class="handle-line">&#64;{{ task.member?.username || 'member' }} · {{ facade.ageLabel(task) }}</span>
+        <div class="badge-line">
+          <span class="source-chip">{{ facade.sourceLabel(task.source) }}</span>
+          @if (facade.isActivated(task)) {
+            <span class="ok-chip"><mat-icon aria-hidden="true">verified</mat-icon>Activated</span>
+          }
+          <span class="pref-chip"><mat-icon aria-hidden="true">{{ facade.preferenceIcon(task.preference) }}</mat-icon>{{ task.preferenceLabel }}</span>
+        </div>
+      </div>
+      <button type="button" class="close-btn" (click)="close()" aria-label="Close task">
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+    </header>
+
+    <div class="detail-body">
+      <div class="meta-grid">
+        <div><span>Joined</span><strong>{{ task.joinedAt | date:'MMM d, y' }}</strong></div>
+        <div><span>Welcome</span><strong>{{ task.sentAt ? (task.sentAt | date:'MMM d, h:mm a') : 'Not sent' }}</strong></div>
+        <div><span>First contact</span><strong>{{ task.firstContactAt ? (task.firstContactAt | date:'MMM d') : 'None yet' }}</strong></div>
+        <div><span>Last contact</span><strong>{{ task.lastContactAt ? (task.lastContactAt | date:'MMM d') : 'None yet' }}</strong></div>
+      </div>
+
+      <div class="contact-card">
+        @if (task.contact.email) {
+          <a [href]="'mailto:' + task.contact.email"><mat-icon aria-hidden="true">mail</mat-icon>{{ task.contact.email }}</a>
+        }
+        @if (task.contact.phone) {
+          <a [href]="'tel:' + task.contact.phone"><mat-icon aria-hidden="true">call</mat-icon>{{ task.contact.phone }}</a>
+        }
+        @if (!task.contact.email && !task.contact.phone) {
+          <span class="muted">No contact details on this task.</span>
+        }
+      </div>
+
+      @if (facade.error(); as err) {
+        <p class="error-note" role="alert"><mat-icon aria-hidden="true">error_outline</mat-icon>{{ err }}</p>
+      }
+
+      @if (task.preference === 'prefer_not_now') {
+        <section class="preference-note">
+          <mat-icon aria-hidden="true">do_not_disturb_on</mat-icon>
+          <div>
+            <strong>Respect their preference</strong>
+            <p>This member asked not to be contacted yet. Wait for them to opt in before sending a welcome or marking contact.</p>
+          </div>
+        </section>
+      } @else {
+        <section class="compose-card" aria-labelledby="compose-title">
+          <header class="section-head">
+            <span class="section-icon" aria-hidden="true"><mat-icon>forum</mat-icon></span>
+            <div>
+              <h3 id="compose-title">Approved welcome</h3>
+              <p>Pick a message, preview it, then send through the member's channels.</p>
+            </div>
+          </header>
+
+          <div class="template-list" role="radiogroup" aria-label="Approved welcome message">
+            @for (template of facade.templates(); track template.key) {
+              <button
+                type="button"
+                class="template-option"
+                [class.is-selected]="facade.selectedTemplate(task.id) === template.key"
+                [attr.aria-checked]="facade.selectedTemplate(task.id) === template.key"
+                role="radio"
+                (click)="selectTemplate(template.key)"
+              >
+                <span class="radio-dot" aria-hidden="true">
+                  @if (facade.selectedTemplate(task.id) === template.key) { <mat-icon>check</mat-icon> }
+                </span>
+                <span class="template-copy">
+                  <strong>{{ template.label }}</strong>
+                  <small>{{ template.subject }}</small>
+                </span>
+              </button>
+            } @empty {
+              <p class="muted">No approved templates are available right now.</p>
+            }
+          </div>
+
+          @if (facade.preview(task); as text) {
+            <div class="preview" role="note">
+              <span class="preview-label">Preview</span>
+              <p>{{ text }}</p>
+              <small>Recorded in the member's chat and delivered by the configured channels.</small>
+            </div>
+          }
+
+          <div class="send-row">
+            <button
+              type="button"
+              class="primary-btn"
+              (click)="send()"
+              [disabled]="facade.sending() === task.id || facade.marking() === task.id || !facade.selectedTemplate(task.id)"
+            >
+              <mat-icon aria-hidden="true">{{ task.sentAt ? 'forward_to_inbox' : 'send' }}</mat-icon>
+              {{ facade.sending() === task.id ? 'Sending…' : (task.sentAt ? 'Send again' : 'Send welcome') }}
+            </button>
+            <button type="button" class="secondary-btn" (click)="chat()" [disabled]="facade.sending() === task.id || facade.marking() === task.id">
+              <mat-icon aria-hidden="true">chat</mat-icon>
+              Chat
+            </button>
+          </div>
+
+          <div class="direct-actions">
+            @if (task.preference === 'email' && task.contact.email) {
+              <a class="direct-btn" [href]="'mailto:' + task.contact.email"><mat-icon aria-hidden="true">mail</mat-icon>Email</a>
+            }
+            @if (task.preference === 'phone' && task.contact.phone) {
+              <a class="direct-btn" [href]="'tel:' + task.contact.phone"><mat-icon aria-hidden="true">call</mat-icon>Call</a>
+            }
+            @if (task.preference === 'whatsapp' && task.contact.phone) {
+              <a class="direct-btn" [href]="facade.whatsapp(task.contact.phone)" target="_blank" rel="noopener"><mat-icon aria-hidden="true">forum</mat-icon>WhatsApp</a>
+            }
+            <button type="button" class="direct-btn direct-btn--done" (click)="markContacted()" [disabled]="facade.sending() === task.id || facade.marking() === task.id">
+              <mat-icon aria-hidden="true">task_alt</mat-icon>
+              {{ facade.marking() === task.id ? 'Marking…' : 'Mark contacted' }}
+            </button>
+          </div>
+        </section>
+      }
+
+      <section class="history-card" aria-labelledby="history-title">
+        <header class="section-head">
+          <span class="section-icon" aria-hidden="true"><mat-icon>history</mat-icon></span>
+          <div>
+            <h3 id="history-title">Task history</h3>
+            <p>Welcome and contact trail for this handoff.</p>
+          </div>
+        </header>
+        <div class="history-list">
+          <div><span>Welcome</span><strong>{{ facade.channelsLabel(task) }}</strong></div>
+          <div><span>Template</span><strong>{{ facade.templateLabel(task) }}</strong></div>
+          <div><span>Activation</span><strong>{{ facade.isActivated(task) ? 'Activated' : 'Not activated yet' }}</strong></div>
+          @if (task.day7At) {
+            <div><span>Day 7 check</span><strong>{{ task.day7At | date:'MMM d' }}</strong></div>
+          }
+          @if (task.escalatedAt) {
+            <div><span>Escalated</span><strong>{{ task.escalatedAt | date:'MMM d' }}</strong></div>
+          }
+        </div>
+      </section>
+
+      @if (task.note) {
+        <section class="note-card">
+          <mat-icon aria-hidden="true">notes</mat-icon>
+          <p>{{ task.note }}</p>
+        </section>
+      }
+    </div>
+  </article>
+}

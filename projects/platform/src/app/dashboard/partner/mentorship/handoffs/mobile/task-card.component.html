@@ -1,0 +1,46 @@
+@if (task(); as task) {
+  <button type="button" class="task-card" (click)="opened.emit(task)" [attr.aria-label]="'Open task for ' + (task.member?.name || 'new team member')">
+    <span class="card-top">
+      <async-avatar
+        class="member-avatar"
+        [photo]="task.member?.profileImage"
+        [name]="task.member?.name ?? 'New team member'"
+        size="md"
+        [presence]="facade.presenceOf(task.partnerId)"
+      />
+      <span class="member-copy">
+        <span class="name-line">
+          <strong>{{ task.member?.name ?? 'New team member' }}</strong>
+          <span [class]="'status-chip status-' + task.status">{{ facade.statusLabel(task.status) }}</span>
+        </span>
+        <span class="member-meta">&#64;{{ task.member?.username || 'member' }} · {{ facade.ageLabel(task) }}</span>
+      </span>
+      <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+    </span>
+
+    <span class="badge-row">
+      @if (facade.isOverdue(task)) {
+        <span class="badge badge--danger"><mat-icon aria-hidden="true">schedule</mat-icon>24h welcome due</span>
+      }
+      @if (facade.isActivated(task)) {
+        <span class="badge badge--ok"><mat-icon aria-hidden="true">verified</mat-icon>Activated</span>
+      }
+      @if (task.preference === 'prefer_not_now') {
+        <span class="badge badge--muted"><mat-icon aria-hidden="true">do_not_disturb_on</mat-icon>Do not contact yet</span>
+      }
+    </span>
+
+    <span class="meta-row">
+      <span><mat-icon aria-hidden="true">{{ facade.preferenceIcon(task.preference) }}</mat-icon>{{ task.preferenceLabel }}</span>
+      <span><mat-icon aria-hidden="true">send</mat-icon>{{ task.sentAt ? 'Welcome sent' : 'Welcome not sent' }}</span>
+    </span>
+
+    <span class="card-foot">
+      <span class="source">{{ facade.sourceLabel(task.source) }}</span>
+      <span class="cta">
+        {{ task.status === 'pending' ? 'Open welcome task' : 'Review task' }}
+        <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+      </span>
+    </span>
+  </button>
+}

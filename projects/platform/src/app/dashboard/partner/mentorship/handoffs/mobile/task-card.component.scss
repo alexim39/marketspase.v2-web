@@ -1,0 +1,160 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.task-card {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px;
+  border: 1px solid var(--ms-line);
+  border-radius: 15px;
+  background: var(--ms-surface);
+  color: var(--ms-text);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  box-shadow: var(--ms-shadow-sm);
+}
+
+.task-card:active {
+  border-color: var(--ms-primary);
+}
+
+.card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.member-avatar {
+  display: inline-flex;
+  flex: none;
+  font-size: 0.85rem;
+}
+
+.member-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.name-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.name-line strong {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--ms-text);
+  font-size: 0.85rem;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status-chip,
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 0.53rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.status-chip { background: var(--ms-canvas); color: var(--ms-text-muted); }
+.status-pending { background: var(--ms-warning-soft); color: var(--ms-warning); }
+.status-contacted { background: var(--ms-success-soft); color: var(--ms-success); }
+.status-closed { background: var(--ms-canvas); color: var(--ms-text-muted); }
+
+.member-meta {
+  overflow: hidden;
+  color: var(--ms-text-muted);
+  font-size: 0.61rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chev {
+  flex: none;
+  color: var(--ms-text-muted);
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.badge--danger { background: var(--ms-error-soft); color: var(--ms-error); }
+.badge--ok { background: var(--ms-success-soft); color: var(--ms-success); }
+.badge--muted { background: var(--ms-canvas); color: var(--ms-text-muted); }
+.badge mat-icon { width: 11px; height: 11px; font-size: 11px; }
+
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 10px;
+  color: var(--ms-text-muted);
+  font-size: 0.58rem;
+}
+
+.meta-row > span {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta-row mat-icon { width: 11px; height: 11px; flex: none; font-size: 11px; }
+
+.card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 7px;
+  border-top: 1px solid var(--ms-line);
+}
+
+.source {
+  color: var(--ms-text-muted);
+  font-size: 0.55rem;
+  font-weight: 650;
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--ms-primary-strong);
+  font-size: 0.59rem;
+  font-weight: 800;
+}
+
+.cta mat-icon { width: 13px; height: 13px; font-size: 13px; }
+
+button:focus-visible {
+  outline: 2px solid var(--ms-primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 340px) {
+  .name-line strong { font-size: 0.8rem; }
+}

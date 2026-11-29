@@ -28,11 +28,17 @@ export class MentorHandoffsFacade {
   readonly error = signal<string | null>(null);
   readonly notice = signal<string | null>(null);
   readonly sending = signal<string | null>(null);
+  readonly marking = signal<string | null>(null);
   readonly selected = signal<Record<string, string>>({});
   readonly statusFilter = signal<'' | 'pending' | 'contacted'>('');
   readonly meta = signal<MentorHandoffListMeta | null>(null);
   readonly presenceMap = signal<Record<string, string | null>>({});
   readonly templateMap = computed(() => new Map(this.templates().map((t) => [t.key, t])));
+  readonly pendingCount = computed(() => this.tasks().filter((task) => task.status === 'pending').length);
+  readonly contactedCount = computed(() => this.tasks().filter((task) => task.status === 'contacted').length);
+  readonly overdueCount = computed(() => this.tasks().filter((task) => this.isOverdue(task)).length);
+  readonly activatedCount = computed(() => this.tasks().filter((task) => this.isActivated(task)).length);
+  readonly initialLoading = computed(() => this.loading() && this.templates().length === 0);
   readonly filters = [
     { label: 'All tasks', value: '' as const },
     { label: 'Needs welcome', value: 'pending' as const },
@@ -64,7 +70,7 @@ export class MentorHandoffsFacade {
     ).subscribe({
       next: ({ tasks, templates }) => {
         const rows = tasks.data ?? [];
-        this.tasks.set(rows);
+        this.tasks.set(this.sortTasks(rows));
         this.meta.set(tasks.meta ?? null);
         this.templates.set(templates.data ?? []);
         this.refreshPresence(rows);
@@ -89,10 +95,10 @@ export class MentorHandoffsFacade {
       next: (res) => {
         const rows = res.data ?? [];
         const seen = new Set(this.tasks().map((task) => task.id));
-        this.tasks.update((currentRows) => [
+        this.tasks.update((currentRows) => this.sortTasks([
           ...currentRows,
           ...rows.filter((task) => !seen.has(task.id)),
-        ]);
+        ]));
         this.meta.set(res.meta ?? current);
         this.refreshPresence(rows);
       },
@@ -103,6 +109,12 @@ export class MentorHandoffsFacade {
   setFilter(value: '' | 'pending' | 'contacted'): void {
     if (this.statusFilter() === value) return;
     this.statusFilter.set(value);
+    this.selected.set({});
+    this.load();
+  }
+
+  resetFilters(): void {
+    this.statusFilter.set('');
     this.selected.set({});
     this.load();
   }
@@ -152,7 +164,14 @@ export class MentorHandoffsFacade {
   }
 
   markContacted(task: MentorHandoffTask): void {
-    this.handoffs.markContacted(task.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    if (this.marking()) return;
+    this.marking.set(task.id);
+    this.error.set(null);
+    this.notice.set(null);
+    this.handoffs.markContacted(task.id).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => this.marking.set(null)),
+    ).subscribe({
       next: (res) => {
         if (res.data) this.applyUpdated(res.data);
         this.notice.set('Task marked as contacted.');
@@ -185,6 +204,56 @@ export class MentorHandoffsFacade {
     return 'Needs welcome';
   }
 
+  isOverdue(task: MentorHandoffTask): boolean {
+    if (task.status !== 'pending' || task.preference === 'prefer_not_now' || task.firstContactAt || task.sentAt) return false;
+    const joined = new Date(task.joinedAt).getTime();
+    if (!Number.isFinite(joined)) return false;
+    return Date.now() - joined >= 24 * 60 * 60 * 1000;
+  }
+
+  isActivated(task: MentorHandoffTask): boolean {
+    return Boolean(task.memberActivatedAt || task.member?.activatedAt);
+  }
+
+  canCompose(task: MentorHandoffTask): boolean {
+    return task.preference !== 'prefer_not_now';
+  }
+
+  ageLabel(task: MentorHandoffTask): string {
+    const joined = new Date(task.joinedAt).getTime();
+    if (!Number.isFinite(joined)) return 'Joined recently';
+    const days = Math.floor((Date.now() - joined) / 86_400_000);
+    if (days <= 0) return 'Joined today';
+    if (days === 1) return 'Joined yesterday';
+    if (days < 30) return `Joined ${days}d ago`;
+    return `Joined ${Math.floor(days / 30)}mo ago`;
+  }
+
+  preferenceIcon(preference: string): string {
+    switch (preference) {
+      case 'email': return 'mail';
+      case 'whatsapp': return 'forum';
+      case 'phone': return 'call';
+      case 'prefer_not_now': return 'do_not_disturb_on';
+      default: return 'chat';
+    }
+  }
+
+  channelsLabel(task: MentorHandoffTask): string {
+    if (!task.sentAt) return 'Welcome not sent yet';
+    const channels = [
+      task.channels?.chat ? 'Chat' : null,
+      task.channels?.email ? 'Email' : null,
+      task.channels?.sms ? 'SMS' : null,
+    ].filter(Boolean);
+    return channels.length > 0 ? `Sent via ${channels.join(' + ')}` : 'Welcome sent';
+  }
+
+  templateLabel(task: MentorHandoffTask): string {
+    const key = task.templateKey || this.selectedTemplate(task.id);
+    return key ? this.templateMap().get(key)?.label ?? key : 'No message selected';
+  }
+
   private refreshPresence(rows: MentorHandoffTask[]): void {
     const ids = [...new Set(rows.map((task) => task.partnerId).filter(Boolean))];
     if (ids.length === 0) return;
@@ -203,8 +272,21 @@ export class MentorHandoffsFacade {
         : current);
       return;
     }
-    this.tasks.update((rows) => rows.map((row) => (
+    this.tasks.update((rows) => this.sortTasks(rows.map((row) => (
       row.id === updated.id ? { ...row, ...updated } : row
-    )));
+    ))));
+  }
+
+  private sortTasks(rows: MentorHandoffTask[]): MentorHandoffTask[] {
+    const rank = (task: MentorHandoffTask): number => {
+      if (task.status === 'pending') return this.isOverdue(task) ? 0 : 1;
+      if (task.status === 'contacted') return 2;
+      return 3;
+    };
+    return [...rows].sort((a, b) => {
+      const rankDiff = rank(a) - rank(b);
+      if (rankDiff !== 0) return rankDiff;
+      return new Date(a.joinedAt).getTime() - new Date(b.joinedAt).getTime();
+    });
   }
 }
