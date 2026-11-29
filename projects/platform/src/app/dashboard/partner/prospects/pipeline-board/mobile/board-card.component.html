@@ -1,0 +1,106 @@
+@if (lead(); as lead) {
+  <article class="lead-card" [class.is-converted]="board.isConverted(lead)">
+    <header class="card-head">
+      <async-avatar
+        class="card-avatar"
+        [photo]="board.leadPhoto(lead)"
+        [name]="board.names(lead)"
+        size="md"
+        [presence]="board.leadPresence(lead)"
+      />
+      <div class="card-id">
+        <a class="card-name" [routerLink]="['/dashboard/prospects/detail', lead.id]">{{ board.names(lead) }}</a>
+        <span class="card-contact">
+          <mat-icon aria-hidden="true">call</mat-icon>
+          {{ lead.prospectPhone || 'No phone' }}
+        </span>
+        @if (lead.prospectEmail) {
+          <span class="card-contact card-email">
+            <mat-icon aria-hidden="true">mail</mat-icon>
+            {{ lead.prospectEmail }}
+          </span>
+        }
+      </div>
+    </header>
+
+    <div class="card-meta">
+      <span class="meta-chip">{{ board.stageAgeLabel(lead) }}</span>
+      @if (lead.prospectSource) {
+        <span class="meta-chip">{{ lead.prospectSource }}</span>
+      }
+      @if (board.interest(lead) !== '—') {
+        <span class="meta-chip meta-chip--warn">
+          <mat-icon aria-hidden="true">local_fire_department</mat-icon>{{ board.interest(lead) }}
+        </span>
+      }
+      @if (lead.priority === 'high') {
+        <span class="meta-chip meta-chip--warn"><mat-icon aria-hidden="true">bolt</mat-icon>High</span>
+      }
+      @if (lead.consentToContact === false) {
+        <span class="meta-chip meta-chip--bad"><mat-icon aria-hidden="true">shield</mat-icon>No consent</span>
+      }
+    </div>
+
+    @if (board.stuckOf(lead) || board.isConverted(lead)) {
+      <div class="card-badges">
+        @if (board.stuckOf(lead); as stuck) {
+          <span class="stuck-badge">
+            <mat-icon aria-hidden="true">hourglass_bottom</mat-icon>
+            Stuck {{ board.stuckDuration(stuck.daysInStage) }}
+          </span>
+        }
+        @if (board.isConverted(lead)) {
+          @if (lead.convertedPartnerId) {
+            <span class="joined-badge"><mat-icon aria-hidden="true">verified</mat-icon>Joined your team</span>
+          } @else {
+            <span class="joined-badge joined-badge--pending"><mat-icon aria-hidden="true">link</mat-icon>Signup pending</span>
+          }
+        }
+      </div>
+    }
+
+    @if (board.nextOf(lead); as next) {
+      <button
+        type="button"
+        class="next-btn"
+        (click)="board.requestMove(lead, next)"
+        [disabled]="board.actingId() !== null"
+      >
+        @if (board.actingId() === lead.id) {
+          <mat-icon class="spin" aria-hidden="true">sync</mat-icon>
+          Moving deal…
+        } @else {
+          <mat-icon aria-hidden="true">{{ next === 'Converted' ? 'how_to_reg' : 'arrow_forward' }}</mat-icon>
+          {{ next === 'Converted' ? 'Convert & get signup link' : 'Move to ' + board.stageLabel(next) }}
+        }
+      </button>
+    } @else if (board.isClosed(lead)) {
+      <button type="button" class="next-btn" (click)="moveRequested.emit(lead)">
+        <mat-icon aria-hidden="true">restart_alt</mat-icon>
+        Reopen deal
+      </button>
+    } @else if (board.isConverted(lead) && !lead.convertedPartnerId) {
+      <button type="button" class="next-btn" (click)="board.copyConversionLink(lead.id)">
+        <mat-icon aria-hidden="true">link</mat-icon>
+        Copy signup link
+      </button>
+    }
+
+    <div class="card-actions" [class.card-actions--three]="board.isConverted(lead) && !lead.convertedPartnerId">
+      <a class="card-action" [routerLink]="['/dashboard/prospects/detail', lead.id]">
+        <mat-icon aria-hidden="true">open_in_new</mat-icon>
+        Open deal
+      </a>
+      @if (board.isConverted(lead) && !lead.convertedPartnerId) {
+        <button type="button" class="card-action" (click)="board.shareConversion(lead.id, board.names(lead))">
+          <mat-icon aria-hidden="true">chat</mat-icon>
+          Share
+        </button>
+      }
+      <button type="button" class="card-action" (click)="moveRequested.emit(lead)" [disabled]="board.actingId() !== null">
+        <mat-icon aria-hidden="true">swap_horiz</mat-icon>
+        Move
+      </button>
+    </div>
+  </article>
+}

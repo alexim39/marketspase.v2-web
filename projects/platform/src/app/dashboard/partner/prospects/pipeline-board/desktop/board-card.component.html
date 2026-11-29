@@ -1,0 +1,134 @@
+@if (lead(); as lead) {
+  <article class="lead-card" [class.is-moving]="board.actingId() === lead.id">
+    <div class="card-top">
+      <async-avatar
+        class="card-avatar"
+        [photo]="board.leadPhoto(lead)"
+        [name]="board.names(lead)"
+        size="sm"
+        [presence]="board.leadPresence(lead)"
+      />
+      <div class="card-copy">
+        <a class="card-name" [routerLink]="['/dashboard/prospects/detail', lead.id]">{{ board.names(lead) }}</a>
+        <span class="card-contact">
+          <mat-icon aria-hidden="true">call</mat-icon>
+          {{ lead.prospectPhone || 'No phone' }}
+        </span>
+        @if (lead.prospectEmail) {
+          <span class="card-contact card-email">
+            <mat-icon aria-hidden="true">mail</mat-icon>
+            {{ lead.prospectEmail }}
+          </span>
+        }
+      </div>
+      <button
+        type="button"
+        class="card-menu"
+        [matMenuTriggerFor]="leadMenu"
+        [attr.aria-label]="'More actions for ' + board.names(lead)"
+      >
+        <mat-icon aria-hidden="true">more_horiz</mat-icon>
+      </button>
+    </div>
+
+    <div class="card-meta">
+      <span class="meta-chip">{{ board.stageAgeLabel(lead) }}</span>
+      @if (lead.prospectSource) {
+        <span class="meta-chip">{{ lead.prospectSource }}</span>
+      }
+      @if (board.interest(lead) !== '—') {
+        <span class="meta-chip meta-chip--warn">
+          <mat-icon aria-hidden="true">local_fire_department</mat-icon>{{ board.interest(lead) }}
+        </span>
+      }
+      @if (lead.priority === 'high') {
+        <span class="meta-chip meta-chip--warn"><mat-icon aria-hidden="true">bolt</mat-icon>High</span>
+      }
+      @if (lead.consentToContact === false) {
+        <span class="meta-chip meta-chip--bad"><mat-icon aria-hidden="true">shield</mat-icon>No consent</span>
+      }
+    </div>
+
+    @if (board.stuckOf(lead) || board.isConverted(lead)) {
+      <div class="card-badges">
+        @if (board.stuckOf(lead); as stuck) {
+          <span class="stuck-badge">
+            <mat-icon aria-hidden="true">hourglass_bottom</mat-icon>
+            Stuck {{ board.stuckDuration(stuck.daysInStage) }}
+          </span>
+        }
+        @if (board.isConverted(lead)) {
+          @if (lead.convertedPartnerId) {
+            <span class="joined-badge"><mat-icon aria-hidden="true">verified</mat-icon>Joined your team</span>
+          } @else {
+            <span class="joined-badge joined-badge--pending"><mat-icon aria-hidden="true">link</mat-icon>Signup pending</span>
+          }
+        }
+      </div>
+    }
+
+    <div class="card-foot">
+      @if (board.nextOf(lead); as next) {
+        <button
+          type="button"
+          class="next-btn"
+          (click)="board.requestMove(lead, next)"
+          [disabled]="board.actingId() !== null"
+        >
+          @if (board.actingId() === lead.id) {
+            <mat-icon class="spin" aria-hidden="true">sync</mat-icon>
+            Moving…
+          } @else {
+            <mat-icon aria-hidden="true">{{ next === 'Converted' ? 'how_to_reg' : 'arrow_forward' }}</mat-icon>
+            {{ next === 'Converted' ? 'Convert deal' : 'Move to ' + board.stageLabel(next) }}
+          }
+        </button>
+      } @else if (board.isConverted(lead) && !lead.convertedPartnerId) {
+        <button type="button" class="next-btn" (click)="board.copyConversionLink(lead.id)">
+          <mat-icon aria-hidden="true">link</mat-icon>
+          Copy signup link
+        </button>
+      } @else {
+        <span class="card-closed-note">
+          <mat-icon aria-hidden="true">{{ board.isClosed(lead) ? 'block' : 'check_circle' }}</mat-icon>
+          {{ board.isClosed(lead) ? 'Closed — reopen from menu' : 'Final stage' }}
+        </span>
+      }
+      <a class="open-link" [routerLink]="['/dashboard/prospects/detail', lead.id]">
+        Open
+        <mat-icon aria-hidden="true">chevron_right</mat-icon>
+      </a>
+    </div>
+
+    <mat-menu #leadMenu="matMenu">
+      <a mat-menu-item [routerLink]="['/dashboard/prospects/detail', lead.id]">
+        <mat-icon>open_in_new</mat-icon>Open deal
+      </a>
+      @if (board.nextOf(lead); as next) {
+        <button mat-menu-item type="button" (click)="board.requestMove(lead, next)">
+          <mat-icon>{{ next === 'Converted' ? 'how_to_reg' : 'arrow_forward' }}</mat-icon>
+          Advance to {{ board.stageLabel(next) }}
+        </button>
+      }
+      <button mat-menu-item type="button" disabled>
+        <mat-icon>swap_horiz</mat-icon>Move to another stage
+      </button>
+      @for (stage of board.boardStages; track stage) {
+        @if (stage !== board.currentStage(lead) && stage !== board.nextOf(lead)) {
+          <button mat-menu-item type="button" (click)="board.requestMove(lead, stage)">
+            <mat-icon>{{ stage === 'Closed' ? 'block' : 'circle' }}</mat-icon>
+            {{ board.stageLabel(stage) }}
+          </button>
+        }
+      }
+      @if (board.isConverted(lead) && !lead.convertedPartnerId) {
+        <button mat-menu-item type="button" (click)="board.copyConversionLink(lead.id)">
+          <mat-icon>link</mat-icon>Copy signup link
+        </button>
+        <button mat-menu-item type="button" (click)="board.shareConversion(lead.id, board.names(lead))">
+          <mat-icon>chat</mat-icon>Share on WhatsApp
+        </button>
+      }
+    </mat-menu>
+  </article>
+}

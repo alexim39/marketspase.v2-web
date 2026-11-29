@@ -47,7 +47,7 @@ export const ProspectsRoutes: Routes = [
         {
             path: 'board',
             component: PipelineBoardIndexComponent,
-            title: "Pipeline Board - Drag and drop your deals",
+            title: "Deal board - Move prospects through the pipeline",
         },
         {
             path: 'detail/:id',

@@ -1,0 +1,304 @@
+<async-mobile-page-shell eyebrow="Prospects" title="Deal board" [showBack]="false">
+  <button
+    mobileActions
+    type="button"
+    class="app-action"
+    (click)="focusSearch()"
+    aria-label="Search deals"
+  >
+    <mat-icon aria-hidden="true">search</mat-icon>
+  </button>
+  <a
+    mobileActions
+    class="app-action"
+    routerLink="/dashboard/prospects/new"
+    aria-label="Add prospect"
+  >
+    <mat-icon aria-hidden="true">person_add</mat-icon>
+  </a>
+  <button
+    mobileActions
+    type="button"
+    class="app-action"
+    [matMenuTriggerFor]="boardMenu"
+    aria-label="Board actions"
+  >
+    <mat-icon aria-hidden="true">more_vert</mat-icon>
+  </button>
+
+  <mat-menu #boardMenu="matMenu">
+    <button mat-menu-item type="button" (click)="board.reload()">
+      <mat-icon>refresh</mat-icon>Refresh board
+    </button>
+    <a mat-menu-item routerLink="/dashboard/prospects/pipeline">
+      <mat-icon>table_rows</mat-icon>Table view
+    </a>
+    <a mat-menu-item routerLink="/dashboard/prospects/customer-leads">
+      <mat-icon>groups</mat-icon>Customer leads
+    </a>
+    @if (board.hasFilters()) {
+      <button mat-menu-item type="button" (click)="board.clearFilters()">
+        <mat-icon>filter_alt_off</mat-icon>Clear filters
+      </button>
+    }
+  </mat-menu>
+
+  <div class="board-mobile">
+    <section class="pulse-strip" aria-label="Board summary">
+      <div class="pulse-tile">
+        <span class="pulse-icon" aria-hidden="true"><mat-icon>view_kanban</mat-icon></span>
+        <div><strong>{{ board.totalCards() }}</strong><span>Total</span></div>
+      </div>
+      <div class="pulse-tile">
+        <span class="pulse-icon pulse-icon--info" aria-hidden="true"><mat-icon>bolt</mat-icon></span>
+        <div><strong>{{ board.activeCount() }}</strong><span>Active</span></div>
+      </div>
+      <div class="pulse-tile">
+        <span class="pulse-icon pulse-icon--ok" aria-hidden="true"><mat-icon>verified</mat-icon></span>
+        <div><strong>{{ board.convertedCount() }}</strong><span>Converted</span></div>
+      </div>
+      <button
+        type="button"
+        class="pulse-tile pulse-tile--button"
+        [class.is-attention]="board.stuckCount() > 0"
+        [class.is-active]="board.stuckOnly()"
+        [disabled]="board.stuckCount() === 0"
+        [attr.aria-pressed]="board.stuckOnly()"
+        (click)="toggleStuckOnly()"
+      >
+        <span class="pulse-icon pulse-icon--bad" aria-hidden="true"><mat-icon>hourglass_bottom</mat-icon></span>
+        <div><strong>{{ board.stuckCount() }}</strong><span>Stuck</span></div>
+      </button>
+    </section>
+
+    <label class="search-bar">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <input
+        #searchInput
+        type="search"
+        [value]="board.search()"
+        (input)="onSearch($any($event.target).value)"
+        placeholder="Search name, phone or email"
+        aria-label="Search deals"
+      />
+      @if (board.search()) {
+        <button type="button" class="clear-search" (click)="clearSearch()" aria-label="Clear search">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      }
+    </label>
+
+    @if (board.hasFilters()) {
+      <div class="filter-note" role="status">
+        <mat-icon aria-hidden="true">filter_alt</mat-icon>
+        <span>
+          {{ matchCount() }} {{ matchCount() === 1 ? 'deal' : 'deals' }} match
+          @if (board.stuckOnly()) { · stuck filter on }
+        </span>
+        <button type="button" (click)="board.clearFilters()">Clear</button>
+      </div>
+    }
+
+    @if (board.loading()) {
+      <async-page-skeleton layout="list" [rows]="6" label="deal board" [showHeader]="false" />
+    } @else if (board.error(); as message) {
+      <async-error-state [message]="message" context="your deal board">
+        <button type="button" class="secondary-btn" (click)="board.reload()">Try again</button>
+        <a class="cancel-link" routerLink="/dashboard/prospects/pipeline">Back to table view</a>
+      </async-error-state>
+    } @else {
+      @if (board.convertedNotice(); as converted) {
+        <section class="converted-card" role="status">
+          <span class="converted-icon" aria-hidden="true"><mat-icon>celebration</mat-icon></span>
+          <div class="converted-copy">
+            <strong>{{ converted.name }} is converted.</strong>
+            <span>Share their signup link so they join your team.</span>
+            @if (board.conversionLink(converted.leadId); as link) {
+              <code>{{ link }}</code>
+            }
+          </div>
+          <div class="converted-actions">
+            <button type="button" (click)="board.copyConversionLink(converted.leadId)">
+              <mat-icon aria-hidden="true">content_copy</mat-icon>Copy
+            </button>
+            <button type="button" (click)="board.shareConversion(converted.leadId, converted.name)">
+              <mat-icon aria-hidden="true">chat</mat-icon>Share
+            </button>
+            <button type="button" class="dismiss" (click)="board.convertedNotice.set(null)" aria-label="Dismiss converted notice">
+              <mat-icon aria-hidden="true">close</mat-icon>
+            </button>
+          </div>
+        </section>
+      }
+
+      @if (board.totalCards() === 0 && !board.hasFilters()) {
+        <section class="board-empty">
+          <span class="empty-icon" aria-hidden="true"><mat-icon>view_kanban</mat-icon></span>
+          <p class="eyebrow">Your board is ready</p>
+          <h2>Add your first prospect.</h2>
+          <p>Every prospect appears here as a card you can move through your pipeline.</p>
+          <a class="empty-cta" routerLink="/dashboard/prospects/new">
+            <mat-icon aria-hidden="true">person_add</mat-icon>
+            Add prospect
+          </a>
+        </section>
+      } @else {
+        <nav #stageRail class="stage-rail" aria-label="Pipeline stages">
+          @for (col of board.columns(); track col.stage) {
+            <button
+              type="button"
+              class="stage-tab"
+              [attr.data-stage]="col.stage"
+              [class.is-active]="activeStage() === col.stage"
+              [attr.aria-pressed]="activeStage() === col.stage"
+              (click)="selectStage(col.stage)"
+            >
+              <span class="stage-dot stage-dot--{{ board.stageTone(col.stage) }}"></span>
+              <span class="stage-name">{{ col.meta.label }}</span>
+              <span class="stage-count">{{ col.cards.length }}</span>
+            </button>
+          }
+        </nav>
+
+        <header class="focus-head">
+          <div class="focus-copy">
+            <p class="eyebrow">{{ activeStepLabel() }}</p>
+            <h2>
+              {{ activeLabel() }}
+              <span class="focus-count">{{ focusedCards().length }}</span>
+            </h2>
+            <p class="focus-hint">{{ stageHint() }}</p>
+          </div>
+        </header>
+
+        @if (activeStep() > 0) {
+          <div class="stage-meter" aria-hidden="true">
+            @for (step of stageSteps; track step) {
+              <span class="meter-seg" [class.is-on]="step <= activeStep()" [class.is-current]="step === activeStep()"></span>
+            }
+          </div>
+        }
+
+        @if (focusedCards().length > 0) {
+          <div class="lead-cards">
+            @for (lead of focusedCards(); track lead.id) {
+              <async-pipeline-board-card-mobile [lead]="lead" (moveRequested)="openMoveSheet($event)" />
+            }
+          </div>
+        } @else {
+          <div class="empty-stage">
+            <span class="empty-icon" aria-hidden="true"><mat-icon>{{ board.hasFilters() ? 'search_off' : 'inbox' }}</mat-icon></span>
+            <h3>
+              @if (board.hasFilters()) {
+                No matches in {{ activeLabel() }}
+              } @else {
+                No deals in {{ activeLabel() }}
+              }
+            </h3>
+            @if (board.hasFilters()) {
+              @if (otherMatchStage(); as other) {
+                <p>{{ matchCount() }} {{ matchCount() === 1 ? 'match is' : 'matches are' }} in other stages.</p>
+                <button type="button" class="empty-cta" (click)="selectStage(other)">
+                  Show {{ stageLabel(other) }} matches
+                </button>
+              } @else {
+                <p>Try a different name, phone number or email.</p>
+                <button type="button" class="empty-cta" (click)="board.clearFilters()">Clear filters</button>
+              }
+            } @else {
+              <p>Add a prospect, or move an existing deal into this stage from another tab.</p>
+              <a class="empty-cta" routerLink="/dashboard/prospects/new">
+                <mat-icon aria-hidden="true">person_add</mat-icon>
+                Add prospect
+              </a>
+            }
+          </div>
+        }
+      }
+    }
+  </div>
+
+  @if (movingLead(); as lead) {
+    <div class="sheet-backdrop" (click)="closeMoveSheet()" aria-hidden="true"></div>
+    <section
+      class="move-sheet"
+      cdkTrapFocus
+      [cdkTrapFocusAutoCapture]="true"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="'Move ' + board.names(lead) + ' to another stage'"
+      (keydown.escape)="closeMoveSheet()"
+    >
+      <span class="sheet-handle" aria-hidden="true"></span>
+      <header class="sheet-head">
+        <async-avatar
+          class="sheet-avatar"
+          [photo]="board.leadPhoto(lead)"
+          [name]="board.names(lead)"
+          size="sm"
+          [presence]="board.leadPresence(lead)"
+        />
+        <div class="sheet-id">
+          <strong>{{ board.names(lead) }}</strong>
+          <span>Currently in {{ stageLabel(currentStage(lead)) }}</span>
+        </div>
+        <button type="button" class="icon-btn" (click)="closeMoveSheet()" aria-label="Close stage picker">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      </header>
+
+      <div class="sheet-stages">
+        @for (stage of board.boardStages; track stage) {
+          <button
+            type="button"
+            class="sheet-stage"
+            [class.is-current]="stage === currentStage(lead)"
+            [class.is-danger]="stage === 'Closed'"
+            [disabled]="stage === currentStage(lead) || board.actingId() !== null"
+            (click)="moveTo(lead, stage)"
+          >
+            <span class="stage-dot stage-dot--{{ board.stageTone(stage) }}"></span>
+            <span class="sheet-stage-copy">
+              <strong>{{ stageLabel(stage) }}</strong>
+              <small>{{ stageDetail(stage) }}</small>
+            </span>
+            @if (stage === currentStage(lead)) {
+              <span class="current-chip">Current</span>
+            } @else {
+              <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+            }
+          </button>
+        }
+      </div>
+
+      <p class="sheet-note">
+        <mat-icon aria-hidden="true">info</mat-icon>
+        Moving to Converted asks for confirmation and creates the prospect's signup link.
+      </p>
+    </section>
+  }
+
+  @if (board.pendingConvert(); as pending) {
+    <div class="sheet-backdrop" (click)="board.pendingConvert.set(null)" aria-hidden="true"></div>
+    <section
+      class="move-sheet confirm-sheet"
+      cdkTrapFocus
+      [cdkTrapFocusAutoCapture]="true"
+      role="alertdialog"
+      aria-modal="true"
+      aria-label="Confirm conversion"
+      (keydown.escape)="board.pendingConvert.set(null)"
+    >
+      <span class="sheet-handle" aria-hidden="true"></span>
+      <span class="confirm-icon" aria-hidden="true"><mat-icon>how_to_reg</mat-icon></span>
+      <h2>Convert {{ board.names(pending) }}?</h2>
+      <p>This marks the deal as converted and creates their personal signup link. They join your team automatically when they activate.</p>
+      <div class="confirm-actions">
+        <button type="button" class="confirm-btn" (click)="board.confirmConvert()" [disabled]="board.actingId() !== null">
+          Convert &amp; get link
+        </button>
+        <button type="button" class="cancel-btn" (click)="board.pendingConvert.set(null)">Not yet</button>
+      </div>
+    </section>
+  }
+</async-mobile-page-shell>
