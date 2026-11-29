@@ -29,7 +29,8 @@
 .action-dock {
   position: fixed;
   right: 0;
-  bottom: calc(var(--ms-mobile-bottom-nav-height) + var(--ms-safe-bottom));
+  /* The fixed bottom nav renders 64px of links plus 16px padding + border. */
+  bottom: calc(var(--ms-mobile-bottom-nav-height) + 17px + var(--ms-safe-bottom));
   left: 0;
   z-index: 25;
 }
