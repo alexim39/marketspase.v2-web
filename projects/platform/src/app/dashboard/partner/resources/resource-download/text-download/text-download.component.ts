@@ -156,6 +156,7 @@ export class TextDownloadComponent {
         link: this.partnerLink(),
       },
       panelClass: 'ms-content-dialog',
+      ariaLabel: template.headline,
       width: mobile ? '100vw' : '760px',
       maxWidth: mobile ? '100vw' : '92vw',
       maxHeight: mobile ? '92dvh' : '86vh',
