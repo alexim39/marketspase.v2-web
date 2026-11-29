@@ -1,0 +1,92 @@
+<section class="panel" aria-labelledby="contact-title">
+  <header class="panel-head">
+    <span class="panel-icon" aria-hidden="true"><mat-icon>contact_phone</mat-icon></span>
+    <div>
+      <span class="eyebrow">Contact</span>
+      <h2 id="contact-title">Reach the member</h2>
+    </div>
+  </header>
+
+  <div class="detail-list">
+    @if (facade.email()) {
+      <div class="detail-row">
+        <span>Email</span>
+        <a [href]="'mailto:' + (facade.email() ?? '')">{{ facade.email() | lowercase }}</a>
+      </div>
+    }
+    @if (facade.phone()) {
+      <div class="detail-row">
+        <span>Phone</span>
+        <a [href]="'tel:' + (facade.phone() ?? '')">{{ facade.phone() }}</a>
+      </div>
+    }
+    @if (facade.state()) {
+      <div class="detail-row"><span>State</span><strong>{{ facade.state() }}</strong></div>
+    }
+    @if (!facade.email() && !facade.phone() && !facade.state()) {
+      <div class="empty-row"><mat-icon aria-hidden="true">contact_off</mat-icon><span>No contact details on file.</span></div>
+    }
+  </div>
+
+  @if (facade.uplineName(); as uplineName) {
+    <div class="lineage">
+      <span class="lineage-label">Upline</span>
+      <div class="lineage-row">
+        <async-avatar [photo]="facade.uplinePhoto()" [name]="uplineName" size="sm" />
+        <span><strong>{{ uplineName }}</strong>@if (facade.uplineUsername()) { <small>&#64;{{ facade.uplineUsername() }}</small> }</span>
+      </div>
+    </div>
+  }
+</section>
+
+<section class="panel access-panel" aria-labelledby="access-title">
+  <header class="panel-head">
+    <span class="panel-icon" aria-hidden="true"><mat-icon>verified_user</mat-icon></span>
+    <div>
+      <span class="eyebrow">Access</span>
+      <h2 id="access-title">Read-only session</h2>
+    </div>
+  </header>
+
+  <p class="access-copy">
+    {{ facade.relationLabel() }}. You can inspect this member's performance, team, pipeline and wallet,
+    but no control here can change their account.
+  </p>
+
+  <div class="access-list">
+    <span><mat-icon aria-hidden="true">visibility</mat-icon>Directory-safe identity</span>
+    <span><mat-icon aria-hidden="true">lock</mat-icon>No write actions</span>
+    <span><mat-icon aria-hidden="true">history</mat-icon>Session not persisted</span>
+  </div>
+
+  <div class="access-actions">
+    <button type="button" class="access-btn" (click)="facade.openTree()">
+      <mat-icon aria-hidden="true">account_tree</mat-icon>
+      Network tree
+    </button>
+    <button type="button" class="access-btn access-btn--exit" (click)="facade.exitView()">
+      <mat-icon aria-hidden="true">logout</mat-icon>
+      Exit view
+    </button>
+  </div>
+
+  <div class="member-id">
+    <span>Member ID</span>
+    <code>{{ facade.member()?.identity?.id }}</code>
+  </div>
+</section>
+
+@if (facade.risks().length > 0) {
+  <section class="risk-card" aria-label="Member risk signals">
+    <span class="risk-icon" aria-hidden="true"><mat-icon>priority_high</mat-icon></span>
+    <div>
+      <strong>Before you reach out</strong>
+      <p>The member 360 flagged {{ facade.risks().length }} signal{{ facade.risks().length === 1 ? '' : 's' }} for this account.</p>
+      <div class="risk-chips risk-chips--card">
+        @for (risk of facade.risks(); track risk.label) {
+          <span class="risk-chip" [class.risk-chip--bad]="risk.tone === 'bad'">{{ risk.label }}</span>
+        }
+      </div>
+    </div>
+  </section>
+}

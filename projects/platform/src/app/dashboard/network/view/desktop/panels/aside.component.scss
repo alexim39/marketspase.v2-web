@@ -1,0 +1,381 @@
+:host {
+  position: sticky;
+  top: 84px;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 14px;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--ms-primary);
+  outline-offset: 2px;
+}
+
+/* ── Panel shell ───────────────────────────────────────────────────────── */
+.panel {
+  padding: 18px;
+  border: 1px solid var(--ms-line);
+  border-radius: 19px;
+  background: var(--ms-surface);
+  box-shadow: var(--ms-shadow-sm);
+}
+
+.panel-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.panel-icon {
+  display: inline-grid;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--ms-primary-soft);
+  color: var(--ms-primary-strong);
+}
+
+.panel-icon mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+.panel-head > div {
+  min-width: 0;
+  flex: 1;
+}
+
+.eyebrow {
+  display: block;
+  color: var(--ms-text-muted);
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.panel-head h2 {
+  margin: 1px 0 0;
+  color: var(--ms-text);
+  font-family: var(--ms-font-display);
+  font-size: 0.98rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.panel-head p {
+  margin: 3px 0 0;
+  color: var(--ms-text-muted);
+  font-size: 0.66rem;
+  line-height: 1.4;
+}
+
+.count-pill {
+  display: inline-grid;
+  min-width: 30px;
+  height: 30px;
+  flex: none;
+  place-items: center;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--ms-primary-soft);
+  color: var(--ms-primary-strong);
+  font-size: 0.62rem;
+  font-weight: 800;
+}
+
+.empty-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px dashed var(--ms-line);
+  border-radius: 10px;
+  background: var(--ms-canvas);
+  color: var(--ms-text-muted);
+  font-size: 0.63rem;
+  line-height: 1.4;
+}
+
+.empty-row mat-icon {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  font-size: 15px;
+}
+
+/* ── Aside ─────────────────────────────────────────────────────────────── */
+.detail-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: 10px;
+}
+
+.detail-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--ms-line);
+}
+
+.detail-row:first-child {
+  border-top: 0;
+}
+
+.detail-row > span {
+  flex: none;
+  color: var(--ms-text-muted);
+  font-size: 0.62rem;
+}
+
+.detail-row strong,
+.detail-row a {
+  overflow: hidden;
+  color: var(--ms-text);
+  font-size: 0.65rem;
+  font-weight: 650;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detail-row a {
+  color: var(--ms-primary-strong);
+  text-decoration: none;
+}
+
+.lineage {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ms-line);
+}
+
+.lineage-label {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--ms-text-muted);
+  font-size: 0.53rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.lineage-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 10px;
+  background: var(--ms-canvas);
+}
+
+.lineage-row > span {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.lineage-row strong {
+  overflow: hidden;
+  color: var(--ms-text);
+  font-size: 0.67rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lineage-row small {
+  color: var(--ms-text-muted);
+  font-size: 0.56rem;
+}
+
+.access-panel {
+  background:
+    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--ms-primary) 12%, transparent), transparent 55%),
+    var(--ms-surface);
+}
+
+.access-copy {
+  margin: 11px 0 0;
+  color: var(--ms-text-muted);
+  font-size: 0.64rem;
+  line-height: 1.5;
+}
+
+.access-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 11px;
+}
+
+.access-list > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ms-text-soft);
+  font-size: 0.61rem;
+  font-weight: 600;
+}
+
+.access-list mat-icon {
+  width: 14px;
+  height: 14px;
+  color: var(--ms-success);
+  font-size: 14px;
+}
+
+.access-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 12px;
+}
+
+.access-btn {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 12px;
+  border: 1px solid var(--ms-line);
+  border-radius: 10px;
+  background: var(--ms-surface);
+  color: var(--ms-text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.63rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.access-btn mat-icon {
+  width: 15px;
+  height: 15px;
+  font-size: 15px;
+}
+
+.access-btn--exit {
+  border-color: color-mix(in srgb, var(--ms-error) 20%, var(--ms-line));
+  color: var(--ms-error);
+}
+
+.member-id {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ms-line);
+}
+
+.member-id span {
+  color: var(--ms-text-muted);
+  font-size: 0.53rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.member-id code {
+  overflow-wrap: anywhere;
+  color: var(--ms-text-soft);
+  font-family: var(--ms-font-mono);
+  font-size: 0.58rem;
+}
+
+.risk-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--ms-warning) 28%, var(--ms-line));
+  border-radius: 16px;
+  background: var(--ms-warning-soft);
+}
+
+.risk-card .risk-icon {
+  width: 32px;
+  height: 32px;
+}
+
+.risk-card > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.risk-card strong {
+  color: var(--ms-text);
+  font-size: 0.7rem;
+}
+
+.risk-card p {
+  margin: 0;
+  color: var(--ms-text-muted);
+  font-size: 0.62rem;
+  line-height: 1.4;
+}
+
+.risk-chips--card {
+  margin-top: 5px;
+}
+
+
+
+/* risk icon shared with the page banner */
+.risk-icon {
+  display: inline-grid;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--ms-surface);
+  color: var(--ms-warning);
+}
+
+.risk-icon mat-icon {
+  width: 17px;
+  height: 17px;
+  font-size: 17px;
+}
+
+.risk-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.risk-chip {
+  padding: 3px 7px;
+  border: 1px solid color-mix(in srgb, var(--ms-warning) 24%, var(--ms-line));
+  border-radius: 999px;
+  background: var(--ms-surface);
+  color: var(--ms-warning);
+  font-size: 0.57rem;
+  font-weight: 700;
+}
+
+.risk-chip--bad {
+  border-color: color-mix(in srgb, var(--ms-error) 24%, var(--ms-line));
+  color: var(--ms-error);
+}
+
+@media (max-width: 1279.98px) {
+  :host {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    align-items: start;
+  }
+}
