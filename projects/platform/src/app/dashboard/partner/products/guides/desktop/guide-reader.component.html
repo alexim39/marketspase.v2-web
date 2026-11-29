@@ -1,0 +1,128 @@
+<article class="guide-article">
+  <header class="guide-hero">
+    <div class="hero-top">
+      <span class="guide-mark" aria-hidden="true"><mat-icon>{{ guide().icon }}</mat-icon></span>
+      <span class="guide-category">{{ guide().categoryLabel }}</span>
+      <span class="dot" aria-hidden="true">·</span>
+      <span class="guide-time"><mat-icon aria-hidden="true">schedule</mat-icon>{{ guide().readTime }} read</span>
+    </div>
+    <h2>{{ guide().title }}</h2>
+    <p>{{ guide().summary }}</p>
+  </header>
+
+  <div class="guide-body">
+    <section class="guide-section" aria-labelledby="steps-heading">
+      <header class="section-head">
+        <div>
+          <p class="eyebrow">Step by step</p>
+          <h3 id="steps-heading">How it works</h3>
+        </div>
+        <span class="step-total">{{ guide().steps.length }} steps</span>
+      </header>
+
+      <ol class="guide-steps">
+        @for (step of guide().steps; track $index) {
+          <li>
+            <span class="step-number" aria-hidden="true">{{ $index + 1 }}</span>
+            <div class="step-copy">
+              <h4>{{ step.title }}</h4>
+              <p>{{ step.body }}</p>
+            </div>
+          </li>
+        }
+      </ol>
+    </section>
+
+    <div class="tip-card">
+      <span class="tip-icon" aria-hidden="true"><mat-icon>lightbulb</mat-icon></span>
+      <div>
+        <strong>Good to know</strong>
+        <p>{{ guide().tip }}</p>
+      </div>
+    </div>
+
+    <section class="next-step" aria-labelledby="next-step-heading">
+      <div>
+        <p class="eyebrow">Next step</p>
+        <h3 id="next-step-heading">Ready when you are.</h3>
+        <p>Put this guide into practice in MarketSpase.</p>
+      </div>
+      <a mat-flat-button color="primary" [routerLink]="guide().actionLink">
+        <mat-icon aria-hidden="true">{{ guide().actionIcon }}</mat-icon>
+        {{ guide().actionLabel }}
+        <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+      </a>
+    </section>
+
+    <section class="feedback" aria-label="Guide feedback">
+      <div class="feedback-copy">
+        <strong>Was this guide helpful?</strong>
+        <span>Your feedback helps improve the handbook.</span>
+      </div>
+      @if (feedback(); as value) {
+        <span class="feedback-thanks" role="status">
+          <mat-icon aria-hidden="true">check_circle</mat-icon>
+          {{ value === 'yes' ? 'Thanks for the feedback.' : 'Thanks — noted.' }}
+        </span>
+      } @else {
+        <div class="feedback-actions">
+          <button mat-stroked-button type="button" (click)="rate('yes')">
+            <mat-icon aria-hidden="true">thumb_up</mat-icon>
+            Yes
+          </button>
+          <button mat-stroked-button type="button" (click)="rate('no')">
+            <mat-icon aria-hidden="true">thumb_down</mat-icon>
+            Not really
+          </button>
+        </div>
+      }
+    </section>
+
+    @if (previous() || next()) {
+      <nav class="guide-pager" aria-label="Guide navigation">
+        <button
+          type="button"
+          class="pager-btn pager-btn--prev"
+          [disabled]="!previous()"
+          (click)="goPrevious()"
+        >
+          <mat-icon aria-hidden="true">arrow_back</mat-icon>
+          <span>
+            <small>Previous guide</small>
+            <strong>{{ previous()?.title || 'Start of library' }}</strong>
+          </span>
+        </button>
+        <button
+          type="button"
+          class="pager-btn pager-btn--next"
+          [disabled]="!next()"
+          (click)="goNext()"
+        >
+          <span>
+            <small>Next guide</small>
+            <strong>{{ next()?.title || 'End of library' }}</strong>
+          </span>
+          <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+        </button>
+      </nav>
+    }
+
+    @if (related().length > 0) {
+      <section class="related" aria-labelledby="related-heading">
+        <p class="eyebrow" id="related-heading">Related guides</p>
+        <div class="related-grid">
+          @for (item of related(); track item.id) {
+            <button type="button" (click)="openGuide.emit(item.id)">
+              <span class="related-icon" aria-hidden="true"><mat-icon>{{ item.icon }}</mat-icon></span>
+              <span class="related-copy">
+                <strong>{{ item.title }}</strong>
+                <small>{{ item.categoryLabel }} · {{ item.readTime }}</small>
+              </span>
+              <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+            </button>
+          }
+        </div>
+      </section>
+    }
+  </div>
+</article>

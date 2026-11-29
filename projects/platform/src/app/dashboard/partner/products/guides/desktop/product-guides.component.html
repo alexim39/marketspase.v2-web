@@ -1,113 +1,197 @@
 <section class="guides-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/dashboard">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a routerLink="/dashboard/products">Products</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Guides</span>
+  </nav>
+
   <header class="page-head">
-    <div>
-      <p class="eyebrow">Products · Guides</p>
-      <h1>Buy with confidence.</h1>
+    <div class="head-copy">
+      <p class="eyebrow">Products · Product handbook</p>
+      <h1>Product guides.</h1>
       <p class="subtitle">
-        Everything you need to choose a product, pay from your wallet and follow your order
-        from confirmation to delivery.
+        A complete desktop handbook for choosing products, paying from your wallet,
+        tracking delivery and buying for resale.
       </p>
     </div>
-    <a mat-flat-button color="primary" routerLink="/dashboard/products">
-      <mat-icon>storefront</mat-icon> Go to shop
-    </a>
+    <div class="head-actions">
+      <a mat-stroked-button routerLink="/dashboard/support/ticket">
+        <mat-icon aria-hidden="true">support_agent</mat-icon>
+        Contact support
+      </a>
+      <a mat-flat-button color="primary" routerLink="/dashboard/products">
+        <mat-icon aria-hidden="true">storefront</mat-icon>
+        Shop products
+      </a>
+    </div>
   </header>
 
-  <section class="guide-grid" aria-label="Product guides">
-    <article class="dp-card guide-card">
-      <span class="guide-icon"><mat-icon>search</mat-icon></span>
-      <h2>Before you buy</h2>
-      <p class="muted">
-        Open a product to see what it is, who it is for and what is available.
-        Stock labels tell you whether an item is ready to order.
-      </p>
-      <ul>
-        <li>Read the short summary and the full description.</li>
-        <li>Check the price and stock label before adding to cart.</li>
-        <li>Ask support if anything is unclear.</li>
-      </ul>
-    </article>
+  <section class="guide-workspace">
+    <aside class="guide-library" aria-labelledby="library-title">
+      <header class="library-head">
+        <div>
+          <p class="eyebrow">Guide library</p>
+          <h2 id="library-title">Browse by topic</h2>
+        </div>
+        <span class="library-count">{{ filteredGuides().length }}</span>
+      </header>
 
-    <article class="dp-card guide-card">
-      <span class="guide-icon"><mat-icon>account_balance_wallet</mat-icon></span>
-      <h2>Pay and track</h2>
-      <p class="muted">
-        Product orders are paid from your MarketSpase wallet. No card details are
-        collected at checkout.
-      </p>
-      <ul>
-        <li>Add products to your cart and review the total.</li>
-        <li>Confirm the order from your wallet balance.</li>
-        <li>Follow status changes in My orders.</li>
-      </ul>
-    </article>
+      <label class="library-search">
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <input
+          #guideSearch
+          type="search"
+          [value]="query()"
+          (input)="setQuery($any($event.target).value)"
+          placeholder="Search guides…"
+          aria-label="Search guides"
+        >
+        @if (query()) {
+          <button type="button" class="search-clear" (click)="clearQuery()" aria-label="Clear search">
+            <mat-icon aria-hidden="true">close</mat-icon>
+          </button>
+        } @else {
+          <kbd aria-hidden="true">/</kbd>
+        }
+      </label>
 
-    <article class="dp-card guide-card">
-      <span class="guide-icon"><mat-icon>spa</mat-icon></span>
-      <h2>Use and care</h2>
-      <p class="muted">
-        Follow the instructions on the pack. If you are unsure whether a product
-        is right for you, ask before ordering.
+      <div class="library-filters" role="group" aria-label="Filter guides by topic">
+        @for (category of categories(); track category.key) {
+          <button
+            type="button"
+            [class.active]="activeCategory() === category.key"
+            [attr.aria-pressed]="activeCategory() === category.key"
+            (click)="setCategory(category.key)"
+          >
+            <span>{{ category.label }}</span>
+            <strong>{{ category.count }}</strong>
+          </button>
+        }
+      </div>
+
+      <p class="library-meta" aria-live="polite">
+        {{ filteredGuides().length }} of {{ guideCount }} guides
+        <span aria-hidden="true">·</span>
+        {{ activeCategoryLabel() }}
       </p>
-      <ul>
-        <li>Keep the pack and its instructions.</li>
-        <li>Stop and seek advice if you react badly.</li>
-        <li>Contact support about a damaged or wrong item.</li>
-      </ul>
-    </article>
+
+      @if (filteredGuides().length === 0) {
+        <div class="library-empty">
+          <span class="empty-icon" aria-hidden="true"><mat-icon>search_off</mat-icon></span>
+          <h3>No guides found</h3>
+          <p>Try another word or reset the topic filter.</p>
+          <div class="empty-actions">
+            <button mat-stroked-button type="button" (click)="clearFilters()">Clear filters</button>
+            <button mat-button type="button" (click)="browseQuickAnswers()">Quick answers</button>
+          </div>
+        </div>
+      } @else {
+        <div class="guide-list">
+          @for (guide of filteredGuides(); track guide.id) {
+            <button
+              type="button"
+              class="guide-row"
+              [class.active]="selectedGuide()?.id === guide.id"
+              [attr.aria-current]="selectedGuide()?.id === guide.id ? 'true' : null"
+              (click)="selectGuide(guide.id)"
+            >
+              <span class="row-icon" aria-hidden="true"><mat-icon>{{ guide.icon }}</mat-icon></span>
+              <span class="row-copy">
+                <span class="row-meta">{{ guide.categoryLabel }} · {{ guide.readTime }}</span>
+                <strong>{{ guide.title }}</strong>
+              </span>
+              <mat-icon class="row-chevron" aria-hidden="true">chevron_right</mat-icon>
+            </button>
+          }
+        </div>
+      }
+    </aside>
+
+    <section
+      #readerPane
+      class="guide-reader-pane"
+      aria-label="Selected guide"
+      tabindex="-1"
+    >
+      @if (selectedGuide(); as guide) {
+        <async-guide-reader
+          [guide]="guide"
+          [previous]="previousGuide()"
+          [next]="nextGuide()"
+          [related]="relatedGuides()"
+          (openGuide)="openGuide($event)"
+        />
+      } @else {
+        <div class="reader-empty">
+          <span class="reader-empty-icon" aria-hidden="true"><mat-icon>menu_book</mat-icon></span>
+          <h2>{{ query() ? 'No guide matches your search' : 'Choose a guide' }}</h2>
+          <p>
+            {{ query()
+              ? 'Try another term, or browse the quick answers below for the most common questions.'
+              : 'Select a guide from the library to read the steps, tips and next actions.' }}
+          </p>
+          <div class="empty-actions">
+            @if (query() || activeCategory() !== 'all') {
+              <button mat-stroked-button type="button" (click)="clearFilters()">Clear filters</button>
+            }
+            <button mat-flat-button color="primary" type="button" (click)="browseQuickAnswers()">
+              Browse quick answers
+            </button>
+          </div>
+        </div>
+      }
+    </section>
   </section>
 
-  <section class="dp-card flow-card">
-    <div>
-      <p class="eyebrow">The ordering loop</p>
-      <h2>Choose → cart → pay → track</h2>
+  <section
+    #faqSection
+    class="faq-section"
+    id="quick-answers"
+    aria-labelledby="quick-answers-title"
+    tabindex="-1"
+  >
+    <header class="section-head">
+      <div>
+        <p class="eyebrow">Quick answers</p>
+        <h2 id="quick-answers-title">Common questions, answered.</h2>
+        <p>Short answers to the things people ask before and after ordering.</p>
+      </div>
+      <span class="section-count">{{ faqs.length }}</span>
+    </header>
+
+    <div class="faq-grid">
+      @for (faq of faqs; track faq.id) {
+        <details class="faq-item" open>
+          <summary>
+            <span>{{ faq.question }}</span>
+            <mat-icon aria-hidden="true">expand_more</mat-icon>
+          </summary>
+          <p>{{ faq.answer }}</p>
+        </details>
+      }
     </div>
-    <ol class="flow-list">
-      <li><span>1</span><div><strong>Choose a product</strong><p class="muted">Browse by category or search the shop.</p></div></li>
-      <li><span>2</span><div><strong>Review your cart</strong><p class="muted">Set quantities and check the total.</p></div></li>
-      <li><span>3</span><div><strong>Pay from wallet</strong><p class="muted">Confirm the order from your available balance.</p></div></li>
-      <li><span>4</span><div><strong>Follow delivery</strong><p class="muted">Track Pending, Fulfilled or Cancelled in My orders.</p></div></li>
-    </ol>
   </section>
 
-  <section class="dp-card detail-card">
-    <h2>Delivery, cancellations and refunds</h2>
-    <details open>
-      <summary><span>How delivery works</span><mat-icon>expand_more</mat-icon></summary>
-      <p>
-        Orders are processed after confirmation. Physical products are delivered to the
-        address on your profile; digital products and guides appear in your account.
-      </p>
-    </details>
-    <details>
-      <summary><span>Can I cancel an order?</span><mat-icon>expand_more</mat-icon></summary>
-      <p>
-        You can cancel while an order is still Pending. Once it is Fulfilled, contact support
-        to discuss a return. Cancelled orders are refunded to your wallet in full.
-      </p>
-    </details>
-    <details>
-      <summary><span>What if something is wrong?</span><mat-icon>expand_more</mat-icon></summary>
-      <p>
-        Open <a routerLink="/dashboard/products/order-history">My orders</a>, find the order and
-        contact support with the order details. Keep the product and packaging until the issue is resolved.
-      </p>
-    </details>
+  <section class="support-strip">
+    <div class="support-copy">
+      <span class="support-icon" aria-hidden="true"><mat-icon>support_agent</mat-icon></span>
+      <div>
+        <p class="eyebrow">Still stuck?</p>
+        <h2>Talk to a human.</h2>
+        <p>Share your order number and what happened. We will help you find the next step.</p>
+      </div>
+    </div>
+    <div class="support-actions">
+      <a mat-flat-button color="primary" routerLink="/dashboard/support/ticket">Contact support</a>
+      <a mat-stroked-button routerLink="/dashboard/products/order-history">My orders</a>
+    </div>
   </section>
 
-  <section class="callout dp-card">
-    <div class="callout-icon"><mat-icon>storefront</mat-icon></div>
-    <div>
-      <p class="eyebrow">Buying for resale?</p>
-      <h2>Resale is live for partners.</h2>
-      <p class="muted">
-        Buy at partner price, choose your selling price and keep the difference. The Resell hub shows
-        your margin and gives you a share caption for each product.
-      </p>
-    </div>
-    <div class="callout-actions">
-      <a mat-flat-button color="primary" routerLink="/dashboard/products/resell">Open resell hub</a>
-      <a mat-stroked-button routerLink="/dashboard/support/ticket">Contact support</a>
-    </div>
-  </section>
+  <p class="disclaimer">
+    <mat-icon aria-hidden="true">info</mat-icon>
+    Guides are general information, not medical advice. Speak to a qualified professional
+    for health concerns.
+  </p>
 </section>
