@@ -6,6 +6,15 @@ import { ApiError, userError } from '../../../../../core/http/api-error';
 
 const STATUSES = ['New', 'Contacted', 'Qualified', 'Converted', 'Closed'] as const;
 
+export type CustomerSegment = 'all' | 'new' | 'repeat' | 'dormant' | 'loyal';
+
+export interface CustomerSegmentOption {
+  id: CustomerSegment;
+  label: string;
+  icon: string;
+  count: number;
+}
+
 /** Shared customer-lead CRM state and outreach actions. */
 @Injectable()
 export class CustomerLeadsFacade {
@@ -27,13 +36,35 @@ export class CustomerLeadsFacade {
   } | null>(null);
   readonly query = signal('');
   readonly status = signal('');
-  readonly segment = signal<'all' | 'new' | 'repeat' | 'dormant' | 'loyal'>('all');
+  readonly segment = signal<CustomerSegment>('all');
   readonly pageIndex = signal(0);
   readonly pageSize = 50;
   readonly selected = signal<StoreCustomerLead | null>(null);
   readonly draftStatus = signal<StoreCustomerLead['status']>('New');
   readonly draftNotes = signal('');
   readonly hasNext = computed(() => this.pageIndex() + this.pageSize < this.total());
+  readonly pageCount = computed(() => Math.max(1, Math.ceil(this.total() / this.pageSize)));
+  readonly pageNumber = computed(() => this.pageIndex() + 1);
+  readonly initialLoading = computed(() => this.loading() && this.summary() === null);
+  readonly hasFilters = computed(
+    () => this.query().trim().length > 0 || this.status().length > 0 || this.segment() !== 'all',
+  );
+  readonly dormantCount = computed(() => this.summary()?.segments?.dormant ?? 0);
+  readonly segmentOptions = computed<CustomerSegmentOption[]>(() => {
+    const summary = this.summary();
+    const segments = summary?.segments;
+    return [
+      { id: 'all', label: 'All', icon: 'groups', count: summary?.totalLeads ?? this.total() },
+      { id: 'new', label: 'New', icon: 'fiber_new', count: segments?.new ?? 0 },
+      { id: 'repeat', label: 'Repeat', icon: 'repeat', count: segments?.repeat ?? 0 },
+      { id: 'loyal', label: 'Loyal', icon: 'workspace_premium', count: segments?.loyal ?? 0 },
+      { id: 'dormant', label: 'Reorder due', icon: 'schedule', count: segments?.dormant ?? 0 },
+    ];
+  });
+  readonly segmentLabel = computed(() => {
+    if (this.segment() === 'all') return 'All customers';
+    return this.segmentOptions().find((option) => option.id === this.segment())?.label ?? 'Customers';
+  });
   private started = false;
 
   ensureLoaded(): void {
@@ -60,7 +91,7 @@ export class CustomerLeadsFacade {
         const selectedId = this.selected()?.id;
         if (selectedId) {
           const fresh = (res.data ?? []).find((row) => row.id === selectedId);
-          if (fresh) this.selected.set(fresh);
+          this.selected.set(fresh ?? null);
         }
         this.loading.set(false);
       },
@@ -118,7 +149,7 @@ export class CustomerLeadsFacade {
     this.load();
   }
 
-  setSegment(value: 'all' | 'new' | 'repeat' | 'dormant' | 'loyal'): void {
+  setSegment(value: CustomerSegment): void {
     this.segment.set(value);
     this.pageIndex.set(0);
     this.load();
@@ -203,6 +234,30 @@ export class CustomerLeadsFacade {
   averageOrder(row: StoreCustomerLead): string {
     if (!row.paidOrders) return '—';
     return `₦${(row.totalSpent / row.paidOrders).toLocaleString('en-NG', { maximumFractionDigits: 0 })}`;
+  }
+
+  repeatRate(total: number, repeat: number): number {
+    return total > 0 ? Math.round((repeat / total) * 100) : 0;
+  }
+
+  lastOrderLabel(row: StoreCustomerLead): string {
+    if (!row.lastPaidAt) return '—';
+    const time = new Date(row.lastPaidAt).getTime();
+    if (Number.isNaN(time)) return '—';
+    const days = Math.floor((Date.now() - time) / 86_400_000);
+    if (days <= 0) return 'Today';
+    if (days === 1) return 'Yesterday';
+    if (days < 30) return `${days}d ago`;
+    if (days < 365) return `${Math.floor(days / 30)}mo ago`;
+    return `${Math.floor(days / 365)}y ago`;
+  }
+
+  lastOutreachLabel(row: StoreCustomerLead): string {
+    if (!row.lastOutreachAt) return 'No outreach yet';
+    const at = new Date(row.lastOutreachAt);
+    if (Number.isNaN(at.getTime())) return 'No outreach yet';
+    const channel = row.lastOutreachChannel ? ` via ${row.lastOutreachChannel}` : '';
+    return `${at.toLocaleDateString('en-NG', { day: 'numeric', month: 'short' })}${channel}`;
   }
 
   reorderText(row: StoreCustomerLead): string {
