@@ -69,7 +69,7 @@ export const NEW_NAV_PRIMARY: NavPrimary[] = [
     title: 'Follow-ups, deals and leads',
     link: '/dashboard/pipeline',
     children: [
-      { label: 'Follow-ups', link: '/dashboard/prospects/pipeline', title: 'Pipeline list' },
+      { label: 'Lead pipeline', link: '/dashboard/prospects/pipeline', title: 'Lead pipeline list' },
       { label: 'Reminders', link: '/dashboard/prospects/reminders', title: 'Follow-up promises due' },
       { label: 'Deal board', link: '/dashboard/prospects/board', title: 'Move deals forward' },
     ],
