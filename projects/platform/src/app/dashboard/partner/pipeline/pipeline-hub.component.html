@@ -1,0 +1,329 @@
+<section class="pipeline-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/dashboard">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Pipeline</span>
+  </nav>
+
+  <header class="page-head">
+    <div class="head-copy">
+      <p class="eyebrow">Pipeline · Prospect desk</p>
+      <h1>Pipeline.</h1>
+      <p class="subtitle">
+        Every prospect, follow-up and next conversation in one desktop workspace.
+        Work the queue, open a lead and keep your pipeline moving.
+      </p>
+    </div>
+    <div class="head-actions">
+      @if (loading() && hasData()) {
+        <span class="refreshing">Refreshing…</span>
+      }
+      <button mat-stroked-button type="button" (click)="reload()" [disabled]="loading()">
+        <mat-icon aria-hidden="true">refresh</mat-icon>
+        Refresh
+      </button>
+      <a mat-flat-button color="primary" routerLink="/dashboard/prospects/new">
+        <mat-icon aria-hidden="true">person_add</mat-icon>
+        Add prospect
+      </a>
+    </div>
+  </header>
+
+  <section class="metrics" aria-label="Pipeline summary">
+    <button type="button" class="metric metric--overdue" (click)="focusOverdue()" [disabled]="!metricsReady()">
+      <span class="metric-icon" aria-hidden="true"><mat-icon>notification_important</mat-icon></span>
+      <span class="metric-copy">
+        <span>Overdue</span>
+        <strong>{{ overdueValue() }}</strong>
+        <small>Follow-ups past due</small>
+      </span>
+      <mat-icon class="metric-arrow" aria-hidden="true">arrow_forward</mat-icon>
+    </button>
+
+    <button type="button" class="metric metric--today" (click)="focusToday()" [disabled]="!metricsReady()">
+      <span class="metric-icon" aria-hidden="true"><mat-icon>today</mat-icon></span>
+      <span class="metric-copy">
+        <span>Due today</span>
+        <strong>{{ todayValue() }}</strong>
+        <small>Conversations to continue</small>
+      </span>
+      <mat-icon class="metric-arrow" aria-hidden="true">arrow_forward</mat-icon>
+    </button>
+
+    <button type="button" class="metric metric--open" (click)="focusOpenLeads()" [disabled]="!metricsReady()">
+      <span class="metric-icon" aria-hidden="true"><mat-icon>hub</mat-icon></span>
+      <span class="metric-copy">
+        <span>Open leads</span>
+        <strong>{{ openValue() }}</strong>
+        <small>Active pipeline</small>
+      </span>
+      <mat-icon class="metric-arrow" aria-hidden="true">arrow_forward</mat-icon>
+    </button>
+
+    <button type="button" class="metric metric--converted" (click)="focusConverted()" [disabled]="!metricsReady()">
+      <span class="metric-icon" aria-hidden="true"><mat-icon>verified</mat-icon></span>
+      <span class="metric-copy">
+        <span>Converted</span>
+        <strong>{{ convertedValue() }}</strong>
+        <small>{{ conversionRate() }}% conversion</small>
+      </span>
+      <mat-icon class="metric-arrow" aria-hidden="true">arrow_forward</mat-icon>
+    </button>
+  </section>
+
+  @if (loading() && !hasData()) {
+    <async-page-skeleton layout="dashboard" [rows]="4" label="your pipeline" [showHeader]="false" />
+  } @else if (error() && !hasData()) {
+    <section class="state-card error-state" role="alert">
+      <span class="state-icon" aria-hidden="true"><mat-icon>cloud_off</mat-icon></span>
+      <h2>Could not load your pipeline</h2>
+      <p>{{ error() }}</p>
+      <button mat-flat-button color="primary" type="button" (click)="reload()">Try again</button>
+    </section>
+  } @else {
+    @if (error()) {
+      <div class="inline-error" role="alert">
+        <mat-icon aria-hidden="true">warning_amber</mat-icon>
+        <span>{{ error() }}</span>
+        <button type="button" (click)="reload()">Retry</button>
+      </div>
+    }
+
+    <section class="pipeline-workspace">
+      <aside #queuePane class="queue-pane" aria-labelledby="queue-title">
+        <header class="queue-head">
+          <div>
+            <p class="eyebrow">Daily workspace</p>
+            <h2 id="queue-title">Pipeline queue</h2>
+            <p>{{ prospectTotal() || prospects().length }} prospects · {{ followCounts().due }} due now</p>
+          </div>
+          <span class="queue-count">{{ queueCount() }}</span>
+        </header>
+
+        <div class="queue-tabs" role="group" aria-label="Pipeline queue view">
+          <button
+            type="button"
+            [class.active]="view() === 'prospects'"
+            [attr.aria-pressed]="view() === 'prospects'"
+            (click)="setView('prospects')"
+          >
+            Prospects
+            <span>{{ prospects().length }}</span>
+          </button>
+          <button
+            type="button"
+            [class.active]="view() === 'followups'"
+            [attr.aria-pressed]="view() === 'followups'"
+            (click)="setView('followups')"
+          >
+            Follow-ups
+            <span>{{ followCounts().due + followCounts().upcoming }}</span>
+          </button>
+        </div>
+
+        @if (view() === 'prospects') {
+          <label class="queue-search">
+            <mat-icon aria-hidden="true">search</mat-icon>
+            <input
+              #searchInput
+              type="search"
+              [value]="query()"
+              (input)="setQuery($any($event.target).value)"
+              placeholder="Search name, phone or source…"
+              aria-label="Search prospects"
+            >
+            @if (query()) {
+              <button type="button" class="search-clear" (click)="clearQuery()" aria-label="Clear search">
+                <mat-icon aria-hidden="true">close</mat-icon>
+              </button>
+            } @else {
+              <kbd aria-hidden="true">/</kbd>
+            }
+          </label>
+
+          <div class="stage-chips" role="group" aria-label="Filter prospects by stage">
+            @for (chip of stageChips(); track chip.key) {
+              <button
+                type="button"
+                [class.active]="stageFilter() === chip.key"
+                [attr.aria-pressed]="stageFilter() === chip.key"
+                (click)="setStageFilter(chip.key)"
+              >
+                {{ chip.label }}
+                <span>{{ chip.count }}</span>
+              </button>
+            }
+          </div>
+
+          <p class="queue-meta" aria-live="polite">
+            <span>{{ prospectRows().length }} of {{ prospects().length }} prospects</span>
+            @if (hasActiveFilters()) {
+              <button type="button" (click)="clearProspectFilters()">Reset filters</button>
+            }
+          </p>
+
+          @if (prospectsUnavailable()) {
+            <div class="queue-empty">
+              <span class="state-icon" aria-hidden="true"><mat-icon>cloud_off</mat-icon></span>
+              <h3>Prospects unavailable</h3>
+              <p>We could not load the prospect list. Retry from the banner above.</p>
+              <button mat-stroked-button type="button" (click)="reload()">Try again</button>
+            </div>
+          } @else if (prospects().length === 0) {
+            <div class="queue-empty">
+              <span class="state-icon" aria-hidden="true"><mat-icon>person_add</mat-icon></span>
+              <h3>No prospects yet</h3>
+              <p>Add your first contact and start building the pipeline.</p>
+              <a mat-flat-button color="primary" routerLink="/dashboard/prospects/new">Add prospect</a>
+            </div>
+          } @else if (prospectRows().length === 0) {
+            <div class="queue-empty">
+              <span class="state-icon" aria-hidden="true"><mat-icon>search_off</mat-icon></span>
+              <h3>No prospects match</h3>
+              <p>Try another name, phone number or stage.</p>
+              <button mat-stroked-button type="button" (click)="clearProspectFilters()">Clear filters</button>
+            </div>
+          } @else {
+            <div class="prospect-list">
+              @for (row of prospectRows(); track row.lead.id) {
+                <button
+                  type="button"
+                  class="prospect-row"
+                  [attr.data-lead-id]="row.lead.id"
+                  [class.active]="selectedId() === row.lead.id"
+                  [attr.aria-current]="selectedId() === row.lead.id ? 'true' : null"
+                  (click)="selectLead(row.lead.id)"
+                >
+                  <span class="row-avatar" aria-hidden="true">{{ row.initials }}</span>
+                  <span class="row-copy">
+                    <span class="row-top">
+                      <strong>{{ row.name }}</strong>
+                      <span [class]="'stage-chip stage-chip--' + row.stageTone">{{ row.stageLabel }}</span>
+                      @if (row.priorityHigh) {
+                        <mat-icon class="priority-icon" aria-label="High priority">local_fire_department</mat-icon>
+                      }
+                    </span>
+                    <span class="row-meta">{{ row.phone || 'No phone' }} · {{ row.source }}</span>
+                  </span>
+                  <span class="row-side">
+                    @if (row.reminder; as reminder) {
+                      <span [class]="'reminder-label reminder-label--' + reminder.bucket">
+                        @if (reminder.bucket === 'overdue') {
+                          {{ reminder.daysOverdue }}d late
+                        } @else if (reminder.bucket === 'today') {
+                          Today
+                        } @else {
+                          {{ reminder.date | date:'MMM d' }}
+                        }
+                      </span>
+                    } @else {
+                      <span class="row-muted">No follow-up</span>
+                    }
+                  </span>
+                  <mat-icon class="row-chevron" aria-hidden="true">chevron_right</mat-icon>
+                </button>
+              }
+            </div>
+          }
+        } @else {
+          <nav class="follow-tabs" aria-label="Filter follow-ups">
+            @for (tab of followTabs(); track tab.key) {
+              <button
+                type="button"
+                [class.active]="followFilter() === tab.key"
+                [attr.aria-pressed]="followFilter() === tab.key"
+                (click)="setFollowFilter(tab.key)"
+              >
+                {{ tab.label }}
+                <span>{{ tab.count }}</span>
+              </button>
+            }
+          </nav>
+
+          @if (remindersUnavailable()) {
+            <div class="queue-empty">
+              <span class="state-icon" aria-hidden="true"><mat-icon>cloud_off</mat-icon></span>
+              <h3>Follow-ups unavailable</h3>
+              <p>We could not load the follow-up queue. Retry from the banner above.</p>
+              <button mat-stroked-button type="button" (click)="reload()">Try again</button>
+            </div>
+          } @else if (followRows().length === 0) {
+            <div class="queue-empty">
+              <span class="state-icon" aria-hidden="true"><mat-icon>task_alt</mat-icon></span>
+              <h3>{{ followEmptyTitle() }}</h3>
+              <p>{{ followEmptyCopy() }}</p>
+              <button mat-stroked-button type="button" (click)="setView('prospects')">View all prospects</button>
+            </div>
+          } @else {
+            <div class="follow-list">
+              @for (row of followRows(); track row.entry.prospectId) {
+                <button
+                  type="button"
+                  class="follow-row"
+                  [attr.data-lead-id]="row.entry.prospectId"
+                  [class.active]="selectedId() === row.entry.prospectId"
+                  [attr.aria-current]="selectedId() === row.entry.prospectId ? 'true' : null"
+                  (click)="selectFollowUp(row.entry.prospectId)"
+                >
+                  <span [class]="'follow-dot follow-dot--' + row.bucket" aria-hidden="true"></span>
+                  <span class="follow-copy">
+                    <strong>{{ row.entry.name || 'Prospect' }}</strong>
+                    <span>{{ row.entry.followUpDate | date:'mediumDate' }}</span>
+                  </span>
+                  <span [class]="'follow-badge follow-badge--' + row.bucket">
+                    @if (row.bucket === 'overdue') {
+                      {{ row.entry.daysOverdue }}d late
+                    } @else if (row.bucket === 'today') {
+                      Today
+                    } @else {
+                      Upcoming
+                    }
+                  </span>
+                  <mat-icon aria-hidden="true">chevron_right</mat-icon>
+                </button>
+              }
+            </div>
+          }
+        }
+      </aside>
+
+      @if (narrow() && selectedId()) {
+        <button
+          type="button"
+          class="inspector-backdrop"
+          aria-label="Close prospect details"
+          (click)="closeInspector()"
+        ></button>
+      }
+
+      <aside
+        #inspectorPane
+        class="inspector-pane"
+        [class.is-open]="!!selectedId()"
+        [attr.role]="narrow() && selectedId() ? 'dialog' : 'complementary'"
+        [attr.aria-modal]="narrow() && selectedId() ? 'true' : null"
+        aria-label="Selected prospect"
+        tabindex="-1"
+      >
+        <async-pipeline-inspector
+          [lead]="selectedLead()"
+          [detail]="selectedDetail()"
+          [reminder]="selectedReminder()"
+          [loading]="selectedDetailLoading()"
+          [error]="selectedDetailError()"
+          [closable]="narrow()"
+          (closed)="closeInspector()"
+          (retry)="retryDetail()"
+        />
+      </aside>
+    </section>
+
+    <async-pipeline-insights
+      [stageRows]="stageRows()"
+      [total]="prospects().length"
+      [conversionRate]="conversionRate()"
+      [activeStage]="activeStage()"
+      (focusStage)="focusStage($event)"
+    />
+  }
+</section>

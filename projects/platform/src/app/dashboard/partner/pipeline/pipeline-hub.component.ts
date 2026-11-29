@@ -2,12 +2,17 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
+  HostListener,
   OnInit,
+  PLATFORM_ID,
   computed,
+  effect,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe, isPlatformBrowser } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, finalize, forkJoin, of } from 'rxjs';
@@ -15,249 +20,360 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { PageSkeletonComponent } from '@marketspase/shared/ui/page-skeleton/page-skeleton.component';
 import { AuthService } from '../../../core/auth/auth.service';
+import { ApiError, userError } from '../../../core/http/api-error';
 import { LeadPipelineService } from '../prospects/lead-pipeline/lead-pipeline.service';
 import {
+  ProspectDetail,
   ProspectLead,
   ProspectStage,
   ReminderEntry,
   RemindersData,
+  STAGE_ORDER,
 } from '../prospects/lead-pipeline/lead.models';
-import { ApiError, userError } from '../../../core/http/api-error';
+import {
+  PipelineInspectorComponent,
+  type PipelineInspectorReminder,
+} from './pipeline-inspector.component';
+import { PipelineInsightsComponent } from './pipeline-insights.component';
 
-const STAGE_ORDER: ProspectStage[] = ['New', 'Contacted', 'Interested', 'In Negotiation', 'Converted', 'Closed'];
+type QueueView = 'prospects' | 'followups';
+type FollowBucket = 'overdue' | 'today' | 'upcoming';
+type FollowFilter = 'due' | FollowBucket;
+type StageFilter = 'all' | ProspectStage;
 
-interface StageRow {
+type FollowRow = {
+  entry: ReminderEntry;
+  bucket: FollowBucket;
+};
+
+type StageRow = {
   stage: ProspectStage;
   count: number;
   percent: number;
-}
+  tone: string;
+};
+
+type ProspectRow = {
+  lead: ProspectLead;
+  name: string;
+  initials: string;
+  stage: ProspectStage;
+  stageLabel: string;
+  stageTone: string;
+  phone: string;
+  source: string;
+  priorityHigh: boolean;
+  reminder: PipelineInspectorReminder | null;
+};
+
+const STAGES: ProspectStage[] = [...STAGE_ORDER, 'Closed'];
 
 /**
- * Pipeline hub — the daily sales engine landing. Surfaces follow-ups due,
- * stage mix and the quickest paths into each pipeline view. Reads the
- * existing `/v1/prospects` endpoints; no new backend contracts.
+ * Desktop pipeline desk.
+ *
+ * A daily prospect queue, follow-up buckets, a live lead inspector,
+ * interactive stage health and quick paths into the wider pipeline tools.
  */
 @Component({
   selector: 'async-pipeline-hub',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     DatePipe,
-    DecimalPipe,
     MatButtonModule,
     MatIconModule,
-    PageSkeletonComponent,
     RouterModule,
+    PageSkeletonComponent,
+    PipelineInspectorComponent,
+    PipelineInsightsComponent,
   ],
-  template: `
-    <section class="pipeline-page">
-      <header class="page-head">
-        <div>
-          <p class="eyebrow">Pipeline · Daily sales engine</p>
-          <h1>Who needs you today</h1>
-          <p class="muted">Follow-ups, deal board and referral signups in one place.</p>
-        </div>
-        <div class="head-actions">
-          <a mat-flat-button color="primary" routerLink="/dashboard/prospects/pipeline">Open pipeline</a>
-          <a mat-stroked-button routerLink="/dashboard/prospects/customer-leads">Customer leads</a>
-          <a mat-stroked-button routerLink="/dashboard/prospects/new">Add prospect</a>
-        </div>
-      </header>
-
-      @if (loading()) {
-        <async-page-skeleton layout="dashboard" [rows]="3" label="your pipeline" [showHeader]="false" />
-      }
-
-      @if (error(); as err) {
-        <div class="alert" role="alert">
-          <mat-icon>error_outline</mat-icon>
-          <p>{{ err }}</p>
-          <button mat-button type="button" (click)="reload()">Retry</button>
-        </div>
-      }
-
-      <div class="metrics">
-        <div class="metric metric--urgent">
-          <span>Overdue</span>
-          <strong>{{ reminders()?.overdue?.length ?? 0 }}</strong>
-          <a routerLink="/dashboard/prospects/reminders">Review</a>
-        </div>
-        <div class="metric">
-          <span>Due today</span>
-          <strong>{{ reminders()?.today?.length ?? 0 }}</strong>
-          <a routerLink="/dashboard/prospects/reminders">Review</a>
-        </div>
-        <div class="metric">
-          <span>Upcoming</span>
-          <strong>{{ reminders()?.upcoming?.length ?? 0 }}</strong>
-          <span class="metric-note">Scheduled</span>
-        </div>
-        <div class="metric">
-          <span>Prospects</span>
-          <strong>{{ prospectTotal() | number }}</strong>
-          <a routerLink="/dashboard/prospects/pipeline">Open list</a>
-        </div>
-      </div>
-
-      <div class="columns">
-        <div class="panel">
-          <div class="panel-head">
-            <div>
-              <p class="eyebrow">Focus</p>
-              <h2>Follow-ups due now</h2>
-            </div>
-            <a mat-button routerLink="/dashboard/prospects/reminders">All reminders</a>
-          </div>
-
-          @if (followUps().length === 0) {
-            <div class="empty">
-              <mat-icon>task_alt</mat-icon>
-              <p>No follow-ups due. Add a prospect or move a deal forward to keep momentum.</p>
-              <a mat-flat-button color="primary" routerLink="/dashboard/prospects/pipeline">Open pipeline</a>
-            </div>
-          } @else {
-            <ul class="follow-list">
-              @for (item of followUps(); track item.prospectId) {
-                <li>
-                  <div class="follow-main">
-                    <strong>{{ item.name || 'Prospect' }}</strong>
-                    <span class="muted">{{ item.followUpDate | date: 'mediumDate' }}</span>
-                  </div>
-                  @if (item.daysOverdue > 0) {
-                    <span class="pill pill--late">{{ item.daysOverdue }}d overdue</span>
-                  } @else {
-                    <span class="pill">Due today</span>
-                  }
-                  <a mat-button [routerLink]="['/dashboard/prospects/detail', item.prospectId]">Open</a>
-                </li>
-              }
-            </ul>
-          }
-        </div>
-
-        <aside class="side">
-          <div class="panel">
-            <div class="panel-head">
-              <div>
-                <p class="eyebrow">Health</p>
-                <h2>Stage mix</h2>
-              </div>
-              <span class="count">{{ prospectTotal() | number }}</span>
-            </div>
-            @if (stageRows().length === 0) {
-              <p class="muted empty-line">No prospects yet — add someone or share your personal lead page.</p>
-            } @else {
-              <div class="stage-list">
-                @for (row of stageRows(); track row.stage) {
-                  <div class="stage-row">
-                    <span class="stage-label">{{ row.stage }}</span>
-                    <div class="stage-track"><span [style.width.%]="row.percent"></span></div>
-                    <strong>{{ row.count }}</strong>
-                  </div>
-                }
-              </div>
-            }
-          </div>
-
-          <div class="panel">
-            <div class="panel-head">
-              <div>
-                <p class="eyebrow">Shortcuts</p>
-                <h2>Work the pipeline</h2>
-              </div>
-            </div>
-            <div class="quick-grid">
-              <a routerLink="/dashboard/prospects/board"><mat-icon>view_kanban</mat-icon><span>Deal board</span></a>
-              <a routerLink="/dashboard/prospects/customer-leads"><mat-icon>groups</mat-icon><span>Customer leads</span></a>
-              <a routerLink="/dashboard/prospects/new"><mat-icon>person_add</mat-icon><span>Add someone</span></a>
-            </div>
-          </div>
-        </aside>
-      </div>
-    </section>
-  `,
-  styles: [`
-    .pipeline-page { max-width: 1180px; margin: 0 auto; padding: 24px 0 48px; display: flex; flex-direction: column; gap: 16px; }
-    .page-head { display: flex; justify-content: space-between; gap: 20px; align-items: flex-start; }
-    .page-head h1 { margin: 4px 0 8px; font-size: clamp(1.7rem, 3vw, 2.4rem); line-height: 1.1; letter-spacing: -0.03em; }
-    .page-head p { margin: 0; line-height: 1.55; max-width: 620px; }
-    .head-actions { display: flex; gap: 8px; flex-wrap: wrap; flex: none; }
-    .eyebrow { margin: 0; color: var(--ms-primary-strong); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
-    .muted { color: var(--ms-text-muted); }
-    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
-    .metric { background: var(--ms-surface); border: 1px solid var(--ms-line); border-radius: var(--ms-radius-md); padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
-    .metric > span:first-child { color: var(--ms-text-muted); font-size: 0.72em; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
-    .metric strong { font-size: 1.6em; font-variant-numeric: tabular-nums; line-height: 1.15; }
-    .metric a { font-size: 0.8em; font-weight: 700; color: var(--ms-primary-strong); text-decoration: none; margin-top: 2px; }
-    .metric a:hover { text-decoration: underline; }
-    .metric-note { font-size: 0.8em; color: var(--ms-text-muted); }
-    .metric--urgent { border-left: 4px solid var(--ms-error); }
-    .metric--urgent strong { color: var(--ms-error); }
-    .columns { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr); gap: 16px; align-items: start; }
-    .side { display: flex; flex-direction: column; gap: 16px; }
-    .panel { background: var(--ms-surface); border: 1px solid var(--ms-line); border-radius: var(--ms-radius-lg); padding: 18px; box-shadow: var(--ms-shadow-sm); }
-    .panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
-    .panel-head h2 { margin: 4px 0 0; font-size: 1.15rem; }
-    .count { border-radius: 999px; background: var(--ms-primary-soft); color: var(--ms-primary-strong); padding: 5px 10px; font-size: 0.74rem; font-weight: 800; }
-    .follow-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-    .follow-list li { display: flex; align-items: center; gap: 10px; padding: 11px 2px; border-top: 1px solid var(--ms-line); }
-    .follow-list li:first-child { border-top: none; }
-    .follow-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-    .follow-main strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .pill { flex: none; border-radius: 999px; background: var(--ms-info-soft); color: var(--ms-info); font-size: 0.72em; font-weight: 800; padding: 4px 8px; white-space: nowrap; }
-    .pill--late { background: var(--ms-error-soft); color: var(--ms-error); }
-    .follow-list a { flex: none; min-height: 40px; }
-    .empty { display: grid; place-items: center; gap: 8px; padding: 30px 16px; color: var(--ms-text-muted); text-align: center; }
-    .empty mat-icon { font-size: 38px; width: 38px; height: 38px; }
-    .empty p { margin: 0; line-height: 1.5; }
-    .stage-list { display: flex; flex-direction: column; gap: 10px; }
-    .stage-row { display: grid; grid-template-columns: 92px minmax(0, 1fr) 34px; align-items: center; gap: 8px; }
-    .stage-label { font-size: 0.8em; color: var(--ms-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .stage-track { height: 8px; border-radius: 999px; background: var(--ms-canvas); overflow: hidden; }
-    .stage-track span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--ms-primary), var(--ms-secondary)); }
-    .stage-row strong { font-size: 0.85em; text-align: right; font-variant-numeric: tabular-nums; }
-    .quick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .quick-grid a { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px; border: 1px solid var(--ms-line); border-radius: var(--ms-radius-md); color: var(--ms-text); text-decoration: none; font-size: 0.85em; font-weight: 600; min-height: 74px; }
-    .quick-grid a:hover { background: var(--ms-primary-soft); }
-    .quick-grid mat-icon { color: var(--ms-primary-strong); }
-    .alert { display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-radius: var(--ms-radius-md); background: var(--ms-error-soft); color: var(--ms-error); }
-    .alert p { margin: 0; flex: 1; line-height: 1.5; }
-    .empty-line { margin: 0; font-size: 0.9em; }
-    @media (max-width: 900px) {
-      .page-head { flex-direction: column; }
-      .columns { grid-template-columns: 1fr; }
-    }
-  `],
+  templateUrl: './pipeline-hub.component.html',
+  styleUrls: ['./pipeline-hub.component.scss'],
 })
 export class PipelineHubComponent implements OnInit {
   private readonly leads = inject(LeadPipelineService);
   private readonly auth = inject(AuthService);
+  private readonly platformId = inject(PLATFORM_ID);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
+  private readonly queuePane = viewChild<ElementRef<HTMLElement>>('queuePane');
+  private readonly inspectorPane = viewChild<ElementRef<HTMLElement>>('inspectorPane');
 
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
   protected readonly reminders = signal<RemindersData | null>(null);
   protected readonly prospects = signal<ProspectLead[]>([]);
   protected readonly prospectTotal = signal(0);
+  protected readonly remindersUnavailable = signal(false);
+  protected readonly prospectsUnavailable = signal(false);
 
-  protected readonly followUps = computed<ReminderEntry[]>(() => {
-    const r = this.reminders();
-    if (!r) return [];
-    return [...r.overdue, ...r.today].slice(0, 8);
+  protected readonly view = signal<QueueView>('prospects');
+  protected readonly followFilter = signal<FollowFilter>('due');
+  protected readonly stageFilter = signal<StageFilter>('all');
+  protected readonly query = signal('');
+  protected readonly narrow = signal(false);
+
+  protected readonly selectedId = signal<string | null>(null);
+  protected readonly selectedDetail = signal<ProspectDetail | null>(null);
+  protected readonly selectedDetailLoading = signal(false);
+  protected readonly selectedDetailError = signal<string | null>(null);
+
+  private media: MediaQueryList | null = null;
+  private mediaListener: ((event: MediaQueryListEvent) => void) | null = null;
+  private detailToken = 0;
+
+  protected readonly hasData = computed(() => (
+    this.prospects().length > 0 || this.reminders() !== null
+  ));
+
+  protected readonly metricsReady = computed(() => (
+    this.hasData() || (!this.loading() && !this.error())
+  ));
+
+  protected readonly overdueCount = computed(() => this.reminders()?.overdue.length ?? 0);
+  protected readonly todayCount = computed(() => this.reminders()?.today.length ?? 0);
+  protected readonly upcomingCount = computed(() => this.reminders()?.upcoming.length ?? 0);
+
+  protected readonly openLeadCount = computed(() => (
+    this.prospects().filter((lead) => {
+      const stage = this.stageOf(lead);
+      return stage !== 'Converted' && stage !== 'Closed';
+    }).length
+  ));
+
+  protected readonly convertedCount = computed(() => (
+    this.prospects().filter((lead) => this.stageOf(lead) === 'Converted').length
+  ));
+
+  protected readonly conversionRate = computed(() => {
+    const total = this.prospects().length;
+    if (total === 0) return 0;
+    return Math.round((this.convertedCount() / total) * 100);
+  });
+
+  protected readonly overdueValue = computed(() => (
+    this.metricsReady() && !this.remindersUnavailable() ? String(this.overdueCount()) : '—'
+  ));
+  protected readonly todayValue = computed(() => (
+    this.metricsReady() && !this.remindersUnavailable() ? String(this.todayCount()) : '—'
+  ));
+  protected readonly openValue = computed(() => (
+    this.metricsReady() && !this.prospectsUnavailable() ? String(this.openLeadCount()) : '—'
+  ));
+  protected readonly convertedValue = computed(() => (
+    this.metricsReady() && !this.prospectsUnavailable() ? String(this.convertedCount()) : '—'
+  ));
+
+  protected readonly followCounts = computed(() => ({
+    due: this.overdueCount() + this.todayCount(),
+    overdue: this.overdueCount(),
+    today: this.todayCount(),
+    upcoming: this.upcomingCount(),
+  }));
+
+  protected readonly followTabs = computed(() => [
+    { key: 'due' as const, label: 'Due now', count: this.followCounts().due },
+    { key: 'overdue' as const, label: 'Overdue', count: this.followCounts().overdue },
+    { key: 'today' as const, label: 'Today', count: this.followCounts().today },
+    { key: 'upcoming' as const, label: 'Upcoming', count: this.followCounts().upcoming },
+  ]);
+
+  private readonly allFollowRows = computed<FollowRow[]>(() => {
+    const data = this.reminders();
+    if (!data) return [];
+    return [
+      ...data.overdue.map((entry) => ({ entry, bucket: 'overdue' as const })),
+      ...data.today.map((entry) => ({ entry, bucket: 'today' as const })),
+      ...data.upcoming.map((entry) => ({ entry, bucket: 'upcoming' as const })),
+    ];
+  });
+
+  protected readonly followRows = computed(() => {
+    const filter = this.followFilter();
+    const rows = this.allFollowRows();
+    if (filter === 'due') return rows.filter((row) => row.bucket !== 'upcoming');
+    return rows.filter((row) => row.bucket === filter);
+  });
+
+  protected readonly followEmptyTitle = computed(() => {
+    switch (this.followFilter()) {
+      case 'overdue': return 'No overdue follow-ups';
+      case 'today': return 'Nothing due today';
+      case 'upcoming': return 'No upcoming follow-ups';
+      default: return 'You are clear for now';
+    }
+  });
+
+  protected readonly followEmptyCopy = computed(() => {
+    switch (this.followFilter()) {
+      case 'overdue': return 'Every commitment is still on track. Use the quiet time to add a new prospect.';
+      case 'today': return 'Nothing is scheduled for today. Check the upcoming bucket for what comes next.';
+      case 'upcoming': return 'No future follow-ups are scheduled. Add one from a prospect detail page.';
+      default: return 'No follow-ups are due right now. Start a new conversation to keep the pipeline moving.';
+    }
+  });
+
+  protected readonly stageCounts = computed(() => {
+    const counts = new Map<ProspectStage, number>();
+    for (const lead of this.prospects()) {
+      const stage = this.stageOf(lead);
+      counts.set(stage, (counts.get(stage) ?? 0) + 1);
+    }
+    return counts;
   });
 
   protected readonly stageRows = computed<StageRow[]>(() => {
-    const list = this.prospects();
-    if (list.length === 0) return [];
-    const counts = new Map<ProspectStage, number>();
-    for (const lead of list) {
-      const stage = (lead.status?.stage ?? 'New') as ProspectStage;
-      counts.set(stage, (counts.get(stage) ?? 0) + 1);
-    }
-    return STAGE_ORDER
-      .map((stage) => ({ stage, count: counts.get(stage) ?? 0 }))
-      .filter((row) => row.count > 0)
-      .map((row) => ({ ...row, percent: Math.round((row.count / list.length) * 100) }));
+    const total = this.prospects().length;
+    return STAGES.map((stage) => {
+      const count = this.stageCounts().get(stage) ?? 0;
+      return {
+        stage,
+        count,
+        percent: total === 0 ? 0 : Math.round((count / total) * 100),
+        tone: this.stageTone(stage),
+      };
+    });
   });
+
+  protected readonly stageChips = computed(() => {
+    const active = this.stageFilter();
+    return [
+      { key: 'all' as const, label: 'All stages', count: this.prospects().length },
+      ...STAGES
+        .map((stage) => ({
+          key: stage,
+          label: this.stageLabel(stage),
+          count: this.stageCounts().get(stage) ?? 0,
+        }))
+        .filter((chip) => chip.count > 0 || chip.key === active),
+    ];
+  });
+
+  private readonly reminderMap = computed(() => {
+    const map = new Map<string, PipelineInspectorReminder>();
+    for (const row of this.allFollowRows()) {
+      if (!map.has(row.entry.prospectId)) {
+        map.set(row.entry.prospectId, {
+          bucket: row.bucket,
+          date: row.entry.followUpDate,
+          daysOverdue: row.entry.daysOverdue,
+        });
+      }
+    }
+    return map;
+  });
+
+  private readonly sortedProspects = computed(() => {
+    const reminderMap = this.reminderMap();
+    return [...this.prospects()].sort((a, b) => {
+      const priority = (a.priority === 'high' ? 0 : 1) - (b.priority === 'high' ? 0 : 1);
+      if (priority !== 0) return priority;
+
+      const aReminder = reminderMap.get(a.id);
+      const bReminder = reminderMap.get(b.id);
+      const rank = (reminder?: PipelineInspectorReminder): number => {
+        if (!reminder) return 3;
+        if (reminder.bucket === 'overdue') return 0;
+        if (reminder.bucket === 'today') return 1;
+        return 2;
+      };
+      const rankDelta = rank(aReminder) - rank(bReminder);
+      if (rankDelta !== 0) return rankDelta;
+
+      const aDate = new Date(a.updatedAt ?? a.createdAt ?? 0).getTime();
+      const bDate = new Date(b.updatedAt ?? b.createdAt ?? 0).getTime();
+      return bDate - aDate;
+    });
+  });
+
+  protected readonly filteredProspects = computed(() => {
+    const stage = this.stageFilter();
+    const query = this.query().trim().toLowerCase();
+    return this.sortedProspects().filter((lead) => {
+      if (stage !== 'all' && this.stageOf(lead) !== stage) return false;
+      if (!query) return true;
+      const haystack = [
+        this.leadName(lead),
+        lead.prospectPhone,
+        lead.prospectEmail ?? '',
+        lead.prospectSource,
+        lead.notes ?? '',
+        lead.relationship ?? '',
+        this.stageOf(lead),
+      ].join(' ').toLowerCase();
+      return haystack.includes(query);
+    });
+  });
+
+  protected readonly prospectRows = computed<ProspectRow[]>(() => {
+    const reminderMap = this.reminderMap();
+    return this.filteredProspects().map((lead) => {
+      const stage = this.stageOf(lead);
+      return {
+        lead,
+        name: this.leadName(lead),
+        initials: this.initials(lead),
+        stage,
+        stageLabel: this.stageLabel(stage),
+        stageTone: this.stageTone(stage),
+        phone: String(lead.prospectPhone ?? ''),
+        source: lead.prospectSource || 'Direct',
+        priorityHigh: lead.priority === 'high',
+        reminder: reminderMap.get(lead.id) ?? null,
+      };
+    });
+  });
+
+  protected readonly hasActiveFilters = computed(() => (
+    this.query().trim().length > 0 || this.stageFilter() !== 'all'
+  ));
+
+  protected readonly activeStage = computed<ProspectStage | null>(() => (
+    this.view() === 'prospects' && this.stageFilter() !== 'all'
+      ? this.stageFilter() as ProspectStage
+      : null
+  ));
+
+  protected readonly queueCount = computed(() => (
+    this.view() === 'prospects' ? this.prospectRows().length : this.followRows().length
+  ));
+
+  protected readonly selectedLead = computed<ProspectLead | null>(() => {
+    const id = this.selectedId();
+    if (!id) return null;
+    const detail = this.selectedDetail();
+    if (detail && detail.id === id) return detail as unknown as ProspectLead;
+    return this.prospects().find((lead) => lead.id === id) ?? null;
+  });
+
+  protected readonly selectedReminder = computed(() => {
+    const id = this.selectedId();
+    return id ? this.reminderMap().get(id) ?? null : null;
+  });
+
+  constructor() {
+    if (isPlatformBrowser(this.platformId)) {
+      this.media = window.matchMedia('(max-width: 1179.98px)');
+      this.narrow.set(this.media.matches);
+      this.mediaListener = (event) => {
+        this.narrow.set(event.matches);
+        if (!event.matches && !this.selectedId() && this.prospects().length > 0) {
+          this.selectLead(this.prospects()[0].id, false);
+        }
+      };
+      this.media.addEventListener('change', this.mediaListener);
+      this.destroyRef.onDestroy(() => {
+        if (this.media && this.mediaListener) {
+          this.media.removeEventListener('change', this.mediaListener);
+        }
+        document.body.style.overflow = '';
+      });
+    }
+
+    effect(() => {
+      if (!isPlatformBrowser(this.platformId)) return;
+      document.body.style.overflow = this.narrow() && this.selectedId() ? 'hidden' : '';
+    });
+  }
 
   ngOnInit(): void {
     this.reload();
@@ -266,7 +382,10 @@ export class PipelineHubComponent implements OnInit {
   protected reload(): void {
     this.loading.set(true);
     this.error.set(null);
+    this.remindersUnavailable.set(false);
+    this.prospectsUnavailable.set(false);
     const partnerId = this.auth.currentUser()?.id ?? '';
+
     forkJoin({
       reminders: this.leads.reminders().pipe(catchError(() => of(null))),
       prospects: partnerId
@@ -280,8 +399,208 @@ export class PipelineHubComponent implements OnInit {
         this.reminders.set(reminders?.data ?? null);
         this.prospects.set(prospects?.data ?? []);
         this.prospectTotal.set(prospects?.meta?.total ?? prospects?.data?.length ?? 0);
+        this.remindersUnavailable.set(!reminders);
+        this.prospectsUnavailable.set(!prospects);
+
+        if (!reminders && !prospects) {
+          this.error.set('Could not load the pipeline. Check your connection and try again.');
+        } else if (!reminders) {
+          this.error.set('Follow-ups could not load. The prospect list is still available.');
+        } else if (!prospects) {
+          this.error.set('Prospects could not load. The follow-up queue is still available.');
+        }
+
+        const selected = this.selectedId();
+        if (!this.narrow() && !selected && this.prospects().length > 0) {
+          this.selectLead(this.prospects()[0].id, false);
+        } else if (selected) {
+          this.loadDetail(selected);
+        }
       },
       error: (err: ApiError) => this.error.set(userError(err)),
     });
+  }
+
+  protected selectLead(id: string, focus = true): void {
+    this.selectedId.set(id);
+    this.loadDetail(id);
+    if (focus && this.narrow() && isPlatformBrowser(this.platformId)) {
+      window.setTimeout(() => this.inspectorPane()?.nativeElement.focus(), 220);
+    }
+  }
+
+  protected selectFollowUp(id: string): void {
+    this.selectLead(id);
+  }
+
+  protected closeInspector(): void {
+    const id = this.selectedId();
+    this.detailToken += 1;
+    this.selectedId.set(null);
+    this.selectedDetail.set(null);
+    this.selectedDetailError.set(null);
+    if (this.narrow() && id && isPlatformBrowser(this.platformId)) {
+      window.setTimeout(() => {
+        const target = Array.from(document.querySelectorAll<HTMLElement>('[data-lead-id]'))
+          .find((element) => element.dataset['leadId'] === id);
+        target?.focus();
+      }, 220);
+    }
+  }
+
+  protected retryDetail(): void {
+    const id = this.selectedId();
+    if (id) this.loadDetail(id);
+  }
+
+  protected setView(view: QueueView): void {
+    this.view.set(view);
+  }
+
+  protected setFollowFilter(filter: FollowFilter): void {
+    this.followFilter.set(filter);
+    this.view.set('followups');
+  }
+
+  protected setStageFilter(stage: 'all' | ProspectStage): void {
+    this.stageFilter.set(stage);
+    this.view.set('prospects');
+  }
+
+  protected setQuery(value: unknown): void {
+    this.query.set(String(value ?? ''));
+  }
+
+  protected clearQuery(): void {
+    this.query.set('');
+  }
+
+  protected clearProspectFilters(): void {
+    this.query.set('');
+    this.stageFilter.set('all');
+  }
+
+  protected focusOverdue(): void {
+    this.view.set('followups');
+    this.followFilter.set('overdue');
+    this.scrollToQueue();
+  }
+
+  protected focusToday(): void {
+    this.view.set('followups');
+    this.followFilter.set('today');
+    this.scrollToQueue();
+  }
+
+  protected focusOpenLeads(): void {
+    this.view.set('prospects');
+    this.stageFilter.set('all');
+    this.query.set('');
+    this.scrollToQueue();
+  }
+
+  protected focusConverted(): void {
+    this.view.set('prospects');
+    this.stageFilter.set('Converted');
+    this.query.set('');
+    this.scrollToQueue();
+  }
+
+  protected focusStage(stage: ProspectStage): void {
+    this.view.set('prospects');
+    this.stageFilter.set(stage);
+    this.query.set('');
+    this.scrollToQueue();
+  }
+
+  protected stageTone(stage: ProspectStage): string {
+    switch (stage) {
+      case 'Contacted': return 'contacted';
+      case 'Interested': return 'interested';
+      case 'In Negotiation': return 'negotiation';
+      case 'Converted': return 'converted';
+      case 'Closed': return 'closed';
+      default: return 'new';
+    }
+  }
+
+  protected stageLabel(stage: ProspectStage): string {
+    return stage === 'In Negotiation' ? 'Negotiating' : stage;
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  protected handleShortcut(event: KeyboardEvent): void {
+    const target = event.target as HTMLElement | null;
+    const typing = Boolean(target?.closest('input, textarea, select, [contenteditable="true"]'));
+
+    if (event.key === 'Escape') {
+      if (this.narrow() && this.selectedId()) {
+        this.closeInspector();
+        event.preventDefault();
+        return;
+      }
+      if (this.query()) {
+        this.clearQuery();
+        event.preventDefault();
+      }
+      return;
+    }
+
+    if (
+      event.key === '/'
+      && !typing
+      && !event.metaKey
+      && !event.ctrlKey
+      && !event.altKey
+      && !(this.narrow() && this.selectedId())
+    ) {
+      event.preventDefault();
+      this.view.set('prospects');
+      window.setTimeout(() => this.searchInput()?.nativeElement.focus(), 0);
+    }
+  }
+
+  private loadDetail(id: string): void {
+    const token = ++this.detailToken;
+    this.selectedDetail.set(null);
+    this.selectedDetailLoading.set(true);
+    this.selectedDetailError.set(null);
+    this.leads.getById(id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response) => {
+          if (token !== this.detailToken) return;
+          this.selectedDetail.set(response.data ?? null);
+          this.selectedDetailLoading.set(false);
+        },
+        error: (err: ApiError) => {
+          if (token !== this.detailToken) return;
+          this.selectedDetailError.set(userError(err));
+          this.selectedDetailLoading.set(false);
+        },
+      });
+  }
+
+  private stageOf(lead: ProspectLead): ProspectStage {
+    return (lead.status?.stage ?? 'New') as ProspectStage;
+  }
+
+  private leadName(lead: ProspectLead): string {
+    return `${lead.prospectName ?? ''} ${lead.prospectSurname ?? ''}`.trim() || 'Unnamed prospect';
+  }
+
+  private initials(lead: ProspectLead): string {
+    const parts = [lead.prospectName, lead.prospectSurname]
+      .filter((part): part is string => Boolean(part?.trim()));
+    if (parts.length === 0) return '?';
+    return parts.slice(0, 2).map((part) => part.trim().charAt(0).toUpperCase()).join('');
+  }
+
+  private scrollToQueue(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    window.setTimeout(() => {
+      const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      this.queuePane()?.nativeElement.scrollIntoView({ behavior, block: 'start' });
+    }, 0);
   }
 }

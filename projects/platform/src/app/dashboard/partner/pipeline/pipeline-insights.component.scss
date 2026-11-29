@@ -1,0 +1,221 @@
+:host {
+  display: block;
+}
+
+.insights-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(280px, 0.85fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.health-panel,
+.tools-panel {
+  padding: 13px;
+  border: 1px solid var(--ms-line);
+  border-radius: 16px;
+  background: var(--ms-surface);
+  box-shadow: var(--ms-shadow-sm);
+}
+
+.panel-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--ms-primary-strong);
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.panel-head h2 {
+  margin: 2px 0 0;
+  font-size: 0.92rem;
+  letter-spacing: -0.02em;
+}
+
+.panel-sub {
+  margin: 2px 0 0;
+  color: var(--ms-text-muted);
+  font-size: 0.55rem;
+}
+
+.count-pill {
+  display: inline-grid;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--ms-primary-soft);
+  color: var(--ms-primary-strong);
+  font-size: 0.58rem;
+  font-weight: 800;
+}
+
+.stage-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 9px;
+}
+
+.stage-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--ms-line);
+  border-radius: 9px;
+  background: var(--ms-canvas);
+  color: var(--ms-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.stage-card:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--ms-primary) 35%, var(--ms-line));
+}
+
+.stage-card.active {
+  border-color: color-mix(in srgb, var(--ms-primary) 52%, var(--ms-line));
+  background: var(--ms-primary-soft);
+}
+
+.stage-card:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+
+.stage-name {
+  overflow: hidden;
+  width: 100%;
+  color: var(--ms-text-muted);
+  font-size: 0.52rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stage-card strong {
+  font-size: 1.02rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.stage-track {
+  width: 100%;
+  height: 6px;
+  margin-top: 2px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--ms-surface);
+}
+
+.stage-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ms-text-soft);
+}
+
+.stage-fill--contacted { background: var(--ms-info); }
+.stage-fill--interested { background: var(--ms-warning); }
+.stage-fill--negotiation { background: var(--ms-primary); }
+.stage-fill--converted { background: var(--ms-success); }
+.stage-fill--closed { background: var(--ms-error); }
+
+.stage-card small {
+  color: var(--ms-text-soft);
+  font-size: 0.48rem;
+}
+
+.tool-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: 7px;
+}
+
+.tool-list > a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 5px 1px;
+  border-top: 1px solid var(--ms-line);
+  color: var(--ms-text);
+  text-decoration: none;
+}
+
+.tool-list > a:first-child {
+  border-top: 0;
+}
+
+.tool-icon {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--ms-primary-soft);
+  color: var(--ms-primary-strong);
+}
+
+.tool-icon mat-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}
+
+.tool-list > a > span:nth-child(2) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+}
+
+.tool-list strong {
+  font-size: 0.64rem;
+}
+
+.tool-list small {
+  overflow: hidden;
+  color: var(--ms-text-muted);
+  font-size: 0.52rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tool-list > a > mat-icon {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  color: var(--ms-text-soft);
+  font-size: 15px;
+}
+
+@media (max-width: 1179.98px) {
+  .insights-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stage-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .stage-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

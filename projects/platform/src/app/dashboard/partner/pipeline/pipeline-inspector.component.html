@@ -1,0 +1,224 @@
+@if (lead(); as prospect) {
+  <article class="inspector-card">
+    <header class="inspector-head">
+      <div class="identity-row">
+        <span class="inspector-avatar" aria-hidden="true">{{ initials() }}</span>
+        <div class="identity-copy">
+          <div class="eyebrow-row">
+            <span class="source-pill">{{ source() }}</span>
+            <span [class]="'stage-pill stage-pill--' + stageTone()">{{ stage() }}</span>
+            @if (priority() === 'high') {
+              <span class="priority-pill"><mat-icon aria-hidden="true">local_fire_department</mat-icon>High</span>
+            }
+          </div>
+          <h2>{{ name() }}</h2>
+          <p>Joined {{ joined() | date:'mediumDate' }}</p>
+        </div>
+        @if (closable()) {
+          <button type="button" class="close-btn" aria-label="Close prospect details" (click)="closed.emit()">
+            <mat-icon aria-hidden="true">close</mat-icon>
+          </button>
+        }
+      </div>
+
+      <div class="contact-row">
+        @if (phone()) {
+          @if (canContact()) {
+            <a [href]="telHref()"><mat-icon aria-hidden="true">call</mat-icon>{{ phone() }}</a>
+          } @else {
+            <span><mat-icon aria-hidden="true">call</mat-icon>{{ phone() }}</span>
+          }
+        }
+        @if (email()) {
+          <a [href]="emailHref()"><mat-icon aria-hidden="true">mail</mat-icon>{{ email() }}</a>
+        }
+      </div>
+
+      <div class="quick-actions">
+        @if (canContact()) {
+          <a [href]="telHref()" class="quick-action" aria-label="Call prospect">
+            <mat-icon aria-hidden="true">call</mat-icon>
+            Call
+          </a>
+          <a [href]="waHref()" class="quick-action" target="_blank" rel="noopener" aria-label="WhatsApp prospect">
+            <mat-icon aria-hidden="true">chat</mat-icon>
+            WhatsApp
+          </a>
+          <a
+            class="quick-action"
+            [routerLink]="['/dashboard/messages/sms']"
+            [queryParams]="{ prospect: prospect.id }"
+          >
+            <mat-icon aria-hidden="true">sms</mat-icon>
+            SMS
+          </a>
+        }
+        <a class="quick-action" [routerLink]="['/dashboard/prospects/edit', prospect.id]">
+          <mat-icon aria-hidden="true">edit</mat-icon>
+          Edit
+        </a>
+      </div>
+    </header>
+
+    <div class="inspector-body">
+      @if (error()) {
+        <div class="detail-error" role="alert">
+          <mat-icon aria-hidden="true">error_outline</mat-icon>
+          <span>{{ error() }}</span>
+          <button type="button" (click)="retry.emit()">Retry</button>
+        </div>
+      }
+
+      @if (!consentGiven()) {
+        <div class="consent-warning">
+          <mat-icon aria-hidden="true">lock</mat-icon>
+          <span>No contact consent recorded. Review the contact before outreach.</span>
+        </div>
+      }
+
+      <section class="stage-section" aria-labelledby="inspector-stage-title">
+        <header class="section-head">
+          <div>
+            <p class="eyebrow">Pipeline stage</p>
+            <h3 id="inspector-stage-title">{{ stageProgressLabel() }}</h3>
+          </div>
+          <span class="section-note">Day {{ daysInStage() }}</span>
+        </header>
+
+        @if (isClosed()) {
+          <div class="stage-closed">
+            <mat-icon aria-hidden="true">cancel</mat-icon>
+            <span>This lead is closed. Reopen the stage from Edit when there is a new opening.</span>
+          </div>
+        } @else {
+          <div class="stage-track" aria-hidden="true">
+            @for (segment of stageSegments(); track segment.stage) {
+              <span [class]="'stage-segment stage-segment--' + segment.state"></span>
+            }
+          </div>
+          <div class="stage-foot">
+            <span>{{ daysInStage() === 0 ? 'Entered today' : daysInStage() + 'd in stage' }}</span>
+            @if (nextStageLabel(); as next) {
+              <span>Next · {{ next }}</span>
+            } @else if (isConverted()) {
+              <span class="stage-done">Converted</span>
+            }
+          </div>
+        }
+      </section>
+
+      @if (reminder(); as reminder) {
+        <div [class]="'reminder-card reminder-card--' + reminder.bucket">
+          <span class="reminder-icon" aria-hidden="true"><mat-icon>alarm</mat-icon></span>
+          <div>
+            <strong>{{ reminderLabel() }}</strong>
+            <span>{{ reminder.date | date:'mediumDate' }}</span>
+          </div>
+        </div>
+      }
+
+      <section class="facts-grid" aria-label="Prospect facts">
+        <div><span>Source</span><strong>{{ source() }}</strong></div>
+        <div><span>Relationship</span><strong>{{ relationship() }}</strong></div>
+        <div><span>Joined</span><strong>{{ joined() | date:'mediumDate' }}</strong></div>
+        <div>
+          <span>Last touch</span>
+          <strong>
+            @if (lastTouch(); as lastTouch) {
+              {{ lastTouch | date:'mediumDate' }}
+            } @else {
+              No touches yet
+            }
+          </strong>
+        </div>
+        <div><span>Best time</span><strong>{{ bestTime() }}</strong></div>
+        <div><span>Consent</span><strong>{{ consentGiven() ? 'Agreed' : 'Not recorded' }}</strong></div>
+      </section>
+
+      <section class="activity-section" aria-labelledby="inspector-activity-title">
+        <header class="section-head">
+          <div>
+            <p class="eyebrow">History</p>
+            <h3 id="inspector-activity-title">Recent activity</h3>
+          </div>
+          <span class="section-note">{{ touchCount() }} touches</span>
+        </header>
+
+        @if (loading()) {
+          <p class="activity-loading">Loading recent activity…</p>
+        } @else if (activity().length === 0) {
+          <div class="activity-empty">
+            <mat-icon aria-hidden="true">forum</mat-icon>
+            <div>
+              <strong>No activity recorded yet</strong>
+              <span>Open the full profile to log the first touch.</span>
+            </div>
+          </div>
+        } @else {
+          <ul class="activity-list">
+            @for (row of activity(); track $index) {
+              @if (row.kind === 'comm') {
+                <li>
+                  <span class="activity-icon" aria-hidden="true"><mat-icon>{{ commIcon(row.comm.type) }}</mat-icon></span>
+                  <div class="activity-copy">
+                    <div class="activity-top">
+                      <strong>{{ row.comm.type | titlecase }}</strong>
+                      @if (row.comm.interestLevel) {
+                        <span [class]="'mini-chip mini-chip--' + typeTone(row.comm.interestLevel)">{{ row.comm.interestLevel | titlecase }}</span>
+                      }
+                      @if (row.comm.outcome) {
+                        <span [class]="'mini-chip mini-chip--' + outcomeTone(row.comm.outcome)">{{ row.comm.outcome }}</span>
+                      }
+                      <span class="activity-date">{{ row.at | date:'mediumDate' }}</span>
+                    </div>
+                    @if (row.comm.description) {
+                      <p>{{ row.comm.description }}</p>
+                    }
+                  </div>
+                </li>
+              } @else {
+                <li>
+                  <span class="activity-icon activity-icon--stage" aria-hidden="true"><mat-icon>trending_up</mat-icon></span>
+                  <div class="activity-copy">
+                    <div class="activity-top">
+                      <strong>{{ row.move.from || 'New' }} → {{ row.move.to }}</strong>
+                      <span class="activity-date">{{ row.at | date:'mediumDate' }}</span>
+                    </div>
+                  </div>
+                </li>
+              }
+            }
+          </ul>
+        }
+      </section>
+
+      @if (notes()) {
+        <section class="notes-section">
+          <p class="eyebrow">Notes</p>
+          <p>{{ notes() }}</p>
+        </section>
+      }
+
+      <footer class="inspector-actions">
+        <a mat-flat-button color="primary" [routerLink]="['/dashboard/prospects/detail', prospect.id]">
+          Open full profile
+        </a>
+        <a mat-stroked-button routerLink="/dashboard/prospects/reminders">
+          Reminders
+        </a>
+      </footer>
+    </div>
+  </article>
+} @else {
+  <div class="inspector-empty">
+    @if (loading()) {
+      <span class="spinner" aria-hidden="true"></span>
+      <h2>Loading prospect</h2>
+      <p>Fetching the latest contact and activity details.</p>
+    } @else {
+      <span class="empty-icon" aria-hidden="true"><mat-icon>person_search</mat-icon></span>
+      <h2>Select a prospect</h2>
+      <p>Choose someone from the queue to see their contact details, stage, follow-up and recent activity here.</p>
+    }
+  </div>
+}
