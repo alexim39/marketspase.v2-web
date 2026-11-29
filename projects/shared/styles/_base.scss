@@ -662,8 +662,44 @@ mat-chip[style] .mdc-evolution-chip__text-label {
   background: var(--ms-canvas);
   overflow: hidden;
 }
+/* Content library preview: bare surface on desktop, bottom sheet on handsets. */
+.ms-content-dialog .mat-mdc-dialog-container,
+.ms-content-dialog .mat-mdc-dialog-surface {
+  padding: 0;
+  overflow: hidden;
+  background: var(--ms-surface);
+}
+@media (max-width: 600px) {
+  .cdk-global-overlay-wrapper:has(.ms-content-dialog) {
+    align-items: flex-end;
+  }
+  .ms-content-dialog {
+    max-width: 100vw;
+    width: 100vw;
+  }
+  .ms-content-dialog .mat-mdc-dialog-container,
+  .ms-content-dialog .mat-mdc-dialog-surface {
+    width: 100%;
+    max-width: 100vw;
+    max-height: 92dvh;
+    border-radius: 22px 22px 0 0;
+  }
+}
 /* Customer status filter (mobile): bottom sheet content owns padding + safe area. */
 .ms-filter-sheet-panel .mat-mdc-bottom-sheet-container {
+  padding: 0;
+  border-radius: 22px 22px 0 0;
+  background: var(--ms-surface);
+  overflow: hidden;
+}
+/* Partner prospect sheets: fixed height so the footer stays visible while the
+   middle scrolls. Target both Material container generations. */
+.ms-contacts-sheet-panel mat-bottom-sheet-container,
+.ms-contacts-sheet-panel .mat-mdc-bottom-sheet-container {
+  display: flex;
+  flex-direction: column;
+  height: min(82svh, 680px);
+  max-height: min(82svh, 680px);
   padding: 0;
   border-radius: 22px 22px 0 0;
   background: var(--ms-surface);

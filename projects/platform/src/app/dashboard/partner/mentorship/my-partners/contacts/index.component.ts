@@ -1,20 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { DeviceService } from '@marketspase/shared/core/ui/device.service';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { MyPartnersContactsContainerComponent } from './contacts-container.component';
-import { MyPartnersContactsMobileComponent } from './mobile/contacts.component';
 
+/** Partner prospect book route — responsive shell owned by the container. */
 @Component({
   selector: 'async-my-partners-contacts-index',
   changeDetection: ChangeDetectionStrategy.Default,
-  imports: [MyPartnersContactsContainerComponent, MyPartnersContactsMobileComponent],
-  template: `
-    @if (device.isMobileView()) {
-      <async-my-partners-contacts-mobile />
-    } @else {
-      <async-manage-contacts-container />
-    }
-  `,
+  imports: [MyPartnersContactsContainerComponent],
+  template: `<async-manage-contacts-container />`,
 })
-export class MyPartnersContactsIndexComponent {
-  protected readonly device = inject(DeviceService);
-}
+export class MyPartnersContactsIndexComponent {}

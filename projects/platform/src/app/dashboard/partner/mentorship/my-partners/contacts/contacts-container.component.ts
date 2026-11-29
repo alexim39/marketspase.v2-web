@@ -1,14 +1,13 @@
 
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { PageSkeletonComponent } from '@marketspase/shared/ui/page-skeleton/page-skeleton.component';
-import { catchError, distinctUntilChanged, forkJoin, map, of, switchMap } from 'rxjs';
+import { ActivatedRoute, Router } from '@angular/router';
+import { DeviceService } from '@marketspase/shared/core/ui/device.service';
+import { catchError, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 import { PartnerInterface, PartnerService } from '../../../../../_common/services/partner.service';
 import { MyPartnersService } from '../my-partners.service';
-import { MyPartnersContactsComponent } from './contacts.component';
+import { MyPartnersContactsDesktopComponent } from './desktop/contacts.component';
+import { MyPartnersContactsMobileComponent } from './mobile/contacts.component';
 import { ContactListQuery, ContactListStats, ContactsService, ProspectContact } from './contacts.service';
 import {
   daysSince, fullNameOf, isArchivedLabel, isConvertedLabel, isHotLabel,
@@ -23,50 +22,16 @@ import { ApiError, userError } from '../../../../../core/http/api-error';
  * server-paged contact query (filter/sort/page run in Mongo, stats ride along).
  * Owns the PII gate (same rule as the support dossier): phone/email only for
  * self / admin, and for the direct upline only when the prospect consented.
- * The list component stays presentational.
+ * The mobile and desktop shells stay presentational over one server contract.
  */
 @Component({
   selector: 'async-manage-contacts-container',
-  imports: [MyPartnersContactsComponent, MatButtonModule, MatIconModule, PageSkeletonComponent, RouterModule],
+  imports: [MyPartnersContactsDesktopComponent, MyPartnersContactsMobileComponent],
   providers: [ContactsService, MyPartnersService],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (loading()) {
-      <async-page-skeleton layout="table" [rows]="5" label="contact list" [showHeader]="false" />
-    }
-
-    @if (error(); as err) {
-      <section class="breadcrumb-wrapper">
-        <div class="breadcrumb">
-          <a routerLink="/dashboard">Dashboard</a> &gt;
-          <a routerLink="/dashboard/mentorship/partners/my-partners">My Partners</a> &gt;
-          <span>Downline prospects</span>
-        </div>
-      </section>
-      <section class="dp-card container-error" role="alert">
-        <mat-icon>error_outline</mat-icon>
-        <div>
-          <strong>Couldn't load these prospects.</strong>
-          <p class="dp-muted">{{ err }}</p>
-        </div>
-        <span class="spacer"></span>
-        <button mat-stroked-button (click)="reload()">Retry</button>
-        <button mat-button (click)="backToPartners()">Back to My partners</button>
-      </section>
-    }
-    @if (!loading() && contactsReady()) {
-      @if (listError(); as listErr) {
-        <section class="dp-card container-error" role="alert">
-          <mat-icon>error_outline</mat-icon>
-          <div>
-            <strong>Couldn’t refresh this view.</strong>
-            <p class="dp-muted">{{ listErr }}</p>
-          </div>
-          <span class="spacer"></span>
-          <button mat-stroked-button (click)="retryPage()">Retry</button>
-        </section>
-      }
-      <async-my-partners-contacts
+    @if (device.isMobileView()) {
+      <async-my-partners-contacts-mobile
         [partner]="me()"
         [myPartner]="myPartner()"
         [items]="items()"
@@ -74,17 +39,36 @@ import { ApiError, userError } from '../../../../../core/http/api-error';
         [serverStats]="serverStats()"
         [loadingList]="loadingList()"
         [canViewContact]="canViewContact()"
+        [loading]="loading()"
+        [error]="error()"
+        [listError]="listError()"
+        [contactsReady]="contactsReady()"
+        [ownerId]="ownerId()"
         (queryChange)="onQuery($event)"
-        (refreshRequest)="refreshData()" />
+        (refreshRequest)="refreshData()"
+        (retryRequest)="reload()" />
+    } @else {
+      <async-my-partners-contacts-desktop
+        [partner]="me()"
+        [myPartner]="myPartner()"
+        [items]="items()"
+        [total]="total()"
+        [serverStats]="serverStats()"
+        [loadingList]="loadingList()"
+        [canViewContact]="canViewContact()"
+        [loading]="loading()"
+        [error]="error()"
+        [listError]="listError()"
+        [contactsReady]="contactsReady()"
+        [ownerId]="ownerId()"
+        (queryChange)="onQuery($event)"
+        (refreshRequest)="refreshData()"
+        (retryRequest)="reload()" />
     }
   `,
-  styles: [`
-    .container-error { margin: 1em 0; padding: 1em; display: flex; gap: 0.8em; align-items: center; flex-wrap: wrap; }
-    .container-error .spacer { flex: 1; }
-    .container-error p { margin: 0.25em 0 0; }
-  `],
 })
 export class MyPartnersContactsContainerComponent implements OnInit {
+  protected readonly device = inject(DeviceService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly contactsApi = inject(ContactsService);
@@ -96,7 +80,7 @@ export class MyPartnersContactsContainerComponent implements OnInit {
   readonly error = signal<string | null>(null);
   readonly myPartner = signal<PartnerInterface | null>(null);
   readonly me = signal<PartnerInterface | null>(null);
-  private readonly ownerId = signal<string>('');
+  readonly ownerId = signal<string>('');
 
   /** Server page state — set by the list component's query emissions. */
   readonly items = signal<ProspectContact[]>([]);
@@ -140,6 +124,11 @@ export class MyPartnersContactsContainerComponent implements OnInit {
             this.error.set('Missing partner id.');
             return of(null);
           }
+          this.requestToken++;
+          this.items.set([]);
+          this.total.set(0);
+          this.serverStats.set(null);
+          this.legacyCache = null;
           this.loading.set(true);
           this.error.set(null);
           return this.partnersApi.getPartnerById(id).pipe(catchError(() => of(null)));
@@ -148,9 +137,9 @@ export class MyPartnersContactsContainerComponent implements OnInit {
       )
       .subscribe({
         next: (owner) => {
-          if (owner === null && this.ownerId()) return; // missing-id path already handled
+          if (!this.ownerId()) return; // missing-id path already handled
           this.myPartner.set((owner as { data?: PartnerInterface } | null)?.data ?? null);
-          if (!owner) this.error.set('Member profile unavailable — list may still load below.');
+          if (!owner) this.error.set('Member profile unavailable — the prospect list may still load below.');
           this.loading.set(false);
         },
         error: (err: ApiError) => {
@@ -183,6 +172,9 @@ export class MyPartnersContactsContainerComponent implements OnInit {
   }
 
   private fetchPage(id: string, query: ContactListQuery): void {
+    // Filters can change faster than the API replies; only the newest request
+    // may write the page (older responses are ignored, not rendered late).
+    const token = ++this.requestToken;
     this.lastQuery = { ...query };
     this.loadingList.set(true);
     this.listError.set(null);
@@ -190,6 +182,7 @@ export class MyPartnersContactsContainerComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (page) => {
+          if (token !== this.requestToken) return;
           if (page.meta) {
             this.legacyCache = null;
             this.items.set(page.data ?? []);
@@ -204,6 +197,7 @@ export class MyPartnersContactsContainerComponent implements OnInit {
           this.loadingList.set(false);
         },
         error: (err: ApiError) => {
+          if (token !== this.requestToken) return;
           this.listError.set(userError(err));
           this.loadingList.set(false);
         },
@@ -213,6 +207,8 @@ export class MyPartnersContactsContainerComponent implements OnInit {
   /** Full-list cache for pre-paging API builds (transitional — see onQuery). */
   private legacyCache: ProspectContact[] | null = null;
   private legacyOwner = '';
+  /** Guards against stale page responses arriving after a newer filter. */
+  private requestToken = 0;
 
   private applyLegacyPage(query: ContactListQuery): void {
     const all = this.legacyCache ?? [];

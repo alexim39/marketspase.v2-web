@@ -1,0 +1,139 @@
+<section class="section-stack">
+  <section class="surface-card training-card" aria-labelledby="training-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">Training coverage</p>
+        <h2 id="training-title">{{ facade.trainingStats().percent }}% fully trained</h2>
+        <p>IPO, QSG and SMO completion across the loaded activation board.</p>
+      </div>
+      <span class="count-badge">{{ facade.trainingStats().fullyTrained }}/{{ facade.trainingStats().total }}</span>
+    </header>
+
+    <div class="training-list">
+      <div class="training-row">
+        <div class="training-copy"><span>IPO</span><small>{{ facade.trainingStats().ipo }} of {{ facade.trainingStats().total }} confirmed</small></div>
+        <div class="training-track"><span [style.width.%]="percent(facade.trainingStats().ipo)"></span></div>
+        <strong>{{ percent(facade.trainingStats().ipo) }}%</strong>
+      </div>
+      <div class="training-row">
+        <div class="training-copy"><span>QSG</span><small>{{ facade.trainingStats().qsg }} of {{ facade.trainingStats().total }} confirmed</small></div>
+        <div class="training-track"><span [style.width.%]="percent(facade.trainingStats().qsg)"></span></div>
+        <strong>{{ percent(facade.trainingStats().qsg) }}%</strong>
+      </div>
+      <div class="training-row">
+        <div class="training-copy"><span>SMO</span><small>{{ facade.trainingStats().smo }} of {{ facade.trainingStats().total }} confirmed</small></div>
+        <div class="training-track"><span [style.width.%]="percent(facade.trainingStats().smo)"></span></div>
+        <strong>{{ percent(facade.trainingStats().smo) }}%</strong>
+      </div>
+    </div>
+
+    <button type="button" class="secondary-btn full-btn" (click)="facade.setTab('playbook')">
+      <mat-icon aria-hidden="true">menu_book</mat-icon>
+      Open activation playbook
+    </button>
+  </section>
+
+  <section class="surface-card priority-card" aria-labelledby="priority-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">Needs you now</p>
+        <h2 id="priority-title">Priority members</h2>
+        <p>Members whose next step unlocks the most progress.</p>
+      </div>
+      <button type="button" class="text-btn" (click)="facade.openMembers()">View queue</button>
+    </header>
+
+    @if (facade.priorityItems().length > 0) {
+      <div class="priority-list">
+        @for (member of facade.priorityItems().slice(0, 4); track member.partnerId) {
+          <button type="button" class="priority-row" (click)="facade.openMember(member)">
+            <async-avatar
+              class="priority-avatar"
+              [photo]="facade.photoOf(member.partnerId)"
+              [name]="facade.memberName(member)"
+              size="md"
+              [presence]="facade.presenceOf(member.partnerId)" />
+            <span class="priority-copy">
+              <span class="priority-name-row">
+                <strong>{{ facade.memberName(member) }}</strong>
+                <span [class]="'status-pill status-pill--' + facade.toneKey(member.nextTone)">{{ facade.isActivated(member) ? 'Partner' : 'Member' }}</span>
+                @if (member.playbook?.atRisk) {
+                  <span class="risk-chip">At risk</span>
+                }
+              </span>
+              <span class="priority-meta">{{ facade.memberHandle(member) }} · {{ facade.memberRole(member) }}</span>
+              <span class="priority-action">{{ member.nextAction }}</span>
+            </span>
+            <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+          </button>
+        }
+      </div>
+    } @else if (facade.items().length === 0) {
+      <div class="empty-row">
+        <span class="empty-icon" aria-hidden="true"><mat-icon>group_add</mat-icon></span>
+        <div><strong>No downline yet</strong><p>When your first partner joins, their activation path starts here.</p></div>
+      </div>
+    } @else {
+      <div class="empty-row">
+        <span class="empty-icon" aria-hidden="true"><mat-icon>task_alt</mat-icon></span>
+        <div><strong>Nothing urgent right now</strong><p>New members and stalled activations will appear here.</p></div>
+      </div>
+    }
+
+    <button type="button" class="full-btn primary-btn" (click)="facade.openMembers()">
+      <mat-icon aria-hidden="true">format_list_bulleted</mat-icon>
+      Open activation queue
+    </button>
+  </section>
+
+  <section class="surface-card checkin-card" aria-labelledby="checkin-title">
+    <header class="card-head">
+      <span class="checkin-icon" aria-hidden="true"><mat-icon>support_agent</mat-icon></span>
+      <div>
+        <p class="eyebrow">Coaching rhythm</p>
+        <h2 id="checkin-title">{{ facade.checkinTotal() }} check-in{{ facade.checkinTotal() === 1 ? '' : 's' }} logged</h2>
+        <p>Keep the first 7 days personal. Welcome, day 3 and day 7 check-ins do the heavy lifting.</p>
+      </div>
+    </header>
+    <div class="checkin-actions">
+      @if (facade.atRiskCount() > 0) {
+        <button type="button" class="secondary-btn" (click)="facade.focusMembers('risk')">
+          <mat-icon aria-hidden="true">notification_important</mat-icon>
+          Review {{ facade.atRiskCount() }} at risk
+        </button>
+      }
+      <button type="button" class="secondary-btn" (click)="facade.openMembers()">
+        <mat-icon aria-hidden="true">checklist</mat-icon>
+        Log a check-in
+      </button>
+    </div>
+  </section>
+
+  <section class="surface-card shortcut-card" aria-labelledby="shortcuts-title">
+    <header class="card-head">
+      <div><p class="eyebrow">Shortcuts</p><h2 id="shortcuts-title">Next actions</h2></div>
+    </header>
+    <div class="shortcut-grid">
+      <button type="button" class="shortcut" (click)="facade.openMembers()">
+        <span class="shortcut-icon" aria-hidden="true"><mat-icon>groups</mat-icon></span>
+        <span class="shortcut-copy"><strong>Activation queue</strong><small>{{ facade.needWorkCount() }} members still to activate</small></span>
+        <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+      </button>
+      <a class="shortcut" routerLink="/dashboard/team/handoffs">
+        <span class="shortcut-icon shortcut-icon--warm" aria-hidden="true"><mat-icon>how_to_reg</mat-icon></span>
+        <span class="shortcut-copy"><strong>New member tasks</strong><small>Welcome the newest joins</small></span>
+        <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+      </a>
+      <a class="shortcut" routerLink="/dashboard/mentorship/partners/my-partners">
+        <span class="shortcut-icon shortcut-icon--sky" aria-hidden="true"><mat-icon>badge</mat-icon></span>
+        <span class="shortcut-copy"><strong>My partners</strong><small>Open a partner dossier</small></span>
+        <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+      </a>
+      <a class="shortcut" routerLink="/dashboard/team">
+        <span class="shortcut-icon shortcut-icon--ok" aria-hidden="true"><mat-icon>space_dashboard</mat-icon></span>
+        <span class="shortcut-copy"><strong>Team hub</strong><small>See the full team workspace</small></span>
+        <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+      </a>
+    </div>
+  </section>
+</section>

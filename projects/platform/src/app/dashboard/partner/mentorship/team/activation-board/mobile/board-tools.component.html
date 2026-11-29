@@ -1,0 +1,46 @@
+<section class="section-stack">
+  <header class="section-head">
+    <p class="eyebrow">Activation tools</p>
+    <h2>Everything around the board</h2>
+    <p>{{ facade.totalMembers() || facade.items().length }} downline · {{ facade.needWorkCount() }} still to activate · {{ facade.atRiskCount() }} at risk.</p>
+  </header>
+
+  <section class="surface-card board-actions" aria-labelledby="board-actions-title">
+    <header class="card-head">
+      <div><p class="eyebrow">Board</p><h2 id="board-actions-title">Quick actions</h2></div>
+    </header>
+    <div class="action-grid">
+      <button type="button" class="action-btn" (click)="facade.reload()" [disabled]="facade.loading()">
+        <mat-icon aria-hidden="true">refresh</mat-icon>
+        <span><strong>Refresh board</strong><small>Pull the latest member states</small></span>
+      </button>
+      <button type="button" class="action-btn" (click)="facade.clearSearch()" [disabled]="!facade.hasActiveFilters()">
+        <mat-icon aria-hidden="true">filter_alt_off</mat-icon>
+        <span><strong>Clear filters</strong><small>Return to the full queue</small></span>
+      </button>
+      <button type="button" class="action-btn" (click)="facade.openMembers()">
+        <mat-icon aria-hidden="true">format_list_bulleted</mat-icon>
+        <span><strong>Open queue</strong><small>Coach every member</small></span>
+      </button>
+      <button type="button" class="action-btn" (click)="facade.setTab('playbook')">
+        <mat-icon aria-hidden="true">menu_book</mat-icon>
+        <span><strong>Open playbook</strong><small>Activation path and cadence</small></span>
+      </button>
+    </div>
+  </section>
+
+  <section class="surface-card tool-card" aria-labelledby="tools-title">
+    <header class="card-head">
+      <div><p class="eyebrow">Shortcuts</p><h2 id="tools-title">Team tools</h2></div>
+    </header>
+    <div class="tool-grid">
+      @for (tool of tools; track tool.link) {
+        <a class="tool" [routerLink]="tool.link">
+          <span [class]="'tool-icon tool-icon--' + tool.tone" aria-hidden="true"><mat-icon>{{ tool.icon }}</mat-icon></span>
+          <span class="tool-copy"><strong>{{ tool.label }}</strong><small>{{ tool.hint }}</small></span>
+          <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+        </a>
+      }
+    </div>
+  </section>
+</section>

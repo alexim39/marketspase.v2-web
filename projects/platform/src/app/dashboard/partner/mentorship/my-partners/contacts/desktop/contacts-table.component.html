@@ -1,0 +1,120 @@
+<div class="table-card surface-card">
+  @if (context().loadingList) {
+    <div class="table-loading" role="status" aria-label="Refreshing prospects"></div>
+  }
+
+  <div class="table-scroll">
+    <div class="table-head" role="row">
+      <span class="check-cell" role="columnheader">
+        <mat-checkbox
+          [checked]="facade.allPageSelected(context().items)"
+          [indeterminate]="facade.somePageSelected(context().items)"
+          (change)="facade.togglePage(context().items)"
+          aria-label="Select every prospect on this page" />
+      </span>
+      <span role="columnheader">Prospect</span>
+      <span role="columnheader">Stage</span>
+      <span class="activity-head" role="columnheader">Last activity</span>
+      <span class="actions-head" role="columnheader">Actions</span>
+    </div>
+
+    <div class="table-body" role="rowgroup">
+      @for (contact of context().items; track facade.rowId(contact)) {
+        <article
+          class="table-row"
+          role="row"
+          [class.is-selected]="facade.isSelected(contact)"
+          [class.is-stuck]="facade.rowNeeds(contact)">
+          <span class="check-cell" role="cell">
+            <mat-checkbox
+              [checked]="facade.isSelected(contact)"
+              (change)="facade.toggleOne(contact)"
+              [aria-label]="'Select ' + facade.rowName(contact)" />
+          </span>
+
+          <button type="button" class="prospect-cell" (click)="facade.openProspect(contact, context().ownerId)">
+            <span class="mini-avatar" aria-hidden="true">{{ facade.rowInitials(contact) }}</span>
+            <span class="prospect-copy">
+              <span class="name-row">
+                <strong>{{ facade.rowName(contact) }}</strong>
+                @if (contact.consentToContact === false) {
+                  <span class="consent-chip"><mat-icon aria-hidden="true">shield</mat-icon>No consent</span>
+                }
+              </span>
+              <span class="contact-line">
+                <span><mat-icon aria-hidden="true">call</mat-icon>{{ facade.phoneDisplay(contact, context().canViewContact) }}</span>
+                <span><mat-icon aria-hidden="true">mail</mat-icon>{{ facade.emailDisplay(contact, context().canViewContact) }}</span>
+              </span>
+              <span class="source-line">
+                <span class="source-chip">{{ facade.sourceLabel(contact) }}</span>
+                @if (facade.rowNeeds(contact)) {
+                  <span class="attention-chip"><mat-icon aria-hidden="true">notification_important</mat-icon>Needs a next step</span>
+                }
+              </span>
+            </span>
+          </button>
+
+          <span class="stage-cell" role="cell">
+            <span [class]="'stage-pill stage-pill--' + facade.rowTone(contact)">{{ facade.rowStatus(contact) }}</span>
+          </span>
+
+          <span class="activity-cell" role="cell">
+            <strong>{{ facade.touchLabel(contact) }}</strong>
+            <small>Updated {{ facade.lastUpdated(contact) }}</small>
+          </span>
+
+          <span class="actions-cell" role="cell">
+            <button type="button" class="row-open" (click)="facade.openProspect(contact, context().ownerId)" [attr.aria-label]="'Open ' + facade.rowName(contact)">
+              Open
+              <mat-icon aria-hidden="true">chevron_right</mat-icon>
+            </button>
+          </span>
+        </article>
+      }
+    </div>
+  </div>
+
+  <footer class="pager">
+    <span class="page-summary">
+      Showing <strong>{{ facade.pageStart(context().total) }}–{{ facade.pageEnd(context().total) }}</strong>
+      of <strong>{{ context().total }}</strong>
+    </span>
+
+    <label class="page-size">
+      <span>Rows</span>
+      <span class="select-control select-control--sm">
+        <select [value]="facade.pageSize()" (change)="onPageSizeChange($event)" aria-label="Rows per page">
+          @for (size of facade.pageSizeOptions; track size) {
+            <option [value]="size" [selected]="facade.pageSize() === size">{{ size }}</option>
+          }
+        </select>
+        <mat-icon aria-hidden="true">expand_more</mat-icon>
+      </span>
+    </label>
+
+    <div class="pager-controls" aria-label="Prospect pages">
+      <button type="button" class="page-icon" (click)="facade.goToPage(0, context().total)" [disabled]="facade.pageIndex() === 0" aria-label="First page">
+        <mat-icon aria-hidden="true">first_page</mat-icon>
+      </button>
+      <button type="button" class="page-icon" (click)="facade.prevPage()" [disabled]="facade.pageIndex() === 0" aria-label="Previous page">
+        <mat-icon aria-hidden="true">chevron_left</mat-icon>
+      </button>
+      @for (page of facade.pageNumbers(context().total); track page) {
+        <button
+          type="button"
+          class="page-number"
+          [class.active]="facade.pageIndex() === page"
+          [attr.aria-current]="facade.pageIndex() === page ? 'page' : null"
+          (click)="facade.goToPage(page, context().total)">
+          {{ page + 1 }}
+        </button>
+      }
+      <button type="button" class="page-icon" (click)="facade.nextPage(context().total)" [disabled]="facade.pageIndex() + 1 >= facade.pageCount(context().total)" aria-label="Next page">
+        <mat-icon aria-hidden="true">chevron_right</mat-icon>
+      </button>
+      <button type="button" class="page-icon" (click)="facade.goToPage(facade.pageCount(context().total) - 1, context().total)" [disabled]="facade.pageIndex() + 1 >= facade.pageCount(context().total)" aria-label="Last page">
+        <mat-icon aria-hidden="true">last_page</mat-icon>
+      </button>
+    </div>
+  </footer>
+</div>

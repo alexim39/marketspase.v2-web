@@ -1,0 +1,93 @@
+<section class="pipeline">
+  <section class="surface-card focus-card" [class.focus-card--warn]="context().stats.attention > 0">
+    <div class="focus-main">
+      <span class="focus-icon" aria-hidden="true">
+        <mat-icon>{{ context().stats.attention > 0 ? 'notification_important' : context().stats.unworked > 0 ? 'fiber_new' : 'verified' }}</mat-icon>
+      </span>
+
+      <div class="focus-copy">
+        <p class="eyebrow">Coach’s focus</p>
+        @if (context().stats.attention > 0) {
+          <h2>{{ context().stats.attention }} prospect{{ context().stats.attention === 1 ? '' : 's' }} waiting for a next step</h2>
+          <p>Start with the conversations that have gone quiet longest. A short, consent-based check-in is usually enough to restart momentum.</p>
+        } @else if (context().stats.unworked > 0) {
+          <h2>{{ context().stats.unworked }} new prospect{{ context().stats.unworked === 1 ? '' : 's' }} still to be worked</h2>
+          <p>Make the first touch while the interest is fresh, then set a follow-up date so the owner knows exactly when to return.</p>
+        } @else if (context().stats.total === 0) {
+          <h2>Build the first conversation</h2>
+          <p>Share the partner lead page and help the owner add the first few people they are already speaking with.</p>
+        } @else {
+          <h2>Pipeline is moving</h2>
+          <p>Nothing is stuck right now. Protect the follow-up rhythm and keep coaching the stages that are closest to converting.</p>
+        }
+      </div>
+
+      <div class="focus-actions">
+        <button
+          type="button"
+          class="primary-btn"
+          (click)="facade.focusSegment(context().stats.attention > 0 ? 'attention' : context().stats.unworked > 0 ? 'unworked' : 'all')">
+          <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+          Open queue
+        </button>
+        <button type="button" class="secondary-btn" (click)="focusAll()">
+          View all prospects
+        </button>
+      </div>
+    </div>
+
+    <div class="focus-stats" aria-label="Pipeline summary">
+      <span><strong>{{ context().activeCount }}</strong><small>Active prospects</small></span>
+      <span><strong>{{ context().stats.attention }}</strong><small>Need a nudge</small></span>
+      <span><strong>{{ context().stats.unworked }}</strong><small>Unworked</small></span>
+      <span><strong>{{ context().stats.hot }}</strong><small>Hot opportunities</small></span>
+      <span><strong>{{ context().stats.converted }}</strong><small>Converted wins</small></span>
+    </div>
+  </section>
+
+  <div class="segment-grid" aria-label="Prospect segments">
+    @for (segment of context().pipelineSegments; track segment.id) {
+      <button
+        type="button"
+        [class]="'segment-card segment-card--' + segment.tone"
+        (click)="facade.focusSegment(segment.id)">
+        <span class="segment-head">
+          <span class="segment-icon" aria-hidden="true"><mat-icon>{{ segment.icon }}</mat-icon></span>
+          <mat-icon class="segment-arrow" aria-hidden="true">arrow_outward</mat-icon>
+        </span>
+        <strong>{{ segment.count }}</strong>
+        <span class="segment-label">{{ segment.label }}</span>
+        <small>{{ segment.hint }}</small>
+        <span class="segment-link">View prospects <mat-icon aria-hidden="true">arrow_forward</mat-icon></span>
+      </button>
+    }
+  </div>
+
+  <section class="surface-card stage-card" aria-labelledby="stage-path-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">Suggested path</p>
+        <h2 id="stage-path-title">Move with the conversation</h2>
+        <p>Select a stage to jump straight into the prospects currently sitting there.</p>
+      </div>
+      <span class="stage-path-note"><mat-icon aria-hidden="true">info</mat-icon>Stages update from the prospect detail</span>
+    </header>
+
+    <div class="stage-path">
+      @for (guide of stageGuides; track guide.stage; let index = $index) {
+        <button type="button" class="stage-step" (click)="filterStage(guide.stage)">
+          <span class="stage-number" aria-hidden="true">{{ index + 1 }}</span>
+          <span class="stage-icon" aria-hidden="true"><mat-icon>{{ guide.icon }}</mat-icon></span>
+          <strong>{{ guide.stage }}</strong>
+          <small>{{ guide.caption }}</small>
+          <mat-icon class="stage-chev" aria-hidden="true">chevron_right</mat-icon>
+        </button>
+      }
+    </div>
+
+    <p class="stage-foot">
+      <mat-icon aria-hidden="true">lightbulb</mat-icon>
+      Coach in sequence, not by pressure. Only move a stage when the prospect’s response supports it, and always leave the next follow-up date in the prospect detail.
+    </p>
+  </section>
+</section>

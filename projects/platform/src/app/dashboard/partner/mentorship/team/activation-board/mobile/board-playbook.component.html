@@ -1,0 +1,84 @@
+<section class="section-stack">
+  <header class="section-head">
+    <p class="eyebrow">Activation playbook</p>
+    <h2>Help members cross the line</h2>
+    <p>Activation is a sequence, not a single push. Use the path, the first 7 days and a steady check-in rhythm.</p>
+  </header>
+
+  <section class="surface-card path-card" aria-labelledby="path-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">Activation path</p>
+        <h2 id="path-title">From register to partner</h2>
+        <p>{{ facade.trainingStats().fullyTrained }} of {{ facade.trainingStats().total }} loaded members are fully trained.</p>
+      </div>
+    </header>
+
+    <ol class="path">
+      @for (item of path; track item.step; let index = $index) {
+        <li>
+          <span class="path-step" aria-hidden="true">{{ index + 1 }}</span>
+          <span class="path-icon" aria-hidden="true"><mat-icon>{{ item.icon }}</mat-icon></span>
+          <span class="path-copy"><strong>{{ item.step }}</strong><small>{{ item.caption }}</small></span>
+        </li>
+      }
+    </ol>
+  </section>
+
+  <section class="surface-card week-card" aria-labelledby="week-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">First 7 days</p>
+        <h2 id="week-title">The activation checklist</h2>
+        <p>What a healthy first week looks like for every new member.</p>
+      </div>
+    </header>
+
+    <ul class="week-list">
+      @for (item of firstWeek; track item.label) {
+        <li>
+          <mat-icon aria-hidden="true">check_circle</mat-icon>
+          <span><strong>{{ item.label }}</strong><small>{{ item.caption }}</small></span>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="surface-card cadence-card" aria-labelledby="cadence-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">Check-in cadence</p>
+        <h2 id="cadence-title">Be present at the right moments</h2>
+        <p>{{ facade.checkinTotal() }} check-in{{ facade.checkinTotal() === 1 ? '' : 's' }} logged across this board.</p>
+      </div>
+    </header>
+
+    <div class="cadence-list">
+      @for (item of cadence; track item.title) {
+        <div class="cadence-row">
+          <span class="cadence-dot" aria-hidden="true"></span>
+          <div><strong>{{ item.title }}</strong><p>{{ item.caption }}</p></div>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="surface-card stamps-card" aria-labelledby="stamps-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">Training stamps</p>
+        <h2 id="stamps-title">What each confirmation means</h2>
+      </div>
+    </header>
+    <div class="stamp-guide">
+      <div><span class="stamp-code">IPO</span><p>Product knowledge — the member can explain the opportunity clearly.</p></div>
+      <div><span class="stamp-code">QSG</span><p>Quick start — the member knows how to have the first customer conversation.</p></div>
+      <div><span class="stamp-code">SMO</span><p>Social media — the member can share consistently and follow up.</p></div>
+    </div>
+  </section>
+
+  <button type="button" class="primary-btn full-btn" (click)="facade.openMembers()">
+    <mat-icon aria-hidden="true">format_list_bulleted</mat-icon>
+    Open activation queue
+  </button>
+</section>

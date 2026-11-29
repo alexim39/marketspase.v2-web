@@ -1,52 +1,99 @@
-import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { computed, DestroyRef, effect, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
 import { LeadPipelineService } from '../../../../prospects/lead-pipeline/lead-pipeline.service';
 import { ActivationBoardItem } from '../../../../prospects/lead-pipeline/lead.models';
 import { ApiError } from '../../../../../../core/http/api-error';
+import { PeopleIdentityService, PersonIdentity } from '../../../../../../_common/services/people-identity.service';
+import { PresenceStatus } from '../../../../../../core/presence/presence.service';
 
-type BoardFilter = 'all' | 'needs' | 'done';
-const PAGE_SIZE = 10;
+export type ActivationTab = 'overview' | 'members' | 'playbook' | 'tools';
+export type BoardFilter = 'all' | 'needs' | 'done' | 'risk';
+export type BoardSort = 'priority' | 'name' | 'newest' | 'progress';
 
-/** Shared activation board data, filters, pagination and check-ins. */
+export interface ActivationTrainingStats {
+  total: number;
+  ipo: number;
+  qsg: number;
+  smo: number;
+  fullyTrained: number;
+  percent: number;
+}
+
+const PAGE_SIZE = 6;
+const TAB_VALUES: ActivationTab[] = ['overview', 'members', 'playbook', 'tools'];
+const FILTER_VALUES: BoardFilter[] = ['needs', 'done', 'risk'];
+const SORT_VALUES: BoardSort[] = ['name', 'newest', 'progress'];
+
+/**
+ * Shared activation board workspace.
+ *
+ * Owns the board read, member search/filter/sort/paging, real identities and
+ * presence, first-7-days coaching playbooks and check-in writes for both views.
+ */
 @Injectable()
 export class ActivationBoardFacade {
   private readonly leads = inject(LeadPipelineService);
+  private readonly people = inject(PeopleIdentityService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly items = signal<ActivationBoardItem[]>([]);
   readonly totalMembers = signal(0);
-  readonly query = signal('');
-  readonly filter = signal<BoardFilter>('all');
+  readonly identities = signal<Record<string, PersonIdentity>>({});
+
+  readonly tab = signal<ActivationTab>(this.readTabParam());
+  readonly query = signal(String(this.route.snapshot.queryParamMap.get('q') ?? ''));
+  readonly filter = signal<BoardFilter>(this.readFilterParam());
+  readonly sort = signal<BoardSort>(this.readSortParam());
   readonly page = signal(0);
   readonly checkinId = signal<string | null>(null);
   readonly checkinNote = signal('');
   readonly checkinBusy = signal(false);
-  private started = false;
 
   readonly filtered = computed(() => {
-    const q = this.query().trim().toLowerCase();
-    const f = this.filter();
-    return this.items().filter((m) => {
-      const activated = this.isActivated(m);
-      if (f === 'needs' && activated) return false;
-      if (f === 'done' && !activated) return false;
-      if (!q) return true;
-      return `${m.member?.name ?? ''} ${m.member?.username ?? ''}`.toLowerCase().includes(q);
+    const term = this.query().trim().toLowerCase();
+    const filter = this.filter();
+    const rows = this.items().filter((member) => {
+      if (filter === 'needs' && this.isActivated(member)) return false;
+      if (filter === 'done' && !this.isActivated(member)) return false;
+      if (filter === 'risk' && !member.playbook?.atRisk) return false;
+      if (!term) return true;
+      const haystack = [
+        member.member?.name,
+        member.member?.username,
+        member.relation,
+        member.nextAction,
+      ].filter(Boolean).join(' ').toLowerCase();
+      return haystack.includes(term);
     });
+
+    const sort = this.sort();
+    if (sort === 'name') {
+      return [...rows].sort((a, b) => this.memberName(a).localeCompare(this.memberName(b)));
+    }
+    if (sort === 'newest') {
+      return [...rows].sort((a, b) => this.daysSinceJoin(a) - this.daysSinceJoin(b));
+    }
+    if (sort === 'progress') {
+      return [...rows].sort((a, b) => this.progressPct(a) - this.progressPct(b));
+    }
+    return rows;
   });
 
   readonly totalPages = computed(() => Math.max(1, Math.ceil(this.filtered().length / PAGE_SIZE)));
 
   readonly paged = computed(() => {
-    const p = Math.min(this.page(), this.totalPages() - 1);
-    return this.filtered().slice(p * PAGE_SIZE, p * PAGE_SIZE + PAGE_SIZE);
+    const page = Math.min(this.page(), this.totalPages() - 1);
+    return this.filtered().slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
   });
 
-  readonly needWorkCount = computed(() => this.items().filter((m) => !this.isActivated(m)).length);
-  readonly completedCount = computed(() => this.items().filter((m) => this.isActivated(m)).length);
-  readonly atRiskCount = computed(() => this.items().filter((m) => m.playbook?.atRisk).length);
+  readonly needWorkCount = computed(() => this.items().filter((member) => !this.isActivated(member)).length);
+  readonly completedCount = computed(() => this.items().filter((member) => this.isActivated(member)).length);
+  readonly atRiskCount = computed(() => this.items().filter((member) => member.playbook?.atRisk).length);
 
   readonly completionRate = computed(() => {
     const total = this.items().length;
@@ -54,55 +101,242 @@ export class ActivationBoardFacade {
     return Math.round((this.completedCount() / total) * 100);
   });
 
+  readonly trainingStats = computed<ActivationTrainingStats>(() => {
+    const rows = this.items();
+    const total = rows.length;
+    const ipo = rows.filter((member) => member.ipoDone).length;
+    const qsg = rows.filter((member) => member.qsgDone).length;
+    const smo = rows.filter((member) => member.smoDone).length;
+    const fullyTrained = rows.filter((member) => this.isDone(member)).length;
+    return {
+      total,
+      ipo,
+      qsg,
+      smo,
+      fullyTrained,
+      percent: total ? Math.round((fullyTrained / total) * 100) : 0,
+    };
+  });
+
+  readonly priorityItems = computed<ActivationBoardItem[]>(() => {
+    const rank = (tone: ActivationBoardItem['nextTone']): number =>
+      tone === 'bad' ? 0 : tone === 'warn' ? 1 : tone === 'info' ? 2 : 3;
+    return [...this.items()].sort((a, b) => {
+      const risk = Number(b.playbook?.atRisk === true) - Number(a.playbook?.atRisk === true);
+      if (risk !== 0) return risk;
+      const tone = rank(a.nextTone) - rank(b.nextTone);
+      if (tone !== 0) return tone;
+      return this.daysSinceJoin(a) - this.daysSinceJoin(b);
+    });
+  });
+
+  readonly checkinTotal = computed(() =>
+    this.items().reduce((sum, member) => sum + (member.playbook?.checkins.count ?? 0), 0),
+  );
+
+  readonly hasActiveFilters = computed(
+    () =>
+      !!this.query().trim() ||
+      this.filter() !== 'all' ||
+      this.sort() !== 'priority',
+  );
+
+  readonly pageStart = computed(() =>
+    !this.filtered().length ? 0 : Math.min(this.page(), this.totalPages() - 1) * PAGE_SIZE + 1);
+  readonly pageEnd = computed(() =>
+    Math.min(this.filtered().length, this.pageStart() + this.paged().length - 1));
+
+  private started = false;
+  private searchSyncTimer: ReturnType<typeof setTimeout> | null = null;
+  private identityToken = 0;
+
+  constructor() {
+    effect(() => {
+      const ids = this.items()
+        .map((member) => String(member.partnerId ?? '').trim())
+        .filter((id) => !!id);
+      const token = ++this.identityToken;
+      if (!ids.length) {
+        this.identities.set({});
+        return;
+      }
+      this.people.resolve(ids)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((map) => {
+          if (token === this.identityToken) this.identities.set(map);
+        });
+    });
+
+    this.destroyRef.onDestroy(() => {
+      if (this.searchSyncTimer) clearTimeout(this.searchSyncTimer);
+    });
+  }
+
   ensureLoaded(): void {
     if (this.started) return;
     this.started = true;
     this.reload();
   }
 
-  doneCount(m: ActivationBoardItem): number {
-    return [m.ipoDone, m.qsgDone, m.smoDone].filter(Boolean).length;
+  reload(): void {
+    this.loading.set(true);
+    this.error.set(null);
+    this.leads.activationBoard()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response) => {
+          this.items.set(response.data?.items ?? []);
+          this.totalMembers.set(response.data?.total ?? (response.data?.items ?? []).length);
+          this.page.update((page) => Math.min(page, Math.max(0, this.totalPages() - 1)));
+          this.loading.set(false);
+        },
+        error: (error: ApiError) => {
+          this.error.set(error.message);
+          this.loading.set(false);
+        },
+      });
   }
 
-  progressPct(m: ActivationBoardItem): number {
-    return Math.round((this.doneCount(m) / 3) * 100);
+  /* ---------------- navigation + workspace state ---------------- */
+
+  setTab(tab: ActivationTab): void {
+    this.tab.set(tab);
+    this.syncUrl();
+    this.scrollToSections();
   }
 
-  initials(name?: string | null): string {
-    const parts = String(name ?? '').trim().split(/\s+/).filter(Boolean);
-    if (!parts.length) return 'TM';
-    const first = parts[0][0] ?? '';
-    const last = parts.length > 1 ? (parts[parts.length - 1][0] ?? '') : '';
-    return `${first}${last}`.toUpperCase();
+  openMembers(): void {
+    this.setTab('members');
   }
 
-  isDone(m: ActivationBoardItem): boolean {
-    return m.ipoDone && m.qsgDone && m.smoDone;
+  focusMembers(filter: BoardFilter): void {
+    this.filter.set(filter);
+    this.page.set(0);
+    this.setTab('members');
   }
 
-  /** True registered/activated membership; training completion is separate. */
-  isActivated(m: ActivationBoardItem): boolean {
-    if (typeof m.isActivated === 'boolean') return m.isActivated;
-    if (m.accountState) return m.accountState === 'partner';
-    return this.isDone(m);
+  setFilter(filter: BoardFilter): void {
+    this.filter.set(filter);
+    this.page.set(0);
+    this.syncUrl();
   }
 
-  toneClass(tone: ActivationBoardItem['nextTone']): string {
-    switch (tone) {
-      case 'bad': return 'dp-status--bad';
-      case 'warn': return 'dp-status--warn';
-      case 'info': return 'dp-status--info';
-      default: return 'dp-status--ok';
-    }
+  setSort(sort: BoardSort): void {
+    this.sort.set(sort);
+    this.page.set(0);
+    this.syncUrl();
   }
 
-  prev(): void { this.page.update((p) => Math.max(0, p - 1)); }
-  next(): void { this.page.update((p) => Math.min(this.totalPages() - 1, p + 1)); }
+  onSearch(value: string): void {
+    this.query.set(value);
+    this.page.set(0);
+    if (this.searchSyncTimer) clearTimeout(this.searchSyncTimer);
+    this.searchSyncTimer = setTimeout(() => this.syncUrl(), 450);
+  }
 
   clearSearch(): void {
     this.query.set('');
     this.filter.set('all');
+    this.sort.set('priority');
     this.page.set(0);
+    this.syncUrl();
+  }
+
+  goToPage(page: number): void {
+    const next = Math.min(Math.max(0, page), this.totalPages() - 1);
+    if (next !== this.page()) this.page.set(next);
+  }
+
+  prev(): void {
+    this.goToPage(this.page() - 1);
+  }
+
+  next(): void {
+    this.goToPage(this.page() + 1);
+  }
+
+  openMember(member: ActivationBoardItem): void {
+    const id = String(member.partnerId ?? '').trim();
+    if (!id) return;
+    void this.router.navigate(['/dashboard/mentorship/partners/my-partners/detail', id]);
+  }
+
+  openTeamHub(): void {
+    void this.router.navigateByUrl('/dashboard/team');
+  }
+
+  /* ---------------- member helpers ---------------- */
+
+  memberName(member: ActivationBoardItem): string {
+    return member.member?.name || member.member?.username || 'Team member';
+  }
+
+  memberHandle(member: ActivationBoardItem): string {
+    return member.member?.username ? `@${member.member.username}` : 'Partner';
+  }
+
+  memberRole(member: ActivationBoardItem): string {
+    return member.relation || member.levelLabel || 'Direct partner';
+  }
+
+  photoOf(partnerId: string | null | undefined): string | null {
+    const id = String(partnerId ?? '').trim();
+    return id ? this.identities()[id]?.photo ?? null : null;
+  }
+
+  presenceOf(partnerId: string | null | undefined): PresenceStatus {
+    const id = String(partnerId ?? '').trim();
+    return id ? this.identities()[id]?.presence ?? null : null;
+  }
+
+  presenceLabel(partnerId: string | null | undefined): string | null {
+    const presence = this.presenceOf(partnerId);
+    if (presence === 'online') return 'Online now';
+    if (presence === 'recent') return 'Active recently';
+    return null;
+  }
+
+  daysSinceJoin(member: ActivationBoardItem): number {
+    if (Number.isFinite(member.daysSinceJoin)) return Number(member.daysSinceJoin);
+    if (!member.joinedAt) return 0;
+    const joined = new Date(member.joinedAt).getTime();
+    if (Number.isNaN(joined)) return 0;
+    return Math.max(0, Math.floor((Date.now() - joined) / 86_400_000));
+  }
+
+  joinedLabel(member: ActivationBoardItem): string {
+    const days = this.daysSinceJoin(member);
+    if (days <= 0) return 'Joined today';
+    if (days === 1) return 'Joined yesterday';
+    if (days < 30) return `Joined ${days}d ago`;
+    if (days < 365) return `Joined ${Math.floor(days / 30)}mo ago`;
+    return `Joined ${Math.floor(days / 365)}y ago`;
+  }
+
+  doneCount(member: ActivationBoardItem): number {
+    return [member.ipoDone, member.qsgDone, member.smoDone].filter(Boolean).length;
+  }
+
+  progressPct(member: ActivationBoardItem): number {
+    return Math.round((this.doneCount(member) / 3) * 100);
+  }
+
+  isDone(member: ActivationBoardItem): boolean {
+    return member.ipoDone && member.qsgDone && member.smoDone;
+  }
+
+  /** True registered/activated membership; training completion is separate. */
+  isActivated(member: ActivationBoardItem): boolean {
+    if (typeof member.isActivated === 'boolean') return member.isActivated;
+    if (member.accountState) return member.accountState === 'partner';
+    return this.isDone(member);
+  }
+
+  toneKey(tone: ActivationBoardItem['nextTone']): 'action' | 'training' | 'info' | 'ontrack' {
+    if (tone === 'bad') return 'action';
+    if (tone === 'warn') return 'training';
+    if (tone === 'info') return 'info';
+    return 'ontrack';
   }
 
   checkinLabel(kind: string | null): string {
@@ -112,8 +346,8 @@ export class ActivationBoardFacade {
     return 'check-in';
   }
 
-  startCheckin(m: ActivationBoardItem): void {
-    this.checkinId.set(m.partnerId);
+  startCheckin(member: ActivationBoardItem): void {
+    this.checkinId.set(member.partnerId);
     this.checkinNote.set('');
   }
 
@@ -123,11 +357,11 @@ export class ActivationBoardFacade {
     this.checkinBusy.set(false);
   }
 
-  saveCheckin(m: ActivationBoardItem): void {
+  saveCheckin(member: ActivationBoardItem): void {
     if (this.checkinBusy()) return;
-    const kind = (m.playbook?.checkins.nextKind ?? 'ad_hoc') as 'welcome' | 'day3' | 'day7' | 'ad_hoc';
+    const kind = (member.playbook?.checkins.nextKind ?? 'ad_hoc') as 'welcome' | 'day3' | 'day7' | 'ad_hoc';
     this.checkinBusy.set(true);
-    this.leads.recordMentorCheckin(m.partnerId, kind, this.checkinNote())
+    this.leads.recordMentorCheckin(member.partnerId, kind, this.checkinNote())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
@@ -136,29 +370,48 @@ export class ActivationBoardFacade {
           this.checkinNote.set('');
           this.reload();
         },
-        error: (err: ApiError) => {
+        error: (error: ApiError) => {
           this.checkinBusy.set(false);
-          this.error.set(err.message);
+          this.error.set(error.message);
         },
       });
   }
 
-  reload(): void {
-    this.loading.set(true);
-    this.error.set(null);
-    this.leads.activationBoard()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (res) => {
-          this.items.set(res.data?.items ?? []);
-          this.totalMembers.set(res.data?.total ?? (res.data?.items ?? []).length);
-          this.page.set(0);
-          this.loading.set(false);
-        },
-        error: (err: ApiError) => {
-          this.error.set(err.message);
-          this.loading.set(false);
-        },
-      });
+  /* ---------------- URL state ---------------- */
+
+  private readTabParam(): ActivationTab {
+    const value = String(this.route.snapshot.queryParamMap.get('view') ?? '').toLowerCase();
+    return TAB_VALUES.includes(value as ActivationTab) ? value as ActivationTab : 'overview';
+  }
+
+  private readFilterParam(): BoardFilter {
+    const value = String(this.route.snapshot.queryParamMap.get('filter') ?? '').toLowerCase();
+    return FILTER_VALUES.includes(value as BoardFilter) ? value as BoardFilter : 'all';
+  }
+
+  private readSortParam(): BoardSort {
+    const value = String(this.route.snapshot.queryParamMap.get('sort') ?? '').toLowerCase();
+    return SORT_VALUES.includes(value as BoardSort) ? value as BoardSort : 'priority';
+  }
+
+  private syncUrl(): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        view: this.tab() === 'overview' ? null : this.tab(),
+        filter: this.filter() === 'all' ? null : this.filter(),
+        q: this.query().trim() || null,
+        sort: this.sort() === 'priority' ? null : this.sort(),
+      },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    }).catch(() => undefined);
+  }
+
+  private scrollToSections(): void {
+    if (typeof document === 'undefined') return;
+    requestAnimationFrame(() => {
+      document.getElementById('activation-sections')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   }
 }

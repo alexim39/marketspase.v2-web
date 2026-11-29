@@ -1,0 +1,126 @@
+<section class="team-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/dashboard">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a routerLink="/dashboard/team">Team</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Who needs you today</span>
+  </nav>
+
+  @if (facade.loading()) {
+    <async-page-skeleton layout="dashboard" [rows]="3" label="your team" [showHeader]="false" />
+  } @else if (facade.error() && !facade.overview() && !facade.activation()) {
+    <async-error-state [message]="facade.error() ?? 'Your team could not be loaded.'" context="your team">
+      <button type="button" class="secondary-btn" (click)="facade.reload()">
+        <mat-icon aria-hidden="true">refresh</mat-icon>
+        Try again
+      </button>
+      <a class="cancel-link" routerLink="/dashboard">Back to dashboard</a>
+    </async-error-state>
+  } @else {
+    @if (facade.error(); as message) {
+      <div class="inline-alert" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <span>{{ message }}</span>
+        <button type="button" (click)="facade.reload()">Retry</button>
+      </div>
+    }
+
+    <header class="team-hero">
+      <div class="hero-content">
+        <div class="hero-identity">
+          <span class="team-mark" aria-hidden="true"><mat-icon>groups</mat-icon></span>
+          <div class="hero-copy">
+            <div class="hero-kicker-row">
+              <span class="hero-kicker"><span class="hero-dot" aria-hidden="true"></span>Team workspace</span>
+              <span [class]="'hero-health hero-health--' + facade.teamHealthTone()">{{ facade.healthHeadline() }}</span>
+            </div>
+            <h1>Who needs you today</h1>
+            <p class="hero-subtitle">Activation, training and coaching signals across your team.</p>
+            <div class="hero-chips">
+              <span>{{ facade.totalMembers() }} member{{ facade.totalMembers() === 1 ? '' : 's' }}</span>
+              <span>{{ facade.activeMembers() }} active</span>
+              <span>{{ facade.activationRateDisplay() }} activation</span>
+              <span>{{ facade.priorityCounts().action }} need action</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <a class="hero-btn hero-btn--light" routerLink="/dashboard/team/handoffs">
+            <mat-icon aria-hidden="true">how_to_reg</mat-icon>
+            New member tasks
+          </a>
+          <button type="button" class="hero-btn hero-btn--ghost" (click)="facade.openActivationBoard()">
+            <mat-icon aria-hidden="true">assignment_ind</mat-icon>
+            Activation board
+          </button>
+          <a class="hero-btn hero-btn--ghost" routerLink="/dashboard/mentorship/partners/my-partners">
+            <mat-icon aria-hidden="true">groups</mat-icon>
+            My partners
+          </a>
+          <button type="button" class="hero-refresh" (click)="facade.reload()" [disabled]="facade.loading()" aria-label="Refresh team workspace">
+            <mat-icon aria-hidden="true" [class.spin]="facade.loading()">refresh</mat-icon>
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-stats" aria-label="Team summary">
+        <button type="button" class="hero-stat" (click)="facade.openPriority('all')">
+          <strong>{{ facade.totalMembers() }}</strong>
+          <span>Team members</span>
+        </button>
+        <button type="button" class="hero-stat" (click)="facade.openPriority('all')">
+          <strong>{{ facade.activeMembers() }}</strong>
+          <span>Active</span>
+        </button>
+        <button type="button" class="hero-stat" (click)="facade.setTab('health')">
+          <strong>{{ facade.activationRateDisplay() }}</strong>
+          <span>Activation rate</span>
+        </button>
+        <button type="button" class="hero-stat" (click)="facade.setTab('health')">
+          <strong>{{ facade.healthScoreDisplay() }}</strong>
+          <span>Health score</span>
+        </button>
+        <button type="button" class="hero-stat" (click)="facade.openPriority('action')">
+          <strong>{{ facade.priorityCounts().action }}</strong>
+          <span>Need action</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="workspace-tabs" id="team-sections" aria-label="Team sections">
+      <button type="button" [class.active]="facade.tab() === 'overview'" [attr.aria-current]="facade.tab() === 'overview' ? 'page' : null" (click)="facade.setTab('overview')">
+        <mat-icon aria-hidden="true">space_dashboard</mat-icon>
+        <span>Overview</span>
+      </button>
+      <button type="button" [class.active]="facade.tab() === 'priority'" [attr.aria-current]="facade.tab() === 'priority' ? 'page' : null" (click)="facade.setTab('priority')">
+        <mat-icon aria-hidden="true">notification_important</mat-icon>
+        <span>Priority</span>
+        @if (facade.priorityCounts().action > 0) {
+          <span class="tab-count tab-count--warn">{{ facade.priorityCounts().action }}</span>
+        }
+      </button>
+      <button type="button" [class.active]="facade.tab() === 'health'" [attr.aria-current]="facade.tab() === 'health' ? 'page' : null" (click)="facade.setTab('health')">
+        <mat-icon aria-hidden="true">monitor_heart</mat-icon>
+        <span>Health</span>
+      </button>
+      <button type="button" [class.active]="facade.tab() === 'grow'" [attr.aria-current]="facade.tab() === 'grow' ? 'page' : null" (click)="facade.setTab('grow')">
+        <mat-icon aria-hidden="true">rocket_launch</mat-icon>
+        <span>Grow</span>
+      </button>
+    </nav>
+
+    @switch (facade.tab()) {
+      @case ('overview') { <async-team-overview-desktop /> }
+      @case ('priority') { <async-team-priority-desktop /> }
+      @case ('health') { <async-team-health-desktop /> }
+      @default { <async-team-grow-desktop /> }
+    }
+
+    <footer class="team-foot">
+      <span>Team support · Private to your downline</span>
+      <span>Metrics cover the last 30 days unless stated otherwise.</span>
+    </footer>
+  }
+</section>

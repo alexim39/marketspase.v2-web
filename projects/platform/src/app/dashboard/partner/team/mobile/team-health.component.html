@@ -1,0 +1,127 @@
+<section class="section-stack">
+  <async-team-pulse-chart />
+
+  <section [class]="'surface-card health-card health-card--' + facade.teamHealthTone()" aria-labelledby="health-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">Health signal</p>
+        <h2 id="health-title">{{ facade.healthHeadline() }}</h2>
+        <p>{{ facade.healthDetail() }}</p>
+      </div>
+      <span class="score-badge">
+        <strong>{{ facade.healthScoreDisplay() }}</strong>
+        <small>score</small>
+      </span>
+    </header>
+
+    @if (facade.recommendations().length > 0) {
+      <ul class="recommendations">
+        @for (tip of facade.recommendations(); track tip) {
+          <li><mat-icon aria-hidden="true">lightbulb</mat-icon><span>{{ tip }}</span></li>
+        }
+      </ul>
+    } @else {
+      <p class="muted">No recommendations yet. Keep working the priority queue and training path.</p>
+    }
+
+    <a class="ora-link" routerLink="/dashboard/ora">
+      <mat-icon aria-hidden="true">auto_awesome</mat-icon>
+      Ask Ora for the next team move
+      <mat-icon aria-hidden="true">chevron_right</mat-icon>
+    </a>
+  </section>
+
+  <section class="surface-card" aria-labelledby="momentum-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">30-day momentum</p>
+        <h2 id="momentum-title">What is moving</h2>
+      </div>
+    </header>
+
+    <div class="metric-grid">
+      <div class="metric">
+        <span class="metric-icon" aria-hidden="true"><mat-icon>person_add</mat-icon></span>
+        <strong>{{ facade.recruits().current }}</strong>
+        <span>Recruits</span>
+        <small [class.is-down]="facade.recruits().deltaPct < 0">{{ deltaLabel(facade.recruits().deltaPct) }} vs previous</small>
+      </div>
+      <div class="metric">
+        <span class="metric-icon metric-icon--ok" aria-hidden="true"><mat-icon>payments</mat-icon></span>
+        <strong>{{ money(facade.teamVolume().current) }}</strong>
+        <span>Team volume</span>
+        <small [class.is-down]="facade.teamVolume().deltaPct < 0">{{ deltaLabel(facade.teamVolume().deltaPct) }} vs previous</small>
+      </div>
+      <div class="metric">
+        <span class="metric-icon metric-icon--sky" aria-hidden="true"><mat-icon>handshake</mat-icon></span>
+        <strong>{{ facade.conversions() }}</strong>
+        <span>Conversions</span>
+        <small>Prospects won</small>
+      </div>
+      <div class="metric">
+        <span class="metric-icon metric-icon--warm" aria-hidden="true"><mat-icon>flag</mat-icon></span>
+        <strong>{{ facade.goals().complete }}/{{ facade.goals().total }}</strong>
+        <span>Goals complete</span>
+        <small>{{ facade.goals().rate === null ? 'No goals yet' : facade.goals().rate + '% rate' }}</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="surface-card" aria-labelledby="training-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">Training coverage</p>
+        <h2 id="training-title">{{ facade.trainingPercent() }}% fully trained</h2>
+        <p>IPO, QSG and SMO completion across members in the priority queue.</p>
+      </div>
+      <span class="count-badge">{{ facade.trainingStats().fullyTrained }}/{{ facade.trainingStats().total }}</span>
+    </header>
+
+    <div class="training-list">
+      <div class="training-row">
+        <div class="training-copy"><span>IPO</span><small>{{ facade.trainingStats().ipo }} of {{ facade.trainingStats().total }} complete</small></div>
+        <div class="training-track"><span [style.width.%]="percent(facade.trainingStats().ipo)"></span></div>
+        <strong>{{ percent(facade.trainingStats().ipo) }}%</strong>
+      </div>
+      <div class="training-row">
+        <div class="training-copy"><span>QSG</span><small>{{ facade.trainingStats().qsg }} of {{ facade.trainingStats().total }} complete</small></div>
+        <div class="training-track"><span [style.width.%]="percent(facade.trainingStats().qsg)"></span></div>
+        <strong>{{ percent(facade.trainingStats().qsg) }}%</strong>
+      </div>
+      <div class="training-row">
+        <div class="training-copy"><span>SMO</span><small>{{ facade.trainingStats().smo }} of {{ facade.trainingStats().total }} complete</small></div>
+        <div class="training-track"><span [style.width.%]="percent(facade.trainingStats().smo)"></span></div>
+        <strong>{{ percent(facade.trainingStats().smo) }}%</strong>
+      </div>
+    </div>
+  </section>
+
+  @if (facade.forecast(); as forecast) {
+    <section class="surface-card forecast-card" aria-labelledby="forecast-title">
+      <header class="card-head">
+        <div>
+          <p class="eyebrow">Forecast</p>
+          <h2 id="forecast-title">Next 30 days</h2>
+          <p>{{ forecast.basis }}</p>
+        </div>
+      </header>
+      <div class="forecast-grid">
+        <div><strong>{{ forecast.recruitsNext }}</strong><span>expected recruits</span></div>
+        <div><strong>{{ money(forecast.teamVolumeNext) }}</strong><span>expected team volume</span></div>
+      </div>
+    </section>
+  }
+
+  <section class="surface-card volume-card" aria-labelledby="volume-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">Personal contribution</p>
+        <h2 id="volume-title">Your own volume</h2>
+      </div>
+    </header>
+    <div class="volume-row">
+      <strong>{{ money(facade.personalVolume().total) }}</strong>
+      <span>{{ facade.personalVolume().orders }} order{{ facade.personalVolume().orders === 1 ? '' : 's' }} in the last 30 days</span>
+    </div>
+  </section>
+</section>

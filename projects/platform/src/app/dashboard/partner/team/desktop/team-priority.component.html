@@ -1,0 +1,146 @@
+<section class="priority-page">
+  <header class="section-head">
+    <div>
+      <p class="eyebrow">Coaching queue</p>
+      <div class="title-row">
+        <h2>Priority members</h2>
+        <span class="count-pill">{{ facade.priorityCounts().all }}</span>
+      </div>
+      <p class="meta">Ranked by the next action that moves the team forward. Training state is visible at a glance.</p>
+    </div>
+    <button type="button" class="secondary-btn" (click)="facade.openActivationBoard()">
+      <mat-icon aria-hidden="true">assignment_ind</mat-icon>
+      Open activation board
+    </button>
+  </header>
+
+  <section class="surface-card toolbar-card" aria-label="Filter priority members">
+    <div class="toolbar-row">
+      <label class="search-box">
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <input
+          type="search"
+          [value]="facade.priorityQuery()"
+          (input)="facade.onPrioritySearch($any($event.target).value)"
+          placeholder="Search name, handle, relation or next action…"
+          aria-label="Search priority members" />
+        @if (facade.priorityQuery()) {
+          <button type="button" class="search-clear" (click)="facade.clearPrioritySearch()" aria-label="Clear search">
+            <mat-icon aria-hidden="true">close</mat-icon>
+          </button>
+        }
+      </label>
+
+      <label class="filter-field">
+        <span>Sort</span>
+        <span class="select-control">
+          <select [value]="facade.prioritySort()" (change)="onSort($event)" aria-label="Sort priority members">
+            <option value="priority" [selected]="facade.prioritySort() === 'priority'">Priority first</option>
+            <option value="newest" [selected]="facade.prioritySort() === 'newest'">Newest join</option>
+            <option value="name" [selected]="facade.prioritySort() === 'name'">Name A–Z</option>
+          </select>
+          <mat-icon aria-hidden="true">expand_more</mat-icon>
+        </span>
+      </label>
+
+      <button type="button" class="clear-btn" (click)="facade.clearPriorityFilters()" [disabled]="!facade.hasActiveFilters()">
+        <mat-icon aria-hidden="true">filter_alt_off</mat-icon>
+        Clear
+      </button>
+    </div>
+
+    <div class="filter-chips" role="tablist" aria-label="Filter priority members by state">
+      @for (filter of filters; track filter.id) {
+        <button
+          type="button"
+          role="tab"
+          class="filter-chip"
+          [class.active]="facade.priorityFilter() === filter.id"
+          [attr.aria-selected]="facade.priorityFilter() === filter.id"
+          (click)="facade.setPriorityFilter(filter.id)">
+          {{ filter.label }}
+          <b>{{ countFor(filter.id) }}</b>
+        </button>
+      }
+    </div>
+  </section>
+
+  @if (facade.filteredPriorityItems().length > 0) {
+    <div class="table-card surface-card">
+      <div class="table-scroll">
+        <div class="table-head" role="row">
+          <span role="columnheader">Member</span>
+          <span role="columnheader">Next action</span>
+          <span role="columnheader">Training</span>
+          <span class="joined-head" role="columnheader">Joined</span>
+          <span role="columnheader">State</span>
+          <span class="actions-head" role="columnheader">Actions</span>
+        </div>
+
+        <div class="table-body" role="rowgroup">
+          @for (item of facade.filteredPriorityItems(); track item.partnerId) {
+            <article class="table-row" role="row" [class.is-action]="item.toneKey === 'action'">
+              <button type="button" class="member-cell" (click)="facade.openMember(item)">
+                <async-avatar
+                  class="member-avatar"
+                  [photo]="facade.photoOf(item.partnerId)"
+                  [name]="facade.memberName(item)"
+                  size="md"
+                  [presence]="facade.presenceOf(item.partnerId)" />
+                <span class="member-copy">
+                  <strong>{{ facade.memberName(item) }}</strong>
+                  <small>{{ facade.memberHandle(item) }} · {{ item.relation || 'Partner' }}</small>
+                </span>
+              </button>
+
+              <span class="action-cell" role="cell">
+                <strong>{{ item.nextAction }}</strong>
+                <small>{{ item.levelLabel || 'Member' }}</small>
+              </span>
+
+              <span class="training-cell" role="cell">
+                <span class="training-stamp" [class.done]="item.ipoDone"><mat-icon aria-hidden="true">{{ item.ipoDone ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>IPO</span>
+                <span class="training-stamp" [class.done]="item.qsgDone"><mat-icon aria-hidden="true">{{ item.qsgDone ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>QSG</span>
+                <span class="training-stamp" [class.done]="item.smoDone"><mat-icon aria-hidden="true">{{ item.smoDone ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>SMO</span>
+                <small>{{ facade.trainingCount(item) }}/3</small>
+              </span>
+
+              <span class="joined-cell" role="cell">
+                <strong>{{ facade.joinedLabel(item) }}</strong>
+                <small>{{ item.activatedAt ? 'Activated' : 'Not activated' }}</small>
+              </span>
+
+              <span class="status-cell" role="cell">
+                <span [class]="'status-pill status-pill--' + item.toneKey">{{ item.toneLabel }}</span>
+              </span>
+
+              <span class="actions-cell" role="cell">
+                <button type="button" class="row-open" (click)="facade.openMember(item)" [attr.aria-label]="'Open ' + facade.memberName(item)">
+                  Open
+                  <mat-icon aria-hidden="true">chevron_right</mat-icon>
+                </button>
+              </span>
+            </article>
+          }
+        </div>
+      </div>
+    </div>
+  } @else if (facade.priorityCounts().all === 0) {
+    <section class="empty surface-card">
+      <span class="empty-icon" aria-hidden="true"><mat-icon>groups</mat-icon></span>
+      <h3>Your priority queue is clear</h3>
+      <p>No activation or training action is waiting. Share the opportunity or open the team tree to look after new members.</p>
+      <div class="empty-actions">
+        <a class="primary-btn" routerLink="/dashboard/mentorship/partners/my-partners"><mat-icon aria-hidden="true">groups</mat-icon>Open partners</a>
+        <button type="button" class="secondary-btn" (click)="facade.setTab('grow')">Grow the team</button>
+      </div>
+    </section>
+  } @else {
+    <section class="empty surface-card">
+      <span class="empty-icon" aria-hidden="true"><mat-icon>search_off</mat-icon></span>
+      <h3>No members match these filters</h3>
+      <p>Try another name or state, or clear the filters to return to the full priority queue.</p>
+      <button type="button" class="secondary-btn" (click)="facade.clearPriorityFilters()">Clear filters</button>
+    </section>
+  }
+</section>

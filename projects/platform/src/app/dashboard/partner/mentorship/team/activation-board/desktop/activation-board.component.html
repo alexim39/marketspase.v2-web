@@ -1,0 +1,139 @@
+<section class="activation-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/dashboard">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a routerLink="/dashboard/team">Team</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Activation board</span>
+  </nav>
+
+  @if (facade.loading()) {
+    <async-page-skeleton layout="dashboard" [rows]="3" label="the activation board" [showHeader]="false" />
+  } @else if (facade.error() && facade.items().length === 0) {
+    <async-error-state [message]="facade.error() ?? 'The activation board could not be loaded.'" context="the activation board">
+      <button type="button" class="secondary-btn" (click)="facade.reload()">
+        <mat-icon aria-hidden="true">refresh</mat-icon>
+        Try again
+      </button>
+      <a class="cancel-link" routerLink="/dashboard/team">Back to team</a>
+    </async-error-state>
+  } @else {
+    @if (facade.error(); as message) {
+      <div class="inline-alert" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <span>{{ message }}</span>
+        <button type="button" (click)="facade.reload()">Retry</button>
+      </div>
+    }
+
+    <header class="activation-hero">
+      <div class="hero-content">
+        <div class="hero-identity">
+          <span class="hero-mark" aria-hidden="true"><mat-icon>rocket_launch</mat-icon></span>
+          <div class="hero-copy">
+            <div class="hero-kicker-row">
+              <span class="hero-kicker"><span class="hero-dot" aria-hidden="true"></span>Team activation</span>
+              @if (facade.atRiskCount() > 0) {
+                <span class="hero-risk">{{ facade.atRiskCount() }} at risk</span>
+              }
+            </div>
+            <h1>Activation board</h1>
+            <p class="hero-subtitle">Every downline member, their confirmed training stamps and the single next move that keeps them progressing.</p>
+            <div class="hero-chips">
+              <span>{{ facade.totalMembers() || facade.items().length }} downline</span>
+              <span>{{ facade.needWorkCount() }} members</span>
+              <span>{{ facade.completedCount() }} partners</span>
+              <span>{{ facade.completionRate() }}% coverage</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <button type="button" class="hero-btn hero-btn--light" (click)="facade.openMembers()">
+            <mat-icon aria-hidden="true">format_list_bulleted</mat-icon>
+            Open queue
+          </button>
+          <a class="hero-btn hero-btn--ghost" routerLink="/dashboard/team/handoffs">
+            <mat-icon aria-hidden="true">how_to_reg</mat-icon>
+            New member tasks
+          </a>
+          <a class="hero-btn hero-btn--ghost" routerLink="/dashboard/team">
+            <mat-icon aria-hidden="true">groups</mat-icon>
+            Team hub
+          </a>
+          <button type="button" class="hero-refresh" (click)="facade.reload()" [disabled]="facade.loading()" aria-label="Refresh activation board">
+            <mat-icon aria-hidden="true" [class.spin]="facade.loading()">refresh</mat-icon>
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-coverage">
+        <div class="coverage-copy">
+          <span>Activation coverage</span>
+          <strong>{{ facade.completionRate() }}%</strong>
+          <small>{{ facade.completedCount() }} of {{ facade.items().length }} loaded members activated</small>
+        </div>
+        <div class="coverage-track" role="progressbar" [attr.aria-valuenow]="facade.completionRate()" aria-valuemin="0" aria-valuemax="100" aria-label="Activation coverage">
+          <span [style.width.%]="facade.completionRate()"></span>
+        </div>
+      </div>
+
+      <div class="hero-stats" aria-label="Activation summary">
+        <button type="button" class="hero-stat" (click)="facade.focusMembers('all')">
+          <strong>{{ facade.totalMembers() || facade.items().length }}</strong>
+          <span>Downline</span>
+        </button>
+        <button type="button" class="hero-stat" (click)="facade.focusMembers('needs')">
+          <strong>{{ facade.needWorkCount() }}</strong>
+          <span>Members</span>
+        </button>
+        <button type="button" class="hero-stat" (click)="facade.focusMembers('done')">
+          <strong>{{ facade.completedCount() }}</strong>
+          <span>Partners</span>
+        </button>
+        <button type="button" class="hero-stat" (click)="facade.setTab('overview')">
+          <strong>{{ facade.trainingStats().fullyTrained }}</strong>
+          <span>Fully trained</span>
+        </button>
+        <button type="button" class="hero-stat" (click)="facade.focusMembers('risk')">
+          <strong>{{ facade.atRiskCount() }}</strong>
+          <span>At risk</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="workspace-tabs" id="activation-sections" aria-label="Activation sections">
+      <button type="button" [class.active]="facade.tab() === 'overview'" [attr.aria-current]="facade.tab() === 'overview' ? 'page' : null" (click)="facade.setTab('overview')">
+        <mat-icon aria-hidden="true">space_dashboard</mat-icon>
+        <span>Overview</span>
+      </button>
+      <button type="button" [class.active]="facade.tab() === 'members'" [attr.aria-current]="facade.tab() === 'members' ? 'page' : null" (click)="facade.setTab('members')">
+        <mat-icon aria-hidden="true">groups</mat-icon>
+        <span>Members</span>
+        @if (facade.needWorkCount() > 0) {
+          <span class="tab-count tab-count--warn">{{ facade.needWorkCount() }}</span>
+        }
+      </button>
+      <button type="button" [class.active]="facade.tab() === 'playbook'" [attr.aria-current]="facade.tab() === 'playbook' ? 'page' : null" (click)="facade.setTab('playbook')">
+        <mat-icon aria-hidden="true">menu_book</mat-icon>
+        <span>Playbook</span>
+      </button>
+      <button type="button" [class.active]="facade.tab() === 'tools'" [attr.aria-current]="facade.tab() === 'tools' ? 'page' : null" (click)="facade.setTab('tools')">
+        <mat-icon aria-hidden="true">tune</mat-icon>
+        <span>Tools</span>
+      </button>
+    </nav>
+
+    @switch (facade.tab()) {
+      @case ('overview') { <async-board-overview-desktop /> }
+      @case ('members') { <async-board-members-desktop /> }
+      @case ('playbook') { <async-board-playbook-desktop /> }
+      @default { <async-board-tools-desktop /> }
+    }
+
+    <footer class="board-foot">
+      <span>Activation support · Private to your downline</span>
+      <span>Training and check-in data refresh from the live activation board.</span>
+    </footer>
+  }
+</section>

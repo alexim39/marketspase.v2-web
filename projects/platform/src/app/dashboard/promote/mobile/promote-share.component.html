@@ -1,0 +1,129 @@
+<section class="section-stack">
+  <header class="section-head">
+    <p class="eyebrow">Share hub</p>
+    <h2>One link. The right rooms.</h2>
+    <p>Send your page where a real conversation can start. Personal beats broadcast.</p>
+  </header>
+
+  <section class="surface-card link-card" aria-labelledby="personal-link-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">Personal lead page</p>
+        <h2 id="personal-link-title">Your main link</h2>
+        <p>Every visitor who submits it lands in your pipeline.</p>
+      </div>
+      <span class="link-status" [class.is-ready]="!!facade.publicUrl()">{{ facade.publicUrl() ? 'Live' : 'Needs setup' }}</span>
+    </header>
+
+    @if (facade.publicUrl(); as url) {
+      <code class="link-code">{{ url }}</code>
+      <div class="link-actions">
+        <button type="button" class="primary-btn" (click)="facade.copy('page')">
+          <mat-icon aria-hidden="true">{{ facade.copied() === 'page' ? 'check' : 'content_copy' }}</mat-icon>
+          {{ facade.copied() === 'page' ? 'Copied' : 'Copy link' }}
+        </button>
+        <a class="secondary-btn" [href]="url" target="_blank" rel="noopener">
+          <mat-icon aria-hidden="true">open_in_new</mat-icon>
+          Preview
+        </a>
+      </div>
+      <button type="button" class="share-device-btn" (click)="facade.nativeShare()">
+        <mat-icon aria-hidden="true">share</mat-icon>
+        Share via device
+      </button>
+    } @else {
+      <div class="setup-note">
+        <span class="setup-icon" aria-hidden="true"><mat-icon>link_off</mat-icon></span>
+        <div><strong>Your page needs a username</strong><p>Set your handle and page content, then this link goes live.</p></div>
+      </div>
+      <a class="primary-btn full-btn" routerLink="/dashboard/settings/landing-page">
+        <mat-icon aria-hidden="true">settings</mat-icon>
+        Set up my page
+      </a>
+    }
+  </section>
+
+  @if (facade.referralUrl(); as referral) {
+    <section class="surface-card link-card referral-card" aria-labelledby="referral-link-title">
+      <header class="card-head">
+        <div>
+          <p class="eyebrow">Team referral link</p>
+          <h2 id="referral-link-title">Grow the team separately</h2>
+          <p>People ready to join use this link. New signups join your team automatically.</p>
+        </div>
+        <span class="link-status is-ready">Team</span>
+      </header>
+      <code class="link-code">{{ referral }}</code>
+      <div class="link-actions">
+        <button type="button" class="secondary-btn" (click)="facade.copy('referral')">
+          <mat-icon aria-hidden="true">{{ facade.copied() === 'referral' ? 'check' : 'content_copy' }}</mat-icon>
+          {{ facade.copied() === 'referral' ? 'Copied' : 'Copy referral' }}
+        </button>
+        <a class="secondary-btn" [href]="referral" target="_blank" rel="noopener">
+          <mat-icon aria-hidden="true">open_in_new</mat-icon>
+          Preview
+        </a>
+      </div>
+    </section>
+  }
+
+  <section class="surface-card channels-card" aria-labelledby="channels-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">Share to</p>
+        <h2 id="channels-title">Pick the room</h2>
+        <p>WhatsApp and DMs convert best. Social posts build familiarity.</p>
+      </div>
+    </header>
+
+    @if (facade.channels().length > 0) {
+      <div class="channel-grid">
+        @for (channel of facade.channels(); track channel.key) {
+          <a class="channel" [href]="channel.href" target="_blank" rel="noopener">
+            <span [class]="'brand brand--' + channel.tone" aria-hidden="true">{{ channel.brand }}</span>
+            <span class="channel-copy"><strong>{{ channel.label }}</strong><small>{{ channel.hint }}</small></span>
+            <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+          </a>
+        }
+      </div>
+      <div class="copy-tip">
+        <mat-icon aria-hidden="true">tips_and_updates</mat-icon>
+        <span>Instagram and TikTok do not accept web shares. Copy your link and paste it in your bio, story or status.</span>
+      </div>
+    } @else {
+      <p class="muted">Your share links appear once your page is published.</p>
+    }
+  </section>
+
+  <section class="surface-card message-card" aria-labelledby="message-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">Message template</p>
+        <h2 id="message-title">Start with a person, not a pitch</h2>
+        <p>Use this as a starting point. Make it sound like you.</p>
+      </div>
+      <button type="button" class="text-btn" (click)="facade.copy('message')">
+        {{ facade.copied() === 'message' ? 'Copied' : 'Copy' }}
+      </button>
+    </header>
+    <blockquote>{{ facade.shareMessage() }}{{ facade.publicUrl() ? ' ' + facade.publicUrl() : '' }}</blockquote>
+    <button type="button" class="secondary-btn full-btn" (click)="facade.copy('message')">
+      <mat-icon aria-hidden="true">{{ facade.copied() === 'message' ? 'check' : 'content_copy' }}</mat-icon>
+      {{ facade.copied() === 'message' ? 'Message copied' : 'Copy message' }}
+    </button>
+  </section>
+
+  <section class="surface-card cadence-card" aria-labelledby="cadence-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">Share cadence</p>
+        <h2 id="cadence-title">A small habit that compounds</h2>
+      </div>
+    </header>
+    <div class="cadence-list">
+      <div><span class="cadence-dot" aria-hidden="true"></span><div><strong>Today</strong><p>Send your link to one person who asked what you do.</p></div></div>
+      <div><span class="cadence-dot" aria-hidden="true"></span><div><strong>This week</strong><p>Post once, then follow up with everyone who replied.</p></div></div>
+      <div><span class="cadence-dot" aria-hidden="true"></span><div><strong>Every week</strong><p>Refresh your status and check your pipeline for new leads.</p></div></div>
+    </div>
+  </section>
+</section>

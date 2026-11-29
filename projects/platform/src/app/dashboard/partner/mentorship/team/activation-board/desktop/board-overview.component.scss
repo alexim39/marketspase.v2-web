@@ -1,0 +1,128 @@
+@use '../../../../team/team-shared' as *;
+
+:host { display: block; }
+
+.overview { display: flex; flex-direction: column; gap: 12px; }
+
+.overview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(340px, 0.85fr);
+  gap: 12px;
+  align-items: stretch;
+}
+
+.surface-card { padding: 18px; }
+.card-head h2 { font-size: 0.98rem; }
+.card-head p:not(.eyebrow) { max-width: 46em; font-size: 0.68rem; }
+
+/* ── Training ──────────────────────────────────────────────────────────── */
+.count-badge {
+  display: inline-grid;
+  min-width: 46px;
+  height: 32px;
+  flex: none;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--ms-primary-soft);
+  color: var(--ms-primary-strong);
+  font-size: 0.6rem;
+  font-weight: 800;
+}
+
+.training-list { display: flex; flex-direction: column; gap: 11px; }
+.training-row { display: grid; grid-template-columns: 120px minmax(0, 1fr) 40px; align-items: center; gap: 8px; }
+.training-copy { display: flex; flex-direction: column; gap: 1px; }
+.training-copy span { font-size: 0.66rem; font-weight: 750; }
+.training-copy small { color: var(--ms-text-muted); font-size: 0.55rem; }
+.training-track { height: 6px; overflow: hidden; border-radius: 999px; background: var(--ms-canvas); }
+.training-track span { display: block; height: 100%; border-radius: inherit; background: var(--ms-primary); }
+.training-row > strong { color: var(--ms-text-muted); font-size: 0.58rem; font-variant-numeric: tabular-nums; text-align: right; }
+.training-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 9px; border-top: 1px solid var(--ms-line); color: var(--ms-text-muted); font-size: 0.61rem; }
+.training-foot span { display: inline-flex; align-items: center; gap: 3px; }
+.training-foot mat-icon { width: 14px; height: 14px; font-size: 14px; }
+.training-foot button { min-height: 32px; padding: 0; border: 0; background: transparent; color: var(--ms-primary-strong); font: inherit; font-size: 0.61rem; font-weight: 750; cursor: pointer; }
+
+/* ── Priority ──────────────────────────────────────────────────────────── */
+.priority-card { gap: 10px; min-height: 100%; }
+.priority-list { display: flex; flex-direction: column; margin: 0 -4px; }
+.priority-row { display: flex; min-height: 58px; align-items: center; gap: 9px; padding: 7px 4px; border: 0; border-top: 1px solid var(--ms-line); background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.priority-row:first-child { border-top: 0; }
+.priority-row:hover { background: var(--ms-canvas); }
+
+.priority-avatar { display: inline-flex; flex: none; font-size: 0.82rem; }
+.priority-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 1px; }
+.priority-name-row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.priority-name-row strong { overflow: hidden; font-size: 0.72rem; text-overflow: ellipsis; white-space: nowrap; }
+.priority-meta { overflow: hidden; color: var(--ms-text-muted); font-size: 0.59rem; text-overflow: ellipsis; white-space: nowrap; }
+.priority-action { overflow: hidden; color: var(--ms-text); font-size: 0.6rem; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+
+.member-badge { padding: 1px 6px; border-radius: 999px; background: var(--ms-canvas); color: var(--ms-text-muted); font-size: 0.49rem; font-weight: 800; }
+.member-badge.is-partner { background: var(--ms-success-soft); color: var(--ms-success); }
+.risk-chip { padding: 1px 6px; border-radius: 999px; background: var(--ms-error-soft); color: var(--ms-error); font-size: 0.49rem; font-weight: 800; }
+
+.training-mini { display: flex; gap: 2px; flex: none; }
+.training-mini span { display: inline-grid; width: 17px; height: 17px; place-items: center; border: 1px solid var(--ms-line); border-radius: 5px; background: var(--ms-canvas); color: var(--ms-text-soft); font-size: 0.47rem; font-weight: 800; }
+.training-mini span.done { border-color: color-mix(in srgb, var(--ms-success) 24%, var(--ms-line)); background: var(--ms-success-soft); color: var(--ms-success); }
+
+.priority-empty { display: flex; flex: 1; align-items: flex-start; gap: 9px; padding: 13px; border: 1px dashed var(--ms-line); border-radius: 13px; background: var(--ms-canvas); }
+.empty-icon { display: grid; width: 36px; height: 36px; flex: none; place-items: center; border-radius: 50%; background: var(--ms-success-soft); color: var(--ms-success); }
+.empty-icon mat-icon { width: 19px; height: 19px; font-size: 19px; }
+.priority-empty strong { display: block; font-size: 0.72rem; }
+.priority-empty p { margin: 2px 0 0; color: var(--ms-text-muted); font-size: 0.64rem; line-height: 1.45; }
+
+.priority-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 9px; border-top: 1px solid var(--ms-line); color: var(--ms-text-muted); font-size: 0.61rem; }
+.priority-foot strong { color: var(--ms-text); }
+.priority-foot button { min-height: 32px; padding: 0; border: 0; background: transparent; color: var(--ms-primary-strong); font: inherit; font-size: 0.61rem; font-weight: 750; cursor: pointer; }
+
+/* ── Shortcuts ─────────────────────────────────────────────────────────── */
+.shortcut-card { gap: 12px; }
+.shortcut-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
+
+.shortcut {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 15px;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--ms-line);
+  border-radius: 12px;
+  background: var(--ms-canvas);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.shortcut:hover { border-color: var(--ms-primary); background: var(--ms-surface); }
+.shortcut-icon { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 10px; background: var(--ms-primary-soft); color: var(--ms-primary-strong); }
+.shortcut-icon--warm { background: var(--ms-warning-soft); color: var(--ms-warning); }
+.shortcut-icon--sky { background: var(--ms-info-soft); color: var(--ms-primary-strong); }
+.shortcut-icon--ok { background: var(--ms-success-soft); color: var(--ms-success); }
+.shortcut-icon mat-icon { width: 18px; height: 18px; font-size: 18px; }
+.shortcut-copy { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
+.shortcut-copy strong { overflow: hidden; font-size: 0.71rem; text-overflow: ellipsis; white-space: nowrap; }
+.shortcut-copy small { display: -webkit-box; overflow: hidden; color: var(--ms-text-muted); font-size: 0.6rem; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+
+/* ── Bottom ────────────────────────────────────────────────────────────── */
+.bottom-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: stretch; }
+
+.rhythm-card { gap: 10px; }
+.rhythm-icon { display: grid; width: 38px; height: 38px; flex: none; place-items: center; border-radius: 11px; background: var(--ms-primary-soft); color: var(--ms-primary-strong); }
+.rhythm-icon mat-icon { width: 19px; height: 19px; font-size: 19px; }
+.rhythm-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 9px; border-top: 1px solid var(--ms-line); }
+.rhythm-actions .secondary-btn { min-height: 38px; font-size: 0.63rem; }
+
+.path-card { gap: 10px; }
+.path-steps { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.path-steps span { padding: 5px 8px; border: 1px solid var(--ms-line); border-radius: 8px; background: var(--ms-canvas); color: var(--ms-text-muted); font-size: 0.58rem; font-weight: 700; white-space: nowrap; }
+.path-steps span.path-final { border-color: var(--ms-success); background: var(--ms-success-soft); color: var(--ms-success); }
+.path-steps mat-icon { width: 13px; height: 13px; color: var(--ms-text-soft); font-size: 13px; }
+.path-note { display: flex; align-items: flex-start; gap: 5px; margin: 0; padding: 8px; border-radius: 9px; background: var(--ms-canvas); color: var(--ms-text-muted); font-size: 0.6rem; line-height: 1.45; }
+.path-note mat-icon { width: 14px; height: 14px; flex: none; margin-top: 1px; color: var(--ms-primary-strong); font-size: 14px; }
+
+@media (max-width: 1180px) {
+  .overview-grid { grid-template-columns: minmax(0, 1fr); }
+  .shortcut-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bottom-grid { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,0 +1,81 @@
+<section class="section-stack">
+  <header class="section-head">
+    <p class="eyebrow">Promotion toolkit</p>
+    <h2>Everything around the link</h2>
+    <p>Make the content, work the replies and keep your page fresh.</p>
+  </header>
+
+  <section class="surface-card create-card" aria-labelledby="create-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">Create & send</p>
+        <h2 id="create-title">Start from something ready</h2>
+        <p>Use the library when you want to post quickly without sounding generic.</p>
+      </div>
+    </header>
+    <a class="feature-tool" routerLink="/dashboard/resources/ads-contents">
+      <span class="feature-icon feature-icon--primary" aria-hidden="true"><mat-icon>perm_media</mat-icon></span>
+      <span class="feature-copy"><strong>Content library</strong><small>Ready-made texts and images for feeds, status and DMs.</small></span>
+      <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+    </a>
+    <a class="feature-tool" routerLink="/dashboard/resources/prospecting-contents">
+      <span class="feature-icon feature-icon--warm" aria-hidden="true"><mat-icon>menu_book</mat-icon></span>
+      <span class="feature-copy"><strong>Prospecting guides</strong><small>Conversation frameworks for sharing your page with confidence.</small></span>
+      <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+    </a>
+  </section>
+
+  <section class="surface-card tools-card" aria-labelledby="pipeline-tools-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">Work the leads</p>
+        <h2 id="pipeline-tools-title">Turn replies into progress</h2>
+        <p>{{ facade.leadTotal() ?? '—' }} lead{{ facade.leadTotal() === 1 ? '' : 's' }} · {{ facade.followUps() ?? '—' }} follow-up{{ facade.followUps() === 1 ? '' : 's' }} to keep.</p>
+      </div>
+      <span class="status-pill" [class.status-pill--action]="(facade.overdueFollowUps() ?? 0) > 0" [class.status-pill--ontrack]="(facade.overdueFollowUps() ?? 0) === 0">
+        {{ facade.overdueFollowUps() ?? 0 }} overdue
+      </span>
+    </header>
+    <div class="tool-grid">
+      @for (tool of pipelineTools; track tool.link) {
+        <a class="tool" [routerLink]="tool.link">
+          <span [class]="'tool-icon tool-icon--' + tool.tone" aria-hidden="true"><mat-icon>{{ tool.icon }}</mat-icon></span>
+          <span class="tool-copy"><strong>{{ tool.label }}</strong><small>{{ tool.hint }}</small></span>
+          <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+        </a>
+      }
+    </div>
+  </section>
+
+  <section class="surface-card tools-card" aria-labelledby="growth-tools-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">Grow beyond one link</p>
+        <h2 id="growth-tools-title">Build the whole engine</h2>
+        <p>Leads are one path. Partners, products and your team are the others.</p>
+      </div>
+    </header>
+    <div class="tool-grid">
+      @for (tool of growthTools; track tool.link) {
+        <a class="tool" [routerLink]="tool.link">
+          <span [class]="'tool-icon tool-icon--' + tool.tone" aria-hidden="true"><mat-icon>{{ tool.icon }}</mat-icon></span>
+          <span class="tool-copy"><strong>{{ tool.label }}</strong><small>{{ tool.hint }}</small></span>
+          <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+        </a>
+      }
+    </div>
+  </section>
+
+  <section class="surface-card reminder-card" aria-labelledby="reminder-title">
+    <span class="reminder-icon" aria-hidden="true"><mat-icon>auto_awesome</mat-icon></span>
+    <div>
+      <p class="eyebrow">Keep it human</p>
+      <h2 id="reminder-title">Promotion is a conversation at scale</h2>
+      <p>Send the link to people who asked what you do. Answer every reply. Let the page carry the story while you carry the relationship.</p>
+    </div>
+    <a class="secondary-btn full-btn" routerLink="/dashboard/ora">
+      <mat-icon aria-hidden="true">auto_awesome</mat-icon>
+      Ask Ora for today's plan
+    </a>
+  </section>
+</section>

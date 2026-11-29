@@ -1,0 +1,165 @@
+<section class="section-stack" aria-label="Prospect book overview">
+  <section class="surface-card health-card" [class.health-card--warn]="context().healthTone === 'warn'">
+    <div class="health-head">
+      <div class="health-ring" [class.health-ring--warn]="context().healthTone === 'warn'" aria-hidden="true">
+        <svg viewBox="0 0 40 40">
+          <circle class="ring-bg" cx="20" cy="20" r="16"></circle>
+          <circle
+            class="ring-value"
+            cx="20"
+            cy="20"
+            r="16"
+            pathLength="100"
+            [attr.stroke-dasharray]="context().healthPercent + ' 100'"></circle>
+        </svg>
+        <strong>{{ context().healthPercent }}%</strong>
+      </div>
+      <div class="health-copy">
+        <p class="eyebrow">Pipeline health</p>
+        <h2>{{ context().healthHeadline }}</h2>
+        <p>{{ context().healthDetail }}</p>
+      </div>
+    </div>
+
+    <div class="health-metrics">
+      <span><strong>{{ context().activeCount }}</strong><small>Active</small></span>
+      <span><strong>{{ context().stats.attention }}</strong><small>Waiting</small></span>
+      <span><strong>{{ context().stats.hot }}</strong><small>Hot</small></span>
+      <span><strong>{{ context().stats.converted }}</strong><small>Won</small></span>
+    </div>
+
+    <div class="health-actions">
+      <button
+        type="button"
+        class="primary-btn"
+        (click)="facade.focusSegment('attention')"
+        [disabled]="context().stats.attention === 0">
+        <mat-icon aria-hidden="true">notification_important</mat-icon>
+        Review queue
+      </button>
+      <button type="button" class="secondary-btn" (click)="facade.setTab('pipeline')">
+        <mat-icon aria-hidden="true">account_tree</mat-icon>
+        Pipeline
+      </button>
+    </div>
+  </section>
+
+  <section class="surface-card needs-card" aria-labelledby="needs-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">Needs you now</p>
+        <h2 id="needs-title">Waiting on a next step</h2>
+      </div>
+      <button
+        type="button"
+        class="text-btn"
+        (click)="facade.focusSegment('attention')"
+        [disabled]="context().stats.attention === 0">
+        View all
+      </button>
+    </header>
+
+    @if (facade.previewLoading()) {
+      <div class="preview-loading" role="status" aria-label="Checking the prospect queue">
+        @for (item of [1, 2, 3]; track item) {
+          <span></span>
+        }
+      </div>
+    } @else if (facade.previewCandidates().length > 0) {
+      <div class="preview-list">
+        @for (contact of facade.previewCandidates(); track facade.rowId(contact)) {
+          <button type="button" class="preview-row" (click)="facade.openProspect(contact, context().ownerId)">
+            <span class="mini-avatar" aria-hidden="true">{{ facade.rowInitials(contact) }}</span>
+            <span class="preview-copy">
+              <span class="preview-name-row">
+                <strong>{{ facade.rowName(contact) }}</strong>
+                <span [class]="'stage-pill stage-pill--' + facade.rowTone(contact)">{{ facade.rowStatus(contact) }}</span>
+              </span>
+              <span class="preview-meta">{{ facade.phoneDisplay(contact, context().canViewContact) }} · {{ facade.rowDays(contact) }}d waiting</span>
+            </span>
+            <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+          </button>
+        }
+      </div>
+    } @else {
+      <div class="preview-empty">
+        <span class="preview-empty-icon" aria-hidden="true"><mat-icon>task_alt</mat-icon></span>
+        <div>
+          <strong>All clear for now</strong>
+          <p>No prospect has been left waiting. Keep the next touch booked before the queue fills again.</p>
+        </div>
+      </div>
+    }
+  </section>
+
+  <section class="surface-card shortcuts-card" aria-labelledby="shortcuts-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">Shortcuts</p>
+        <h2 id="shortcuts-title">Next actions</h2>
+      </div>
+    </header>
+
+    <div class="shortcut-grid">
+      <button type="button" class="shortcut" (click)="facade.openProspectBook()">
+        <span class="shortcut-icon" aria-hidden="true"><mat-icon>groups</mat-icon></span>
+        <span class="shortcut-copy">
+          <strong>Prospect book</strong>
+          <small>{{ context().stats.total }} contact{{ context().stats.total === 1 ? '' : 's' }}</small>
+        </span>
+        <mat-icon class="shortcut-chev" aria-hidden="true">chevron_right</mat-icon>
+      </button>
+
+      <button type="button" class="shortcut" (click)="facade.messagePartner(context().ownerId, context().ownerName)">
+        <span class="shortcut-icon shortcut-icon--sky" aria-hidden="true"><mat-icon>chat</mat-icon></span>
+        <span class="shortcut-copy">
+          <strong>Message partner</strong>
+          <small>Plan the next move</small>
+        </span>
+        <mat-icon class="shortcut-chev" aria-hidden="true">chevron_right</mat-icon>
+      </button>
+
+      <button type="button" class="shortcut" (click)="facade.exportCsv(context().ownerId, context().canViewContact)" [disabled]="facade.exporting()">
+        <span class="shortcut-icon shortcut-icon--ok" aria-hidden="true"><mat-icon>download</mat-icon></span>
+        <span class="shortcut-copy">
+          <strong>{{ facade.exporting() ? 'Preparing…' : 'Export view' }}</strong>
+          <small>CSV copy of the book</small>
+        </span>
+        <mat-icon class="shortcut-chev" aria-hidden="true">chevron_right</mat-icon>
+      </button>
+
+      <button type="button" class="shortcut" (click)="facade.openDossier(context().ownerId)">
+        <span class="shortcut-icon shortcut-icon--warm" aria-hidden="true"><mat-icon>support_agent</mat-icon></span>
+        <span class="shortcut-copy">
+          <strong>Partner dossier</strong>
+          <small>Full coaching view</small>
+        </span>
+        <mat-icon class="shortcut-chev" aria-hidden="true">chevron_right</mat-icon>
+      </button>
+    </div>
+  </section>
+
+  <section class="surface-card flow-card" aria-labelledby="coach-flow-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">How it works</p>
+        <h2 id="coach-flow-title">Coach with intent</h2>
+      </div>
+    </header>
+
+    <ol class="flow">
+      <li>
+        <span class="step" aria-hidden="true">1</span>
+        <div><strong>Start with the queue</strong><p>Work the prospects waiting longest before adding new activity.</p></div>
+      </li>
+      <li>
+        <span class="step" aria-hidden="true">2</span>
+        <div><strong>Coach the stage</strong><p>Move a prospect only when the conversation supports it.</p></div>
+      </li>
+      <li>
+        <span class="step" aria-hidden="true">3</span>
+        <div><strong>Log the next step</strong><p>Leave a short note and a follow-up date the owner can act on.</p></div>
+      </li>
+    </ol>
+  </section>
+</section>

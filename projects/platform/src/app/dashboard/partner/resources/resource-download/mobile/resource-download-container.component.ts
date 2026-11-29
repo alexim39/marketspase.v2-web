@@ -1,12 +1,24 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { ResourceDownloadContainerComponent } from '../resource-download-container.component';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { PartnerInterface, PartnerService } from '../../../../../_common/services/partner.service';
+import { MobileResourceLibraryComponent } from './resource-library.component';
 
-/** Dedicated mobile entry point for ResourceDownloadContainerComponent. */
+/** Mobile entry point for the content library. */
 @Component({
   selector: 'async-resource-library-mobile',
-  changeDetection: ChangeDetectionStrategy.Default,
-  imports: [ResourceDownloadContainerComponent],
-  template: `<async-resource-download-container />`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [MobileResourceLibraryComponent],
+  template: `
+    @if (partner(); as partner) {
+      <async-mobile-resource-library [partner]="partner" />
+    }
+  `,
   styles: [`:host { display: block; min-width: 0; overflow-x: clip; }`],
 })
-export class ResourceDownloadContainerMobileComponent {}
+export class ResourceDownloadContainerMobileComponent {
+  private readonly partnerService = inject(PartnerService);
+  protected readonly partner = toSignal(
+    this.partnerService.getSharedPartnerData$,
+    { initialValue: null as PartnerInterface | null },
+  );
+}

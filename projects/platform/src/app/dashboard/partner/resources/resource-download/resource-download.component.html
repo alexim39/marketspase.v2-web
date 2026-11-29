@@ -1,0 +1,122 @@
+<section class="library-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/dashboard">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a routerLink="/dashboard/promote">Promote</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Content library</span>
+  </nav>
+
+  <header class="library-hero">
+    <div class="hero-copy">
+      <span class="hero-kicker">Resources · Ready to share</span>
+      <h1>Content that starts conversations.</h1>
+      <p>
+        Choose from {{ textCount }} field-tested messages and {{ imageCount }} branded images,
+        filter to the moment, and share with your personal link already attached.
+      </p>
+      <div class="hero-actions">
+        <button type="button" class="hero-secondary" (click)="showDescription()">
+          <mat-icon aria-hidden="true">help_outline</mat-icon>
+          How it works
+        </button>
+        <a class="hero-ghost" routerLink="/dashboard/resources/prospecting-contents">
+          <mat-icon aria-hidden="true">menu_book</mat-icon>
+          Prospecting guides
+        </a>
+      </div>
+    </div>
+
+    <aside class="link-card" aria-label="Your personal share link">
+      <div class="link-card-head">
+        <span class="link-icon" aria-hidden="true"><mat-icon>link</mat-icon></span>
+        <span class="link-kicker">Your personal link</span>
+      </div>
+      <a class="link-url" [href]="partnerLink()" target="_blank" rel="noopener noreferrer">
+        {{ partnerLink() }}
+      </a>
+      <div class="link-actions">
+        <button type="button" class="link-copy" (click)="copyLink()">
+          <mat-icon aria-hidden="true">content_copy</mat-icon>
+          Copy my link
+        </button>
+        <a class="link-open" [href]="partnerLink()" target="_blank" rel="noopener noreferrer">
+          Open page
+          <mat-icon aria-hidden="true">north_east</mat-icon>
+        </a>
+      </div>
+      <p class="link-note">Added automatically to every message and image caption.</p>
+    </aside>
+
+    <div class="hero-stats" aria-label="Library summary">
+      <div><strong>{{ textCount }}</strong><span>Messages</span></div>
+      <div><strong>{{ imageCount }}</strong><span>Images</span></div>
+      <div><strong>{{ themeCount }}</strong><span>Themes</span></div>
+      <div><strong>{{ platformCount }}</strong><span>Platforms</span></div>
+    </div>
+  </header>
+
+  <section class="library-shell" aria-label="Content library">
+    <header class="library-bar">
+      <div class="library-tabs" role="tablist" aria-label="Content type">
+        <button
+          type="button"
+          id="library-tab-texts"
+          role="tab"
+          class="library-tab"
+          [class.is-active]="tab() === 'texts'"
+          [attr.aria-selected]="tab() === 'texts'"
+          [attr.aria-controls]="'library-panel-texts'"
+          [attr.tabindex]="tab() === 'texts' ? 0 : -1"
+          (click)="setTab('texts')"
+          (keydown)="onTabKeydown($event, 'texts')"
+        >
+          <mat-icon aria-hidden="true">notes</mat-icon>
+          Messages
+          <span class="tab-count">{{ textCount }}</span>
+        </button>
+        <button
+          type="button"
+          id="library-tab-images"
+          role="tab"
+          class="library-tab"
+          [class.is-active]="tab() === 'images'"
+          [attr.aria-selected]="tab() === 'images'"
+          [attr.aria-controls]="'library-panel-images'"
+          [attr.tabindex]="tab() === 'images' ? 0 : -1"
+          (click)="setTab('images')"
+          (keydown)="onTabKeydown($event, 'images')"
+        >
+          <mat-icon aria-hidden="true">image</mat-icon>
+          Images
+          <span class="tab-count">{{ imageCount }}</span>
+        </button>
+      </div>
+
+      <p class="library-hint">
+        <mat-icon aria-hidden="true">auto_awesome</mat-icon>
+        Every share carries your link
+      </p>
+    </header>
+
+    <div
+      id="library-panel-texts"
+      class="tab-panel"
+      role="tabpanel"
+      aria-labelledby="library-tab-texts"
+      [hidden]="tab() !== 'texts'"
+    >
+      <async-text-download [partner]="partner()" />
+    </div>
+
+    <div
+      id="library-panel-images"
+      class="tab-panel"
+      role="tabpanel"
+      aria-labelledby="library-tab-images"
+      [hidden]="tab() !== 'images'"
+    >
+      <async-image-download [partner]="partner()" />
+    </div>
+  </section>
+</section>

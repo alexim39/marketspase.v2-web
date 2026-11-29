@@ -1,0 +1,460 @@
+@use '../contacts-shared' as *;
+
+:host { display: block; }
+
+.overview {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.overview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(330px, 0.65fr);
+  gap: 12px;
+  align-items: stretch;
+}
+
+.surface-card {
+  padding: 18px;
+}
+
+.card-head h2 {
+  font-size: 0.98rem;
+}
+
+.card-head p:not(.eyebrow) {
+  max-width: 46em;
+  font-size: 0.7rem;
+}
+
+/* ── Health ────────────────────────────────────────────────────────────── */
+.health-card {
+  gap: 15px;
+  background:
+    radial-gradient(110% 140% at 100% 0%, color-mix(in srgb, var(--ms-primary) 9%, transparent), transparent 60%),
+    var(--ms-surface);
+}
+
+.health-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.health-ring {
+  position: relative;
+  display: grid;
+  width: 78px;
+  height: 78px;
+  flex: none;
+  place-items: center;
+}
+
+.health-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ring-bg,
+.ring-value {
+  fill: none;
+  stroke-width: 3.1;
+}
+
+.ring-bg { stroke: var(--ms-surface-3); }
+
+.ring-value {
+  stroke: var(--ms-primary);
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+}
+
+.health-ring--warn .ring-value { stroke: var(--ms-warning); }
+
+.health-ring strong {
+  position: relative;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+
+.health-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.health-copy h2 {
+  margin: 3px 0 0;
+  font-family: var(--ms-font-display);
+  font-size: 1.08rem;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+}
+
+.health-copy p:not(.eyebrow) {
+  max-width: 52em;
+  margin: 4px 0 0;
+  color: var(--ms-text-muted);
+  font-size: 0.69rem;
+  line-height: 1.5;
+}
+
+.health-badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.54rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.health-badge--ok { background: var(--ms-success-soft); color: var(--ms-success); }
+.health-badge--warn { background: var(--ms-warning-soft); color: var(--ms-warning); }
+
+.health-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.health-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 12px 0;
+  border-top: 1px solid var(--ms-line);
+  border-bottom: 1px solid var(--ms-line);
+}
+
+.health-metrics > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+  padding-left: 14px;
+  border-left: 1px solid var(--ms-line);
+}
+
+.health-metrics > div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.health-metrics strong {
+  font-size: 1.12rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.health-metrics span {
+  color: var(--ms-text);
+  font-size: 0.64rem;
+  font-weight: 700;
+}
+
+.health-metrics small {
+  overflow: hidden;
+  color: var(--ms-text-muted);
+  font-size: 0.57rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.health-actions {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.health-actions button {
+  min-height: 42px;
+  font-size: 0.68rem;
+}
+
+/* ── Needs you now ─────────────────────────────────────────────────────── */
+.needs-card {
+  gap: 13px;
+  min-height: 100%;
+}
+
+.preview-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0 -4px;
+}
+
+.preview-row {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 4px;
+  border: 0;
+  border-top: 1px solid var(--ms-line);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.preview-row:first-child { border-top: 0; }
+.preview-row:hover { background: var(--ms-canvas); }
+
+.preview-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.preview-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.preview-name-row strong {
+  overflow: hidden;
+  font-size: 0.76rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.preview-meta {
+  overflow: hidden;
+  color: var(--ms-text-muted);
+  font-size: 0.62rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.preview-empty {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px;
+  border: 1px dashed var(--ms-line);
+  border-radius: 13px;
+  background: var(--ms-canvas);
+}
+
+.preview-empty-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ms-success-soft);
+  color: var(--ms-success);
+}
+
+.preview-empty-icon mat-icon { width: 20px; height: 20px; font-size: 20px; }
+.preview-empty strong { display: block; font-size: 0.74rem; }
+.preview-empty p { margin: 3px 0 0; color: var(--ms-text-muted); font-size: 0.66rem; line-height: 1.45; }
+
+.preview-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.preview-loading span {
+  display: block;
+  height: 44px;
+  border-radius: 10px;
+  background: linear-gradient(100deg, var(--ms-canvas) 28%, var(--ms-surface-2) 46%, var(--ms-canvas) 64%);
+  background-size: 220% 100%;
+  animation: shimmer 1.2s ease-in-out infinite;
+}
+
+.needs-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--ms-line);
+  color: var(--ms-text-muted);
+  font-size: 0.62rem;
+}
+
+.needs-foot > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.needs-foot mat-icon { width: 14px; height: 14px; font-size: 14px; }
+
+.needs-foot button {
+  min-height: 34px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ms-primary-strong);
+  font: inherit;
+  font-size: 0.63rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+/* ── Shortcuts ─────────────────────────────────────────────────────────── */
+.shortcut-card { gap: 13px; }
+
+.shortcut-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.shortcut {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 15px;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--ms-line);
+  border-radius: 12px;
+  background: var(--ms-canvas);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.shortcut:hover {
+  border-color: var(--ms-primary);
+  background: var(--ms-surface);
+}
+
+.shortcut:disabled { opacity: 0.6; }
+
+.shortcut-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--ms-primary-soft);
+  color: var(--ms-primary-strong);
+}
+
+.shortcut-icon--sky { background: var(--ms-info-soft); color: var(--ms-primary-strong); }
+.shortcut-icon--ok { background: var(--ms-success-soft); color: var(--ms-success); }
+.shortcut-icon--warm { background: var(--ms-warning-soft); color: var(--ms-warning); }
+
+.shortcut-icon mat-icon { width: 18px; height: 18px; font-size: 18px; }
+
+.shortcut-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.shortcut-copy strong {
+  overflow: hidden;
+  font-size: 0.71rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shortcut-copy small {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--ms-text-muted);
+  font-size: 0.6rem;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.shortcut-chev { width: 15px; height: 15px; color: var(--ms-text-muted); font-size: 15px; }
+
+/* ── Flow ──────────────────────────────────────────────────────────────── */
+.flow-card { gap: 14px; }
+
+.flow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flow li {
+  position: relative;
+  padding-top: 38px;
+}
+
+.flow li:not(:last-child)::after {
+  position: absolute;
+  top: 14px;
+  right: -14px;
+  left: 36px;
+  height: 1px;
+  background: var(--ms-line);
+  content: '';
+}
+
+.step {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  width: 29px;
+  height: 29px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ms-primary-soft);
+  color: var(--ms-primary-strong);
+  font-size: 0.64rem;
+  font-weight: 800;
+}
+
+.flow strong { display: block; font-size: 0.72rem; }
+.flow p { margin: 3px 0 0; color: var(--ms-text-muted); font-size: 0.63rem; line-height: 1.45; }
+
+@keyframes shimmer { to { background-position: -120% 0; } }
+
+@media (max-width: 1180px) {
+  .overview-grid { grid-template-columns: minmax(0, 1fr); }
+  .shortcut-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+  .flow li { padding-top: 0; padding-left: 38px; }
+  .flow li:not(:last-child)::after { display: none; }
+  .step { top: 0; }
+}
+
+@media (max-width: 980px) {
+  .health-head { align-items: flex-start; flex-wrap: wrap; }
+  .health-badge { margin-left: 92px; }
+  .health-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .health-metrics > div:nth-child(3) { padding-left: 0; border-left: 0; }
+  .health-metrics > div:nth-child(n + 3) { padding-top: 8px; border-top: 1px solid var(--ms-line); }
+}
+
+@media (max-width: 760px) {
+  .shortcut-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preview-loading span { animation: none; }
+}
