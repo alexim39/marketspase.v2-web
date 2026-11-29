@@ -1,0 +1,335 @@
+<async-mobile-page-shell eyebrow="Prospects" title="Pipeline" [showBack]="false">
+  <button
+    mobileActions
+    type="button"
+    class="app-action"
+    (click)="reload()"
+    [disabled]="loading()"
+    aria-label="Refresh pipeline"
+  >
+    <mat-icon [class.spin]="loading()" aria-hidden="true">refresh</mat-icon>
+  </button>
+
+  <div class="pipeline-page">
+    <header class="pipeline-hero">
+      <div class="hero-head">
+        <span class="hero-mark" aria-hidden="true"><mat-icon>account_tree</mat-icon></span>
+        <span class="hero-kicker">Live pipeline</span>
+      </div>
+      <h2>Keep every next step moving.</h2>
+      <p>Protect the conversation, work the queue and convert when they are ready.</p>
+
+      <div class="hero-actions">
+        <a class="hero-main" routerLink="/dashboard/prospects/new">
+          <mat-icon aria-hidden="true">person_add</mat-icon>
+          Add prospect
+        </a>
+        <a class="hero-second" routerLink="/dashboard/prospects/reminders">
+          <mat-icon aria-hidden="true">notifications</mat-icon>
+          Follow-ups
+        </a>
+      </div>
+
+      <div class="hero-links" aria-label="Pipeline links">
+        <button type="button" (click)="copyReferralLink()">
+          <mat-icon aria-hidden="true">link</mat-icon>
+          Copy referral
+        </button>
+        <a routerLink="/dashboard/prospects/customer-leads">
+          <mat-icon aria-hidden="true">groups</mat-icon>
+          Customer leads
+        </a>
+        <button type="button" (click)="copyLeadPageLink()">
+          <mat-icon aria-hidden="true">person_search</mat-icon>
+          Lead page
+        </button>
+      </div>
+
+      <div class="hero-stats">
+        <div><strong>{{ openCount() }}</strong><span>Open leads</span></div>
+        <div><strong>{{ stuckCount() }}</strong><span>Need attention</span></div>
+        <div><strong>{{ convertedCount() }}</strong><span>Converted</span></div>
+      </div>
+    </header>
+
+    @if (loading()) {
+      <async-page-skeleton layout="list" [rows]="5" label="your lead pipeline" [showHeader]="false" />
+    } @else if (error(); as message) {
+      <async-error-state [message]="message" context="your lead pipeline">
+        <button type="button" class="secondary-btn" (click)="reload()">Try again</button>
+        <a class="cancel-link" routerLink="/dashboard">Back to dashboard</a>
+      </async-error-state>
+    } @else {
+      @if (signupRows().length > 0) {
+        <section class="signup-panel" aria-labelledby="signup-title">
+          <header class="panel-head">
+            <span class="panel-icon" aria-hidden="true"><mat-icon>group_add</mat-icon></span>
+            <div>
+              <p class="eyebrow">New teammates</p>
+              <h3 id="signup-title">{{ signupRows().length }} joined your team</h3>
+              <p>Help them activate — they used your referral link.</p>
+            </div>
+            <span class="count-pill">{{ signupRows().length }}</span>
+          </header>
+
+          <div class="signup-list">
+            @for (member of signupRows(); track member.id) {
+              <article class="signup-row">
+                <span class="member-avatar" aria-hidden="true">{{ memberInitial(member) }}</span>
+                <span class="member-copy">
+                  <strong>{{ member.name }} {{ member.surname }}</strong>
+                  <span>&#64;{{ member.username }}@if (member.joinedAt) { · Joined {{ member.joinedAt | date:'MMM d' }} }</span>
+                </span>
+                <a class="mini-link" [routerLink]="['/dashboard/mentorship/partners/my-partners/detail', member.id]">
+                  Open
+                  <mat-icon aria-hidden="true">chevron_right</mat-icon>
+                </a>
+              </article>
+            }
+          </div>
+        </section>
+      }
+
+      @if (convertedNotice(); as converted) {
+        <section class="converted-card" role="status">
+          <span class="converted-icon" aria-hidden="true"><mat-icon>celebration</mat-icon></span>
+          <div class="converted-copy">
+            <strong>{{ converted.name }} is converted.</strong>
+            <span>Share their signup link so they join your team.</span>
+            <div class="converted-actions">
+              <button type="button" class="mini-action" (click)="copyConversionLink(converted.leadId)">
+                <mat-icon aria-hidden="true">content_copy</mat-icon>Copy link
+              </button>
+              <button type="button" class="mini-action" (click)="shareConvertedOnWhatsApp(converted.leadId, converted.name)">
+                <mat-icon aria-hidden="true">chat</mat-icon>WhatsApp
+              </button>
+            </div>
+          </div>
+          <button type="button" class="close-btn" (click)="convertedNotice.set(null)" aria-label="Dismiss conversion message">
+            <mat-icon aria-hidden="true">close</mat-icon>
+          </button>
+        </section>
+      }
+
+      <section class="queue-panel" aria-labelledby="queue-title">
+        <header class="queue-head">
+          <div>
+            <p class="eyebrow">Prospect book</p>
+            <h3 id="queue-title">Your leads</h3>
+          </div>
+          <span class="count-pill">{{ total() }}</span>
+        </header>
+
+        <div class="search-row">
+          <label class="search-box">
+            <mat-icon aria-hidden="true">search</mat-icon>
+            <input
+              type="search"
+              [value]="search()"
+              (input)="onSearch($any($event.target).value)"
+              placeholder="Name, phone or email"
+              aria-label="Search leads"
+            />
+            @if (search()) {
+              <button type="button" class="clear-search" (click)="clearSearch()" aria-label="Clear search">
+                <mat-icon aria-hidden="true">close</mat-icon>
+              </button>
+            }
+          </label>
+          <button
+            type="button"
+            class="stuck-toggle"
+            [class.is-active]="stuckOnly()"
+            [disabled]="stuckCount() === 0"
+            (click)="toggleStuckOnly()"
+            [attr.aria-pressed]="stuckOnly()"
+          >
+            <mat-icon aria-hidden="true">warning_amber</mat-icon>
+            {{ stuckCount() }}
+          </button>
+        </div>
+
+        <div class="stage-scroll" role="group" aria-label="Filter leads by stage">
+          <button
+            type="button"
+            class="stage-filter"
+            [class.is-active]="!stageFilter()"
+            [attr.aria-pressed]="!stageFilter()"
+            (click)="showAllStages()"
+          >
+            All
+            <b>{{ total() }}</b>
+          </button>
+          @for (entry of stageCounts(); track entry.stage) {
+            <button
+              type="button"
+              class="stage-filter"
+              [class.is-active]="stageFilter() === entry.stage"
+              [attr.aria-pressed]="stageFilter() === entry.stage"
+              (click)="toggleStageFilter(entry.stage)"
+            >
+              {{ entry.meta.label }}
+              <b>{{ entry.count }}</b>
+            </button>
+          }
+        </div>
+
+        @if (total() === 0 && !hasFilters()) {
+          <div class="empty-card">
+            <h3>Your pipeline is empty</h3>
+            <p>Add the first person you are already talking to and start the conversation.</p>
+            <a class="empty-cta" routerLink="/dashboard/prospects/new">
+              <mat-icon aria-hidden="true">person_add</mat-icon>
+              Add prospect
+            </a>
+          </div>
+        } @else if (filtered().length === 0) {
+          <div class="empty-card">
+            <h3>No leads match</h3>
+            <p>Try another name, stage or the stuck filter.</p>
+            <button type="button" class="empty-cta" (click)="clearFilters()">Clear filters</button>
+          </div>
+        } @else {
+          <div class="lead-list">
+            @for (lead of filtered(); track lead.id) {
+              <article class="lead-card" [class.is-converted]="isConverted(lead)">
+                <header class="lead-head">
+                  <span class="lead-avatar" aria-hidden="true">{{ initials(lead) }}</span>
+                  <div class="lead-identity">
+                    <div class="lead-name-row">
+                      <a class="lead-name" [routerLink]="['../detail', lead.id]">{{ names(lead) }}</a>
+                      <span [class]="'dp-status lead-stage ' + stageTone(lead)">{{ stageLabel(lead) }}</span>
+                    </div>
+                    <span class="lead-contact">
+                      <span><mat-icon aria-hidden="true">call</mat-icon>{{ lead.prospectPhone || 'No phone' }}</span>
+                      @if (lead.prospectEmail) {
+                        <span class="lead-email"><mat-icon aria-hidden="true">mail</mat-icon>{{ lead.prospectEmail }}</span>
+                      }
+                    </span>
+                    <div class="lead-meta">
+                      <span class="source-chip">{{ lead.prospectSource || 'Direct' }}</span>
+                      @if (interest(lead) !== '—') {
+                        <span class="interest-chip"><mat-icon aria-hidden="true">local_fire_department</mat-icon>{{ interest(lead) }}</span>
+                      }
+                      @if (lead.priority === 'high') {
+                        <span class="priority-chip"><mat-icon aria-hidden="true">bolt</mat-icon>High</span>
+                      }
+                      @if (stuckOf(lead); as stuck) {
+                        <span class="stuck-chip"><mat-icon aria-hidden="true">schedule</mat-icon>{{ stuckDuration(stuck.daysInStage) }}</span>
+                      }
+                      @if (lead.convertedPartnerId) {
+                        <span class="joined-chip"><mat-icon aria-hidden="true">verified</mat-icon>Joined</span>
+                      }
+                      @if (lead.consentToContact === false) {
+                        <span class="consent-chip"><mat-icon aria-hidden="true">shield</mat-icon>No consent</span>
+                      }
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    class="menu-btn"
+                    [matMenuTriggerFor]="leadMenu"
+                    [attr.aria-label]="'More actions for ' + names(lead)"
+                  >
+                    <mat-icon aria-hidden="true">more_vert</mat-icon>
+                  </button>
+                </header>
+
+                <div class="lead-actions">
+                  @if (nextOf(lead); as next) {
+                    <button
+                      type="button"
+                      class="advance-btn"
+                      (click)="advance(lead, next)"
+                      [disabled]="actingId() === lead.id"
+                    >
+                      @if (actingId() === lead.id) {
+                        <span class="btn-spinner" aria-hidden="true"></span>
+                      } @else {
+                        <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+                      }
+                      Advance to {{ next }}
+                    </button>
+                  }
+                  <a class="open-btn" [routerLink]="['../detail', lead.id]">
+                    Open
+                    <mat-icon aria-hidden="true">chevron_right</mat-icon>
+                  </a>
+                </div>
+
+                @if (isConverted(lead) && !lead.convertedPartnerId) {
+                  <div class="share-strip">
+                    <span>Converted. Share their signup link so they join your team.</span>
+                    <div>
+                      <button type="button" class="mini-action" (click)="copyConversionLink(lead.id)">
+                        <mat-icon aria-hidden="true">link</mat-icon>Copy link
+                      </button>
+                      <button type="button" class="mini-action" (click)="shareConversionOnWhatsApp(lead)">
+                        <mat-icon aria-hidden="true">chat</mat-icon>WhatsApp
+                      </button>
+                    </div>
+                  </div>
+                }
+
+                @if (confirmId() === lead.id) {
+                  <div class="confirm-strip">
+                    <span>Convert {{ names(lead) }} and issue an enrollment code?</span>
+                    <div>
+                      <button type="button" class="confirm-btn" (click)="convert(lead)" [disabled]="actingId() === lead.id">Confirm convert</button>
+                      <button type="button" class="cancel-btn" (click)="confirmId.set(null)">Cancel</button>
+                    </div>
+                  </div>
+                }
+
+                @if (deleteConfirmId() === lead.id) {
+                  <div class="confirm-strip confirm-strip--danger">
+                    <span>Delete {{ names(lead) }} from your pipeline?</span>
+                    <div>
+                      <button type="button" class="danger-btn" (click)="remove(lead)" [disabled]="actingId() === lead.id">Delete lead</button>
+                      <button type="button" class="cancel-btn" (click)="deleteConfirmId.set(null)">Cancel</button>
+                    </div>
+                  </div>
+                }
+
+                <mat-menu #leadMenu="matMenu">
+                  <a mat-menu-item [routerLink]="['../edit', lead.id]">
+                    <mat-icon>edit</mat-icon>Edit lead
+                  </a>
+                  @if (canConvert(lead)) {
+                    <button mat-menu-item type="button" (click)="confirmId.set(lead.id)">
+                      <mat-icon>how_to_reg</mat-icon>Convert lead
+                    </button>
+                  }
+                  @if (isConverted(lead) && !lead.convertedPartnerId) {
+                    <button mat-menu-item type="button" (click)="copyConversionLink(lead.id)">
+                      <mat-icon>link</mat-icon>Copy signup link
+                    </button>
+                    <button mat-menu-item type="button" (click)="shareConversionOnWhatsApp(lead)">
+                      <mat-icon>chat</mat-icon>Share on WhatsApp
+                    </button>
+                  }
+                  <button mat-menu-item type="button" (click)="deleteConfirmId.set(lead.id)">
+                    <mat-icon>delete</mat-icon>Delete lead
+                  </button>
+                </mat-menu>
+              </article>
+            }
+          </div>
+
+          <footer class="page-foot">
+            <button type="button" class="page-btn" (click)="prevPage()" [disabled]="pageIndex() === 0" aria-label="Previous page">
+              <mat-icon aria-hidden="true">chevron_left</mat-icon>
+            </button>
+            <span class="page-copy">
+              <strong>Page {{ pageIndex() + 1 }} of {{ pageCount() }}</strong>
+              <small>{{ pageStart() }}–{{ pageEnd() }} of {{ total() }} leads</small>
+            </span>
+            <button type="button" class="page-btn" (click)="nextPage()" [disabled]="pageIndex() + 1 >= pageCount()" aria-label="Next page">
+              <mat-icon aria-hidden="true">chevron_right</mat-icon>
+            </button>
+          </footer>
+        }
+      </section>
+    }
+  </div>
+</async-mobile-page-shell>
