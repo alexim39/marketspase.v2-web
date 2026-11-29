@@ -1,0 +1,261 @@
+<section class="member-dossier-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/dashboard">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a routerLink="/dashboard/network/tree">Network</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Member dossier</span>
+  </nav>
+
+  <header class="page-head">
+    <div class="page-title">
+      <span class="eyebrow">Read-only member 360</span>
+      <h1>Member dossier</h1>
+      <p>A complete support view of one member. Nothing here can change their account.</p>
+    </div>
+    <div class="head-actions">
+      <button type="button" class="ghost-btn" (click)="facade.reload()">
+        <mat-icon aria-hidden="true">refresh</mat-icon>
+        Refresh
+      </button>
+      <button type="button" class="exit-btn" (click)="facade.exitView()">
+        <mat-icon aria-hidden="true">logout</mat-icon>
+        Exit view
+      </button>
+    </div>
+  </header>
+
+  @if (facade.loading()) {
+    <async-page-skeleton layout="dashboard" [rows]="5" label="member dossier" [showHeader]="false" />
+  } @else if (facade.error(); as message) {
+    <async-error-state [message]="message" context="this member profile">
+      <button type="button" class="secondary-btn" (click)="facade.reload()">Try again</button>
+      <button type="button" class="link-btn" (click)="facade.openTree()">Open network tree</button>
+    </async-error-state>
+  } @else if (facade.member(); as member) {
+    <header class="member-hero">
+      <div class="hero-main">
+        <div class="hero-top">
+          <async-avatar
+            class="hero-avatar"
+            [photo]="facade.avatarPhoto()"
+            [name]="facade.displayName()"
+            size="lg"
+            [presence]="facade.presence()"
+          />
+          <div class="hero-copy">
+            <span class="hero-kicker">
+              <span class="dot" aria-hidden="true"></span>
+              {{ facade.relationLabel() }}
+              @if (facade.presenceLabel(); as label) { · {{ label }} }
+            </span>
+            <h2>{{ facade.displayName() }}</h2>
+            <p class="hero-handle">
+              &#64;{{ facade.username() || '—' }} · {{ facade.rank() }} · Levels 1–{{ facade.commissionDepth() }}
+              @if (facade.state(); as state) { · {{ state }} }
+            </p>
+          </div>
+          <span
+            class="standing"
+            [class.standing--ok]="facade.standing().tone === 'ok'"
+            [class.standing--warn]="facade.standing().tone === 'warn'"
+            [class.standing--bad]="facade.standing().tone === 'bad'"
+          >
+            {{ facade.standing().label }}
+          </span>
+        </div>
+
+        <div class="hero-chips">
+          <span class="pill">Read-only</span>
+          <span class="pill">{{ facade.relationLabel() }}</span>
+          @if (facade.memberSince(); as joined) {
+            <span class="pill"><mat-icon aria-hidden="true">event</mat-icon>Joined {{ joined | date:'mediumDate' }}</span>
+          }
+          @if (facade.journeyLevel(); as level) {
+            <span class="pill"><mat-icon aria-hidden="true">route</mat-icon>{{ level | lowercase }} journey</span>
+          }
+        </div>
+
+        <div class="hero-actions">
+          <button type="button" class="hero-primary" (click)="facade.openTree()">
+            <mat-icon aria-hidden="true">account_tree</mat-icon>
+            Network tree
+          </button>
+          @if (facade.email()) {
+            <a class="hero-ghost" [href]="'mailto:' + (facade.email() ?? '')">
+              <mat-icon aria-hidden="true">mail</mat-icon>
+              Email member
+            </a>
+          }
+          @if (facade.phone()) {
+            <a class="hero-ghost" [href]="'tel:' + (facade.phone() ?? '')">
+              <mat-icon aria-hidden="true">call</mat-icon>
+              Call member
+            </a>
+          }
+          <button type="button" class="hero-ghost" (click)="facade.exitView()">
+            <mat-icon aria-hidden="true">logout</mat-icon>
+            Exit view
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-summary" aria-label="Member summary">
+        <div>
+          <strong>₦{{ facade.walletBalance() | number:'1.0-0' }}</strong>
+          <span>Wallet balance</span>
+          <small>Member funds</small>
+        </div>
+        <div>
+          <strong>{{ facade.pipelineTotal() }}</strong>
+          <span>Prospects</span>
+          <small>{{ facade.stuckCount() }} stuck</small>
+        </div>
+        <div>
+          <strong>{{ facade.activeLeads() }}</strong>
+          <span>Active leads</span>
+          <small>Still in play</small>
+        </div>
+        <div>
+          <strong>{{ facade.downlineTotal() }}</strong>
+          <span>Direct team</span>
+          <small>First-line partners</small>
+        </div>
+      </div>
+    </header>
+
+    @if (facade.risks().length > 0) {
+      <div class="risk-banner" role="status">
+        <span class="risk-icon" aria-hidden="true"><mat-icon>priority_high</mat-icon></span>
+        <div class="risk-copy">
+          <strong>Signals worth checking</strong>
+          <span>The member 360 flagged the following before you reach out.</span>
+        </div>
+        <div class="risk-chips">
+          @for (risk of facade.risks(); track risk.label) {
+            <span class="risk-chip" [class.risk-chip--bad]="risk.tone === 'bad'">{{ risk.label }}</span>
+          }
+        </div>
+      </div>
+    }
+
+    <div class="workspace">
+      <div class="workspace-main">
+        <section class="panel" aria-labelledby="performance-title">
+          <header class="panel-head">
+            <span class="panel-icon" aria-hidden="true"><mat-icon>query_stats</mat-icon></span>
+            <div>
+              <span class="eyebrow">Last 30 days</span>
+              <h2 id="performance-title">Performance</h2>
+              <p>Prospect funnel, team output and conversion pace.</p>
+            </div>
+            @if (facade.funnelRate() !== null) {
+              <span class="rate-pill">{{ facade.funnelRate() }}% overall</span>
+            }
+          </header>
+
+          @if (facade.funnel(); as funnel) {
+            <div class="performance-body">
+              <div class="funnel-visual">
+                <div class="funnel-summary">
+                  <div><strong>{{ facade.funnelEntered() }}</strong><span>Entered</span></div>
+                  <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+                  <div><strong>{{ facade.funnelConverted() }}</strong><span>Converted</span></div>
+                  <span class="funnel-lost">{{ funnel.lost }} lost</span>
+                </div>
+
+                @if (facade.funnelSteps().length > 0) {
+                  <div class="funnel-list">
+                    @for (step of facade.funnelSteps(); track step.stage) {
+                      <div class="funnel-row">
+                        <span class="funnel-stage">{{ step.stage }}</span>
+                        <div class="funnel-track" aria-hidden="true"><span [style.width.%]="step.width"></span></div>
+                        <strong>{{ step.count }}</strong>
+                        <small>{{ step.stepRate !== null ? (step.stepRate + '%') : '—' }}</small>
+                      </div>
+                    }
+                  </div>
+                } @else {
+                  <div class="empty-row"><mat-icon aria-hidden="true">filter_alt_off</mat-icon><span>No prospects entered this window.</span></div>
+                }
+              </div>
+
+              <div class="performance-side">
+                <div class="metric-card">
+                  <span>Recruits</span>
+                  <strong>{{ facade.recruits() }}</strong>
+                  @if (facade.recruitDelta() !== null) {
+                    <small [class.delta--down]="(facade.recruitDelta() ?? 0) < 0">
+                      <mat-icon aria-hidden="true">{{ (facade.recruitDelta() ?? 0) >= 0 ? 'trending_up' : 'trending_down' }}</mat-icon>
+                      {{ (facade.recruitDelta() ?? 0) > 0 ? '+' : '' }}{{ facade.recruitDelta() | number:'1.0-1' }}% vs prior
+                    </small>
+                  }
+                </div>
+                <div class="metric-card">
+                  <span>Team volume</span>
+                  <strong>₦{{ facade.teamVolume() | number:'1.0-0' }}</strong>
+                  @if (facade.volumeDelta() !== null) {
+                    <small [class.delta--down]="(facade.volumeDelta() ?? 0) < 0">
+                      <mat-icon aria-hidden="true">{{ (facade.volumeDelta() ?? 0) >= 0 ? 'trending_up' : 'trending_down' }}</mat-icon>
+                      {{ (facade.volumeDelta() ?? 0) > 0 ? '+' : '' }}{{ facade.volumeDelta() | number:'1.0-1' }}% vs prior
+                    </small>
+                  }
+                </div>
+                <div class="metric-card">
+                  <span>Conversions</span>
+                  <strong>{{ facade.conversions() }}</strong>
+                  <small>Prospects converted in window</small>
+                </div>
+              </div>
+            </div>
+          } @else {
+            <div class="empty-row"><mat-icon aria-hidden="true">insights</mat-icon><span>Performance data is unavailable for this member right now.</span></div>
+          }
+        </section>
+
+        <section class="panel" aria-labelledby="team-title">
+          <header class="panel-head">
+            <span class="panel-icon" aria-hidden="true"><mat-icon>diversity_3</mat-icon></span>
+            <div>
+              <span class="eyebrow">Growth</span>
+              <h2 id="team-title">Team &amp; momentum</h2>
+              <p>First-line activity, activation and business health.</p>
+            </div>
+            @if (facade.healthScore() !== null) {
+              <span class="count-pill">{{ facade.healthScore() }}</span>
+            }
+          </header>
+
+          <div class="team-body">
+            <div class="team-stats">
+              <div><strong>{{ facade.downlineTotal() }}</strong><span>First line</span></div>
+              <div><strong>{{ facade.teamTotal() }}</strong><span>Team size</span></div>
+              <div><strong>{{ facade.activeDownline() ?? '—' }}</strong><span>Active partners</span></div>
+              <div><strong>{{ facade.activationRate() !== null ? facade.activationRate() + '%' : '—' }}</strong><span>Activation rate</span></div>
+            </div>
+
+            <div class="health-panel">
+              <div class="health-copy">
+                <span>Business health</span>
+                <strong>{{ facade.healthScore() !== null ? facade.healthScore() + '/100' : 'Not scored yet' }}</strong>
+              </div>
+              <div class="health-track" aria-hidden="true">
+                <span [style.width.%]="facade.healthScore() ?? 0"></span>
+              </div>
+              <p>Composed from activation, goal pace, funnel conversion and recruit trend.</p>
+            </div>
+          </div>
+        </section>
+
+        <async-member-view-account-panels />
+      </div>
+
+      <async-member-view-aside />
+    </div>
+
+    <footer class="dossier-foot">
+      <span><mat-icon aria-hidden="true">lock</mat-icon>Read-only member 360 · {{ facade.relationLabel() }}</span>
+      <button type="button" class="link-btn" (click)="facade.exitView()">Exit member view</button>
+    </footer>
+  }
+</section>

@@ -1,0 +1,170 @@
+<section class="panel" aria-labelledby="goals-title">
+  <header class="panel-head">
+    <span class="panel-icon" aria-hidden="true"><mat-icon>flag</mat-icon></span>
+    <div>
+      <span class="eyebrow">Targets</span>
+      <h2 id="goals-title">Goals</h2>
+      <p>Current targets, pacing and forecast.</p>
+    </div>
+    <span class="count-pill">{{ facade.goalsTotal() }}</span>
+  </header>
+
+  @if (facade.goalRows().length > 0) {
+    <div class="goal-list">
+      @for (goal of facade.goalRows(); track goal.id) {
+        <div class="goal-row">
+          <div class="goal-top">
+            <span class="goal-title">
+              <strong>{{ goal.title || facade.kindLabel(goal.kind) }}</strong>
+              <small>{{ facade.kindLabel(goal.kind) }}</small>
+            </span>
+            <span class="goal-percent">{{ goal.progress.percent }}%</span>
+          </div>
+          <div class="goal-track" aria-hidden="true"><span [style.width.%]="goal.progress.percent"></span></div>
+          <div class="goal-meta">
+            <span>{{ goal.progress.current | number:'1.0-0' }} of {{ goal.target | number:'1.0-0' }}</span>
+            <span>{{ goal.progress.daysLeft }} days left</span>
+            <span class="goal-status" [class.goal-status--behind]="!goal.progress.complete && !goal.progress.onTrack" [class.goal-status--done]="goal.progress.complete">
+              {{ goal.progress.complete ? 'Complete' : (goal.progress.onTrack ? 'On track' : 'Behind') }}
+            </span>
+          </div>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="empty-row"><mat-icon aria-hidden="true">flag</mat-icon><span>No active goals on this account.</span></div>
+  }
+</section>
+
+<section class="panel" aria-labelledby="pipeline-title">
+  <header class="panel-head">
+    <span class="panel-icon" aria-hidden="true"><mat-icon>filter_alt</mat-icon></span>
+    <div>
+      <span class="eyebrow">Pipeline</span>
+      <h2 id="pipeline-title">Pipeline health</h2>
+      <p>Stuck prospects and the shape of the member's book.</p>
+    </div>
+    <span class="count-pill">{{ facade.pipelineTotal() }}</span>
+  </header>
+
+  <div class="pipeline-body">
+    <div class="stuck-block">
+      <div class="subhead">
+        <strong>Needs attention</strong>
+        <span>{{ facade.stuckCount() }} stuck</span>
+      </div>
+      @if (facade.stuckTop().length > 0) {
+        <div class="stuck-list">
+          @for (item of facade.stuckTop(); track item.prospectId) {
+            <div class="stuck-row">
+              <span class="stuck-main"><strong>{{ item.name }}</strong><small>{{ item.stage }}</small></span>
+              <span class="stuck-chip">{{ item.daysInStage }}d</span>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="empty-row"><mat-icon aria-hidden="true">check_circle</mat-icon><span>Nothing stuck — the pipeline is moving.</span></div>
+      }
+    </div>
+
+    <div class="stage-block">
+      <div class="subhead">
+        <strong>Stage mix</strong>
+        <span>{{ facade.stageCounts().length }} active stages</span>
+      </div>
+      @if (facade.stageCounts().length > 0) {
+        <div class="stage-list">
+          @for (row of facade.stageCounts(); track row.stage) {
+            <div class="stage-row">
+              <span>{{ row.stage }}</span>
+              <div class="stage-track" aria-hidden="true"><span [style.width.%]="row.width"></span></div>
+              <strong>{{ row.count }}</strong>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="empty-row"><mat-icon aria-hidden="true">filter_alt_off</mat-icon><span>No prospects yet.</span></div>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="panel" aria-labelledby="money-title">
+  <header class="panel-head">
+    <span class="panel-icon" aria-hidden="true"><mat-icon>account_balance_wallet</mat-icon></span>
+    <div>
+      <span class="eyebrow">Money snapshot</span>
+      <h2 id="money-title">Wallet activity</h2>
+      <p>Balance and the most recent account movement.</p>
+    </div>
+  </header>
+
+  <div class="money-summary">
+    <div class="wallet-total">
+      <span>Available balance</span>
+      <strong>₦{{ facade.walletBalance() | number:'1.0-2' }}</strong>
+    </div>
+    <div class="money-facts">
+      @if (facade.moneyIn30d() !== null) {
+        <div><span>In (30d)</span><strong>₦{{ facade.moneyIn30d() | number:'1.0-0' }}</strong></div>
+      }
+      @if (facade.transactionCount() !== null) {
+        <div><span>Transactions</span><strong>{{ facade.transactionCount() }}</strong></div>
+      }
+    </div>
+  </div>
+
+  @if (facade.recentTransactions().length > 0) {
+    <div class="tx-table" role="table" aria-label="Recent transactions">
+      <div class="tx-head" role="row">
+        <span role="columnheader">Type</span>
+        <span role="columnheader">Method</span>
+        <span role="columnheader">Status</span>
+        <span role="columnheader">Date</span>
+        <span role="columnheader" class="tx-amount-head">Amount</span>
+      </div>
+      @for (tx of facade.recentTransactions(); track $index) {
+        <div class="tx-row" role="row">
+          <span role="cell" class="tx-kind">{{ tx.kind || 'Transaction' }}</span>
+          <span role="cell">{{ tx.method || '—' }}</span>
+          <span role="cell" class="tx-status">{{ tx.status || '—' }}</span>
+          <span role="cell">{{ tx.at | date:'MMM d, y' }}</span>
+          <span role="cell" class="tx-amount" [class.tx-amount--in]="facade.isCredit(tx.kind, tx.method)">
+            {{ facade.isCredit(tx.kind, tx.method) ? '+' : '−' }}₦{{ tx.amount | number:'1.0-0' }}
+          </span>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="empty-row"><mat-icon aria-hidden="true">receipt_long</mat-icon><span>No recent transactions.</span></div>
+  }
+</section>
+
+<section class="panel" aria-labelledby="account-title">
+  <header class="panel-head">
+    <span class="panel-icon" aria-hidden="true"><mat-icon>badge</mat-icon></span>
+    <div>
+      <span class="eyebrow">Account</span>
+      <h2 id="account-title">Account &amp; security</h2>
+      <p>Sign-in recency, device context and account facts.</p>
+    </div>
+  </header>
+
+  <div class="facts-grid">
+    <div><span>Role</span><strong class="capitalize">{{ facade.role() }}</strong></div>
+    <div><span>Commission</span><strong>{{ facade.rank() }} · Levels 1–{{ facade.commissionDepth() }}</strong></div>
+    <div><span>Journey</span><strong class="capitalize">{{ facade.journeyLevel() || 'Not recorded' }}</strong></div>
+    <div><span>Member since</span><strong>{{ facade.memberSince() ? (facade.memberSince() | date:'mediumDate') : '—' }}</strong></div>
+    <div><span>Last login</span><strong>{{ facade.lastLoginAt() ? (facade.lastLoginAt() | date:'MMM d, y, h:mm a') : 'Never' }}</strong></div>
+    <div><span>Login recency</span><strong>{{ facade.loginAge() }}</strong></div>
+    <div><span>Sign-ins</span><strong>{{ facade.loginCount() | number }}</strong></div>
+    <div><span>Last device</span><strong class="device">{{ facade.lastDevice() || 'No device recorded' }}</strong></div>
+  </div>
+
+  @if (facade.member()?.identity?.suspendReason; as reason) {
+    <div class="suspension-note">
+      <mat-icon aria-hidden="true">block</mat-icon>
+      <span>{{ reason }}</span>
+    </div>
+  }
+</section>

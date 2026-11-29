@@ -1,0 +1,105 @@
+<section class="panel" aria-labelledby="money-title">
+  <header class="section-head">
+    <span class="section-icon" aria-hidden="true"><mat-icon>account_balance_wallet</mat-icon></span>
+    <div>
+      <span class="section-index">Money snapshot</span>
+      <h3 id="money-title">Wallet activity</h3>
+      <p>Balance and recent account movement.</p>
+    </div>
+  </header>
+
+  <div class="wallet-line">
+    <strong>₦{{ facade.walletBalance() | number:'1.0-2' }}</strong>
+    <span>Available balance</span>
+  </div>
+  <div class="wallet-meta">
+    @if (facade.moneyIn30d() !== null) {
+      <span>₦{{ facade.moneyIn30d() | number:'1.0-0' }} in (30d)</span>
+    }
+    @if (facade.transactionCount() !== null) {
+      <span>{{ facade.transactionCount() }} transactions</span>
+    }
+  </div>
+
+  @if (facade.recentTransactions().length > 0) {
+    <div class="tx-list">
+      @for (tx of facade.recentTransactions(); track $index) {
+        <div class="tx-row">
+          <span class="tx-sign" [class.tx-sign--in]="facade.isCredit(tx.kind, tx.method)">
+            {{ facade.isCredit(tx.kind, tx.method) ? '+' : '−' }}
+          </span>
+          <span class="tx-main">
+            <strong>₦{{ tx.amount | number:'1.0-0' }}</strong>
+            <small>
+              {{ tx.kind || 'Transaction' }}
+              @if (tx.method) { · {{ tx.method }} }
+            </small>
+          </span>
+          <span class="tx-date">{{ tx.at | date:'MMM d' }}</span>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="empty-row"><mat-icon aria-hidden="true">receipt_long</mat-icon><span>No recent transactions.</span></div>
+  }
+</section>
+
+<section class="panel" aria-labelledby="account-title">
+  <header class="section-head">
+    <span class="section-icon" aria-hidden="true"><mat-icon>badge</mat-icon></span>
+    <div>
+      <span class="section-index">Account</span>
+      <h3 id="account-title">Member details</h3>
+      <p>Contact, lineage and sign-in context.</p>
+    </div>
+  </header>
+
+  <div class="detail-group">
+    <span class="detail-label">Contact</span>
+    @if (facade.email()) {
+      <div class="detail-row"><span>Email</span><a [href]="'mailto:' + (facade.email() ?? '')">{{ facade.email() | lowercase }}</a></div>
+    }
+    @if (facade.phone()) {
+      <div class="detail-row"><span>Phone</span><a [href]="'tel:' + (facade.phone() ?? '')">{{ facade.phone() }}</a></div>
+    }
+    @if (facade.state()) {
+      <div class="detail-row"><span>State</span><strong>{{ facade.state() }}</strong></div>
+    }
+    @if (!facade.email() && !facade.phone() && !facade.state()) {
+      <div class="empty-row"><mat-icon aria-hidden="true">contact_off</mat-icon><span>No contact details on file.</span></div>
+    }
+  </div>
+
+  @if (facade.uplineName(); as uplineName) {
+    <div class="upline-row">
+      <async-avatar [photo]="facade.uplinePhoto()" [name]="uplineName" size="sm" />
+      <span><small>Upline</small><strong>{{ uplineName }}</strong>@if (facade.uplineUsername()) { <em>&#64;{{ facade.uplineUsername() }}</em> }</span>
+    </div>
+  }
+
+  <div class="detail-group">
+    <span class="detail-label">Account facts</span>
+    <div class="detail-row"><span>Role</span><strong class="capitalize">{{ facade.role() }}</strong></div>
+    <div class="detail-row"><span>Commission</span><strong>{{ facade.rank() }} · Levels 1–{{ facade.commissionDepth() }}</strong></div>
+    @if (facade.memberSince(); as joined) {
+      <div class="detail-row"><span>Joined</span><strong>{{ joined | date:'mediumDate' }}</strong></div>
+    }
+    @if (facade.lastLoginAt(); as lastLogin) {
+      <div class="detail-row"><span>Last login</span><strong>{{ lastLogin | date:'MMM d, y, h:mm a' }}</strong></div>
+    } @else {
+      <div class="detail-row"><span>Last login</span><strong>Never</strong></div>
+    }
+    <div class="detail-row"><span>Login recency</span><strong>{{ facade.loginAge() }}</strong></div>
+    <div class="detail-row"><span>Sign-ins</span><strong>{{ facade.loginCount() | number }}</strong></div>
+    @if (facade.lastDevice(); as device) {
+      <div class="detail-row"><span>Last device</span><strong class="device">{{ device }}</strong></div>
+    }
+  </div>
+
+  @if (facade.member()?.identity?.suspendReason; as reason) {
+    <div class="suspension-note">
+      <mat-icon aria-hidden="true">block</mat-icon>
+      <span>{{ reason }}</span>
+    </div>
+  }
+</section>

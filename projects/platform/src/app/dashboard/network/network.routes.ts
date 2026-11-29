@@ -22,6 +22,6 @@ export const NetworkRoutes: Routes = [
   {
     path: 'view/:id',
     component: MemberViewIndexComponent,
-    title: 'Member View - Read-only member overview',
+    title: 'Member dossier - Read-only 360 view',
   },
 ];
