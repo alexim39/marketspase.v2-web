@@ -22,7 +22,7 @@ export const ProspectsRoutes: Routes = [
         {
             path: 'customer-leads',
             component: CustomerLeadsIndexComponent,
-            title: "Customer Leads - People who checked out from your store",
+            title: "Customer leads - Buyers, repeat orders and retention",
         },
         {
             path: 'personal-list',

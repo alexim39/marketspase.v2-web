@@ -1,0 +1,222 @@
+<section class="leads-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/dashboard">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a routerLink="/dashboard/prospects/pipeline">Prospects</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Customers</span>
+  </nav>
+
+  <header class="customer-hero">
+    <div class="hero-copy">
+      <div class="hero-topline">
+        <span class="hero-mark" aria-hidden="true"><mat-icon>groups</mat-icon></span>
+        <span class="hero-kicker">Customer retention · Store buyers</span>
+        @if (facade.summary()?.totalLeads) {
+          <span class="hero-rate">{{ facade.repeatRate(facade.summary()?.totalLeads ?? 0, facade.summary()?.repeatCustomers ?? 0) }}% repeat</span>
+        }
+        <button type="button" class="hero-refresh" (click)="load()" [disabled]="facade.loading()" aria-label="Refresh customers">
+          <mat-icon [class.spin]="facade.loading()" aria-hidden="true">refresh</mat-icon>
+        </button>
+      </div>
+      <h1>Turn buyers into repeat customers.</h1>
+      <p>These are buyers, not cold prospects. Track repeat orders, spot customers who have gone quiet and follow up only where they opted in.</p>
+      <div class="hero-actions">
+        <a class="hero-primary" routerLink="/dashboard/products/store-orders">
+          <mat-icon aria-hidden="true">receipt_long</mat-icon>
+          Store orders
+        </a>
+        <a class="hero-ghost" routerLink="/dashboard/products/my-store">
+          <mat-icon aria-hidden="true">storefront</mat-icon>
+          My store
+        </a>
+        @if (facade.dormantCount() > 0) {
+          <button type="button" class="hero-ghost" (click)="setSegment('dormant')">
+            <mat-icon aria-hidden="true">schedule</mat-icon>
+            Reorder due
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="hero-metrics" aria-label="Customer summary">
+      <div class="metric-tile">
+        <span class="metric-icon" aria-hidden="true"><mat-icon>groups</mat-icon></span>
+        <div><strong>{{ facade.summary()?.totalLeads ?? facade.total() }}</strong><span>Customers captured</span><small>{{ facade.summary()?.newThisMonth ?? 0 }} new this month</small></div>
+      </div>
+      <div class="metric-tile">
+        <span class="metric-icon metric-icon--info" aria-hidden="true"><mat-icon>repeat</mat-icon></span>
+        <div><strong>{{ facade.summary()?.repeatCustomers ?? 0 }}</strong><span>Repeat buyers</span><small>{{ facade.repeatRate(facade.summary()?.totalLeads ?? 0, facade.summary()?.repeatCustomers ?? 0) }}% of customers</small></div>
+      </div>
+      <div class="metric-tile">
+        <span class="metric-icon metric-icon--ok" aria-hidden="true"><mat-icon>payments</mat-icon></span>
+        <div><strong>{{ (facade.summary()?.revenue ?? 0) | currency:'NGN':'symbol-narrow':'1.0-0' }}</strong><span>Lifetime value</span><small>{{ facade.summary()?.paidOrders ?? 0 }} paid orders</small></div>
+      </div>
+      <button
+        type="button"
+        class="metric-tile metric-tile--button"
+        [class.is-attention]="facade.dormantCount() > 0"
+        [class.is-active]="facade.segment() === 'dormant'"
+        [disabled]="facade.dormantCount() === 0"
+        [attr.aria-pressed]="facade.segment() === 'dormant'"
+        (click)="setSegment('dormant')"
+      >
+        <span class="metric-icon metric-icon--bad" aria-hidden="true"><mat-icon>schedule</mat-icon></span>
+        <div><strong>{{ facade.dormantCount() }}</strong><span>Reorder due</span><small>Quiet for 60+ days</small></div>
+      </button>
+    </div>
+  </header>
+
+  @if (facade.initialLoading()) {
+    <async-page-skeleton layout="table" [rows]="6" label="customer leads" [showHeader]="false" />
+  } @else {
+    @if (facade.error(); as message) {
+      <div class="error-banner" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <div><strong>Customer data did not load</strong><span>{{ message }}</span></div>
+        <button type="button" (click)="load()">Try again</button>
+      </div>
+    }
+
+    @if (facade.dormantCount() > 0 && facade.segment() !== 'dormant') {
+      <button type="button" class="retention-banner" (click)="setSegment('dormant')">
+        <span class="retention-icon" aria-hidden="true"><mat-icon>auto_awesome</mat-icon></span>
+        <span class="retention-copy">
+          <strong>{{ facade.dormantCount() }} customer{{ facade.dormantCount() === 1 ? '' : 's' }} ready for a check-in</strong>
+          <small>Quiet for 60+ days. A short, consent-based message can bring them back.</small>
+        </span>
+        <span class="retention-link">Review reorder due<mat-icon aria-hidden="true">arrow_forward</mat-icon></span>
+      </button>
+    }
+
+    <section class="toolbar-card" aria-label="Customer filters">
+      <label class="search-box">
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <input
+          type="search"
+          [value]="facade.query()"
+          (input)="onSearch($any($event.target).value)"
+          maxlength="80"
+          placeholder="Search name, phone, email or city"
+          aria-label="Search customers"
+        />
+        @if (facade.query()) {
+          <button type="button" class="clear-search" (click)="clearSearch()" aria-label="Clear search">
+            <mat-icon aria-hidden="true">close</mat-icon>
+          </button>
+        }
+      </label>
+
+      <label class="status-filter">
+        <span>Status</span>
+        <select [value]="facade.status()" (change)="onStatusChange($event)" aria-label="Filter by customer status">
+          <option value="">All statuses</option>
+          @for (option of facade.statuses; track option) {
+            <option [value]="option">{{ option }} ({{ facade.statusCounts()[option] ?? 0 }})</option>
+          }
+        </select>
+      </label>
+
+      <button type="button" class="toolbar-btn" (click)="load()" [disabled]="facade.loading()">
+        <mat-icon aria-hidden="true">refresh</mat-icon>
+        Refresh
+      </button>
+
+      @if (facade.hasFilters()) {
+        <button type="button" class="clear-filters" (click)="resetFilters()">Clear filters</button>
+      }
+
+      <span class="result-count">{{ facade.total() }} {{ facade.total() === 1 ? 'customer' : 'customers' }}</span>
+    </section>
+
+    <div class="segment-rail" role="tablist" aria-label="Customer segment">
+      @for (option of facade.segmentOptions(); track option.id) {
+        <button
+          type="button"
+          role="tab"
+          class="segment-chip"
+          [class.is-active]="facade.segment() === option.id"
+          [attr.aria-selected]="facade.segment() === option.id"
+          (click)="setSegment(option.id)"
+        >
+          <mat-icon aria-hidden="true">{{ option.icon }}</mat-icon>
+          <span>{{ option.label }}</span>
+          <span class="segment-count">{{ option.count }}</span>
+        </button>
+      }
+    </div>
+
+    <div class="workspace">
+      <section class="list-card" aria-labelledby="customer-list-title">
+        <header class="list-head">
+          <div>
+            <span class="eyebrow">Customer book</span>
+            <h2 id="customer-list-title">{{ facade.segmentLabel() }}</h2>
+          </div>
+          <span class="list-count">{{ facade.total() }}</span>
+        </header>
+
+        @if (facade.loading() && !facade.initialLoading()) {
+          <div class="loading-strip" role="status" aria-label="Updating customers"></div>
+        }
+
+        @if (!facade.loading() && !facade.error() && facade.rows().length === 0) {
+          <div class="empty-card">
+            <span class="empty-icon" aria-hidden="true"><mat-icon>{{ facade.hasFilters() ? 'search_off' : 'groups' }}</mat-icon></span>
+            <h3>{{ facade.hasFilters() ? 'No customers match' : 'No customer leads yet' }}</h3>
+            <p>{{ facade.hasFilters() ? 'Try another search, status or segment.' : 'Customers appear here automatically when someone reaches checkout in your store. Share your store link to get your first one.' }}</p>
+            @if (facade.hasFilters()) {
+              <button type="button" class="empty-btn" (click)="resetFilters()">Clear filters</button>
+            } @else {
+              <a class="empty-btn" routerLink="/dashboard/products/my-store">
+                <mat-icon aria-hidden="true">storefront</mat-icon>
+                Open my store
+              </a>
+            }
+          </div>
+        } @else if (facade.rows().length > 0) {
+          <div class="customer-list">
+            @for (row of facade.rows(); track row.id) {
+              <async-customer-row-desktop
+                [row]="row"
+                [active]="facade.selected()?.id === row.id"
+                (selected)="select($event)"
+              />
+            }
+          </div>
+
+          <footer class="pager">
+            <span>Showing {{ facade.rows().length }} of {{ facade.total() }} customers · Page {{ facade.pageNumber() }} of {{ facade.pageCount() }}</span>
+            <div>
+              <button type="button" [disabled]="facade.pageIndex() === 0 || facade.loading()" (click)="prevPage()">
+                <mat-icon aria-hidden="true">chevron_left</mat-icon>Previous
+              </button>
+              <button type="button" [disabled]="!facade.hasNext() || facade.loading()" (click)="nextPage()">
+                Next<mat-icon aria-hidden="true">chevron_right</mat-icon>
+              </button>
+            </div>
+          </footer>
+        }
+      </section>
+
+      @if (facade.selected()) {
+        <div class="detail-backdrop" (click)="closeDetail()" aria-hidden="true"></div>
+        <aside class="detail-pane" aria-label="Selected customer">
+          <async-customer-detail-desktop (closed)="closeDetail()" />
+        </aside>
+      } @else {
+        <aside class="detail-pane detail-pane--empty" aria-label="Customer inspector">
+          <span class="inspector-icon" aria-hidden="true"><mat-icon>person_search</mat-icon></span>
+          <span class="eyebrow">Customer inspector</span>
+          <h2>Select a customer</h2>
+          <p>Open any buyer to see their lifetime value, retention signals, delivery details and private follow-up notes.</p>
+          <div class="inspector-hints">
+            <span><mat-icon aria-hidden="true">payments</mat-icon>Lifetime value</span>
+            <span><mat-icon aria-hidden="true">autorenew</mat-icon>Reorder timing</span>
+            <span><mat-icon aria-hidden="true">verified_user</mat-icon>Consent-aware outreach</span>
+          </div>
+        </aside>
+      }
+    </div>
+  }
+</section>

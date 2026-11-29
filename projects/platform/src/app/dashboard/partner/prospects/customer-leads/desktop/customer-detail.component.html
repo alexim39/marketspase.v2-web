@@ -1,0 +1,157 @@
+@if (facade.selected(); as customer) {
+  <article class="customer-detail" aria-label="Customer details">
+    <header class="detail-head">
+      <span [class]="'avatar avatar--' + facade.segmentFor(customer).tone">{{ facade.initial(customer) }}</span>
+      <div class="identity">
+        <div class="name-line">
+          <h2>{{ customer.name || 'Customer' }}</h2>
+          <span [class]="'segment-pill segment-pill--' + facade.segmentFor(customer).tone">{{ facade.segmentFor(customer).label }}</span>
+        </div>
+        <div class="meta-line">
+          <span [class]="'status-chip status-' + customer.status.toLowerCase()">{{ customer.status }}</span>
+          @if (customer.consentToContact) {
+            <span class="consent-chip"><mat-icon aria-hidden="true">verified_user</mat-icon>Opted in</span>
+          } @else {
+            <span class="consent-chip consent-chip--off"><mat-icon aria-hidden="true">shield</mat-icon>Order contact only</span>
+          }
+        </div>
+        <div class="contact-line">
+          @if (customer.phone) {
+            <a [href]="'tel:' + customer.phone"><mat-icon aria-hidden="true">call</mat-icon>{{ customer.phone }}</a>
+          }
+          @if (customer.email) {
+            <a [href]="'mailto:' + customer.email"><mat-icon aria-hidden="true">mail</mat-icon>{{ customer.email }}</a>
+          }
+        </div>
+      </div>
+      <button type="button" class="close-btn" (click)="closed.emit()" aria-label="Close customer profile">
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+    </header>
+
+    <div class="detail-scroll">
+      <section class="quick-actions" aria-label="Contact customer">
+        @if (customer.phone) {
+          <a class="quick-btn" [href]="'tel:' + customer.phone" (click)="recordOutreach(customer, 'call')">
+            <mat-icon aria-hidden="true">call</mat-icon>
+            <span>Call</span>
+          </a>
+        }
+        @if (customer.consentToContact && customer.phone) {
+          <a class="quick-btn quick-btn--wa" [href]="whatsapp(customer.phone, customer.name, facade.reorderMessage(customer))" target="_blank" rel="noopener" (click)="recordOutreach(customer, 'whatsapp')">
+            <mat-icon aria-hidden="true">chat</mat-icon>
+            <span>WhatsApp</span>
+          </a>
+          <a class="quick-btn" [routerLink]="['/dashboard/messages/sms']" [queryParams]="{ customerLead: customer.id }">
+            <mat-icon aria-hidden="true">sms</mat-icon>
+            <span>SMS</span>
+          </a>
+        }
+        @if (customer.email) {
+          <a class="quick-btn" [href]="email(customer, facade.reorderMessage(customer))" (click)="recordOutreach(customer, 'email')">
+            <mat-icon aria-hidden="true">mail</mat-icon>
+            <span>Email</span>
+          </a>
+        }
+      </section>
+
+      @if (!customer.consentToContact) {
+        <p class="consent-note" role="note">
+          <mat-icon aria-hidden="true">info</mat-icon>
+          This customer did not opt in to updates. Only contact them about their order.
+        </p>
+      }
+
+      @if (customer.tags?.length) {
+        <div class="tag-row">
+          @for (tag of customer.tags; track tag) {
+            <span>{{ tag }}</span>
+          }
+        </div>
+      }
+
+      <section class="stats" aria-label="Customer value">
+        <div><span>Lifetime value</span><strong>{{ customer.totalSpent | currency:'NGN':'symbol-narrow':'1.0-0' }}</strong></div>
+        <div><span>Paid orders</span><strong>{{ customer.paidOrders }}</strong></div>
+        <div><span>Average order</span><strong>{{ facade.averageOrder(customer) }}</strong></div>
+        <div><span>Checkouts</span><strong>{{ customer.checkoutCount }}</strong></div>
+      </section>
+
+      <div class="info-grid">
+        <section class="info-card">
+          <h3><mat-icon aria-hidden="true">local_shipping</mat-icon>Delivery address</h3>
+          <p>{{ customer.street || 'No street on file' }}<br>{{ customer.city }}, {{ customer.state }}<br>{{ customer.country }}</p>
+          @if (customer.note) {
+            <blockquote>“{{ customer.note }}”</blockquote>
+          }
+        </section>
+
+        <section class="info-card">
+          <h3><mat-icon aria-hidden="true">timeline</mat-icon>Customer journey</h3>
+          <ul class="timeline">
+            <li><span>First seen</span><strong>{{ customer.firstSeenAt ? (customer.firstSeenAt | date:'mediumDate') : '—' }}</strong></li>
+            <li><span>Last checkout</span><strong>{{ customer.lastCheckoutAt ? (customer.lastCheckoutAt | date:'mediumDate') : '—' }}</strong></li>
+            <li><span>Last paid order</span><strong>{{ customer.lastPaidAt ? (customer.lastPaidAt | date:'mediumDate') : '—' }}</strong></li>
+            <li><span>Last outreach</span><strong>{{ facade.lastOutreachLabel(customer) }}</strong></li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="retention-card">
+        <span class="retention-icon" aria-hidden="true"><mat-icon>autorenew</mat-icon></span>
+        <div>
+          <h3>Retention</h3>
+          <p>{{ facade.reorderText(customer) }}</p>
+          <small>{{ customer.paidOrders }} paid · {{ customer.checkoutCount }} checkouts · {{ customer.refundedOrders }} refunds</small>
+        </div>
+        @if (facade.isReorderDue(customer) && customer.consentToContact && customer.phone) {
+          <a class="retention-action" [href]="whatsapp(customer.phone, customer.name, facade.reorderMessage(customer))" target="_blank" rel="noopener" (click)="recordOutreach(customer, 'whatsapp')">
+            Send check-in
+            <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+          </a>
+        }
+      </section>
+
+      <section class="form-card">
+        <header class="form-head">
+          <div>
+            <h3><mat-icon aria-hidden="true">tune</mat-icon>Pipeline status</h3>
+            <p>Track where this customer is in your relationship flow.</p>
+          </div>
+        </header>
+        <div class="status-grid" role="group" aria-label="Pipeline status">
+          @for (option of facade.statuses; track option) {
+            <button
+              type="button"
+              class="status-option"
+              [class.is-active]="facade.draftStatus() === option"
+              [attr.aria-pressed]="facade.draftStatus() === option"
+              (click)="facade.draftStatus.set(option)"
+            >
+              {{ option }}
+            </button>
+          }
+        </div>
+
+        <h3 class="notes-title"><mat-icon aria-hidden="true">notes</mat-icon>Private notes</h3>
+        <textarea
+          rows="4"
+          maxlength="2000"
+          [value]="facade.draftNotes()"
+          (input)="facade.draftNotes.set($any($event.target).value)"
+          placeholder="What did you discuss? When is the next follow-up?"
+          aria-label="Private notes"
+        ></textarea>
+        <div class="form-foot">
+          <span class="notes-hint">{{ facade.draftNotes().length }}/2000 · Only you can see these notes.</span>
+          @if (facade.notice(); as message) {
+            <span class="notice" role="status"><mat-icon aria-hidden="true">check_circle</mat-icon>{{ message }}</span>
+          }
+          <button type="button" class="save-btn" (click)="facade.save()" [disabled]="facade.saving()">
+            {{ facade.saving() ? 'Saving…' : 'Save customer' }}
+          </button>
+        </div>
+      </section>
+    </div>
+  </article>
+}

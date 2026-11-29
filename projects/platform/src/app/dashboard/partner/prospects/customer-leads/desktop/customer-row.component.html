@@ -1,0 +1,36 @@
+@if (row(); as customer) {
+  <button
+    type="button"
+    class="customer-row"
+    [class.is-active]="active()"
+    (click)="selected.emit(customer)"
+    [attr.aria-label]="'Open customer ' + (customer.name || 'profile')"
+  >
+    <span [class]="'avatar avatar--' + facade.segmentFor(customer).tone" aria-hidden="true">{{ facade.initial(customer) }}</span>
+    <span class="row-main">
+      <span class="name-line">
+        <strong>{{ customer.name || 'Customer' }}</strong>
+        <span [class]="'segment-pill segment-pill--' + facade.segmentFor(customer).tone">{{ facade.segmentFor(customer).label }}</span>
+      </span>
+      <span class="contact-line">
+        @if (customer.phone) { <span><mat-icon aria-hidden="true">call</mat-icon>{{ customer.phone }}</span> }
+        @if (customer.email) { <span><mat-icon aria-hidden="true">mail</mat-icon>{{ customer.email }}</span> }
+        @if (customer.city) { <span><mat-icon aria-hidden="true">location_on</mat-icon>{{ customer.city }}</span> }
+      </span>
+      <span class="row-foot">
+        <span [class]="'status-chip status-' + customer.status.toLowerCase()">{{ customer.status }}</span>
+        @if (customer.consentToContact) {
+          <span class="consent-chip"><mat-icon aria-hidden="true">verified_user</mat-icon>Opted in</span>
+        } @else {
+          <span class="consent-chip consent-chip--off">Order contact only</span>
+        }
+      </span>
+    </span>
+    <span class="row-metrics">
+      <span><strong>{{ customer.paidOrders }}</strong><small>Orders</small></span>
+      <span><strong>{{ customer.totalSpent | currency:'NGN':'symbol-narrow':'1.0-0' }}</strong><small>Lifetime</small></span>
+      <span><strong>{{ facade.lastOrderLabel(customer) }}</strong><small>Last order</small></span>
+    </span>
+    <mat-icon class="row-chevron" aria-hidden="true">chevron_right</mat-icon>
+  </button>
+}

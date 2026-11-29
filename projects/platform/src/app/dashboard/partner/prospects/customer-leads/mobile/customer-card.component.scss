@@ -1,0 +1,189 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.customer-card {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px;
+  border: 1px solid var(--ms-line);
+  border-radius: 15px;
+  background: var(--ms-surface);
+  color: var(--ms-text);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  box-shadow: var(--ms-shadow-sm);
+}
+
+.customer-card:active {
+  border-color: var(--ms-primary);
+}
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.avatar {
+  display: inline-grid;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.avatar--new { background: var(--ms-info-soft); color: var(--ms-primary-strong); }
+.avatar--repeat { background: var(--ms-primary-soft); color: var(--ms-primary-strong); }
+.avatar--loyal { background: var(--ms-success-soft); color: var(--ms-success); }
+.avatar--dormant { background: var(--ms-warning-soft); color: var(--ms-warning); }
+
+.customer-id {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.name-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.name-line strong {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--ms-text);
+  font-size: 0.86rem;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.contact-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  color: var(--ms-text-muted);
+  font-size: 0.66rem;
+}
+
+.contact-line > span {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.contact-line mat-icon {
+  width: 11px;
+  height: 11px;
+  flex: none;
+  font-size: 11px;
+}
+
+.chev {
+  flex: none;
+  margin-top: 9px;
+  color: var(--ms-text-muted);
+  font-size: 19px;
+  width: 19px;
+  height: 19px;
+}
+
+.card-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  padding: 7px 0;
+  border-top: 1px solid var(--ms-line);
+  border-bottom: 1px solid var(--ms-line);
+}
+
+.card-stats > span {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+  padding-left: 7px;
+  border-left: 1px solid var(--ms-line);
+}
+
+.card-stats > span:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.card-stats strong {
+  overflow: hidden;
+  color: var(--ms-text);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-stats small {
+  color: var(--ms-text-muted);
+  font-size: 0.53rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.card-foot {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.state-chip,
+.consent-chip,
+.segment-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 0.55rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.segment-pill { background: var(--ms-canvas); color: var(--ms-text-muted); }
+.segment-pill--new { background: var(--ms-info-soft); color: var(--ms-primary-strong); }
+.segment-pill--repeat { background: var(--ms-primary-soft); color: var(--ms-primary-strong); }
+.segment-pill--loyal { background: var(--ms-success-soft); color: var(--ms-success); }
+.segment-pill--dormant { background: var(--ms-warning-soft); color: var(--ms-warning); }
+
+.state-chip { background: var(--ms-canvas); color: var(--ms-text-muted); }
+.state-chip--new { background: var(--ms-info-soft); color: var(--ms-primary-strong); }
+.state-chip--contacted,
+.state-chip--qualified { background: var(--ms-warning-soft); color: var(--ms-warning); }
+.state-chip--converted { background: var(--ms-success-soft); color: var(--ms-success); }
+.state-chip--closed { background: var(--ms-canvas); color: var(--ms-text-muted); }
+
+.consent-chip { background: var(--ms-success-soft); color: var(--ms-success); }
+.consent-chip--off { background: var(--ms-canvas); color: var(--ms-text-muted); }
+.consent-chip mat-icon { width: 10px; height: 10px; font-size: 10px; }
+
+@media (max-width: 340px) {
+  .name-line strong { font-size: 0.8rem; }
+  .card-stats strong { font-size: 0.66rem; }
+}
