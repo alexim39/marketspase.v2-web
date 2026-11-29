@@ -1,0 +1,248 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.partner-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 13px;
+  border: 1px solid var(--ms-line);
+  border-radius: 16px;
+  background: var(--ms-surface);
+  box-shadow: var(--ms-shadow-sm);
+}
+
+.partner-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.partner-avatar {
+  display: inline-flex;
+  flex: none;
+  font-size: 0.98rem;
+}
+
+.partner-identity {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.name-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.name-line strong {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--ms-text);
+  font-family: var(--ms-font-display);
+  font-size: 0.98rem;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.handle {
+  overflow: hidden;
+  color: var(--ms-text-muted);
+  font-size: 0.77rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px 8px;
+  color: var(--ms-text-muted);
+  font-size: 0.71rem;
+}
+
+.member-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--ms-canvas);
+  color: var(--ms-text-muted);
+  font-size: 0.66rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.member-badge--partner {
+  background: var(--ms-success-soft);
+  color: var(--ms-success);
+}
+
+.rank-chip {
+  align-self: flex-start;
+  margin-top: 3px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--ms-primary-soft);
+  color: var(--ms-primary-strong);
+  font-size: 0.66rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.stamp-block {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 0;
+  border-top: 1px solid var(--ms-line);
+  border-bottom: 1px solid var(--ms-line);
+}
+
+.stamp-row {
+  display: flex;
+  flex: 1 1 230px;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 7px;
+  border: 1px solid var(--ms-line);
+  border-radius: 7px;
+  color: var(--ms-text-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.stamp.is-done {
+  border-color: color-mix(in srgb, var(--ms-success) 24%, var(--ms-line));
+  background: var(--ms-success-soft);
+  color: var(--ms-success);
+}
+
+.stamp mat-icon {
+  width: 12px;
+  height: 12px;
+  font-size: 12px;
+}
+
+.stamp-count {
+  flex: none;
+  margin-left: auto;
+  white-space: nowrap;
+  color: var(--ms-text-muted);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.overdue-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: var(--ms-error-soft);
+  color: var(--ms-error);
+  font-size: 0.67rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.overdue-chip mat-icon {
+  width: 12px;
+  height: 12px;
+  font-size: 12px;
+}
+
+.stamp-empty {
+  color: var(--ms-text-muted);
+  font-size: 0.7rem;
+}
+
+.contact-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  overflow: hidden;
+  color: var(--ms-text-muted);
+  font-size: 0.74rem;
+}
+
+.contact-line > span {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.contact-line mat-icon {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  font-size: 12px;
+}
+
+.partner-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 6px;
+}
+
+.ghost-action,
+.primary-action {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 10px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.ghost-action {
+  border: 1px solid var(--ms-line);
+  background: var(--ms-canvas);
+  color: var(--ms-text);
+}
+
+.primary-action {
+  border: 1px solid var(--ms-primary);
+  background: var(--ms-primary);
+  color: var(--ms-ink);
+}
+
+.ghost-action mat-icon,
+.primary-action mat-icon {
+  width: 15px;
+  height: 15px;
+  font-size: 15px;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--ms-primary);
+  outline-offset: 2px;
+}

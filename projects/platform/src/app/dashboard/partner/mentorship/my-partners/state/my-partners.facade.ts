@@ -22,6 +22,14 @@ export interface PartnerActivationInfo {
   overdue?: boolean;
 }
 
+export type PartnerDirectoryFilter = 'all' | 'partners' | 'members' | 'stamps' | 'overdue';
+
+export interface PartnerDirectoryFilterOption {
+  value: PartnerDirectoryFilter;
+  label: string;
+  count: number;
+}
+
 /** Shared direct-partner list, activation stamps, filters and presence. */
 @Injectable()
 export class MyPartnersFacade {
@@ -38,21 +46,31 @@ export class MyPartnersFacade {
   readonly presenceMap = signal<Record<string, string | null>>({});
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
+  readonly initialLoading = computed(() => this.loading() && this.partners().length === 0);
   readonly filterText = signal('');
+  readonly statusFilter = signal<PartnerDirectoryFilter>('all');
   readonly pageIndex = signal(0);
   readonly pageSize = 10;
   private started = false;
 
   readonly filteredPartners = computed(() => {
     const q = this.filterText().trim().toLowerCase();
-    if (!q) return this.partners();
-    return this.partners().filter((p) => [p.name, p.surname, p.username]
-      .filter(Boolean)
-      .some((v) => String(v).toLowerCase().includes(q)));
+    const status = this.statusFilter();
+    return this.partners().filter((partner) => {
+      if (status === 'partners' && !this.isActivatedPartner(partner)) return false;
+      if (status === 'members' && this.isActivatedPartner(partner)) return false;
+      if (status === 'stamps' && !this.hasPendingStamps(partner)) return false;
+      if (status === 'overdue' && !this.isOverdue(partner)) return false;
+      if (!q) return true;
+      return [partner.name, partner.surname, partner.username]
+        .filter(Boolean)
+        .some((value) => String(value).toLowerCase().includes(q));
+    });
   });
 
   readonly totalFiltered = computed(() => this.filteredPartners().length);
   readonly totalPages = computed(() => Math.max(1, Math.ceil(this.totalFiltered() / this.pageSize)));
+  readonly hasFilters = computed(() => !!this.filterText().trim() || this.statusFilter() !== 'all');
 
   readonly pagedPartners = computed(() => {
     const page = Math.min(this.pageIndex(), this.totalPages() - 1);
@@ -63,17 +81,31 @@ export class MyPartnersFacade {
   readonly teamCount = computed(() => this.partners().length);
   readonly activatedCount = computed(() => this.partners().filter((p) => this.isActivatedPartner(p)).length);
   readonly needsSupportCount = computed(() => Math.max(0, this.teamCount() - this.activatedCount()));
+  readonly activationRate = computed(() => (
+    this.teamCount() > 0 ? Math.round((this.activatedCount() / this.teamCount()) * 100) : 0
+  ));
   readonly pendingStampCount = computed(() => {
     let pending = 0;
-    for (const p of this.partners()) {
-      const s = this.info(p._id);
-      if (!s) continue;
-      if (!s.ipoDone) pending += 1;
-      if (!s.qsgDone) pending += 1;
-      if (!s.smoDone) pending += 1;
+    for (const partner of this.partners()) {
+      const info = this.info(partner._id);
+      if (!info) continue;
+      if (!info.ipoDone) pending += 1;
+      if (!info.qsgDone) pending += 1;
+      if (!info.smoDone) pending += 1;
     }
     return pending;
   });
+  readonly pendingStampPartnersCount = computed(() => this.partners().filter((p) => this.hasPendingStamps(p)).length);
+  readonly overdueCount = computed(() => this.partners().filter((p) => this.isOverdue(p)).length);
+  readonly pageNumber = computed(() => Math.min(this.pageIndex() + 1, this.totalPages()));
+
+  readonly filterOptions = computed<PartnerDirectoryFilterOption[]>(() => [
+    { value: 'all', label: 'All partners', count: this.teamCount() },
+    { value: 'partners', label: 'Partners', count: this.activatedCount() },
+    { value: 'members', label: 'Members', count: this.needsSupportCount() },
+    { value: 'stamps', label: 'Pending stamps', count: this.pendingStampPartnersCount() },
+    { value: 'overdue', label: 'Follow-up due', count: this.overdueCount() },
+  ]);
 
   ensureLoaded(): void {
     if (this.started) return;
@@ -82,7 +114,6 @@ export class MyPartnersFacade {
   }
 
   reload(): void {
-    this.partners.set([]);
     this.load();
   }
 
@@ -91,8 +122,19 @@ export class MyPartnersFacade {
     this.pageIndex.set(0);
   }
 
+  setStatus(value: PartnerDirectoryFilter): void {
+    this.statusFilter.set(value);
+    this.pageIndex.set(0);
+  }
+
   clearFilter(): void {
     this.filterText.set('');
+    this.pageIndex.set(0);
+  }
+
+  clearFilters(): void {
+    this.filterText.set('');
+    this.statusFilter.set('all');
     this.pageIndex.set(0);
   }
 
@@ -110,6 +152,22 @@ export class MyPartnersFacade {
 
   info(id: string): PartnerActivationInfo | null {
     return this.supportMap()[String(id)] ?? null;
+  }
+
+  hasPendingStamps(partner: PartnerInterface): boolean {
+    const info = this.info(String(partner?._id ?? ''));
+    if (!info) return false;
+    return !info.ipoDone || !info.qsgDone || !info.smoDone;
+  }
+
+  isOverdue(partner: PartnerInterface): boolean {
+    return this.info(String(partner?._id ?? ''))?.overdue === true;
+  }
+
+  stampProgress(partner: PartnerInterface): number {
+    const info = this.info(String(partner?._id ?? ''));
+    if (!info) return 0;
+    return [info.ipoDone, info.qsgDone, info.smoDone].filter(Boolean).length;
   }
 
   /** Registered member vs fully activated partner. */

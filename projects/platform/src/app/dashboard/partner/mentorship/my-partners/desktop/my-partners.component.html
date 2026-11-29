@@ -1,139 +1,192 @@
-<section class="breadcrumb-wrapper">
-  <div class="breadcrumb">
-    <a routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" (click)="scrollToTop()">Dashboard</a> &gt;
-    <a>Mentorship</a> &gt;
-    <span>My partners</span>
-  </div>
-</section>
-
 <section class="partners-page">
-  <header class="page-head">
-    <div>
-      <p class="eyebrow">Mentorship · Direct team</p>
-      <h1>My partners</h1>
-      <p class="subtitle">Your direct partners from referrals and campaign placements. Track their IPO, QSG and SMO progress, then reach out where they need you most. Contact details are masked for privacy — use Message to connect.</p>
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/dashboard">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a routerLink="/dashboard/team">Team</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">My partners</span>
+  </nav>
+
+  <header class="partners-hero">
+    <div class="hero-copy">
+      <div class="hero-topline">
+        <span class="hero-mark" aria-hidden="true"><mat-icon>groups</mat-icon></span>
+        <span class="hero-kicker">Mentorship · Direct team</span>
+        @if (facade.teamCount() > 0) {
+          <span class="hero-rate">{{ facade.activationRate() }}% activated</span>
+        }
+        <button type="button" class="hero-refresh" (click)="reload()" [disabled]="facade.loading()" aria-label="Refresh partners">
+          <mat-icon [class.spin]="facade.loading()" aria-hidden="true">refresh</mat-icon>
+        </button>
+      </div>
+      <h1>Grow the people closest to you.</h1>
+      <p>Your direct partners from referrals and campaign placements. Track their training gates, spot who needs a check-in and open a full support dossier. Contacts stay masked for privacy — use Message to connect.</p>
+      <div class="hero-actions">
+        <a class="hero-primary" routerLink="/dashboard/mentorship/team/activation">
+          <mat-icon aria-hidden="true">priority_high</mat-icon>
+          Activation board
+        </a>
+        <a class="hero-ghost" routerLink="/dashboard/team">
+          <mat-icon aria-hidden="true">diversity_3</mat-icon>
+          Team overview
+        </a>
+      </div>
+      <div class="hero-playbook" aria-label="Partner training gates">
+        <span><b>1</b>IPO — first conversation</span>
+        <span><b>2</b>QSG — quality standards</span>
+        <span><b>3</b>SMO — momentum</span>
+      </div>
     </div>
-    <a mat-stroked-button routerLink="/dashboard/mentorship/team/activation" title="Who needs you next">
-      <mat-icon>priority_high</mat-icon>
-      Activation board
-    </a>
+
+    <div class="hero-metrics" aria-label="Direct team summary">
+      <button
+        type="button"
+        class="metric-tile metric-tile--button"
+        [class.is-active]="facade.statusFilter() === 'all'"
+        [attr.aria-pressed]="facade.statusFilter() === 'all'"
+        (click)="setStatus('all')"
+      >
+        <span class="metric-icon" aria-hidden="true"><mat-icon>groups</mat-icon></span>
+        <div><strong>{{ facade.teamCount() }}</strong><span>Direct team</span><small>{{ facade.needsSupportCount() }} {{ facade.needsSupportCount() === 1 ? 'member' : 'members' }}</small></div>
+      </button>
+      <button
+        type="button"
+        class="metric-tile metric-tile--button"
+        [class.is-active]="facade.statusFilter() === 'partners'"
+        [attr.aria-pressed]="facade.statusFilter() === 'partners'"
+        (click)="setStatus('partners')"
+      >
+        <span class="metric-icon metric-icon--ok" aria-hidden="true"><mat-icon>verified</mat-icon></span>
+        <div><strong>{{ facade.activatedCount() }}</strong><span>Activated</span><small>{{ facade.activationRate() }}% of team</small></div>
+      </button>
+      <button
+        type="button"
+        class="metric-tile metric-tile--button"
+        [class.is-attention]="facade.pendingStampCount() > 0"
+        [class.is-active]="facade.statusFilter() === 'stamps'"
+        [attr.aria-pressed]="facade.statusFilter() === 'stamps'"
+        (click)="setStatus('stamps')"
+      >
+        <span class="metric-icon metric-icon--warn" aria-hidden="true"><mat-icon>school</mat-icon></span>
+        <div><strong>{{ facade.pendingStampPartnersCount() }}</strong><span>Pending stamps</span><small>{{ facade.pendingStampCount() }} gates to clear</small></div>
+      </button>
+      <button
+        type="button"
+        class="metric-tile metric-tile--button"
+        [class.is-attention]="facade.overdueCount() > 0"
+        [class.is-active]="facade.statusFilter() === 'overdue'"
+        [attr.aria-pressed]="facade.statusFilter() === 'overdue'"
+        (click)="setStatus('overdue')"
+      >
+        <span class="metric-icon metric-icon--bad" aria-hidden="true"><mat-icon>schedule</mat-icon></span>
+        <div><strong>{{ facade.overdueCount() }}</strong><span>Follow-up due</span><small>Needs a check-in</small></div>
+      </button>
+    </div>
   </header>
 
-  @if (!isEmptyRecord) {
-    <section class="summary-strip" role="status" aria-label="Direct team summary">
-      <div class="summary-item">
-        <span class="summary-icon"><mat-icon>groups</mat-icon></span>
-        <div><strong>{{ teamCount }}</strong><span>Direct downline</span></div>
-      </div>
-      <div class="summary-item">
-        <span class="summary-icon summary-icon--ok"><mat-icon>verified</mat-icon></span>
-        <div><strong>{{ activatedCount }}</strong><span>Partners</span></div>
-      </div>
-      <div class="summary-item">
-        <span class="summary-icon summary-icon--warn"><mat-icon>school</mat-icon></span>
-        <div><strong>{{ needsSupportCount }}</strong><span>Members</span></div>
-      </div>
-      <div class="summary-item">
-        <span class="summary-icon summary-icon--bad"><mat-icon>pending_actions</mat-icon></span>
-        <div><strong>{{ pendingStampCount }}</strong><span>Pending stamps</span></div>
-      </div>
-    </section>
-
-    <div class="toolbar-card">
-      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-field">
-        <mat-icon matPrefix>search</mat-icon>
-        <mat-label>Filter by name or username</mat-label>
-        <input matInput type="search" name="contactFilter" [ngModel]="filterText" (ngModelChange)="applyFilter($event)" />
-      </mat-form-field>
-      <span class="result-count">{{ totalFiltered }} partner{{ totalFiltered === 1 ? '' : 's' }}</span>
-    </div>
-
-    @if (pagedPartners.length > 0) {
-      <ul class="partner-grid">
-        @for (element of pagedPartners; track element._id) {
-          <li class="partner-card">
-            <div class="partner-top">
-              <async-avatar
-                [photo]="element.profileImage"
-                [name]="element.name + ' ' + element.surname"
-                size="md"
-                [presence]="presenceStatus(element._id)" />
-              <div class="partner-identity">
-                <strong>{{ element.name | titlecase }} {{ element.surname | titlecase }}</strong>
-                <span>&#64;{{ element.username }}</span>
-              </div>
-              <span class="member-badge" [class.member-badge--partner]="isActivatedPartner(element)">{{ isActivatedPartner(element) ? 'Partner' : 'Member' }}</span>
-              @if (isActivatedPartner(element) && element.commissionRank && element.commissionRank !== 'Partner') {
-                <span class="rank-chip" title="Commission rank">{{ element.commissionRank }}</span>
-              }
-            </div>
-
-            <div class="stamp-row" aria-label="Training stamps">
-              @if (info(element._id); as s) {
-                <span class="mini-stamp" [class.mini-stamp--done]="s.ipoDone">
-                  <mat-icon>{{ s.ipoDone ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
-                  IPO
-                </span>
-                <span class="mini-stamp" [class.mini-stamp--done]="s.qsgDone">
-                  <mat-icon>{{ s.qsgDone ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
-                  QSG
-                </span>
-                <span class="mini-stamp" [class.mini-stamp--done]="s.smoDone">
-                  <mat-icon>{{ s.smoDone ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
-                  SMO
-                </span>
-                @if (s.overdue) {
-                  <span class="overdue-pill">Follow-up overdue</span>
-                }
-              } @else {
-                <span class="muted">Activation data not loaded</span>
-              }
-            </div>
-
-            <dl class="partner-facts">
-              <div><dt>Phone</dt><dd>{{ element.phone || '—' }}</dd></div>
-              <div><dt>Email</dt><dd>{{ element.email || '—' }}</dd></div>
-              <div><dt>Relationship</dt><dd>{{ info(element._id)?.relation || 'Direct' }}</dd></div>
-              <div><dt>Joined</dt><dd>{{ element.createdAt | date }}</dd></div>
-            </dl>
-
-            <div class="partner-actions">
-              <button mat-stroked-button type="button" (click)="chat(element)" [attr.aria-label]="'Chat with ' + element.name">
-                <mat-icon>chat</mat-icon>
-                Message
-              </button>
-              <button mat-flat-button color="primary" type="button" (click)="support(element._id)" [attr.aria-label]="'Open ' + element.name">
-                Open member
-                <mat-icon>arrow_forward</mat-icon>
-              </button>
-            </div>
-          </li>
-        }
-      </ul>
-
-      <mat-paginator
-        [length]="totalFiltered"
-        [pageSize]="pageSize"
-        [pageIndex]="pageIndex"
-        (page)="onPage($event)"
-        [pageSizeOptions]="[10, 20, 30, 60, 100]"
-        showFirstLastButtons
-        aria-label="Select page of partners">
-      </mat-paginator>
-    } @else {
-      <div class="empty-card">
-        <span class="empty-icon"><mat-icon>person_search</mat-icon></span>
-        <h2>No partners match</h2>
-        <p>Try a different name or username, or clear the filter to see your full direct team.</p>
-        <button mat-stroked-button type="button" (click)="clearFilter()">Clear filter</button>
+  @if (facade.initialLoading()) {
+    <async-page-skeleton layout="cards" [rows]="4" label="your partners" [showHeader]="false" />
+  } @else if (facade.error() && facade.partners().length === 0) {
+    <async-error-state [message]="facade.error() ?? ''" context="your partners">
+      <button type="button" class="secondary-btn" (click)="reload()">Try again</button>
+      <a class="cancel-link" routerLink="/dashboard/team">Back to team</a>
+    </async-error-state>
+  } @else {
+    @if (facade.error(); as message) {
+      <div class="error-banner" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <span>{{ message }}</span>
+        <button type="button" (click)="reload()">Retry</button>
       </div>
     }
-  } @else {
-    <div class="empty-card">
-      <span class="empty-icon"><mat-icon>group_add</mat-icon></span>
-      <h2>No partners yet</h2>
-      <p>Invite someone or wait for a campaign placement. Their training progress will appear here and on your Activation board.</p>
-      <a mat-flat-button color="primary" routerLink="/dashboard/mentorship/team/activation">Open activation board</a>
-    </div>
+
+    <section class="directory-card" aria-labelledby="directory-title">
+      <header class="directory-head">
+        <div>
+          <span class="eyebrow">Partner directory</span>
+          <h2 id="directory-title">Your direct partners</h2>
+          <p>{{ facade.totalFiltered() }} of {{ facade.teamCount() }} {{ facade.teamCount() === 1 ? 'partner' : 'partners' }} shown.</p>
+        </div>
+        <button type="button" class="refresh-btn" (click)="reload()" [disabled]="facade.loading()">
+          <mat-icon aria-hidden="true">refresh</mat-icon>
+          Refresh
+        </button>
+      </header>
+
+      <div class="directory-tools">
+        <div class="search-box">
+          <mat-icon aria-hidden="true">search</mat-icon>
+          <input [value]="facade.filterText()" (input)="onSearch($event)" placeholder="Search name or username" aria-label="Search partners" />
+          @if (facade.filterText()) {
+            <button type="button" class="clear-search" (click)="facade.applyFilter('')" aria-label="Clear search">
+              <mat-icon aria-hidden="true">close</mat-icon>
+            </button>
+          }
+        </div>
+
+        <div class="filter-chips" role="group" aria-label="Partner filter">
+          @for (option of facade.filterOptions(); track option.value) {
+            <button
+              type="button"
+              class="filter-chip"
+              [class.is-active]="facade.statusFilter() === option.value"
+              [attr.aria-pressed]="facade.statusFilter() === option.value"
+              (click)="setStatus(option.value)"
+            >
+              {{ option.label }}
+              <span>{{ option.count }}</span>
+            </button>
+          }
+        </div>
+
+        @if (facade.hasFilters()) {
+          <button type="button" class="clear-filters" (click)="clearFilters()">Clear filters</button>
+        }
+      </div>
+
+      @if (facade.loading()) {
+        <div class="loading-strip" role="status" aria-label="Updating partners"></div>
+      }
+
+      @if (facade.pagedPartners().length > 0) {
+        <div class="partner-grid">
+          @for (partner of facade.pagedPartners(); track partner._id) {
+            <async-partner-card-desktop [partner]="partner" />
+          }
+        </div>
+
+        @if (facade.totalPages() > 1) {
+          <footer class="pager">
+            <span>Page {{ facade.pageNumber() }} of {{ facade.totalPages() }}</span>
+            <div>
+              <button type="button" (click)="prevPage()" [disabled]="facade.pageIndex() === 0">
+                <mat-icon aria-hidden="true">chevron_left</mat-icon>
+                Previous
+              </button>
+              <button type="button" (click)="nextPage()" [disabled]="facade.pageNumber() >= facade.totalPages()">
+                Next
+                <mat-icon aria-hidden="true">chevron_right</mat-icon>
+              </button>
+            </div>
+          </footer>
+        }
+      } @else {
+        <div class="empty-card">
+          <span class="empty-icon" aria-hidden="true"><mat-icon>{{ facade.hasFilters() ? 'search_off' : 'group_add' }}</mat-icon></span>
+          <h3>{{ facade.hasFilters() ? 'No partners match' : 'No partners yet' }}</h3>
+          <p>{{ facade.hasFilters()
+            ? 'Try another name or filter, or clear the filters to see your full direct team.'
+            : 'Invite someone or wait for a campaign placement. Their training progress will appear here.' }}</p>
+          @if (facade.hasFilters()) {
+            <button type="button" class="empty-btn" (click)="clearFilters()">Clear filters</button>
+          } @else {
+            <a class="empty-btn" routerLink="/dashboard/mentorship/team/activation">
+              <mat-icon aria-hidden="true">priority_high</mat-icon>
+              Activation board
+            </a>
+          }
+        </div>
+      }
+    </section>
   }
 </section>

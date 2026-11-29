@@ -184,7 +184,7 @@
 
               @if (step() === 1) {
                 <div class="form-stack">
-                  <mat-form-field appearance="outline">
+                  <mat-form-field class="form-field" appearance="outline" data-label="Campaign name" subscriptSizing="dynamic">
                     <mat-label>Campaign name</mat-label>
                     <input matInput formControlName="name" maxlength="80" placeholder="e.g. Lagos young professionals" />
                     @if (form.controls.name.touched && form.controls.name.invalid) {
@@ -192,7 +192,7 @@
                     }
                   </mat-form-field>
 
-                  <mat-form-field appearance="outline">
+                  <mat-form-field class="form-field" appearance="outline" data-label="Theme" subscriptSizing="dynamic">
                     <mat-label>Theme</mat-label>
                     <mat-select formControlName="category">
                       @for (category of categories; track category) {
@@ -205,7 +205,7 @@
 
               @if (step() === 2) {
                 <div class="form-stack">
-                  <mat-form-field appearance="outline">
+                  <mat-form-field class="form-field" appearance="outline" data-label="Partner slots" subscriptSizing="dynamic">
                     <mat-label>Partner slots</mat-label>
                     <input matInput type="number" formControlName="capacityTotal" [min]="minProspects" max="20" />
                     <mat-icon
@@ -219,7 +219,7 @@
                     }
                   </mat-form-field>
 
-                  <mat-form-field appearance="outline">
+                  <mat-form-field class="form-field" appearance="outline" data-label="Maximum per week" subscriptSizing="dynamic">
                     <mat-label>Maximum per week</mat-label>
                     <input matInput type="number" formControlName="maxPerWeek" [min]="1" [max]="formSlots()" />
                     <mat-icon
@@ -233,7 +233,7 @@
                     }
                   </mat-form-field>
 
-                  <mat-form-field appearance="outline">
+                  <mat-form-field class="form-field" appearance="outline" data-label="Preferred states" subscriptSizing="dynamic">
                     <mat-label>Preferred states</mat-label>
                     <mat-select formControlName="targetStates" multiple (selectionChange)="onStatesChange($event.value)">
                       <mat-option [value]="allStates">All states</mat-option>
@@ -251,7 +251,7 @@
 
               @if (step() === 3) {
                 <div class="form-stack">
-                  <mat-form-field appearance="outline">
+                  <mat-form-field class="form-field" appearance="outline" data-label="Budget (₦)" subscriptSizing="dynamic">
                     <mat-label>Budget (₦)</mat-label>
                     <input matInput type="number" formControlName="budgetAmount" [min]="requiredBudget()" step="550" />
                     <mat-hint>Min ₦{{ requiredBudget() | number: '1.0-0' }} for {{ formSlots() }} slots.</mat-hint>
@@ -260,14 +260,14 @@
                     }
                   </mat-form-field>
 
-                  <mat-form-field appearance="outline">
+                  <mat-form-field class="form-field" appearance="outline" data-label="Start date" subscriptSizing="dynamic">
                     <mat-label>Start date</mat-label>
                     <input matInput [matDatepicker]="startPicker" formControlName="startAt" />
                     <mat-datepicker-toggle matIconSuffix [for]="startPicker" />
                     <mat-datepicker #startPicker />
                   </mat-form-field>
 
-                  <mat-form-field appearance="outline">
+                  <mat-form-field class="form-field" appearance="outline" data-label="End date" subscriptSizing="dynamic">
                     <mat-label>End date</mat-label>
                     <input matInput [matDatepicker]="endPicker" formControlName="endAt" [min]="form.controls.startAt.value ?? today" />
                     <mat-datepicker-toggle matIconSuffix [for]="endPicker" />
@@ -303,7 +303,7 @@
 
               @if (step() === 4) {
                 <div class="form-stack">
-                  <mat-form-field appearance="outline">
+                  <mat-form-field class="form-field" appearance="outline" data-label="Campaign brief" subscriptSizing="dynamic">
                     <mat-label>Campaign brief</mat-label>
                     <textarea
                       matInput
