@@ -1,0 +1,61 @@
+<section class="grow-page">
+  <header class="section-head">
+    <div>
+      <p class="eyebrow">Grow the team</p>
+      <h2>Build the next generation</h2>
+      <p>{{ facade.totalMembers() }} member{{ facade.totalMembers() === 1 ? '' : 's' }} today. Keep recruiting, activating and training with intention.</p>
+    </div>
+  </header>
+
+  <section class="surface-card tools-card" aria-labelledby="tools-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">Shortcuts</p>
+        <h2 id="tools-title">Team tools</h2>
+        <p>Every team workflow in one place.</p>
+      </div>
+    </header>
+
+    <div class="tool-grid">
+      @for (tool of tools; track tool.link) {
+        <a class="tool" [routerLink]="tool.link">
+          <span [class]="'tool-icon tool-icon--' + tool.tone" aria-hidden="true"><mat-icon>{{ tool.icon }}</mat-icon></span>
+          <span class="tool-copy"><strong>{{ tool.label }}</strong><small>{{ tool.hint }}</small></span>
+          <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+        </a>
+      }
+    </div>
+  </section>
+
+  <div class="grow-grid">
+    <section class="surface-card playbook-card" aria-labelledby="playbook-title">
+      <header class="card-head">
+        <div>
+          <p class="eyebrow">Playbook</p>
+          <h2 id="playbook-title">A healthy team rhythm</h2>
+          <p>Small, consistent coaching beats occasional big pushes.</p>
+        </div>
+      </header>
+
+      <ol class="flow">
+        <li><span class="step" aria-hidden="true">1</span><div><strong>Recruit with clarity</strong><p>Share the opportunity and set expectations before someone joins.</p></div></li>
+        <li><span class="step" aria-hidden="true">2</span><div><strong>Activate within 7 days</strong><p>Use new member tasks and the activation board to create early momentum.</p></div></li>
+        <li><span class="step" aria-hidden="true">3</span><div><strong>Train the fundamentals</strong><p>Help members finish IPO, QSG and SMO, then coach the first customer.</p></div></li>
+        <li><span class="step" aria-hidden="true">4</span><div><strong>Mentor the leaders</strong><p>Review the health score weekly and duplicate the coaching rhythm.</p></div></li>
+      </ol>
+    </section>
+
+    <section class="surface-card ora-card" aria-labelledby="ora-title">
+      <span class="ora-icon" aria-hidden="true"><mat-icon>auto_awesome</mat-icon></span>
+      <p class="eyebrow">AI coach</p>
+      <h2 id="ora-title">Ask Ora where to focus</h2>
+      <p>Get a fresh read on stalled members, training gaps and the next best coaching move for the team.</p>
+      <a class="secondary-btn" routerLink="/dashboard/ora"><mat-icon aria-hidden="true">auto_awesome</mat-icon>Ask Ora <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+      <div class="ora-foot">
+        <span>{{ facade.activeMembers() }} active</span>
+        <span>{{ facade.inactiveMembers() }} inactive</span>
+        <span>{{ facade.totalMembers() }} total</span>
+      </div>
+    </section>
+  </div>
+</section>

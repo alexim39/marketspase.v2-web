@@ -1,0 +1,163 @@
+@use '../team-shared' as *;
+
+:host { display: block; }
+
+.health-page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.health-grid,
+.momentum-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 12px;
+  align-items: stretch;
+}
+
+.surface-card { padding: 18px; }
+.card-head h2 { font-size: 0.98rem; }
+.card-head p:not(.eyebrow) { max-width: 48em; font-size: 0.68rem; }
+
+.signal-card { gap: 10px; }
+.signal-card--warn { border-color: color-mix(in srgb, var(--ms-warning) 28%, var(--ms-line)); }
+.signal-card--bad { border-color: color-mix(in srgb, var(--ms-error) 28%, var(--ms-line)); }
+
+.signal-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--ms-primary-soft);
+  color: var(--ms-primary-strong);
+}
+
+.signal-icon mat-icon { width: 19px; height: 19px; font-size: 19px; }
+
+.score-badge {
+  display: flex;
+  min-width: 48px;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--ms-line);
+  border-radius: 11px;
+  background: var(--ms-canvas);
+  font-family: var(--ms-font-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.score-badge small { color: var(--ms-text-muted); font-family: var(--ms-font-body); font-size: 0.5rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+
+.recommendations {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 9px 0;
+  border-top: 1px solid var(--ms-line);
+  list-style: none;
+}
+
+.recommendations li { display: flex; align-items: flex-start; gap: 6px; color: var(--ms-text-muted); font-size: 0.66rem; line-height: 1.45; }
+.recommendations mat-icon { width: 15px; height: 15px; flex: none; margin-top: 1px; color: var(--ms-warning); font-size: 15px; }
+.muted { margin: 0; color: var(--ms-text-muted); font-size: 0.66rem; line-height: 1.45; }
+
+.signal-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 9px; border-top: 1px solid var(--ms-line); }
+.signal-actions .secondary-btn { min-height: 38px; font-size: 0.63rem; text-decoration: none; }
+
+/* ── Training ──────────────────────────────────────────────────────────── */
+.training-card { gap: 12px; }
+
+.count-badge {
+  display: inline-grid;
+  min-width: 46px;
+  height: 32px;
+  flex: none;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--ms-primary-soft);
+  color: var(--ms-primary-strong);
+  font-size: 0.6rem;
+  font-weight: 800;
+}
+
+.training-list { display: flex; flex-direction: column; gap: 11px; }
+
+.training-row { display: grid; grid-template-columns: 120px minmax(0, 1fr) 40px; align-items: center; gap: 8px; }
+.training-copy { display: flex; flex-direction: column; gap: 1px; }
+.training-copy span { font-size: 0.66rem; font-weight: 750; }
+.training-copy small { color: var(--ms-text-muted); font-size: 0.55rem; }
+
+.training-track { height: 6px; overflow: hidden; border-radius: 999px; background: var(--ms-canvas); }
+.training-track span { display: block; height: 100%; border-radius: inherit; background: var(--ms-primary); }
+.training-row > strong { color: var(--ms-text-muted); font-size: 0.58rem; font-variant-numeric: tabular-nums; text-align: right; }
+
+.training-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 9px;
+  border-top: 1px solid var(--ms-line);
+  color: var(--ms-text-muted);
+  font-size: 0.61rem;
+}
+
+.training-foot span { display: inline-flex; align-items: center; gap: 3px; }
+.training-foot mat-icon { width: 14px; height: 14px; font-size: 14px; }
+.training-foot button { min-height: 32px; padding: 0; border: 0; background: transparent; color: var(--ms-primary-strong); font: inherit; font-size: 0.61rem; font-weight: 750; cursor: pointer; }
+
+/* ── Momentum ──────────────────────────────────────────────────────────── */
+.metric-card { gap: 12px; }
+
+.metric-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+
+.metric {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+  padding: 10px;
+  border: 1px solid var(--ms-line);
+  border-radius: 12px;
+  background: var(--ms-canvas);
+}
+
+.metric-icon { display: grid; width: 28px; height: 28px; place-items: center; margin-bottom: 3px; border-radius: 8px; background: var(--ms-primary-soft); color: var(--ms-primary-strong); }
+.metric-icon--ok { background: var(--ms-success-soft); color: var(--ms-success); }
+.metric-icon--sky { background: var(--ms-info-soft); color: var(--ms-primary-strong); }
+.metric-icon--warm { background: var(--ms-warning-soft); color: var(--ms-warning); }
+.metric-icon mat-icon { width: 15px; height: 15px; font-size: 15px; }
+.metric strong { overflow: hidden; font-size: 0.95rem; font-variant-numeric: tabular-nums; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+.metric > span:not(.metric-icon) { color: var(--ms-text); font-size: 0.61rem; font-weight: 700; }
+.metric small { color: var(--ms-text-muted); font-size: 0.54rem; line-height: 1.35; }
+.metric small.is-down { color: var(--ms-error); }
+
+/* ── Forecast ──────────────────────────────────────────────────────────── */
+.forecast-card { gap: 11px; }
+
+.forecast-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.forecast-grid > div { display: flex; flex-direction: column; gap: 1px; padding: 10px; border-radius: 11px; background: var(--ms-canvas); }
+.forecast-grid strong { font-family: var(--ms-font-display); font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.forecast-grid span { color: var(--ms-text-muted); font-size: 0.58rem; }
+
+.personal-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; padding-top: 9px; border-top: 1px solid var(--ms-line); }
+.personal-row span { color: var(--ms-text-muted); font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.personal-row strong { font-size: 0.77rem; font-variant-numeric: tabular-nums; }
+.personal-row small { color: var(--ms-text-muted); font-size: 0.58rem; }
+
+@media (max-width: 1180px) {
+  .health-grid,
+  .momentum-grid { grid-template-columns: minmax(0, 1fr); }
+  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

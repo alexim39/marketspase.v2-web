@@ -1,0 +1,109 @@
+<section class="section-stack">
+  <async-team-pulse-chart />
+
+  <section class="surface-card needs-card" aria-labelledby="needs-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">Needs you now</p>
+        <h2 id="needs-title">Priority queue</h2>
+        <p>Members whose next step moves the team forward.</p>
+      </div>
+      <button type="button" class="text-btn" (click)="facade.openPriority('all')">View all</button>
+    </header>
+
+    @if (facade.priorityItems().length > 0) {
+      <div class="member-list">
+        @for (item of facade.priorityItems().slice(0, 3); track item.partnerId) {
+          <button type="button" class="member-row" (click)="facade.openMember(item)">
+            <async-avatar
+              class="member-avatar"
+              [photo]="facade.photoOf(item.partnerId)"
+              [name]="facade.memberName(item)"
+              size="md"
+              [presence]="facade.presenceOf(item.partnerId)" />
+            <span class="member-copy">
+              <span class="member-name-row">
+                <strong>{{ facade.memberName(item) }}</strong>
+                <span [class]="'status-pill status-pill--' + item.toneKey">{{ item.toneLabel }}</span>
+              </span>
+              <span class="member-meta">{{ item.relation || 'Partner' }} · {{ item.nextAction }}</span>
+              <span class="member-training">
+                <span [class.done]="item.ipoDone">IPO</span>
+                <span [class.done]="item.qsgDone">QSG</span>
+                <span [class.done]="item.smoDone">SMO</span>
+              </span>
+            </span>
+            <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+          </button>
+        }
+      </div>
+    } @else {
+      <div class="empty-row">
+        <span class="empty-icon" aria-hidden="true"><mat-icon>task_alt</mat-icon></span>
+        <div>
+          <strong>No urgent coaching right now</strong>
+          <p>Share the opportunity or check back after your next follow-up.</p>
+        </div>
+      </div>
+    }
+  </section>
+
+  @if (facade.recommendations().length > 0) {
+    <section class="surface-card note-card" aria-labelledby="note-title">
+      <header class="card-head">
+        <div>
+          <p class="eyebrow">Coach’s note</p>
+          <h2 id="note-title">One thing to watch</h2>
+        </div>
+        <button type="button" class="text-btn" (click)="facade.openHealth()">Health</button>
+      </header>
+      <p class="coach-note"><mat-icon aria-hidden="true">lightbulb</mat-icon>{{ facade.recommendations()[0] }}</p>
+    </section>
+  }
+
+  <section class="surface-card shortcut-card" aria-labelledby="shortcuts-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">Shortcuts</p>
+        <h2 id="shortcuts-title">Next actions</h2>
+      </div>
+    </header>
+
+    <div class="shortcut-grid">
+      <a class="shortcut" routerLink="/dashboard/team/handoffs">
+        <span class="shortcut-icon shortcut-icon--warm" aria-hidden="true"><mat-icon>how_to_reg</mat-icon></span>
+        <span class="shortcut-copy"><strong>New member tasks</strong><small>Welcome every new partner</small></span>
+        <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+      </a>
+      <a class="shortcut" routerLink="/dashboard/mentorship/team/activation">
+        <span class="shortcut-icon" aria-hidden="true"><mat-icon>assignment_ind</mat-icon></span>
+        <span class="shortcut-copy"><strong>Activation board</strong><small>See the full coaching queue</small></span>
+        <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+      </a>
+      <a class="shortcut" routerLink="/dashboard/mentorship/partners/my-partners">
+        <span class="shortcut-icon shortcut-icon--sky" aria-hidden="true"><mat-icon>groups</mat-icon></span>
+        <span class="shortcut-copy"><strong>My partners</strong><small>Open a partner dossier</small></span>
+        <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+      </a>
+      <a class="shortcut" routerLink="/dashboard/network/tree">
+        <span class="shortcut-icon shortcut-icon--ok" aria-hidden="true"><mat-icon>account_tree</mat-icon></span>
+        <span class="shortcut-copy"><strong>Team tree</strong><small>Explore the downline</small></span>
+        <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+      </a>
+    </div>
+  </section>
+
+  <section class="surface-card flow-card" aria-labelledby="rhythm-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">How to coach</p>
+        <h2 id="rhythm-title">A repeatable team rhythm</h2>
+      </div>
+    </header>
+    <ol class="flow">
+      <li><span class="step" aria-hidden="true">1</span><div><strong>Work the queue</strong><p>Start with members in the action state before anything else.</p></div></li>
+      <li><span class="step" aria-hidden="true">2</span><div><strong>Coach the training</strong><p>Help members finish IPO, QSG and SMO so they can activate.</p></div></li>
+      <li><span class="step" aria-hidden="true">3</span><div><strong>Check the health</strong><p>Review momentum and recommendations every week.</p></div></li>
+    </ol>
+  </section>
+</section>

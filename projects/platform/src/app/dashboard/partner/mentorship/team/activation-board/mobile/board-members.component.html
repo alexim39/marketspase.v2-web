@@ -1,0 +1,198 @@
+<section class="section-stack members-section">
+  <header class="section-head">
+    <div>
+      <p class="eyebrow">Coaching queue</p>
+      <h2>Activation members</h2>
+      <p>{{ facade.filtered().length }} matching · {{ facade.needWorkCount() }} member{{ facade.needWorkCount() === 1 ? '' : 's' }} to activate · {{ facade.atRiskCount() }} at risk</p>
+    </div>
+    <button type="button" class="section-refresh" (click)="facade.reload()" [disabled]="facade.loading()" aria-label="Refresh activation members">
+      <mat-icon aria-hidden="true" [class.spin]="facade.loading()">refresh</mat-icon>
+    </button>
+  </header>
+
+  <div class="list-toolbar">
+    <label class="search-box">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <input
+        type="search"
+        [value]="facade.query()"
+        (input)="facade.onSearch($any($event.target).value)"
+        placeholder="Search members"
+        aria-label="Search activation members" />
+      @if (facade.query()) {
+        <button type="button" class="search-clear" (click)="facade.clearSearch()" aria-label="Clear search">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      }
+    </label>
+
+    <label class="sort-control">
+      <mat-icon aria-hidden="true">sort</mat-icon>
+      <select [value]="facade.sort()" (change)="onSort($event)" aria-label="Sort activation members">
+        <option value="priority" [selected]="facade.sort() === 'priority'">Priority</option>
+        <option value="name" [selected]="facade.sort() === 'name'">Name A–Z</option>
+        <option value="newest" [selected]="facade.sort() === 'newest'">Newest join</option>
+        <option value="progress" [selected]="facade.sort() === 'progress'">Least progress</option>
+      </select>
+      <mat-icon class="select-chev" aria-hidden="true">expand_more</mat-icon>
+    </label>
+  </div>
+
+  <div class="filter-chips" role="tablist" aria-label="Filter activation members">
+    @for (filter of filters; track filter.id) {
+      <button
+        type="button"
+        role="tab"
+        class="filter-chip"
+        [class.active]="facade.filter() === filter.id"
+        [attr.aria-selected]="facade.filter() === filter.id"
+        (click)="facade.setFilter(filter.id)">
+        {{ filter.label }}
+        <b>{{ countFor(filter.id) }}</b>
+      </button>
+    }
+  </div>
+
+  @if (facade.paged().length > 0) {
+    <p class="results-meta" role="status">
+      <span>Showing {{ facade.pageStart() }}–{{ facade.pageEnd() }} of {{ facade.filtered().length }}</span>
+      @if (facade.totalMembers() > facade.items().length) {
+        <span>First {{ facade.items().length }} most urgent of {{ facade.totalMembers() }} — search to narrow</span>
+      }
+    </p>
+
+    <div class="member-cards">
+      @for (member of facade.paged(); track member.partnerId) {
+        <article class="member-card" [class.is-risk]="member.playbook?.atRisk" [class.is-partner]="facade.isActivated(member)">
+          <header class="member-head">
+            <async-avatar
+              class="member-avatar"
+              [photo]="facade.photoOf(member.partnerId)"
+              [name]="facade.memberName(member)"
+              size="md"
+              [presence]="facade.presenceOf(member.partnerId)" />
+
+            <div class="member-identity">
+              <span class="name-row">
+                <strong>{{ facade.memberName(member) }}</strong>
+                <span class="member-badge" [class.is-partner]="facade.isActivated(member)">{{ facade.isActivated(member) ? 'Partner' : 'Member' }}</span>
+                @if (member.playbook?.atRisk) {
+                  <span class="risk-chip">At risk</span>
+                }
+              </span>
+              <span class="member-meta">{{ facade.memberHandle(member) }} · {{ facade.memberRole(member) }}</span>
+              <span class="joined">{{ facade.joinedLabel(member) }}</span>
+            </div>
+
+            <button type="button" class="open-icon" (click)="facade.openMember(member)" [attr.aria-label]="'Open ' + facade.memberName(member)">
+              <mat-icon aria-hidden="true">arrow_outward</mat-icon>
+            </button>
+          </header>
+
+          <div class="next-action">
+            <span class="next-label">Next action</span>
+            <span [class]="'status-pill status-pill--' + facade.toneKey(member.nextTone)">{{ member.nextAction }}</span>
+          </div>
+
+          <div class="training">
+            <span class="training-stamp" [class.done]="member.ipoDone"><mat-icon aria-hidden="true">{{ member.ipoDone ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>IPO</span>
+            <span class="training-stamp" [class.done]="member.qsgDone"><mat-icon aria-hidden="true">{{ member.qsgDone ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>QSG</span>
+            <span class="training-stamp" [class.done]="member.smoDone"><mat-icon aria-hidden="true">{{ member.smoDone ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>SMO</span>
+            <span class="training-count">{{ facade.doneCount(member) }}/3</span>
+          </div>
+
+          @if (member.playbook; as playbook) {
+            <div class="playbook" [class.playbook--risk]="playbook.atRisk">
+              <div class="playbook-head">
+                <span><strong>First 7 days</strong> · {{ playbook.completed }}/{{ playbook.total }} complete</span>
+                @if (playbook.mentorBonus; as bonus) {
+                  <span class="bonus-chip">Mentor bonus: {{ bonus.status }}</span>
+                }
+              </div>
+
+              <div class="task-row">
+                @for (task of playbook.tasks; track task.key) {
+                  <span class="task" [class.done]="task.done">
+                    <mat-icon aria-hidden="true">{{ task.done ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+                    {{ task.label }}
+                  </span>
+                }
+              </div>
+
+              <div class="checkin-block">
+                <span class="checkin-meta">
+                  Check-ins {{ playbook.checkins.count }}
+                  @if (playbook.checkins.lastAt) { · last {{ playbook.checkins.lastAt | date:'mediumDate' }} }
+                  @if (playbook.checkins.nextKind) { · next {{ facade.checkinLabel(playbook.checkins.nextKind) }} }
+                </span>
+
+                @if (facade.checkinId() === member.partnerId) {
+                  <div class="checkin-form">
+                    <input
+                      type="text"
+                      [value]="facade.checkinNote()"
+                      (input)="facade.checkinNote.set($any($event.target).value)"
+                      maxlength="500"
+                      placeholder="What did you discuss?"
+                      aria-label="Check-in note" />
+                    <div class="checkin-actions">
+                      <button type="button" class="primary-btn" (click)="facade.saveCheckin(member)" [disabled]="facade.checkinBusy()">
+                        {{ facade.checkinBusy() ? 'Saving…' : 'Save check-in' }}
+                      </button>
+                      <button type="button" class="secondary-btn" (click)="facade.cancelCheckin()">Cancel</button>
+                    </div>
+                  </div>
+                } @else {
+                  <button type="button" class="checkin-btn" (click)="facade.startCheckin(member)">
+                    <mat-icon aria-hidden="true">add_comment</mat-icon>
+                    Log {{ playbook.checkins.nextKind ? facade.checkinLabel(playbook.checkins.nextKind) : 'check-in' }}
+                  </button>
+                }
+              </div>
+            </div>
+          }
+
+          <footer class="member-foot">
+            <div class="member-progress">
+              <span>{{ facade.doneCount(member) }} of 3 training steps</span>
+              <div class="mini-track" aria-hidden="true"><span [style.width.%]="facade.progressPct(member)"></span></div>
+            </div>
+            <button type="button" class="secondary-btn open-member" (click)="facade.openMember(member)">
+              Open member
+              <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+            </button>
+          </footer>
+        </article>
+      }
+    </div>
+
+    @if (facade.totalPages() > 1) {
+      <footer class="pager">
+        <button type="button" class="page-btn" (click)="facade.prev()" [disabled]="facade.page() === 0" aria-label="Previous page">
+          <mat-icon aria-hidden="true">chevron_left</mat-icon>
+        </button>
+        <span class="page-copy">
+          <strong>Page {{ facade.page() + 1 }} of {{ facade.totalPages() }}</strong>
+          <small>{{ facade.pageStart() }}–{{ facade.pageEnd() }} of {{ facade.filtered().length }} members</small>
+        </span>
+        <button type="button" class="page-btn" (click)="facade.next()" [disabled]="facade.page() + 1 >= facade.totalPages()" aria-label="Next page">
+          <mat-icon aria-hidden="true">chevron_right</mat-icon>
+        </button>
+      </footer>
+    }
+  } @else if (facade.items().length === 0) {
+    <div class="empty-card">
+      <span class="empty-icon" aria-hidden="true"><mat-icon>group_add</mat-icon></span>
+      <h3>No downline yet</h3>
+      <p>When partners join or are placed under you, each appears here with training progress and the next move.</p>
+      <a class="primary-btn" routerLink="/dashboard/mentorship/partners/my-partners"><mat-icon aria-hidden="true">groups</mat-icon>Check my downline</a>
+    </div>
+  } @else {
+    <div class="empty-card">
+      <span class="empty-icon" aria-hidden="true"><mat-icon>filter_alt_off</mat-icon></span>
+      <h3>No members match</h3>
+      <p>Try another name, stage or status filter.</p>
+      <button type="button" class="secondary-btn" (click)="facade.clearSearch()">Clear filters</button>
+    </div>
+  }
+</section>

@@ -1,0 +1,99 @@
+<section class="health-page">
+  <async-team-pulse-chart />
+
+  <div class="health-grid">
+    <section [class]="'surface-card signal-card signal-card--' + facade.teamHealthTone()" aria-labelledby="signal-title">
+      <header class="card-head">
+        <span class="signal-icon" aria-hidden="true"><mat-icon>monitor_heart</mat-icon></span>
+        <div>
+          <p class="eyebrow">Health signal</p>
+          <h2 id="signal-title">{{ facade.healthHeadline() }}</h2>
+          <p>{{ facade.healthDetail() }}</p>
+        </div>
+        <span class="score-badge">{{ facade.healthScoreDisplay() }}<small>score</small></span>
+      </header>
+
+      @if (facade.recommendations().length > 0) {
+        <ul class="recommendations">
+          @for (tip of facade.recommendations(); track tip) {
+            <li><mat-icon aria-hidden="true">lightbulb</mat-icon><span>{{ tip }}</span></li>
+          }
+        </ul>
+      } @else {
+        <p class="muted">No recommendations yet. Keep working the priority queue and training path.</p>
+      }
+
+      <div class="signal-actions">
+        <button type="button" class="secondary-btn" (click)="facade.openPriority('all')"><mat-icon aria-hidden="true">assignment_ind</mat-icon>Open priority queue</button>
+        <a class="secondary-btn" routerLink="/dashboard/ora"><mat-icon aria-hidden="true">auto_awesome</mat-icon>Ask Ora</a>
+      </div>
+    </section>
+
+    <section class="surface-card training-card" aria-labelledby="training-title">
+      <header class="card-head">
+        <div>
+          <p class="eyebrow">Training coverage</p>
+          <h2 id="training-title">{{ facade.trainingPercent() }}% fully trained</h2>
+          <p>IPO, QSG and SMO completion across priority members.</p>
+        </div>
+        <span class="count-badge">{{ facade.trainingStats().fullyTrained }}/{{ facade.trainingStats().total }}</span>
+      </header>
+
+      <div class="training-list">
+        <div class="training-row">
+          <div class="training-copy"><span>IPO</span><small>{{ facade.trainingStats().ipo }} of {{ facade.trainingStats().total }} complete</small></div>
+          <div class="training-track"><span [style.width.%]="percent(facade.trainingStats().ipo)"></span></div>
+          <strong>{{ percent(facade.trainingStats().ipo) }}%</strong>
+        </div>
+        <div class="training-row">
+          <div class="training-copy"><span>QSG</span><small>{{ facade.trainingStats().qsg }} of {{ facade.trainingStats().total }} complete</small></div>
+          <div class="training-track"><span [style.width.%]="percent(facade.trainingStats().qsg)"></span></div>
+          <strong>{{ percent(facade.trainingStats().qsg) }}%</strong>
+        </div>
+        <div class="training-row">
+          <div class="training-copy"><span>SMO</span><small>{{ facade.trainingStats().smo }} of {{ facade.trainingStats().total }} complete</small></div>
+          <div class="training-track"><span [style.width.%]="percent(facade.trainingStats().smo)"></span></div>
+          <strong>{{ percent(facade.trainingStats().smo) }}%</strong>
+        </div>
+      </div>
+
+      <div class="training-foot">
+        <span><mat-icon aria-hidden="true">school</mat-icon>{{ facade.trainingStats().fullyTrained }} member{{ facade.trainingStats().fullyTrained === 1 ? '' : 's' }} fully trained</span>
+        <button type="button" (click)="facade.openPriority('training')">Coach training</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="momentum-grid">
+    <section class="surface-card metric-card" aria-labelledby="momentum-title">
+      <header class="card-head">
+        <div><p class="eyebrow">30-day momentum</p><h2 id="momentum-title">What is moving</h2></div>
+      </header>
+      <div class="metric-grid">
+        <div class="metric"><span class="metric-icon" aria-hidden="true"><mat-icon>person_add</mat-icon></span><strong>{{ facade.recruits().current }}</strong><span>Recruits</span><small [class.is-down]="facade.recruits().deltaPct < 0">{{ deltaLabel(facade.recruits().deltaPct) }} vs previous</small></div>
+        <div class="metric"><span class="metric-icon metric-icon--ok" aria-hidden="true"><mat-icon>payments</mat-icon></span><strong>{{ money(facade.teamVolume().current) }}</strong><span>Team volume</span><small [class.is-down]="facade.teamVolume().deltaPct < 0">{{ deltaLabel(facade.teamVolume().deltaPct) }} vs previous</small></div>
+        <div class="metric"><span class="metric-icon metric-icon--sky" aria-hidden="true"><mat-icon>handshake</mat-icon></span><strong>{{ facade.conversions() }}</strong><span>Conversions</span><small>Prospects won</small></div>
+        <div class="metric"><span class="metric-icon metric-icon--warm" aria-hidden="true"><mat-icon>flag</mat-icon></span><strong>{{ facade.goals().complete }}/{{ facade.goals().total }}</strong><span>Goals complete</span><small>{{ facade.goals().rate === null ? 'No goals yet' : facade.goals().rate + '% rate' }}</small></div>
+      </div>
+    </section>
+
+    <section class="surface-card forecast-card" aria-labelledby="forecast-title">
+      <header class="card-head">
+        <div>
+          <p class="eyebrow">Forecast</p>
+          <h2 id="forecast-title">Next 30 days</h2>
+          <p>{{ facade.forecast()?.basis || 'Set a pace and keep the team rhythm consistent.' }}</p>
+        </div>
+      </header>
+      <div class="forecast-grid">
+        <div><strong>{{ facade.forecast()?.recruitsNext ?? 0 }}</strong><span>expected recruits</span></div>
+        <div><strong>{{ money(facade.forecast()?.teamVolumeNext ?? 0) }}</strong><span>expected team volume</span></div>
+      </div>
+      <div class="personal-row">
+        <span>Your volume</span>
+        <strong>{{ money(facade.personalVolume().total) }}</strong>
+        <small>{{ facade.personalVolume().orders }} order{{ facade.personalVolume().orders === 1 ? '' : 's' }}</small>
+      </div>
+    </section>
+  </div>
+</section>

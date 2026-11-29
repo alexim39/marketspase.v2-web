@@ -1,0 +1,56 @@
+<section class="tools-page">
+  <header class="section-head">
+    <div>
+      <p class="eyebrow">Activation tools</p>
+      <h2>Everything around the board</h2>
+      <p>{{ facade.totalMembers() || facade.items().length }} downline · {{ facade.needWorkCount() }} still to activate · {{ facade.atRiskCount() }} at risk.</p>
+    </div>
+    <button type="button" class="secondary-btn" (click)="facade.reload()" [disabled]="facade.loading()">
+      <mat-icon aria-hidden="true" [class.spin]="facade.loading()">refresh</mat-icon>
+      Refresh board
+    </button>
+  </header>
+
+  <section class="surface-card board-actions" aria-labelledby="actions-title">
+    <header class="card-head">
+      <div><p class="eyebrow">Board</p><h2 id="actions-title">Quick actions</h2><p>Keep the activation workspace current.</p></div>
+    </header>
+    <div class="action-grid">
+      <button type="button" class="action-btn" (click)="facade.openMembers()">
+        <span class="action-icon" aria-hidden="true"><mat-icon>format_list_bulleted</mat-icon></span>
+        <span class="action-copy"><strong>Open queue</strong><small>Coach every member's next step</small></span>
+        <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+      </button>
+      <button type="button" class="action-btn" (click)="facade.setTab('playbook')">
+        <span class="action-icon action-icon--warm" aria-hidden="true"><mat-icon>menu_book</mat-icon></span>
+        <span class="action-copy"><strong>Open playbook</strong><small>Activation path and check-in cadence</small></span>
+        <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+      </button>
+      <button type="button" class="action-btn" (click)="facade.clearSearch()" [disabled]="!facade.hasActiveFilters()">
+        <span class="action-icon action-icon--ok" aria-hidden="true"><mat-icon>filter_alt_off</mat-icon></span>
+        <span class="action-copy"><strong>Clear filters</strong><small>Return to the full priority queue</small></span>
+        <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+      </button>
+      <button type="button" class="action-btn" (click)="facade.reload()" [disabled]="facade.loading()">
+        <span class="action-icon action-icon--sky" aria-hidden="true"><mat-icon>refresh</mat-icon></span>
+        <span class="action-copy"><strong>Refresh data</strong><small>Pull the latest training and check-ins</small></span>
+        <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+      </button>
+    </div>
+  </section>
+
+  <section class="surface-card tool-card" aria-labelledby="tools-title">
+    <header class="card-head">
+      <div><p class="eyebrow">Shortcuts</p><h2 id="tools-title">Team tools</h2><p>Every team workflow in one place.</p></div>
+    </header>
+    <div class="tool-grid">
+      @for (tool of tools; track tool.link) {
+        <a class="tool" [routerLink]="tool.link">
+          <span [class]="'tool-icon tool-icon--' + tool.tone" aria-hidden="true"><mat-icon>{{ tool.icon }}</mat-icon></span>
+          <span class="tool-copy"><strong>{{ tool.label }}</strong><small>{{ tool.hint }}</small></span>
+          <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+        </a>
+      }
+    </div>
+  </section>
+</section>

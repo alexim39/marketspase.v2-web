@@ -1,0 +1,127 @@
+<section class="section-stack priority-section">
+  <header class="section-head">
+    <div>
+      <p class="eyebrow">Coaching queue</p>
+      <h2>Priority members</h2>
+      <p>{{ facade.priorityCounts().all }} member{{ facade.priorityCounts().all === 1 ? '' : 's' }} ranked by the next action that moves the team forward.</p>
+    </div>
+    <button type="button" class="secondary-btn" (click)="facade.openActivationBoard()">
+      <mat-icon aria-hidden="true">assignment_ind</mat-icon>
+      Full board
+    </button>
+  </header>
+
+  <div class="toolbar-card">
+    <label class="search-box">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <input
+        type="search"
+        [value]="facade.priorityQuery()"
+        (input)="facade.onPrioritySearch($any($event.target).value)"
+        placeholder="Search members"
+        aria-label="Search priority members" />
+      @if (facade.priorityQuery()) {
+        <button type="button" class="search-clear" (click)="facade.clearPrioritySearch()" aria-label="Clear search">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      }
+    </label>
+
+    <label class="sort-control">
+      <mat-icon aria-hidden="true">sort</mat-icon>
+      <select [value]="facade.prioritySort()" (change)="onSort($event)" aria-label="Sort priority members">
+        <option value="priority" [selected]="facade.prioritySort() === 'priority'">Priority</option>
+        <option value="newest" [selected]="facade.prioritySort() === 'newest'">Newest join</option>
+        <option value="name" [selected]="facade.prioritySort() === 'name'">Name A–Z</option>
+      </select>
+      <mat-icon class="select-chev" aria-hidden="true">expand_more</mat-icon>
+    </label>
+  </div>
+
+  <div class="filter-chips" role="tablist" aria-label="Filter priority members">
+    @for (filter of filters; track filter.id) {
+      <button
+        type="button"
+        role="tab"
+        class="filter-chip"
+        [class.active]="facade.priorityFilter() === filter.id"
+        [attr.aria-selected]="facade.priorityFilter() === filter.id"
+        (click)="facade.setPriorityFilter(filter.id)">
+        {{ filter.label }}
+        <b>{{ countFor(filter.id) }}</b>
+      </button>
+    }
+    @if (facade.hasActiveFilters()) {
+      <button type="button" class="clear-filters" (click)="facade.clearPriorityFilters()">Clear</button>
+    }
+  </div>
+
+  @if (facade.filteredPriorityItems().length > 0) {
+    <div class="member-cards">
+      @for (item of facade.filteredPriorityItems(); track item.partnerId) {
+        <article class="member-card" [class.is-action]="item.toneKey === 'action'">
+          <header class="member-head">
+            <async-avatar
+              class="card-avatar"
+              [photo]="facade.photoOf(item.partnerId)"
+              [name]="facade.memberName(item)"
+              size="md"
+              [presence]="facade.presenceOf(item.partnerId)" />
+            <div class="member-identity">
+              <span class="name-row">
+                <strong>{{ facade.memberName(item) }}</strong>
+                <span [class]="'status-pill status-pill--' + item.toneKey">{{ item.toneLabel }}</span>
+              </span>
+              <span class="handle">{{ facade.memberHandle(item) }} · {{ item.relation || 'Partner' }}</span>
+              <span class="joined">{{ facade.joinedLabel(item) }}</span>
+            </div>
+            <button type="button" class="open-icon" (click)="facade.openMember(item)" [attr.aria-label]="'Open ' + facade.memberName(item)">
+              <mat-icon aria-hidden="true">arrow_outward</mat-icon>
+            </button>
+          </header>
+
+          <div class="next-action">
+            <span>Next action</span>
+            <strong>{{ item.nextAction }}</strong>
+          </div>
+
+          <div class="training-row">
+            <span class="training-label">Training</span>
+            <span class="training-stamp" [class.done]="item.ipoDone"><mat-icon aria-hidden="true">{{ item.ipoDone ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>IPO</span>
+            <span class="training-stamp" [class.done]="item.qsgDone"><mat-icon aria-hidden="true">{{ item.qsgDone ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>QSG</span>
+            <span class="training-stamp" [class.done]="item.smoDone"><mat-icon aria-hidden="true">{{ item.smoDone ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>SMO</span>
+            <span class="training-count">{{ facade.trainingCount(item) }}/3</span>
+          </div>
+
+          <footer class="member-actions">
+            <button type="button" class="primary-btn" (click)="facade.openMember(item)">
+              <mat-icon aria-hidden="true">person_search</mat-icon>
+              Open dossier
+            </button>
+            <a class="secondary-btn" routerLink="/dashboard/mentorship/team/activation">
+              Activation board
+              <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+            </a>
+          </footer>
+        </article>
+      }
+    </div>
+  } @else if (facade.priorityCounts().all === 0) {
+    <div class="empty-card">
+      <span class="empty-icon" aria-hidden="true"><mat-icon>groups</mat-icon></span>
+      <h3>Your priority queue is clear</h3>
+      <p>No activation or training action is waiting. Share your opportunity or look after the newest members in the team tree.</p>
+      <div class="empty-actions">
+        <a class="primary-btn" routerLink="/dashboard/mentorship/partners/my-partners"><mat-icon aria-hidden="true">groups</mat-icon>Open partners</a>
+        <button type="button" class="secondary-btn" (click)="facade.setTab('grow')">Grow the team</button>
+      </div>
+    </div>
+  } @else {
+    <div class="empty-card">
+      <span class="empty-icon" aria-hidden="true"><mat-icon>search_off</mat-icon></span>
+      <h3>No members match</h3>
+      <p>Try another name or clear the action filters to see the full queue.</p>
+      <button type="button" class="secondary-btn" (click)="facade.clearPriorityFilters()">Clear filters</button>
+    </div>
+  }
+</section>

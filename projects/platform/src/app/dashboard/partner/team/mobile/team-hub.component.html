@@ -1,0 +1,166 @@
+<async-mobile-page-shell eyebrow="Team workspace" title="Your team" [showBack]="false" fallbackLink="/dashboard">
+  <button
+    mobileActions
+    type="button"
+    class="app-action"
+    (click)="facade.reload()"
+    [disabled]="facade.loading()"
+    aria-label="Refresh team workspace">
+    <mat-icon aria-hidden="true" [class.spin]="facade.loading()">refresh</mat-icon>
+  </button>
+
+  <button
+    mobileActions
+    type="button"
+    class="app-action"
+    [matMenuTriggerFor]="teamMenu"
+    aria-label="Team actions">
+    <mat-icon aria-hidden="true">more_vert</mat-icon>
+  </button>
+
+  <mat-menu #teamMenu="matMenu">
+    <a mat-menu-item routerLink="/dashboard/mentorship/team/activation">
+      <mat-icon>assignment_ind</mat-icon>Activation board
+    </a>
+    <a mat-menu-item routerLink="/dashboard/team/handoffs">
+      <mat-icon>how_to_reg</mat-icon>New member tasks
+    </a>
+    <a mat-menu-item routerLink="/dashboard/mentorship/partners/my-partners">
+      <mat-icon>groups</mat-icon>My partners
+    </a>
+    <a mat-menu-item routerLink="/dashboard/network/tree">
+      <mat-icon>account_tree</mat-icon>Team tree
+    </a>
+    <a mat-menu-item routerLink="/dashboard/network/org">
+      <mat-icon>layers</mat-icon>Levels view
+    </a>
+    <a mat-menu-item routerLink="/dashboard/ora">
+      <mat-icon>auto_awesome</mat-icon>Ask Ora
+    </a>
+    <a mat-menu-item routerLink="/dashboard/mentorship/team/members">
+      <mat-icon>diversity_3</mat-icon>My teams
+    </a>
+    <a mat-menu-item routerLink="/dashboard/mentorship/team/new">
+      <mat-icon>group_add</mat-icon>Start a team
+    </a>
+  </mat-menu>
+
+  @if (facade.loading()) {
+    <async-page-skeleton layout="cards" [rows]="5" label="your team" [showHeader]="false" />
+  } @else if (facade.error() && !facade.overview() && !facade.activation()) {
+    <async-error-state [message]="facade.error() ?? 'Your team could not be loaded.'" context="your team">
+      <button type="button" class="secondary-btn" (click)="facade.reload()">
+        <mat-icon aria-hidden="true">refresh</mat-icon>
+        Try again
+      </button>
+      <a class="cancel-link" routerLink="/dashboard">Back to dashboard</a>
+    </async-error-state>
+  } @else {
+    @if (facade.error(); as message) {
+      <div class="inline-alert" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <p>{{ message }}</p>
+        <button type="button" (click)="facade.reload()">Retry</button>
+      </div>
+    }
+
+    <div class="team-page">
+      <header class="team-hero">
+        <div class="hero-top">
+          <span class="team-mark" aria-hidden="true"><mat-icon>groups</mat-icon></span>
+          <div class="hero-copy">
+            <span class="hero-kicker">
+              <span class="hero-dot" aria-hidden="true"></span>
+              Team command centre
+            </span>
+            <h2>Who needs you today</h2>
+            <p>Activation, training and coaching signals across your team.</p>
+          </div>
+        </div>
+
+        <div class="hero-chips">
+          <span class="pill">{{ facade.totalMembers() }} member{{ facade.totalMembers() === 1 ? '' : 's' }}</span>
+          <span class="pill">{{ facade.activeMembers() }} active</span>
+          <span [class]="'pill pill--' + facade.teamHealthTone()">{{ facade.healthHeadline() }}</span>
+        </div>
+
+        <div class="hero-actions">
+          <a class="hero-btn hero-btn--light" routerLink="/dashboard/team/handoffs" aria-label="New member tasks">
+            <mat-icon aria-hidden="true">how_to_reg</mat-icon>
+            Member tasks
+          </a>
+          <button type="button" class="hero-btn hero-btn--ghost" (click)="facade.openActivationBoard()">
+            <mat-icon aria-hidden="true">assignment_ind</mat-icon>
+            Activation board
+          </button>
+        </div>
+
+        <div class="hero-stats" aria-label="Team summary">
+          <button type="button" class="hero-stat" (click)="facade.openPriority('all')">
+            <strong>{{ facade.totalMembers() }}</strong>
+            <span>Members</span>
+          </button>
+          <button type="button" class="hero-stat" (click)="facade.openPriority('all')">
+            <strong>{{ facade.activeMembers() }}</strong>
+            <span>Active</span>
+          </button>
+          <button type="button" class="hero-stat" (click)="facade.openHealth()">
+            <strong>{{ facade.activationRateDisplay() }}</strong>
+            <span>Activation</span>
+          </button>
+          <button type="button" class="hero-stat" (click)="facade.openPriority('action')">
+            <strong>{{ facade.priorityCounts().action }}</strong>
+            <span>Need action</span>
+          </button>
+        </div>
+      </header>
+
+      <nav class="section-nav" id="team-sections" aria-label="Team sections">
+        <button
+          type="button"
+          [class.active]="facade.tab() === 'overview'"
+          [attr.aria-current]="facade.tab() === 'overview' ? 'page' : null"
+          (click)="facade.setTab('overview')">
+          <mat-icon aria-hidden="true">space_dashboard</mat-icon>
+          <span>Overview</span>
+        </button>
+        <button
+          type="button"
+          [class.active]="facade.tab() === 'priority'"
+          [attr.aria-current]="facade.tab() === 'priority' ? 'page' : null"
+          (click)="facade.setTab('priority')">
+          <mat-icon aria-hidden="true">notification_important</mat-icon>
+          <span>Priority</span>
+          @if (facade.priorityCounts().action > 0) {
+            <b class="tab-badge">{{ facade.priorityCounts().action }}</b>
+          }
+        </button>
+        <button
+          type="button"
+          [class.active]="facade.tab() === 'health'"
+          [attr.aria-current]="facade.tab() === 'health' ? 'page' : null"
+          (click)="facade.setTab('health')">
+          <mat-icon aria-hidden="true">monitor_heart</mat-icon>
+          <span>Health</span>
+        </button>
+        <button
+          type="button"
+          [class.active]="facade.tab() === 'grow'"
+          [attr.aria-current]="facade.tab() === 'grow' ? 'page' : null"
+          (click)="facade.setTab('grow')">
+          <mat-icon aria-hidden="true">rocket_launch</mat-icon>
+          <span>Grow</span>
+        </button>
+      </nav>
+
+      @switch (facade.tab()) {
+        @case ('overview') { <async-team-overview-mobile /> }
+        @case ('priority') { <async-team-priority-mobile /> }
+        @case ('health') { <async-team-health-mobile /> }
+        @default { <async-team-grow-mobile /> }
+      }
+
+      <footer class="team-foot">Team support · Private to your downline</footer>
+    </div>
+  }
+</async-mobile-page-shell>

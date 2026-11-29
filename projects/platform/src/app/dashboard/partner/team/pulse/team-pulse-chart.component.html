@@ -1,0 +1,73 @@
+<section class="surface-card pulse-card" aria-labelledby="team-pulse-title">
+  <header class="card-head">
+    <div>
+      <p class="eyebrow">Team pulse</p>
+      <h2 id="team-pulse-title">Health at a glance</h2>
+      <p>Active members and 30-day momentum.</p>
+    </div>
+    <span [class]="'health-pill health-pill--' + facade.teamHealthTone()">
+      <span class="health-dot" aria-hidden="true"></span>
+      {{ facade.healthHeadline() }}
+    </span>
+  </header>
+
+  @if (facade.totalMembers() > 0) {
+    <div class="pulse-body">
+      <div class="donut-wrap">
+        <div class="donut" [style.background]="donut()" role="img" [attr.aria-label]="donutLabel()">
+          <div class="donut-hole">
+            <strong>{{ active() | number }}</strong>
+            <span>active</span>
+            <small>of {{ total() | number }}</small>
+          </div>
+        </div>
+        <div class="donut-meta">
+          <span>Activation <strong>{{ facade.activationRateDisplay() }}</strong></span>
+          <span>Health <strong>{{ facade.healthScoreDisplay() }}</strong></span>
+        </div>
+      </div>
+
+      <div class="momentum">
+        <div class="momentum-row">
+          <div class="momentum-head">
+            <span>Recruits</span>
+            <strong>{{ recruits().current | number }}</strong>
+            <small [class.is-down]="recruits().deltaPct < 0">{{ deltaLabel(recruits().deltaPct) }}</small>
+          </div>
+          <div class="bar-pair" aria-hidden="true">
+            <i class="bar bar--now" [style.width.%]="barWidth(recruits().current, recruits().previous)"></i>
+            <i class="bar bar--before" [style.width.%]="barWidth(recruits().previous, recruits().current)"></i>
+          </div>
+          <div class="bar-legend"><span>Now</span><span>Previous 30 days</span></div>
+        </div>
+
+        <div class="momentum-row">
+          <div class="momentum-head">
+            <span>Team volume</span>
+            <strong>{{ money(teamVolume().current) }}</strong>
+            <small [class.is-down]="teamVolume().deltaPct < 0">{{ deltaLabel(teamVolume().deltaPct) }}</small>
+          </div>
+          <div class="bar-pair" aria-hidden="true">
+            <i class="bar bar--now" [style.width.%]="barWidth(teamVolume().current, teamVolume().previous)"></i>
+            <i class="bar bar--before" [style.width.%]="barWidth(teamVolume().previous, teamVolume().current)"></i>
+          </div>
+          <div class="bar-legend"><span>Now</span><span>Previous 30 days</span></div>
+        </div>
+
+        <a class="ask-ora" routerLink="/dashboard/ora">
+          <mat-icon aria-hidden="true">auto_awesome</mat-icon>
+          Ask Ora who needs help
+        </a>
+      </div>
+    </div>
+  } @else {
+    <div class="pulse-empty">
+      <span class="empty-icon" aria-hidden="true"><mat-icon>groups</mat-icon></span>
+      <div>
+        <strong>No team members yet</strong>
+        <span>Share your referral link or open the activation board to start building your downline.</span>
+      </div>
+      <a routerLink="/dashboard/mentorship/partners/my-partners">Open partners</a>
+    </div>
+  }
+</section>
