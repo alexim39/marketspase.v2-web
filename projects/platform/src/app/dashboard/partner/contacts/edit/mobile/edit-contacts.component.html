@@ -1,0 +1,373 @@
+<async-mobile-page-shell
+  eyebrow="Pipeline lead"
+  [title]="prospectName() || 'Edit prospect'"
+  [showBack]="false"
+>
+  <button
+    mobileActions
+    type="button"
+    class="app-action"
+    (click)="requestBack()"
+    [disabled]="saving()"
+    aria-label="Close edit prospect"
+  >
+    <mat-icon aria-hidden="true">close</mat-icon>
+  </button>
+
+  <div class="edit-lead">
+    @if (loading()) {
+      <async-page-skeleton layout="form" [rows]="7" label="contact details" [showHeader]="false" />
+    } @else if (error(); as message) {
+      <section class="state-card" role="alert">
+        <span class="state-icon" aria-hidden="true"><mat-icon>cloud_off</mat-icon></span>
+        <h2>Could not load this contact</h2>
+        <p>{{ message }}</p>
+        <div class="state-actions">
+          <button type="button" class="secondary-btn" (click)="load()">Try again</button>
+          <a class="cancel-link" routerLink="/dashboard/prospects/pipeline">Back to pipeline</a>
+        </div>
+      </section>
+    } @else if (form) {
+      <header class="lead-hero">
+        <div class="hero-top">
+          <span class="hero-avatar" aria-hidden="true">{{ initials() }}</span>
+          <span class="hero-copy">
+            <span class="hero-kicker" [class.is-dirty]="hasChanges()">
+              <span class="hero-dot" aria-hidden="true"></span>
+              {{ hasChanges() ? 'Unsaved changes' : 'Editing contact' }}
+            </span>
+            <h2>{{ displayName() }}</h2>
+            <span class="hero-meta">{{ phoneValue() }} · {{ sourceValue() }}</span>
+          </span>
+          @if (priorityValue() === 'high') {
+            <span class="priority-badge is-high">
+              <mat-icon aria-hidden="true">local_fire_department</mat-icon>
+              High
+            </span>
+          }
+        </div>
+        <p class="hero-hint">
+          <mat-icon aria-hidden="true">edit_note</mat-icon>
+          Update the details below, then save when you are done.
+        </p>
+      </header>
+
+      <form id="edit-prospect-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        @if (attempted() && form.invalid) {
+          <div class="form-alert" role="alert">
+            <mat-icon aria-hidden="true">error_outline</mat-icon>
+            <span>Check the highlighted fields before saving.</span>
+          </div>
+        }
+
+        @if (formError(); as message) {
+          <div class="form-alert" role="alert">
+            <mat-icon aria-hidden="true">cloud_off</mat-icon>
+            <span>{{ message }}</span>
+          </div>
+        }
+
+        <section class="form-card" aria-labelledby="identity-title">
+          <header class="section-head">
+            <span class="section-icon" aria-hidden="true"><mat-icon>badge</mat-icon></span>
+            <div>
+              <h3 id="identity-title">Who they are</h3>
+              <p>Keep the identity and contact details accurate.</p>
+            </div>
+          </header>
+
+          <div class="field-stack">
+            <label class="field" [class.has-error]="!!nameError()">
+              <span class="field-top">
+                <span class="field-label">First name <em>Required</em></span>
+                @if (nameError()) { <span class="field-error">{{ nameError() }}</span> }
+              </span>
+              <span class="input-shell">
+                <mat-icon aria-hidden="true">person_outline</mat-icon>
+                <input
+                  formControlName="prospectName"
+                  maxlength="80"
+                  autocomplete="given-name"
+                  placeholder="First name"
+                  [attr.aria-invalid]="!!nameError()"
+                />
+              </span>
+            </label>
+
+            <label class="field">
+              <span class="field-top">
+                <span class="field-label">Surname <em>Optional</em></span>
+              </span>
+              <span class="input-shell">
+                <mat-icon aria-hidden="true">person_outline</mat-icon>
+                <input
+                  formControlName="prospectSurname"
+                  maxlength="80"
+                  autocomplete="family-name"
+                  placeholder="Surname"
+                />
+              </span>
+            </label>
+
+            <label class="field" [class.has-error]="!!phoneError()">
+              <span class="field-top">
+                <span class="field-label">Phone <em>Required</em></span>
+                @if (phoneError()) { <span class="field-error">{{ phoneError() }}</span> }
+              </span>
+              <span class="input-shell">
+                <mat-icon aria-hidden="true">call</mat-icon>
+                <input
+                  formControlName="prospectPhone"
+                  inputmode="tel"
+                  maxlength="20"
+                  autocomplete="tel"
+                  placeholder="0803 123 4567"
+                  [attr.aria-invalid]="!!phoneError()"
+                />
+              </span>
+            </label>
+
+            <label class="field" [class.has-error]="!!emailError()">
+              <span class="field-top">
+                <span class="field-label">Email <em>Optional</em></span>
+                @if (emailError()) { <span class="field-error">{{ emailError() }}</span> }
+              </span>
+              <span class="input-shell">
+                <mat-icon aria-hidden="true">mail_outline</mat-icon>
+                <input
+                  type="email"
+                  formControlName="prospectEmail"
+                  inputmode="email"
+                  maxlength="254"
+                  autocomplete="email"
+                  placeholder="name@example.com"
+                  [attr.aria-invalid]="!!emailError()"
+                />
+              </span>
+            </label>
+          </div>
+        </section>
+
+        <section class="form-card" aria-labelledby="context-title">
+          <header class="section-head">
+            <span class="section-icon" aria-hidden="true"><mat-icon>forum</mat-icon></span>
+            <div>
+              <h3 id="context-title">How you know them</h3>
+              <p>Context your upline and future self will thank you for.</p>
+            </div>
+          </header>
+
+          <div class="field" [class.has-error]="!!sourceError()">
+            <span class="field-top">
+              <span class="field-label">Source <em>Required</em></span>
+              @if (sourceError()) { <span class="field-error">{{ sourceError() }}</span> }
+            </span>
+            <span class="input-shell">
+              <mat-icon aria-hidden="true">explore</mat-icon>
+              <input
+                formControlName="prospectSource"
+                list="edit-source-options"
+                maxlength="120"
+                autocomplete="off"
+                placeholder="How did you meet?"
+                [attr.aria-invalid]="!!sourceError()"
+              />
+            </span>
+            <datalist id="edit-source-options">
+              @for (source of sourceOptions; track source) {
+                <option [value]="source"></option>
+              }
+            </datalist>
+            <div class="quick-choices" role="group" aria-label="Suggested sources">
+              @for (source of quickSources; track source) {
+                <button
+                  type="button"
+                  class="choice-chip"
+                  [class.is-selected]="form.get('prospectSource')?.value === source"
+                  [attr.aria-pressed]="form.get('prospectSource')?.value === source"
+                  (click)="setSource(source)"
+                >
+                  {{ source }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-top">
+              <span class="field-label">Relationship</span>
+              <span class="field-hint">Optional</span>
+            </span>
+            <div class="choice-grid" role="group" aria-label="Relationship">
+              @for (tag of tags; track tag) {
+                <button
+                  type="button"
+                  class="choice-chip"
+                  [class.is-selected]="form.get('relationship')?.value === tag"
+                  [attr.aria-pressed]="form.get('relationship')?.value === tag"
+                  (click)="setRelationship(tag)"
+                >
+                  <span class="choice-check" aria-hidden="true"><mat-icon>check</mat-icon></span>
+                  {{ tag }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-top">
+              <span class="field-label">Priority</span>
+              <span class="field-hint">How soon should you follow up?</span>
+            </span>
+            <div class="segmented" role="group" aria-label="Priority">
+              <button
+                type="button"
+                [class.is-active]="priorityValue() === 'normal'"
+                [attr.aria-pressed]="priorityValue() === 'normal'"
+                (click)="setPriority('normal')"
+              >
+                <mat-icon aria-hidden="true">person</mat-icon>
+                Normal
+              </button>
+              <button
+                type="button"
+                [class.is-active]="priorityValue() === 'high'"
+                [attr.aria-pressed]="priorityValue() === 'high'"
+                (click)="setPriority('high')"
+              >
+                <mat-icon aria-hidden="true">local_fire_department</mat-icon>
+                High priority
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-top">
+              <span class="field-label">Best time to call</span>
+              <span class="field-hint">Optional</span>
+            </span>
+            <span class="time-row">
+              <input
+                type="time"
+                step="1800"
+                [value]="bestTimeValue()"
+                (input)="setBestTime($event)"
+                aria-label="Best time to call"
+              />
+              @if (bestTimeValue()) {
+                <button type="button" class="clear-time" (click)="clearBestTime()" aria-label="Clear best time">
+                  <mat-icon aria-hidden="true">close</mat-icon>
+                </button>
+              }
+            </span>
+            <div class="quick-times" role="group" aria-label="Quick times">
+              @for (time of quickTimes; track time.value) {
+                <button
+                  type="button"
+                  class="time-chip"
+                  [class.is-selected]="bestTimeValue() === time.value"
+                  [attr.aria-pressed]="bestTimeValue() === time.value"
+                  (click)="setQuickTime(time.value)"
+                >
+                  <mat-icon aria-hidden="true">{{ time.icon }}</mat-icon>
+                  {{ time.label }}
+                </button>
+              }
+            </div>
+          </div>
+        </section>
+
+        <section class="form-card" aria-labelledby="notes-title">
+          <header class="section-head">
+            <span class="section-icon" aria-hidden="true"><mat-icon>notes</mat-icon></span>
+            <div>
+              <h3 id="notes-title">Consent and notes</h3>
+              <p>Keep the next conversation respectful and informed.</p>
+            </div>
+          </header>
+
+          <button
+            type="button"
+            class="consent-card"
+            role="switch"
+            [attr.aria-checked]="consentValue()"
+            [class.is-on]="consentValue()"
+            (click)="toggleConsent()"
+          >
+            <span class="consent-icon" aria-hidden="true">
+              <mat-icon>{{ consentValue() ? 'verified_user' : 'shield' }}</mat-icon>
+            </span>
+            <span class="consent-copy">
+              <strong>Contact consent</strong>
+              <span>They have agreed to be contacted about this conversation.</span>
+            </span>
+            <span class="switch" aria-hidden="true"><span></span></span>
+          </button>
+
+          @if (!consentValue()) {
+            <p class="consent-note">
+              <mat-icon aria-hidden="true">info_outline</mat-icon>
+              Outreach reminders stay cautious until consent is recorded.
+            </p>
+          }
+
+          <label class="field field--notes">
+            <span class="field-top">
+              <span class="field-label">Notes <em>Optional</em></span>
+              <span class="field-count">{{ notesCount() }}/2000</span>
+            </span>
+            <textarea
+              formControlName="notes"
+              rows="4"
+              maxlength="2000"
+              placeholder="Interests, context, anything useful before the next chat…"
+            ></textarea>
+          </label>
+
+          <p class="privacy-note">
+            <mat-icon aria-hidden="true">lock_outline</mat-icon>
+            Changes stay private to your workspace until you save.
+          </p>
+        </section>
+      </form>
+
+      <div class="action-dock">
+        <async-mobile-sticky-action ariaLabel="Save prospect changes">
+          <button type="button" class="secondary-btn" (click)="requestBack()" [disabled]="saving()">
+            Cancel
+          </button>
+          <button type="submit" form="edit-prospect-form" class="primary-btn" [disabled]="saving()">
+            @if (saving()) {
+              <span class="btn-spinner" aria-hidden="true"></span>
+              Saving…
+            } @else {
+              <mat-icon aria-hidden="true">save</mat-icon>
+              Save changes
+            }
+          </button>
+        </async-mobile-sticky-action>
+      </div>
+    }
+  </div>
+
+  @if (confirmDiscard()) {
+    <div class="discard-backdrop" (click)="keepEditing()"></div>
+    <section
+      class="discard-sheet"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="discard-title"
+      cdkTrapFocus
+      [cdkTrapFocusAutoCapture]="true"
+      (keydown.escape)="keepEditing()"
+    >
+      <span class="discard-icon" aria-hidden="true"><mat-icon>edit_off</mat-icon></span>
+      <h2 id="discard-title">Discard changes?</h2>
+      <p>Your edits have not been saved. You can keep editing or leave without saving.</p>
+      <div class="discard-actions">
+        <button type="button" class="secondary-btn" (click)="keepEditing()">Keep editing</button>
+        <button type="button" class="danger-btn" (click)="discard()">Discard</button>
+      </div>
+    </section>
+  }
+</async-mobile-page-shell>
