@@ -3,8 +3,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
+import { catchError, of } from 'rxjs';
 import { LeadPipelineService } from '../../lead-pipeline/lead-pipeline.service';
 import { AuthService } from '../../../../../core/auth/auth.service';
+import { NetworkService } from '../../../../network/tree/network.service';
+import { PresenceService, PresenceStatus } from '../../../../../core/presence/presence.service';
 import { CollectCodeComponent } from '../../../contacts/manage/details/collect-code.component';
 import {
   nextStage,
@@ -39,7 +42,10 @@ export class ProspectDetailFacade {
   private readonly fb = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
   private readonly dialog = inject(MatDialog);
+  private readonly network = inject(NetworkService);
+  private readonly presenceApi = inject(PresenceService);
   private started = false;
+  private identityToken = 0;
 
   readonly loading = signal(true);
   readonly acting = signal(false);
@@ -47,6 +53,13 @@ export class ProspectDetailFacade {
   readonly error = signal<string | null>(null);
   readonly logError = signal<string | null>(null);
   readonly lead = signal<ProspectDetail | null>(null);
+  readonly avatarPhoto = signal<string | null>(null);
+  readonly presence = signal<PresenceStatus>(null);
+  readonly presenceLabel = computed(() => {
+    if (this.presence() === 'online') return 'Online now';
+    if (this.presence() === 'recent') return 'Active recently';
+    return null;
+  });
   readonly confirming = signal(false);
   readonly convertedNotice = signal<{ name: string } | null>(null);
   readonly showLogForm = signal(false);
@@ -162,14 +175,21 @@ export class ProspectDetailFacade {
   load(id: string): void {
     this.loading.set(true);
     this.error.set(null);
+    this.identityToken += 1;
+    this.avatarPhoto.set(null);
+    this.presence.set(null);
+    const token = this.identityToken;
     this.leads.getById(id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => {
+          if (token !== this.identityToken) return;
           this.lead.set(res.data ?? null);
           this.loading.set(false);
+          if (res.data) this.resolveIdentity(res.data, token);
         },
         error: (err: ApiError) => {
+          if (token !== this.identityToken) return;
           this.error.set(err.message);
           this.loading.set(false);
         },
@@ -319,6 +339,48 @@ export class ProspectDetailFacade {
         this.logError.set(err.message);
       },
     });
+  }
+
+  private resolveIdentity(lead: ProspectDetail, token: number): void {
+    const extras = lead as ProspectDetail & {
+      profileImage?: string | null;
+      avatar?: string | null;
+      avatarUrl?: string | null;
+      profileUserId?: string | null;
+      userId?: string | null;
+      lastSeenAt?: string | null;
+    };
+
+    const directPhoto = extras.profileImage ?? extras.avatarUrl ?? extras.avatar ?? null;
+    if (directPhoto) this.avatarPhoto.set(directPhoto);
+
+    if (extras.lastSeenAt) {
+      this.presence.set(this.presenceApi.statusOf(extras.lastSeenAt));
+    }
+
+    const linkedId = extras.userId ?? extras.profileUserId ?? lead.convertedPartnerId ?? null;
+    if (!linkedId) return;
+
+    this.presenceApi.lookup([linkedId])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((map) => {
+        if (token !== this.identityToken) return;
+        const lastSeen = map[linkedId];
+        if (lastSeen) this.presence.set(this.presenceApi.statusOf(lastSeen));
+      });
+
+    if (directPhoto) return;
+
+    this.network.member360(linkedId)
+      .pipe(catchError(() => of(null)), takeUntilDestroyed(this.destroyRef))
+      .subscribe((response) => {
+        if (token !== this.identityToken) return;
+        const data = (response as {
+          data?: { profileImage?: string | null; lastSeenAt?: string | null };
+        } | null)?.data;
+        if (data?.profileImage) this.avatarPhoto.set(data.profileImage);
+        if (data?.lastSeenAt) this.presence.set(this.presenceApi.statusOf(data.lastSeenAt));
+      });
   }
 
   private applyFollowUpValidators(): void {

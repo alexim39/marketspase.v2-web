@@ -16,6 +16,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { RouterModule } from '@angular/router';
 import { MobilePageShellComponent } from '@marketspase/shared/ui/mobile-page-shell/mobile-page-shell.component';
 import { PageSkeletonComponent } from '@marketspase/shared/ui/page-skeleton/page-skeleton.component';
+import { AvatarComponent } from '../../../../../_common/avatar.component';
 import { ProspectStage, STAGE_ORDER } from '../../lead-pipeline/lead.models';
 import { ProspectDetailFacade } from '../state/prospect-detail.facade';
 import { ProspectActivitySheetComponent } from './activity-sheet.component';
@@ -40,6 +41,7 @@ type StageState = 'done' | 'current' | 'upcoming';
     RouterModule,
     MobilePageShellComponent,
     PageSkeletonComponent,
+    AvatarComponent,
     ProspectActivitySheetComponent,
   ],
   templateUrl: './detail.component.html',
@@ -54,6 +56,9 @@ export class ProspectDetailMobileComponent implements OnInit {
   protected readonly acting = this.facade.acting;
   protected readonly error = this.facade.error;
   protected readonly lead = this.facade.lead;
+  protected readonly avatarPhoto = this.facade.avatarPhoto;
+  protected readonly presence = this.facade.presence;
+  protected readonly presenceLabel = this.facade.presenceLabel;
   protected readonly confirming = this.facade.confirming;
   protected readonly convertedNotice = this.facade.convertedNotice;
   protected readonly showLogForm = this.facade.showLogForm;
