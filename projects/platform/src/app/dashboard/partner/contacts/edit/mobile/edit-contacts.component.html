@@ -30,7 +30,13 @@
     } @else if (form) {
       <header class="lead-hero">
         <div class="hero-top">
-          <span class="hero-avatar" aria-hidden="true">{{ initials() }}</span>
+          <async-avatar
+            class="hero-avatar"
+            [photo]="avatarPhoto()"
+            [name]="displayName()"
+            size="lg"
+            [presence]="presence()"
+          />
           <span class="hero-copy">
             <span class="hero-kicker" [class.is-dirty]="hasChanges()">
               <span class="hero-dot" aria-hidden="true"></span>
@@ -38,6 +44,9 @@
             </span>
             <h2>{{ displayName() }}</h2>
             <span class="hero-meta">{{ phoneValue() }} · {{ sourceValue() }}</span>
+            @if (presenceLabel(); as label) {
+              <span class="hero-presence"><span class="presence-dot" aria-hidden="true"></span>{{ label }}</span>
+            }
           </span>
           @if (priorityValue() === 'high') {
             <span class="priority-badge is-high">

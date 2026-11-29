@@ -1,6 +1,12 @@
 <article class="prospect-card" [class.is-priority]="row().highPriority">
   <div class="prospect-top">
-    <span class="avatar" aria-hidden="true">{{ row().initials }}</span>
+    <async-avatar
+      class="avatar"
+      [photo]="row().photo"
+      [name]="row().name"
+      size="sm"
+      [presence]="row().presence"
+    />
     <div class="identity">
       <span class="name-row">
         <strong>{{ row().name }}</strong>

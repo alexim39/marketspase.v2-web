@@ -446,17 +446,9 @@
 }
 
 .lead-avatar {
-  display: inline-grid;
-  width: 44px;
-  height: 44px;
+  display: inline-flex;
   flex: none;
-  place-items: center;
-  border-radius: 50%;
-  background: linear-gradient(145deg, #211d49, #4f46e5);
-  color: #fff;
-  font-size: 0.76rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-size: 0.94rem;
 }
 
 .lead-copy {
@@ -877,16 +869,9 @@
 }
 
 .signup-avatar {
-  display: inline-grid;
-  width: 32px;
-  height: 32px;
+  display: inline-flex;
   flex: none;
-  place-items: center;
-  border-radius: 50%;
-  background: linear-gradient(145deg, #211d49, #4f46e5);
-  color: #fff;
-  font-size: 0.66rem;
-  font-weight: 800;
+  font-size: 0.68rem;
 }
 
 .signup-copy {

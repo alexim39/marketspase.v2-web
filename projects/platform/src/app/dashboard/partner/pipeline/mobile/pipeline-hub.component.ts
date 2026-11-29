@@ -5,6 +5,7 @@ import {
   ElementRef,
   OnInit,
   computed,
+  effect,
   inject,
   signal,
   viewChild,
@@ -20,6 +21,8 @@ import { PageSkeletonComponent } from '@marketspase/shared/ui/page-skeleton/page
 import { ProspectCardComponent } from './prospect-card.component';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { ApiError, userError } from '../../../../core/http/api-error';
+import { PeopleIdentityService, PersonIdentity } from '../../../../_common/services/people-identity.service';
+import { PresenceStatus } from '../../../../core/presence/presence.service';
 import { LeadPipelineService } from '../../prospects/lead-pipeline/lead-pipeline.service';
 import {
   ProspectLead,
@@ -55,6 +58,8 @@ type ProspectRow = {
   lead: ProspectLead;
   name: string;
   initials: string;
+  photo: string | null;
+  presence: PresenceStatus;
   phone: string;
   source: string;
   stage: ProspectStage;
@@ -96,6 +101,7 @@ const STAGES: ProspectStage[] = [...STAGE_ORDER, 'Closed'];
 export class PipelineHubMobileComponent implements OnInit {
   private readonly leads = inject(LeadPipelineService);
   private readonly auth = inject(AuthService);
+  private readonly people = inject(PeopleIdentityService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly prospectSection = viewChild<ElementRef<HTMLElement>>('prospectSection');
 
@@ -106,6 +112,7 @@ export class PipelineHubMobileComponent implements OnInit {
   protected readonly prospectTotal = signal(0);
   protected readonly remindersUnavailable = signal(false);
   protected readonly prospectsUnavailable = signal(false);
+  protected readonly identities = signal<Record<string, PersonIdentity>>({});
 
   protected readonly followFilter = signal<FollowFilter>('due');
   protected readonly stageFilter = signal<StageFilter>('all');
@@ -327,11 +334,14 @@ export class PipelineHubMobileComponent implements OnInit {
       const lastInterest = communications.length > 0
         ? communications[communications.length - 1].interestLevel
         : undefined;
+      const identity = lead.convertedPartnerId ? this.identities()[lead.convertedPartnerId] : null;
 
       return {
         lead,
         name: this.leadName(lead),
         initials: this.initials(lead),
+        photo: identity?.photo ?? null,
+        presence: identity?.presence ?? null,
         phone,
         source: lead.prospectSource || 'Direct',
         stage,
@@ -366,10 +376,21 @@ export class PipelineHubMobileComponent implements OnInit {
     this.query().trim().length > 0 || this.stageFilter() !== 'all'
   ));
 
+  constructor() {
+    effect(() => {
+      const ids = this.prospects()
+        .map((lead) => lead.convertedPartnerId)
+        .filter((id): id is string => Boolean(id));
+      if (ids.length === 0) return;
+      this.people.resolve(ids)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((map) => this.identities.update((current) => ({ ...current, ...map })));
+    });
+  }
+
   ngOnInit(): void {
     this.reload();
   }
-
   protected reload(): void {
     this.loading.set(true);
     this.error.set(null);

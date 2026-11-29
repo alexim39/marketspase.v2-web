@@ -201,6 +201,10 @@ export interface ReminderEntry {
   name: string;
   followUpDate: string;
   daysOverdue: number;
+  stage?: ProspectStage;
+  priority?: string;
+  source?: string;
+  convertedPartnerId?: string | null;
 }
 
 export interface RemindersData {
@@ -234,6 +238,8 @@ export interface ReferralMember {
   email: string;
   accountState: string;
   kycStatus: string;
+  profileImage?: string | null;
+  lastSeenAt?: string | null;
   joinedAt: string | null;
 }
 

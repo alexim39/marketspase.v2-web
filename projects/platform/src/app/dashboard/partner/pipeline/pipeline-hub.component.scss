@@ -518,15 +518,9 @@
 }
 
 .row-avatar {
-  display: grid;
-  width: 34px;
-  height: 34px;
-  place-items: center;
-  border-radius: 9px;
-  background: var(--ms-primary-soft);
-  color: var(--ms-primary-strong);
-  font-size: 0.6rem;
-  font-weight: 800;
+  display: inline-flex;
+  flex: none;
+  font-size: 0.95rem;
 }
 
 .row-copy {

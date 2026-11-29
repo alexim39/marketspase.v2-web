@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterModule } from '@angular/router';
+import { AvatarComponent } from '../../../../_common/avatar.component';
+import type { PresenceStatus } from '../../../../core/presence/presence.service';
 import type { ProspectLead, ProspectStage } from '../../prospects/lead-pipeline/lead.models';
 
 export type ProspectReminder = {
@@ -14,6 +16,8 @@ export type ProspectCardRow = {
   lead: ProspectLead;
   name: string;
   initials: string;
+  photo: string | null;
+  presence: PresenceStatus;
   phone: string;
   source: string;
   stage: ProspectStage;
@@ -32,7 +36,7 @@ export type ProspectCardRow = {
 @Component({
   selector: 'async-pipeline-prospect-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, MatIconModule, RouterModule],
+  imports: [DatePipe, MatIconModule, RouterModule, AvatarComponent],
   templateUrl: './prospect-card.component.html',
   styleUrls: ['./prospect-card.component.scss'],
 })

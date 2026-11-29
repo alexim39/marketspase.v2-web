@@ -21,6 +21,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { PageSkeletonComponent } from '@marketspase/shared/ui/page-skeleton/page-skeleton.component';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ApiError, userError } from '../../../core/http/api-error';
+import { PeopleIdentityService, PersonIdentity } from '../../../_common/services/people-identity.service';
+import { AvatarComponent } from '../../../_common/avatar.component';
 import { LeadPipelineService } from '../prospects/lead-pipeline/lead-pipeline.service';
 import {
   ProspectDetail,
@@ -85,6 +87,7 @@ const STAGES: ProspectStage[] = [...STAGE_ORDER, 'Closed'];
     PageSkeletonComponent,
     PipelineInspectorComponent,
     PipelineInsightsComponent,
+    AvatarComponent,
   ],
   templateUrl: './pipeline-hub.component.html',
   styleUrls: ['./pipeline-hub.component.scss'],
@@ -92,6 +95,7 @@ const STAGES: ProspectStage[] = [...STAGE_ORDER, 'Closed'];
 export class PipelineHubComponent implements OnInit {
   private readonly leads = inject(LeadPipelineService);
   private readonly auth = inject(AuthService);
+  private readonly people = inject(PeopleIdentityService);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly destroyRef = inject(DestroyRef);
   private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
@@ -116,6 +120,7 @@ export class PipelineHubComponent implements OnInit {
   protected readonly selectedDetail = signal<ProspectDetail | null>(null);
   protected readonly selectedDetailLoading = signal(false);
   protected readonly selectedDetailError = signal<string | null>(null);
+  protected readonly identities = signal<Record<string, PersonIdentity>>({});
 
   private media: MediaQueryList | null = null;
   private mediaListener: ((event: MediaQueryListEvent) => void) | null = null;
@@ -350,6 +355,16 @@ export class PipelineHubComponent implements OnInit {
     return id ? this.reminderMap().get(id) ?? null : null;
   });
 
+  protected photoOf(lead: ProspectLead | null): string | null {
+    const id = lead?.convertedPartnerId;
+    return id ? this.identities()[id]?.photo ?? null : null;
+  }
+
+  protected presenceOf(lead: ProspectLead | null) {
+    const id = lead?.convertedPartnerId;
+    return id ? this.identities()[id]?.presence ?? null : null;
+  }
+
   constructor() {
     if (isPlatformBrowser(this.platformId)) {
       this.media = window.matchMedia('(max-width: 1179.98px)');
@@ -372,6 +387,16 @@ export class PipelineHubComponent implements OnInit {
     effect(() => {
       if (!isPlatformBrowser(this.platformId)) return;
       document.body.style.overflow = this.narrow() && this.selectedId() ? 'hidden' : '';
+    });
+
+    effect(() => {
+      const ids = this.prospects()
+        .map((lead) => lead.convertedPartnerId)
+        .filter((id): id is string => Boolean(id));
+      if (ids.length === 0) return;
+      this.people.resolve(ids)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((map) => this.identities.update((current) => ({ ...current, ...map })));
     });
   }
 

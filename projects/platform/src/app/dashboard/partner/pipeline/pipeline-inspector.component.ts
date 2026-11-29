@@ -3,6 +3,8 @@ import { DatePipe, TitleCasePipe } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterModule } from '@angular/router';
+import { AvatarComponent } from '../../../_common/avatar.component';
+import type { PresenceStatus } from '../../../core/presence/presence.service';
 import {
   nextStage,
   ProspectCommunication,
@@ -27,7 +29,7 @@ type InspectorActivity =
 @Component({
   selector: 'async-pipeline-inspector',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, TitleCasePipe, MatButtonModule, MatIconModule, RouterModule],
+  imports: [DatePipe, TitleCasePipe, MatButtonModule, MatIconModule, RouterModule, AvatarComponent],
   templateUrl: './pipeline-inspector.component.html',
   styleUrls: ['./pipeline-inspector.component.scss'],
 })
@@ -38,6 +40,8 @@ export class PipelineInspectorComponent {
   readonly loading = input(false);
   readonly error = input<string | null>(null);
   readonly closable = input(false);
+  readonly photo = input<string | null>(null);
+  readonly presence = input<PresenceStatus>(null);
 
   readonly closed = output<void>();
   readonly retry = output<void>();

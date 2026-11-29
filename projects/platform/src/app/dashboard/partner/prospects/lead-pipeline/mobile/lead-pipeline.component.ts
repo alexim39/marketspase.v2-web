@@ -6,6 +6,7 @@ import { RouterModule } from '@angular/router';
 import { ErrorStateComponent } from '@marketspase/shared/ui/error-state/error-state.component';
 import { MobilePageShellComponent } from '@marketspase/shared/ui/mobile-page-shell/mobile-page-shell.component';
 import { PageSkeletonComponent } from '@marketspase/shared/ui/page-skeleton/page-skeleton.component';
+import { AvatarComponent } from '../../../../../_common/avatar.component';
 import { LeadPipelineFacade } from '../state/lead-pipeline.facade';
 
 /** Native mobile lead pipeline. */
@@ -20,6 +21,7 @@ import { LeadPipelineFacade } from '../state/lead-pipeline.facade';
     ErrorStateComponent,
     MobilePageShellComponent,
     PageSkeletonComponent,
+    AvatarComponent,
   ],
   templateUrl: './lead-pipeline.component.html',
   styleUrls: ['./lead-pipeline.component.scss'],
@@ -110,6 +112,10 @@ export class LeadPipelineMobileComponent implements OnInit {
   protected convert(lead: Parameters<LeadPipelineFacade['convert']>[0]): void { this.facade.convert(lead); }
   protected copyLeadPageLink(): void { this.facade.copyLeadPageLink(); }
   protected memberInitial(member: Parameters<LeadPipelineFacade['memberInitial']>[0]): string { return this.facade.memberInitial(member); }
+  protected memberPhoto(member: Parameters<LeadPipelineFacade['memberPhoto']>[0]): string | null { return this.facade.memberPhoto(member); }
+  protected memberPresence(member: Parameters<LeadPipelineFacade['memberPresence']>[0]) { return this.facade.memberPresence(member); }
+  protected leadPhoto(lead: Parameters<LeadPipelineFacade['leadPhoto']>[0]): string | null { return this.facade.leadPhoto(lead); }
+  protected leadPresence(lead: Parameters<LeadPipelineFacade['leadPresence']>[0]) { return this.facade.leadPresence(lead); }
   protected copyReferralLink(): void { this.facade.copyReferralLink(); }
   protected copyConversionLink(leadId: string): void { this.facade.copyConversionLink(leadId); }
   protected shareConversionOnWhatsApp(lead: Parameters<LeadPipelineFacade['shareConversionOnWhatsApp']>[0]): void { this.facade.shareConversionOnWhatsApp(lead); }

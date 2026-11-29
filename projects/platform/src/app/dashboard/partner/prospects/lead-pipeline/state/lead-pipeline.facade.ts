@@ -9,6 +9,11 @@ import { AnalyticsService } from '../../../../../core/analytics/analytics.servic
 import { Funnel } from '../../../../../core/analytics/analytics.models';
 import { publicLeadPageUrl } from '../../../../../core/store/public-links';
 import { ApiError, userError } from '../../../../../core/http/api-error';
+import {
+  PeopleIdentityService,
+  PersonIdentity,
+} from '../../../../../_common/services/people-identity.service';
+import { PresenceService, PresenceStatus } from '../../../../../core/presence/presence.service';
 import { LeadPipelineService } from '../lead-pipeline.service';
 import {
   nextStage,
@@ -36,6 +41,8 @@ export class LeadPipelineFacade {
   private readonly dialog = inject(MatDialog);
   private readonly snack = inject(MatSnackBar);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly people = inject(PeopleIdentityService);
+  private readonly presenceApi = inject(PresenceService);
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
@@ -48,6 +55,8 @@ export class LeadPipelineFacade {
   readonly pageIndex = signal(0);
   readonly stuckDays = signal<Record<string, StuckEntry>>({});
   readonly signupRows = signal<ReferralMember[]>([]);
+  readonly identities = signal<Record<string, PersonIdentity>>({});
+  readonly signupPresence = signal<Record<string, string | null>>({});
   readonly funnel = signal<Funnel | null>(null);
   readonly actingId = signal<string | null>(null);
   readonly confirmId = signal<string | null>(null);
@@ -114,7 +123,11 @@ export class LeadPipelineFacade {
     this.leads.referralMembers(partnerId, this.search().trim())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (res) => this.signupRows.set(res.data ?? []),
+        next: (res) => {
+          const members = res.data ?? [];
+          this.signupRows.set(members);
+          this.resolveSignupPresence(members);
+        },
         error: () => this.signupRows.set([]),
       });
     const limit = this.pageSize();
@@ -284,6 +297,29 @@ export class LeadPipelineFacade {
     return String(member.name || member.username || 'M').trim().charAt(0).toUpperCase();
   }
 
+  memberPhoto(member: ReferralMember): string | null {
+    return member.profileImage ?? null;
+  }
+
+  memberPresence(member: ReferralMember): PresenceStatus {
+    const direct = member.lastSeenAt ? this.presenceApi.statusOf(member.lastSeenAt) : null;
+    if (direct) return direct;
+    return this.presenceApi.statusOf(this.signupPresence()[member.id] ?? null);
+  }
+
+  identityOf(lead: ProspectLead): PersonIdentity | null {
+    const id = lead.convertedPartnerId;
+    return id ? this.identities()[id] ?? null : null;
+  }
+
+  leadPhoto(lead: ProspectLead): string | null {
+    return this.identityOf(lead)?.photo ?? null;
+  }
+
+  leadPresence(lead: ProspectLead): PresenceStatus {
+    return this.identityOf(lead)?.presence ?? null;
+  }
+
   copyReferralLink(): void {
     const url = this.referralLink();
     if (url) this.copyText(url, 'Referral link copied — new signups join your team');
@@ -313,7 +349,28 @@ export class LeadPipelineFacade {
     this.rows.set(leads?.data ?? []);
     this.total.set(leads?.meta?.total ?? (leads?.data?.length ?? 0));
     this.serverStageCounts.set(leads?.meta?.stageCounts ?? {});
+    this.resolveLeadIdentities(leads?.data ?? []);
     this.loading.set(false);
+  }
+
+  private resolveLeadIdentities(leads: ProspectLead[]): void {
+    const ids = leads
+      .map((lead) => lead.convertedPartnerId)
+      .filter((id): id is string => Boolean(id));
+    if (ids.length === 0) return;
+    this.people.resolve(ids)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((map) => this.identities.update((current) => ({ ...current, ...map })));
+  }
+
+  private resolveSignupPresence(members: ReferralMember[]): void {
+    const ids = members
+      .filter((member) => !member.lastSeenAt)
+      .map((member) => member.id);
+    if (ids.length === 0) return;
+    this.presenceApi.lookup(ids)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((map) => this.signupPresence.update((current) => ({ ...current, ...map })));
   }
 
   private shareConversionLink(leadId: string, name: string): void {
