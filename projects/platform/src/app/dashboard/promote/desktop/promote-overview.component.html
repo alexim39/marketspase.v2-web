@@ -1,0 +1,174 @@
+<section class="overview">
+  <div class="overview-grid">
+    <section class="surface-card preview-card" aria-labelledby="preview-title">
+      <header class="card-head">
+        <div>
+          <p class="eyebrow">Your personal lead page</p>
+          <h2 id="preview-title">The page that starts the conversation</h2>
+          <p>This preview reflects your live page content. Keep the promise short and the next step clear.</p>
+        </div>
+        <a class="text-btn" routerLink="/dashboard/settings/landing-page">Edit page</a>
+      </header>
+
+      <div class="page-frame">
+        <div class="browser-bar" aria-hidden="true">
+          <span class="browser-dot"></span><span class="browser-dot"></span><span class="browser-dot"></span>
+          <span class="browser-url">{{ facade.publicUrl() ?? 'Add your username to publish' }}</span>
+          <mat-icon>lock</mat-icon>
+        </div>
+        <div class="page-canvas">
+          <div class="canvas-cover">
+            <span class="canvas-badge"><mat-icon aria-hidden="true">verified</mat-icon>Personal lead page</span>
+            @if (facade.pageLocation()) {
+              <span class="canvas-location"><mat-icon aria-hidden="true">location_on</mat-icon>{{ facade.pageLocation() }}</span>
+            }
+          </div>
+          <div class="canvas-body">
+            <async-avatar class="canvas-avatar" [photo]="facade.photo()" [name]="facade.name()" size="lg" />
+            <div class="canvas-copy">
+              <strong>{{ facade.name() }}</strong>
+              <span class="canvas-handle">{{ facade.username() ? '@' + facade.username() : 'Your handle' }}</span>
+              <h3>{{ facade.previewHeadline() }}</h3>
+              <p>{{ facade.previewSubHeadline() }}</p>
+              <span class="canvas-cta"><mat-icon aria-hidden="true">chat_bubble</mat-icon>{{ facade.pageCta() }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview-actions">
+        <button type="button" class="primary-btn" (click)="facade.setTab('share')">
+          <mat-icon aria-hidden="true">ios_share</mat-icon>
+          Share page
+        </button>
+        <button type="button" class="secondary-btn" (click)="facade.copy('page')">
+          <mat-icon aria-hidden="true">{{ facade.copied() === 'page' ? 'check' : 'content_copy' }}</mat-icon>
+          {{ facade.copied() === 'page' ? 'Copied' : 'Copy link' }}
+        </button>
+        <button type="button" class="secondary-btn" (click)="facade.openPage()" [disabled]="!facade.publicUrl()">
+          <mat-icon aria-hidden="true">open_in_new</mat-icon>
+          Open live page
+        </button>
+      </div>
+    </section>
+
+    <div class="side-column">
+      <section class="surface-card readiness-card" aria-labelledby="readiness-title">
+        <header class="card-head readiness-head">
+          <div>
+            <p class="eyebrow">Page readiness</p>
+            <h2 id="readiness-title">{{ facade.readiness() }}% ready for traffic</h2>
+            <p>{{ facade.completedCount() }} of {{ facade.checks().length }} essentials complete.</p>
+          </div>
+          <span
+            class="readiness-ring"
+            [style.background]="'conic-gradient(var(--ms-primary) ' + facade.readiness() + '%, var(--ms-surface-3) 0)'"
+            [attr.aria-label]="facade.readiness() + '% page readiness'">
+            <span>{{ facade.readiness() }}%</span>
+          </span>
+        </header>
+        <div class="readiness-track" aria-hidden="true"><span [style.width.%]="facade.readiness()"></span></div>
+        @if (facade.nextCheck(); as next) {
+          <div class="next-check">
+            <span class="next-icon" aria-hidden="true"><mat-icon>priority_high</mat-icon></span>
+            <div><span class="next-label">Next essential</span><strong>{{ next.label }}</strong><p>{{ next.hint }}</p></div>
+          </div>
+        } @else {
+          <div class="next-check next-check--done">
+            <span class="next-icon" aria-hidden="true"><mat-icon>task_alt</mat-icon></span>
+            <div><span class="next-label">Ready to share</span><strong>All page essentials are complete</strong><p>Keep it fresh as your story evolves.</p></div>
+          </div>
+        }
+        <button type="button" class="secondary-btn full-btn" (click)="facade.setTab('page')">
+          <mat-icon aria-hidden="true">checklist</mat-icon>
+          Open readiness checklist
+        </button>
+      </section>
+
+      <section class="surface-card lead-card" aria-labelledby="lead-title">
+        <header class="card-head">
+          <div>
+            <p class="eyebrow">Lead pulse</p>
+            <h2 id="lead-title">What the page is producing</h2>
+          </div>
+          <a class="text-btn" routerLink="/dashboard/prospects/pipeline">Pipeline</a>
+        </header>
+        <div class="lead-stats">
+          <div><strong>{{ facade.leadTotal() ?? '—' }}</strong><span>Leads</span></div>
+          <div><strong>{{ facade.leadsInterested() }}</strong><span>Interested</span></div>
+          <div><strong>{{ facade.followUps() ?? '—' }}</strong><span>Follow-ups</span></div>
+          <div [class.is-warn]="(facade.overdueFollowUps() ?? 0) > 0"><strong>{{ facade.overdueFollowUps() ?? '—' }}</strong><span>Overdue</span></div>
+        </div>
+        <div class="lead-actions">
+          <a class="primary-btn" routerLink="/dashboard/prospects/new"><mat-icon aria-hidden="true">person_add</mat-icon>Add prospect</a>
+          <a class="secondary-btn" routerLink="/dashboard/prospects/reminders"><mat-icon aria-hidden="true">notifications_active</mat-icon>Follow-ups</a>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="surface-card share-card" aria-labelledby="share-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">Share pad</p>
+        <h2 id="share-title">Put the link where the conversation already is</h2>
+        <p>One tap opens the right app. Start with one person, not a broadcast.</p>
+      </div>
+      <button type="button" class="text-btn" (click)="facade.setTab('share')">Open share hub</button>
+    </header>
+
+    @if (facade.publicUrl()) {
+      <div class="channel-row">
+        @for (channel of facade.channels(); track channel.key) {
+          <a class="channel" [href]="channel.href" target="_blank" rel="noopener">
+            <span [class]="'brand brand--' + channel.tone" aria-hidden="true">{{ channel.brand }}</span>
+            <span class="channel-copy"><strong>{{ channel.label }}</strong><small>{{ channel.hint }}</small></span>
+          </a>
+        }
+      </div>
+      <div class="share-actions">
+        <button type="button" class="primary-btn" (click)="facade.nativeShare()"><mat-icon aria-hidden="true">share</mat-icon>Share via device</button>
+        <button type="button" class="secondary-btn" (click)="facade.copy('message')">
+          <mat-icon aria-hidden="true">{{ facade.copied() === 'message' ? 'check' : 'content_copy' }}</mat-icon>
+          {{ facade.copied() === 'message' ? 'Message copied' : 'Copy invite message' }}
+        </button>
+        <span class="share-note"><mat-icon aria-hidden="true">tips_and_updates</mat-icon>Instagram and TikTok: copy the link into your bio or story.</span>
+      </div>
+    } @else {
+      <div class="share-empty">
+        <span class="empty-icon" aria-hidden="true"><mat-icon>link_off</mat-icon></span>
+        <div><strong>Publish your page first</strong><p>Add your username and page content in settings, then your share links appear here.</p></div>
+        <a class="primary-btn" routerLink="/dashboard/settings/landing-page">Set up page</a>
+      </div>
+    }
+  </section>
+
+  <div class="bottom-grid">
+    <section class="surface-card loop-card" aria-labelledby="loop-title">
+      <header class="card-head">
+        <div><p class="eyebrow">Promotion loop</p><h2 id="loop-title">A simple weekly rhythm</h2><p>Complete, share, capture, follow up. Repeat what works.</p></div>
+      </header>
+      <ol class="loop">
+        @for (step of loop; track step.title; let index = $index) {
+          <li><span aria-hidden="true">{{ index + 1 }}</span><div><strong>{{ step.title }}</strong><p>{{ step.caption }}</p></div></li>
+        }
+      </ol>
+    </section>
+
+    <section class="surface-card content-card" aria-labelledby="content-title">
+      <header class="card-head">
+        <div><p class="eyebrow">Ready to send</p><h2 id="content-title">Start from content that already works</h2><p>Use the library for posts, status updates and direct messages.</p></div>
+      </header>
+      <a class="content-tool" routerLink="/dashboard/resources/ads-contents">
+        <span class="content-icon" aria-hidden="true"><mat-icon>perm_media</mat-icon></span>
+        <span><strong>Content library</strong><small>Texts and images for every channel.</small></span>
+        <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+      </a>
+      <a class="content-tool" routerLink="/dashboard/resources/prospecting-contents">
+        <span class="content-icon content-icon--warm" aria-hidden="true"><mat-icon>menu_book</mat-icon></span>
+        <span><strong>Prospecting guides</strong><small>Conversation frameworks for sharing your page.</small></span>
+        <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+      </a>
+    </section>
+  </div>
+</section>

@@ -1,0 +1,137 @@
+<section class="promote-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/dashboard">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Promote</span>
+  </nav>
+
+  @if (facade.loading() && !facade.partner()) {
+    <async-page-skeleton layout="dashboard" [rows]="3" label="your promotion page" [showHeader]="false" />
+  } @else if (facade.error() && !facade.partner()) {
+    <async-error-state [message]="facade.error() ?? 'Your promotion page could not be loaded.'" context="your promotion page">
+      <button type="button" class="secondary-btn" (click)="facade.reload()">
+        <mat-icon aria-hidden="true">refresh</mat-icon>
+        Try again
+      </button>
+      <a class="cancel-link" routerLink="/dashboard">Back to dashboard</a>
+    </async-error-state>
+  } @else {
+    @if (facade.error(); as message) {
+      <div class="inline-alert" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <span>{{ message }}</span>
+        <button type="button" (click)="facade.reload()">Retry</button>
+      </div>
+    }
+
+    <header class="promote-hero">
+      <div class="hero-content">
+        <div class="hero-identity">
+          <async-avatar class="hero-avatar" [photo]="facade.photo()" [name]="facade.name()" size="lg" />
+          <div class="hero-copy">
+            <div class="hero-kicker-row">
+              <span class="hero-kicker"><span class="hero-dot" aria-hidden="true"></span>Lead promotion</span>
+              @if ((facade.overdueFollowUps() ?? 0) > 0) {
+                <span class="hero-risk">{{ facade.overdueFollowUps() }} overdue follow-ups</span>
+              }
+            </div>
+            <h1>Promotion hub</h1>
+            <p class="hero-subtitle">Turn one personal page into a steady lead source. Share it, capture the conversation and follow up while it is warm.</p>
+            <div class="hero-chips">
+              <span>{{ facade.readiness() }}% page ready</span>
+              <span>{{ facade.socials().length }} social profile{{ facade.socials().length === 1 ? '' : 's' }}</span>
+              <span>{{ facade.leadTotal() ?? '—' }} lead{{ facade.leadTotal() === 1 ? '' : 's' }}</span>
+              <span>{{ facade.followUps() ?? '—' }} follow-up{{ facade.followUps() === 1 ? '' : 's' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <button type="button" class="hero-btn hero-btn--light" (click)="facade.setTab('share')">
+            <mat-icon aria-hidden="true">ios_share</mat-icon>
+            Share page
+          </button>
+          <a class="hero-btn hero-btn--ghost" routerLink="/dashboard/settings/landing-page">
+            <mat-icon aria-hidden="true">edit</mat-icon>
+            Edit page
+          </a>
+          <button type="button" class="hero-btn hero-btn--ghost" (click)="facade.openPage()" [disabled]="!facade.publicUrl()">
+            <mat-icon aria-hidden="true">open_in_new</mat-icon>
+            Open page
+          </button>
+          <button type="button" class="hero-refresh" (click)="facade.reload()" [disabled]="facade.loading()" aria-label="Refresh promotion page">
+            <mat-icon aria-hidden="true" [class.spin]="facade.loading()">refresh</mat-icon>
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-coverage">
+        <div class="coverage-copy">
+          <span>Page readiness</span>
+          <strong>{{ facade.readiness() }}%</strong>
+          <small>{{ facade.completedCount() }} of {{ facade.checks().length }} essentials{{ facade.nextCheck() ? ' · next: ' + facade.nextCheck()!.label : ' · ready to share' }}</small>
+        </div>
+        <div class="coverage-track" role="progressbar" [attr.aria-valuenow]="facade.readiness()" aria-valuemin="0" aria-valuemax="100" aria-label="Page readiness">
+          <span [style.width.%]="facade.readiness()"></span>
+        </div>
+      </div>
+
+      <div class="hero-stats" aria-label="Promotion summary">
+        <button type="button" class="hero-stat" (click)="facade.setTab('page')">
+          <strong>{{ facade.completedCount() }}/{{ facade.checks().length }}</strong>
+          <span>Essentials</span>
+        </button>
+        <button type="button" class="hero-stat" (click)="facade.setTab('page')">
+          <strong>{{ facade.socials().length }}</strong>
+          <span>Socials</span>
+        </button>
+        <button type="button" class="hero-stat" (click)="facade.setTab('overview')">
+          <strong>{{ facade.visits() }}</strong>
+          <span>Page visits</span>
+        </button>
+        <button type="button" class="hero-stat" (click)="facade.setTab('overview')">
+          <strong>{{ facade.leadTotal() ?? '—' }}</strong>
+          <span>Leads</span>
+        </button>
+        <button type="button" class="hero-stat" (click)="facade.setTab('overview')">
+          <strong>{{ facade.followUps() ?? '—' }}</strong>
+          <span>Follow-ups</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="workspace-tabs" id="promote-sections" aria-label="Promotion sections">
+      <button type="button" [class.active]="facade.tab() === 'overview'" [attr.aria-current]="facade.tab() === 'overview' ? 'page' : null" (click)="facade.setTab('overview')">
+        <mat-icon aria-hidden="true">space_dashboard</mat-icon>
+        <span>Overview</span>
+      </button>
+      <button type="button" [class.active]="facade.tab() === 'share'" [attr.aria-current]="facade.tab() === 'share' ? 'page' : null" (click)="facade.setTab('share')">
+        <mat-icon aria-hidden="true">ios_share</mat-icon>
+        <span>Share hub</span>
+      </button>
+      <button type="button" [class.active]="facade.tab() === 'page'" [attr.aria-current]="facade.tab() === 'page' ? 'page' : null" (click)="facade.setTab('page')">
+        <mat-icon aria-hidden="true">web</mat-icon>
+        <span>Page</span>
+        @if (facade.readiness() < 100) {
+          <span class="tab-count tab-count--warn">{{ facade.completedCount() }}/{{ facade.checks().length }}</span>
+        }
+      </button>
+      <button type="button" [class.active]="facade.tab() === 'tools'" [attr.aria-current]="facade.tab() === 'tools' ? 'page' : null" (click)="facade.setTab('tools')">
+        <mat-icon aria-hidden="true">handyman</mat-icon>
+        <span>Toolkit</span>
+      </button>
+    </nav>
+
+    @switch (facade.tab()) {
+      @case ('overview') { <async-promote-overview-desktop /> }
+      @case ('share') { <async-promote-share-desktop /> }
+      @case ('page') { <async-promote-page-desktop /> }
+      @default { <async-promote-tools-desktop /> }
+    }
+
+    <footer class="board-foot">
+      <span>Promote · Your page, your pace, your pipeline</span>
+      <span>Page essentials and lead counts update from your live partner record.</span>
+    </footer>
+  }
+</section>

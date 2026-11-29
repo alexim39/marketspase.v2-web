@@ -1,0 +1,116 @@
+<section class="section-stack">
+  <header class="section-head">
+    <p class="eyebrow">Page readiness</p>
+    <h2>Make the first click count</h2>
+    <p>A complete page answers three questions: who you are, what you offer and how to start.</p>
+  </header>
+
+  <section class="surface-card readiness-card" aria-labelledby="page-readiness-title">
+    <header class="card-head readiness-head">
+      <div>
+        <p class="eyebrow">Page score</p>
+        <h2 id="page-readiness-title">{{ facade.readiness() }}% ready</h2>
+        <p>{{ facade.completedCount() }} of {{ facade.checks().length }} essentials done.</p>
+      </div>
+      <span
+        class="readiness-ring"
+        [style.background]="'conic-gradient(var(--ms-primary) ' + facade.readiness() + '%, var(--ms-surface-3) 0)'"
+        [attr.aria-label]="facade.readiness() + '% page readiness'">
+        <span>{{ facade.readiness() }}%</span>
+      </span>
+    </header>
+    <div class="readiness-track" aria-hidden="true"><span [style.width.%]="facade.readiness()"></span></div>
+    <div class="readiness-foot">
+      <span><strong>{{ facade.readiness() >= 70 ? 'Ready to share' : 'Almost there' }}</strong> · {{ facade.nextCheck() ? 'Next: ' + facade.nextCheck()!.label : 'All essentials complete' }}</span>
+      <a class="text-btn" routerLink="/dashboard/settings/landing-page">Edit page</a>
+    </div>
+  </section>
+
+  <section class="surface-card checklist-card" aria-labelledby="checklist-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">Essential checklist</p>
+        <h2 id="checklist-title">The six things that matter</h2>
+        <p>Tap any item to edit it in Page settings.</p>
+      </div>
+      <span class="count-pill">{{ facade.completedCount() }}/{{ facade.checks().length }}</span>
+    </header>
+
+    <div class="checklist">
+      @for (check of facade.checks(); track check.key) {
+        <a class="check-row" [class.is-done]="check.done" routerLink="/dashboard/settings/landing-page">
+          <span class="check-icon" aria-hidden="true"><mat-icon>{{ check.done ? 'check' : 'add' }}</mat-icon></span>
+          <span class="check-copy">
+            <strong>{{ check.label }}</strong>
+            <small>{{ check.hint }}</small>
+          </span>
+          <span class="check-status" [class.is-done]="check.done">{{ check.done ? 'Done' : 'Add' }}</span>
+          <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+        </a>
+      }
+    </div>
+  </section>
+
+  <section class="surface-card socials-card" aria-labelledby="socials-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">Social proof</p>
+        <h2 id="socials-title">Where visitors can follow you</h2>
+        <p>{{ facade.socials().length }} profile{{ facade.socials().length === 1 ? '' : 's' }} linked to your page.</p>
+      </div>
+      <a class="text-btn" routerLink="/dashboard/settings/landing-page">Manage</a>
+    </header>
+
+    @if (facade.socials().length > 0) {
+      <div class="social-list">
+        @for (social of facade.socials(); track social.key) {
+          <a class="social-row" [href]="social.url" target="_blank" rel="noopener">
+            <span class="social-icon" aria-hidden="true"><mat-icon>{{ social.icon }}</mat-icon></span>
+            <span class="social-copy"><strong>{{ social.label }}</strong><small>{{ social.url }}</small></span>
+            <mat-icon class="chev" aria-hidden="true">open_in_new</mat-icon>
+          </a>
+        }
+      </div>
+    } @else {
+      <div class="social-empty">
+        <span class="empty-icon" aria-hidden="true"><mat-icon>share</mat-icon></span>
+        <div><strong>No social profiles yet</strong><p>Add at least one profile so visitors can keep following your story.</p></div>
+      </div>
+      <a class="secondary-btn full-btn" routerLink="/dashboard/settings/landing-page">
+        <mat-icon aria-hidden="true">add_link</mat-icon>
+        Add a social profile
+      </a>
+    }
+  </section>
+
+  <section class="surface-card link-card" aria-labelledby="page-link-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">Public page</p>
+        <h2 id="page-link-title">Your live address</h2>
+      </div>
+      <span class="link-status" [class.is-ready]="!!facade.publicUrl()">{{ facade.publicUrl() ? 'Live' : 'Not set' }}</span>
+    </header>
+
+    @if (facade.publicUrl(); as url) {
+      <code class="link-code">{{ url }}</code>
+      <div class="link-actions">
+        <button type="button" class="secondary-btn" (click)="facade.copy('page')">
+          <mat-icon aria-hidden="true">{{ facade.copied() === 'page' ? 'check' : 'content_copy' }}</mat-icon>
+          {{ facade.copied() === 'page' ? 'Copied' : 'Copy link' }}
+        </button>
+        <a class="primary-btn" [href]="url" target="_blank" rel="noopener">
+          <mat-icon aria-hidden="true">open_in_new</mat-icon>
+          Preview
+        </a>
+      </div>
+    } @else {
+      <p class="muted">Set your username in Page settings to publish your address.</p>
+    }
+  </section>
+
+  <a class="primary-btn full-btn edit-btn" routerLink="/dashboard/settings/landing-page">
+    <mat-icon aria-hidden="true">edit</mat-icon>
+    Edit page content
+  </a>
+</section>

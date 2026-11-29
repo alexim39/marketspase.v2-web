@@ -1,0 +1,80 @@
+<section class="tools-page">
+  <header class="section-head">
+    <p class="eyebrow">Promotion toolkit</p>
+    <h2>Everything around the link</h2>
+    <p>Create the content, work the replies and keep the whole growth engine moving.</p>
+  </header>
+
+  <div class="feature-grid">
+    <a class="surface-card feature-card" routerLink="/dashboard/resources/ads-contents">
+      <span class="feature-icon" aria-hidden="true"><mat-icon>perm_media</mat-icon></span>
+      <div class="feature-copy">
+        <p class="eyebrow">Content library</p>
+        <h2>Ready-made texts and images</h2>
+        <p>Post or send proven content without starting from a blank screen.</p>
+      </div>
+      <span class="feature-cta">Open library <mat-icon aria-hidden="true">arrow_forward</mat-icon></span>
+    </a>
+
+    <a class="surface-card feature-card feature-card--warm" routerLink="/dashboard/resources/prospecting-contents">
+      <span class="feature-icon feature-icon--warm" aria-hidden="true"><mat-icon>menu_book</mat-icon></span>
+      <div class="feature-copy">
+        <p class="eyebrow">Prospecting guides</p>
+        <h2>Conversation frameworks</h2>
+        <p>Share your page with confidence, then keep the conversation human.</p>
+      </div>
+      <span class="feature-cta">Open guides <mat-icon aria-hidden="true">arrow_forward</mat-icon></span>
+    </a>
+  </div>
+
+  <section class="surface-card tools-card" aria-labelledby="pipeline-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">Work the leads</p>
+        <h2 id="pipeline-title">Turn replies into progress</h2>
+        <p>{{ facade.leadTotal() ?? '—' }} lead{{ facade.leadTotal() === 1 ? '' : 's' }} · {{ facade.followUps() ?? '—' }} follow-up{{ facade.followUps() === 1 ? '' : 's' }} · {{ facade.leadsInterested() }} interested.</p>
+      </div>
+      <span class="status-pill" [class.status-pill--action]="(facade.overdueFollowUps() ?? 0) > 0" [class.status-pill--ontrack]="(facade.overdueFollowUps() ?? 0) === 0">
+        {{ facade.overdueFollowUps() ?? 0 }} overdue
+      </span>
+    </header>
+    <div class="tool-grid">
+      @for (tool of pipelineTools; track tool.link) {
+        <a class="tool" [routerLink]="tool.link">
+          <span [class]="'tool-icon tool-icon--' + tool.tone" aria-hidden="true"><mat-icon>{{ tool.icon }}</mat-icon></span>
+          <span class="tool-copy"><strong>{{ tool.label }}</strong><small>{{ tool.hint }}</small></span>
+          <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+        </a>
+      }
+    </div>
+  </section>
+
+  <section class="surface-card tools-card" aria-labelledby="growth-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">Grow beyond one link</p>
+        <h2 id="growth-title">Build the whole engine</h2>
+        <p>Leads are one path. Partners, products and your team are the others.</p>
+      </div>
+    </header>
+    <div class="tool-grid">
+      @for (tool of growthTools; track tool.link) {
+        <a class="tool" [routerLink]="tool.link">
+          <span [class]="'tool-icon tool-icon--' + tool.tone" aria-hidden="true"><mat-icon>{{ tool.icon }}</mat-icon></span>
+          <span class="tool-copy"><strong>{{ tool.label }}</strong><small>{{ tool.hint }}</small></span>
+          <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+        </a>
+      }
+    </div>
+  </section>
+
+  <section class="surface-card cross-card" aria-labelledby="cross-title">
+    <span class="cross-icon" aria-hidden="true"><mat-icon>campaign</mat-icon></span>
+    <div>
+      <p class="eyebrow">Need more than your own reach?</p>
+      <h2 id="cross-title">Partner acquisition is the other growth engine</h2>
+      <p>Fund central campaigns when you want the platform to bring interested people to the team, alongside the leads your personal page produces.</p>
+    </div>
+    <a class="secondary-btn" routerLink="/dashboard/campaigns"><mat-icon aria-hidden="true">arrow_forward</mat-icon>Open partner acquisition</a>
+  </section>
+</section>
