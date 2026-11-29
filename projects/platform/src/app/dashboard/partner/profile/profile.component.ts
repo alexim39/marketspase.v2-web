@@ -15,7 +15,7 @@ selector: 'async-profile',
 template: `
 
 <div class="identity">
-  <async-avatar [photo]="partner?.profileImage" [name]="displayName()" size="lg" />
+  <async-avatar [photo]="partner?.profileImage" [name]="displayName()" size="lg" presence="online" />
   <div class="who">
     @if (hasName()) {
       <div class="name">{{ partner?.name | titlecase }} {{ partner?.surname | titlecase }}</div>

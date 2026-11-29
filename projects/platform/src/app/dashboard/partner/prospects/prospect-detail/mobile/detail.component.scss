@@ -58,18 +58,9 @@
 }
 
 .hero-avatar {
-  display: grid;
-  width: 54px;
-  height: 54px;
+  display: block;
   flex: none;
-  place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.12);
-  font-family: var(--ms-font-display);
-  font-size: 1.05rem;
-  font-weight: 800;
-  letter-spacing: 0.02em;
+  font-size: 1rem;
 }
 
 .hero-identity {
@@ -94,7 +85,6 @@
   color: rgba(255, 255, 255, 0.82);
   font-size: 0.52rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
@@ -128,6 +118,26 @@
 .hero-joined {
   color: rgba(255, 255, 255, 0.58);
   font-size: 0.58rem;
+}
+
+.presence-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 0.55rem;
+  font-weight: 650;
+}
+
+.presence-label > span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #d9a406;
+}
+
+.presence-label.is-online > span {
+  background: #4ade80;
 }
 
 .hero-tags {

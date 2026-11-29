@@ -1,0 +1,416 @@
+<section class="profile-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/dashboard">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a routerLink="/dashboard/prospects/pipeline">Pipeline</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Prospect profile</span>
+  </nav>
+
+  @if (loading() && !lead()) {
+    <async-page-skeleton layout="dashboard" [rows]="4" label="prospect" [showHeader]="false" />
+  } @else if (error() && !lead()) {
+    <section class="state-card" role="alert">
+      <span class="state-icon" aria-hidden="true"><mat-icon>cloud_off</mat-icon></span>
+      <h2>Could not load this prospect</h2>
+      <p>{{ error() }}</p>
+      <button mat-flat-button color="primary" type="button" (click)="reload()">Try again</button>
+    </section>
+  } @else if (lead(); as prospect) {
+    @if (error()) {
+      <div class="inline-error" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <span>{{ error() }}</span>
+        <button type="button" (click)="reload()">Retry</button>
+      </div>
+    }
+
+    @if (convertedNotice(); as converted) {
+      <div class="success-banner" role="status">
+        <span class="success-icon" aria-hidden="true"><mat-icon>celebration</mat-icon></span>
+        <div>
+          <strong>{{ converted.name }} is converted.</strong>
+          <p>Share your registration or referral link so they can complete their signup.</p>
+        </div>
+        <button type="button" class="banner-close" aria-label="Dismiss" (click)="convertedNotice.set(null)">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      </div>
+    }
+
+    <header class="profile-hero">
+      <div class="hero-main">
+        <async-avatar
+          class="hero-avatar"
+          [photo]="avatarPhoto()"
+          [name]="names()"
+          [presence]="presence()"
+          size="lg"
+        />
+        <div class="hero-copy">
+          <div class="hero-kicker">
+            <span class="source-pill">{{ prospect.prospectSource || 'Pipeline' }}</span>
+            <span [class]="'stage-pill stage-pill--' + stageTone()">{{ chip().label }}</span>
+            @if (prospect.priority === 'high') {
+              <span class="priority-pill"><mat-icon aria-hidden="true">local_fire_department</mat-icon>High priority</span>
+            }
+          </div>
+          <div class="name-line">
+            <h1>{{ names() }}</h1>
+            @if (presenceLabel(); as label) {
+              <span class="presence-label" [class.is-online]="presence() === 'online'">
+                <span aria-hidden="true"></span>{{ label }}
+              </span>
+            }
+          </div>
+          <p class="hero-meta">
+            {{ prospect.prospectPhone || 'No phone' }}
+            @if (prospect.prospectEmail) {
+              <span aria-hidden="true">·</span>
+              {{ prospect.prospectEmail }}
+            }
+            <span aria-hidden="true">·</span>
+            Joined {{ prospect.createdAt | date:'mediumDate' }}
+          </p>
+          <div class="hero-tags">
+            @if (prospect.relationship) {
+              <span class="tag"><mat-icon aria-hidden="true">people</mat-icon>{{ prospect.relationship }}</span>
+            }
+            <span [class]="prospect.consentToContact ? 'tag tag--good' : 'tag tag--warn'">
+              <mat-icon aria-hidden="true">{{ prospect.consentToContact ? 'verified_user' : 'lock' }}</mat-icon>
+              {{ prospect.consentToContact ? 'Contact agreed' : 'Consent not recorded' }}
+            </span>
+            @if (isDownline()) {
+              <span class="tag"><mat-icon aria-hidden="true">support_agent</mat-icon>Downline prospect</span>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-actions">
+        @if (canContact()) {
+          <a class="quick-action" [href]="telHref()">
+            <mat-icon aria-hidden="true">call</mat-icon>
+            <span>Call</span>
+          </a>
+          <a class="quick-action" [href]="waHref()" target="_blank" rel="noopener">
+            <mat-icon aria-hidden="true">chat</mat-icon>
+            <span>WhatsApp</span>
+          </a>
+          <a
+            class="quick-action"
+            [routerLink]="['/dashboard/messages/sms']"
+            [queryParams]="{ prospect: prospectId() }"
+          >
+            <mat-icon aria-hidden="true">sms</mat-icon>
+            <span>SMS</span>
+          </a>
+        }
+        <a class="quick-action" [routerLink]="['/dashboard/prospects/edit', prospectId()]">
+          <mat-icon aria-hidden="true">edit</mat-icon>
+          <span>Edit</span>
+        </a>
+      </div>
+
+      <div class="hero-stage">
+        <div class="stage-labels">
+          <span>{{ stageProgressLabel() }}</span>
+          <span>{{ stuckDuration(daysInStage()) }} in stage</span>
+          @if (next(); as nxt) {
+            <span class="stage-next">Next · {{ nxt }}</span>
+          } @else if (isConverted()) {
+            <span class="stage-next stage-next--good">Converted</span>
+          } @else if (isClosed()) {
+            <span class="stage-next stage-next--closed">Closed</span>
+          }
+        </div>
+        @if (!isClosed()) {
+          <div class="stage-track" aria-hidden="true">
+            @for (segment of stageSegments(); track segment.stage) {
+              <span [class]="'stage-segment stage-segment--' + segment.state"></span>
+            }
+          </div>
+        }
+      </div>
+    </header>
+
+    @if (isDownline()) {
+      <div class="downline-banner" role="note">
+        <mat-icon aria-hidden="true">support_agent</mat-icon>
+        <div>
+          <strong>Downline prospect — you are supporting this contact.</strong>
+          <span>Log activity and advance the stage on their behalf. Enrolment credit stays with the owner.</span>
+        </div>
+      </div>
+    }
+
+    @if (prospect.consentToContact === false) {
+      <div class="consent-banner" role="note">
+        <mat-icon aria-hidden="true">lock</mat-icon>
+        <div>
+          <strong>No contact consent recorded.</strong>
+          <span>Call, WhatsApp and SMS are hidden until consent is captured on the contact.</span>
+        </div>
+        <a [routerLink]="['/dashboard/prospects/edit', prospectId()]">Review contact</a>
+      </div>
+    }
+
+    <section class="summary-strip" aria-label="Prospect summary">
+      <article class="summary-card">
+        <span class="summary-icon" aria-hidden="true"><mat-icon>route</mat-icon></span>
+        <div><span>Current stage</span><strong>{{ chip().label }}</strong><small>{{ stuckDuration(daysInStage()) }} in stage</small></div>
+      </article>
+      <article class="summary-card">
+        <span class="summary-icon summary-icon--info" aria-hidden="true"><mat-icon>forum</mat-icon></span>
+        <div><span>Logged touches</span><strong>{{ touchCount() }}</strong><small>Conversations and notes</small></div>
+      </article>
+      <article class="summary-card">
+        <span class="summary-icon summary-icon--warn" aria-hidden="true"><mat-icon>schedule</mat-icon></span>
+        <div>
+          <span>Last touch</span>
+          <strong>
+            @if (lastTouch(); as lastTouch) {
+              {{ lastTouch | date:'mediumDate' }}
+            } @else {
+              None yet
+            }
+          </strong>
+          <small>Most recent conversation</small>
+        </div>
+      </article>
+      <article class="summary-card">
+        <span class="summary-icon summary-icon--ok" aria-hidden="true"><mat-icon>event</mat-icon></span>
+        <div><span>Joined pipeline</span><strong>{{ prospect.createdAt | date:'MMM d' }}</strong><small>{{ prospect.createdAt | date:'yyyy' }}</small></div>
+      </article>
+    </section>
+
+    <div class="profile-grid">
+      <main class="profile-main">
+        <section class="panel next-panel" aria-labelledby="next-move-title">
+          <header class="section-head">
+            <div>
+              <p class="eyebrow">Next move</p>
+              <h2 id="next-move-title">
+                @if (next(); as nxt) {
+                  Keep the conversation moving
+                } @else if (isConverted()) {
+                  Converted prospect
+                } @else {
+                  Prospect closed
+                }
+              </h2>
+            </div>
+            @if (loading()) {
+              <span class="updating">Updating…</span>
+            }
+          </header>
+          <p class="panel-copy">
+            @if (next(); as nxt) {
+              The natural next stage is <strong>{{ nxt }}</strong>. Advance when the conversation has earned it, then log the touch.
+            } @else if (isConverted()) {
+              This prospect is enrolled. Keep supporting their first steps.
+            } @else {
+              This prospect is closed. Reopen the stage from Edit when there is a new opening.
+            }
+          </p>
+
+          <div class="next-actions">
+            @if (next(); as nxt) {
+              <button mat-flat-button color="primary" type="button" (click)="advance(nxt)" [disabled]="acting()">
+                <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+                Advance to {{ nxt }}
+              </button>
+            }
+            @if (canConvert()) {
+              <button mat-stroked-button type="button" (click)="confirming.set(true)" [disabled]="acting()">
+                <mat-icon aria-hidden="true">verified</mat-icon>
+                Convert prospect
+              </button>
+            }
+            <button mat-stroked-button type="button" (click)="openLog()">
+              <mat-icon aria-hidden="true">post_add</mat-icon>
+              Log activity
+            </button>
+          </div>
+
+          @if (confirming()) {
+            <div class="confirm-box">
+              <div>
+                <strong>Convert {{ names() }}?</strong>
+                <span>You will choose their enrollment code in the next step.</span>
+              </div>
+              <div class="confirm-actions">
+                <button mat-button type="button" (click)="confirming.set(false)">Cancel</button>
+                <button mat-flat-button color="primary" type="button" (click)="convert()" [disabled]="acting()">Continue</button>
+              </div>
+            </div>
+          }
+
+          @if (confirmingLost()) {
+            <div class="confirm-box confirm-box--danger">
+              <div>
+                <strong>Mark {{ names() }} as lost?</strong>
+                <span>This moves the prospect to Closed. You can reopen the stage from Edit later.</span>
+              </div>
+              <div class="confirm-actions">
+                <button mat-button type="button" (click)="confirmingLost.set(false)">Keep open</button>
+                <button mat-flat-button color="warn" type="button" (click)="confirmLost()" [disabled]="acting()">Confirm lost</button>
+              </div>
+            </div>
+          } @else if (canClose()) {
+            <button type="button" class="lost-link" (click)="requestLost()">Mark as lost</button>
+          }
+        </section>
+
+        <section class="panel timeline-panel" aria-labelledby="timeline-title">
+          <header class="section-head">
+            <div>
+              <p class="eyebrow">History</p>
+              <h2 id="timeline-title">Activity timeline</h2>
+              <p class="panel-sub">{{ touchCount() }} touches · {{ timelineCounts().all }} total entries</p>
+            </div>
+            <button mat-stroked-button type="button" class="log-inline" (click)="openLog()">
+              <mat-icon aria-hidden="true">post_add</mat-icon>
+              Log touch
+            </button>
+          </header>
+
+          <nav class="timeline-tabs" aria-label="Filter activity">
+            <button type="button" [class.active]="timelineFilter() === 'all'" [attr.aria-pressed]="timelineFilter() === 'all'" (click)="setTimelineFilter('all')">
+              All <span>{{ timelineCounts().all }}</span>
+            </button>
+            <button type="button" [class.active]="timelineFilter() === 'comm'" [attr.aria-pressed]="timelineFilter() === 'comm'" (click)="setTimelineFilter('comm')">
+              Touches <span>{{ timelineCounts().comm }}</span>
+            </button>
+            <button type="button" [class.active]="timelineFilter() === 'stage'" [attr.aria-pressed]="timelineFilter() === 'stage'" (click)="setTimelineFilter('stage')">
+              Stage moves <span>{{ timelineCounts().stage }}</span>
+            </button>
+          </nav>
+
+          @if (visibleTimeline().length === 0) {
+            <div class="timeline-empty">
+              <span class="empty-icon" aria-hidden="true"><mat-icon>{{ timelineFilter() === 'stage' ? 'trending_up' : 'forum' }}</mat-icon></span>
+              <div>
+                <strong>{{ timelineFilter() === 'stage' ? 'No stage moves yet' : 'No touches logged yet' }}</strong>
+                <p>{{ timelineFilter() === 'stage' ? 'Advance this prospect to start its journey.' : 'Log the first call, message or meeting to build the history.' }}</p>
+              </div>
+              @if (timelineFilter() !== 'stage') {
+                <button mat-stroked-button type="button" (click)="openLog()">Log first touch</button>
+              }
+            </div>
+          } @else {
+            <ol class="timeline">
+              @for (row of visibleTimeline(); track $index) {
+                @if (row.kind === 'comm') {
+                  <li class="timeline-item">
+                    <span class="timeline-marker" aria-hidden="true"><mat-icon>{{ commIcon(row.comm.type) }}</mat-icon></span>
+                    <div class="timeline-body">
+                      <div class="timeline-top">
+                        <strong>{{ row.comm.type | titlecase }}</strong>
+                        @if (row.comm.interestLevel) {
+                          <span [class]="'mini-chip mini-chip--' + interestTone(row.comm.interestLevel)">{{ row.comm.interestLevel | titlecase }}</span>
+                        }
+                        @if (row.comm.outcome) {
+                          <span [class]="'mini-chip mini-chip--' + outcomeTone(row.comm.outcome)">{{ row.comm.outcome }}</span>
+                        }
+                        @if (authorLabel(row.comm, prospect.partnerId); as author) {
+                          <span class="author-pill">{{ author }}</span>
+                        }
+                        <span class="timeline-date">{{ row.comm.date | date:'medium' }}</span>
+                      </div>
+                      @if (row.comm.description) {
+                        <p>{{ row.comm.description }}</p>
+                      }
+                      @if (row.comm.followUpAction || row.comm.followUpDate) {
+                        <div class="follow-up">
+                          <mat-icon aria-hidden="true">event_repeat</mat-icon>
+                          <span>{{ row.comm.followUpAction || 'Follow up' }}@if (row.comm.followUpDate) { · by {{ row.comm.followUpDate | date:'mediumDate' }}}</span>
+                          @if (followUpOverdue(row.comm)) {
+                            <span class="overdue-chip">Overdue</span>
+                          }
+                        </div>
+                      }
+                    </div>
+                  </li>
+                } @else {
+                  <li class="timeline-item timeline-item--stage">
+                    <span class="timeline-marker" aria-hidden="true"><mat-icon>trending_up</mat-icon></span>
+                    <div class="timeline-body">
+                      <div class="timeline-top">
+                        <strong>{{ row.move.from || 'New' }} → {{ row.move.to }}</strong>
+                        @if (stageAuthorLabel(row.move, prospect.partnerId); as author) {
+                          <span class="author-pill">{{ author }}</span>
+                        }
+                        <span class="timeline-date">{{ row.move.at | date:'medium' }}</span>
+                      </div>
+                    </div>
+                  </li>
+                }
+              }
+            </ol>
+            @if (hasMoreTimeline()) {
+              <button mat-stroked-button type="button" class="show-more" (click)="showMoreTimeline()">
+                Show {{ hiddenTimelineCount() }} more
+              </button>
+            }
+          }
+        </section>
+      </main>
+
+      <aside class="profile-aside">
+        <section class="panel contact-panel" aria-labelledby="contact-details-title">
+          <header class="section-head">
+            <div>
+              <p class="eyebrow">Context</p>
+              <h2 id="contact-details-title">Contact details</h2>
+            </div>
+            <a class="inline-link" [routerLink]="['/dashboard/prospects/edit', prospectId()]">
+              Edit <mat-icon aria-hidden="true">chevron_right</mat-icon>
+            </a>
+          </header>
+
+          <div class="facts">
+            <div><span>Phone</span><strong>{{ prospect.prospectPhone || '—' }}</strong></div>
+            <div><span>Email</span><strong>{{ prospect.prospectEmail || '—' }}</strong></div>
+            <div><span>Relationship</span><strong>{{ prospect.relationship || '—' }}</strong></div>
+            <div><span>Priority</span><strong>{{ (prospect.priority | titlecase) || '—' }}</strong></div>
+            <div><span>Best time to call</span><strong>{{ prospect.bestTimeToCall || '—' }}</strong></div>
+            <div><span>Consent</span><strong>{{ prospect.consentToContact ? 'Agreed' : 'Not recorded' }}</strong></div>
+            <div><span>Source</span><strong>{{ prospect.prospectSource || '—' }}</strong></div>
+            <div><span>Joined</span><strong>{{ prospect.createdAt | date:'mediumDate' }}</strong></div>
+          </div>
+        </section>
+
+        @if (prospect.notes) {
+          <section class="panel notes-panel">
+            <p class="eyebrow">Notes</p>
+            <p>{{ prospect.notes }}</p>
+          </section>
+        }
+
+        <section class="panel actions-panel" aria-labelledby="prospect-actions-title">
+          <header class="section-head">
+            <div>
+              <p class="eyebrow">Actions</p>
+              <h2 id="prospect-actions-title">Work this prospect</h2>
+            </div>
+          </header>
+
+          <div class="action-stack">
+            @if (canContact()) {
+              <a mat-stroked-button [href]="telHref()"><mat-icon aria-hidden="true">call</mat-icon>Call contact</a>
+              <a mat-stroked-button [routerLink]="['/dashboard/messages/sms']" [queryParams]="{ prospect: prospectId() }"><mat-icon aria-hidden="true">sms</mat-icon>Send SMS</a>
+            }
+            <a mat-stroked-button [routerLink]="['/dashboard/prospects/edit', prospectId()]"><mat-icon aria-hidden="true">edit</mat-icon>Edit contact</a>
+            <a mat-stroked-button routerLink="/dashboard/prospects/reminders"><mat-icon aria-hidden="true">notification_important</mat-icon>Reminders</a>
+            <a mat-stroked-button routerLink="/dashboard/prospects/pipeline"><mat-icon aria-hidden="true">filter_alt</mat-icon>Back to pipeline</a>
+          </div>
+        </section>
+      </aside>
+    </div>
+  }
+</section>
+
+@if (showLogForm()) {
+  <async-prospect-activity-sheet />
+}

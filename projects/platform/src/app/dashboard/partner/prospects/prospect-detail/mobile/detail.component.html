@@ -47,7 +47,13 @@
 
       <section class="lead-hero">
         <div class="hero-top">
-          <span class="hero-avatar" aria-hidden="true">{{ initials() }}</span>
+          <async-avatar
+            class="hero-avatar"
+            [photo]="avatarPhoto()"
+            [name]="names()"
+            [presence]="presence()"
+            size="lg"
+          />
           <div class="hero-identity">
             <div class="hero-kicker">
               <span class="source-pill">{{ prospect.prospectSource || 'Pipeline' }}</span>
@@ -55,6 +61,11 @@
             </div>
             <h2>{{ names() }}</h2>
             <span class="hero-joined">Joined {{ prospect.createdAt | date:'mediumDate' }}</span>
+            @if (presenceLabel(); as label) {
+              <span class="presence-label" [class.is-online]="presence() === 'online'">
+                <span aria-hidden="true"></span>{{ label }}
+              </span>
+            }
           </div>
         </div>
 
