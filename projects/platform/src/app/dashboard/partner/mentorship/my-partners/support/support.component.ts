@@ -1,16 +1,14 @@
-﻿import { ChangeDetectionStrategy, Component, DestroyRef, inject, Input, OnChanges, OnInit, signal, SimpleChanges } from '@angular/core';
+﻿import { ChangeDetectionStrategy, Component, DestroyRef, inject, Input, OnChanges, OnInit, computed, signal, SimpleChanges } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe, DecimalPipe, LowerCasePipe } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatChipsModule } from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
 import { Router, RouterModule } from '@angular/router';
 import { PageSkeletonComponent } from '@marketspase/shared/ui/page-skeleton/page-skeleton.component';
 import { catchError, forkJoin, of } from 'rxjs';
 import { PartnerInterface, PartnerService } from '../../../../../_common/services/partner.service';
 import { AvatarComponent } from '../../../../../_common/avatar.component';
+import { PeopleIdentityService, PersonIdentity } from '../../../../../_common/services/people-identity.service';
+import { PresenceStatus } from '../../../../../core/presence/presence.service';
 import { LeadPipelineService } from '../../../prospects/lead-pipeline/lead-pipeline.service';
 import { ActivationBoardItem, StuckEntry } from '../../../prospects/lead-pipeline/lead.models';
 import { ProgressionService } from '../../../../../core/progression/progression.service';
@@ -36,9 +34,8 @@ import { ApiError, userError } from '../../../../../core/http/api-error';
   styleUrls: ['support.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    AvatarComponent, DatePipe, DecimalPipe, FormsModule, LowerCasePipe, MatButtonModule, MatChipsModule,
-    MatIconModule, MatInputModule, PageSkeletonComponent, RouterModule,
-    PartnerBusinessKpiComponent,
+    AvatarComponent, DatePipe, DecimalPipe, LowerCasePipe, MatIconModule,
+    PageSkeletonComponent, RouterModule, PartnerBusinessKpiComponent,
   ],
 })
 export class MyPartnerSupportComponent implements OnInit, OnChanges {
@@ -51,6 +48,7 @@ export class MyPartnerSupportComponent implements OnInit, OnChanges {
   private readonly progress = inject(ProgressionService);
   private readonly goalsApi = inject(GoalService);
   protected readonly viewAs = inject(ViewAsService);
+  private readonly people = inject(PeopleIdentityService);
   private readonly destroyRef = inject(DestroyRef);
 
   protected partner: PartnerInterface | null = null;
@@ -58,10 +56,23 @@ export class MyPartnerSupportComponent implements OnInit, OnChanges {
   protected readonly error = signal<string | null>(null);
   protected readonly supportInfo = signal<ActivationBoardItem | null>(null);
   protected readonly journey = signal<Journey | null>(null);
+  protected readonly identity = signal<PersonIdentity | null>(null);
   protected readonly trainingTrack = TRAINING_TRACK;
   protected readonly goals = signal<Goal[]>([]);
   protected readonly stuck = signal<StuckEntry[]>([]);
   protected readonly showKpi = signal(false);
+
+  protected readonly avatarPhoto = computed(() =>
+    this.myPartner?.profileImage ?? this.identity()?.photo ?? null);
+  protected readonly presence = computed<PresenceStatus>(() => this.identity()?.presence ?? null);
+  protected readonly presenceLabel = computed(() => {
+    if (this.presence() === 'online') return 'Online now';
+    if (this.presence() === 'recent') return 'Active recently';
+    return null;
+  });
+  protected readonly atRisk = computed(() => this.supportInfo()?.playbook?.atRisk === true);
+  protected readonly trainingCount = computed(() =>
+    ['ipo', 'qsg', 'smo'].filter((key) => this.trainingDone(key)).length);
 
   ngOnInit(): void {
     this.partnerService.getSharedPartnerData$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
@@ -160,6 +171,8 @@ export class MyPartnerSupportComponent implements OnInit, OnChanges {
     }
     this.loading.set(true);
     this.error.set(null);
+    this.identity.set(null);
+    this.resolveIdentity(id);
     // Every slice fails soft — the dossier renders whatever resolved.
     forkJoin({
       board: this.leads.activationBoard().pipe(catchError(() => of(null))),
@@ -182,5 +195,11 @@ export class MyPartnerSupportComponent implements OnInit, OnChanges {
           this.loading.set(false);
         },
       });
+  }
+
+  private resolveIdentity(id: string): void {
+    this.people.resolve([id])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((identity) => this.identity.set(identity[id] ?? null));
   }
 }

@@ -79,7 +79,7 @@ export const MentorshipRoutes: Routes = [
                         {
                             path: 'detail/:id',
                             component: MyPartnerSupportIndexComponent,
-                            title: "My Partners Support - Manage partners listing",
+                            title: "Partner dossier",
                         },
                         {
                             path: 'my-codes',
