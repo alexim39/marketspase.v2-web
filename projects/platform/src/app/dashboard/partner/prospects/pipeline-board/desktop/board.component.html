@@ -1,0 +1,251 @@
+<section class="board-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/dashboard">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a routerLink="/dashboard/prospects/pipeline">Prospects</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Deal board</span>
+  </nav>
+
+  <header class="board-hero">
+    <div class="hero-copy">
+      <div class="hero-topline">
+        <span class="hero-mark" aria-hidden="true"><mat-icon>view_kanban</mat-icon></span>
+        <span class="hero-kicker">Deal board · Live pipeline</span>
+        @if (board.conversionRate() !== null) {
+          <span class="hero-rate" [class.hero-rate--muted]="board.conversionRate() === 0">
+            {{ board.conversionRate() === 0 ? 'No conversions yet' : board.conversionRate() + '% converted' }}
+          </span>
+        }
+        <button
+          type="button"
+          class="hero-refresh"
+          (click)="board.reload()"
+          [disabled]="board.loading()"
+          aria-label="Refresh board"
+        >
+          <mat-icon [class.spin]="board.loading()" aria-hidden="true">refresh</mat-icon>
+        </button>
+      </div>
+      <h1>Move every deal forward.</h1>
+      <p>See the whole book at a glance, drag cards between stages and keep every next step visible.</p>
+      <div class="hero-actions">
+        <a class="hero-primary" routerLink="/dashboard/prospects/new">
+          <mat-icon aria-hidden="true">person_add</mat-icon>
+          Add prospect
+        </a>
+        <a class="hero-ghost" routerLink="/dashboard/prospects/pipeline">
+          <mat-icon aria-hidden="true">table_rows</mat-icon>
+          Table view
+        </a>
+        <a class="hero-ghost" routerLink="/dashboard/prospects/customer-leads">
+          <mat-icon aria-hidden="true">groups</mat-icon>
+          Customer leads
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-metrics" aria-label="Board summary">
+      <div class="metric-tile">
+        <span class="metric-icon" aria-hidden="true"><mat-icon>view_kanban</mat-icon></span>
+        <div><strong>{{ board.totalCards() }}</strong><span>Total prospects</span></div>
+      </div>
+      <div class="metric-tile">
+        <span class="metric-icon metric-icon--info" aria-hidden="true"><mat-icon>bolt</mat-icon></span>
+        <div><strong>{{ board.activeCount() }}</strong><span>Active deals</span></div>
+      </div>
+      <div class="metric-tile">
+        <span class="metric-icon metric-icon--ok" aria-hidden="true"><mat-icon>verified</mat-icon></span>
+        <div><strong>{{ board.convertedCount() }}</strong><span>Converted</span></div>
+      </div>
+      <button
+        type="button"
+        class="metric-tile metric-tile--button"
+        [class.is-attention]="board.stuckCount() > 0"
+        [class.is-active]="board.stuckOnly()"
+        [disabled]="board.stuckCount() === 0"
+        [attr.aria-pressed]="board.stuckOnly()"
+        (click)="board.toggleStuckOnly()"
+      >
+        <span class="metric-icon metric-icon--bad" aria-hidden="true"><mat-icon>hourglass_bottom</mat-icon></span>
+        <div><strong>{{ board.stuckCount() }}</strong><span>Need attention</span></div>
+      </button>
+    </div>
+  </header>
+
+  @if (board.loading()) {
+    <async-page-skeleton layout="board" [rows]="4" label="deal board" [showHeader]="false" />
+  } @else if (board.error(); as message) {
+    <async-error-state [message]="message" context="your deal board">
+      <button type="button" class="secondary-btn" (click)="board.reload()">Try again</button>
+      <a class="cancel-link" routerLink="/dashboard/prospects/pipeline">Back to table view</a>
+    </async-error-state>
+  } @else {
+    @if (board.convertedNotice(); as converted) {
+      <section class="converted-banner" role="status">
+        <span class="banner-icon" aria-hidden="true"><mat-icon>celebration</mat-icon></span>
+        <div class="banner-copy">
+          <strong>{{ converted.name }} is converted.</strong>
+          <span>Share their signup link so they join your team automatically.</span>
+          @if (board.conversionLink(converted.leadId); as link) {
+            <code>{{ link }}</code>
+          }
+        </div>
+        <div class="banner-actions">
+          <button type="button" class="mini-btn" (click)="board.copyConversionLink(converted.leadId)">
+            <mat-icon aria-hidden="true">content_copy</mat-icon>Copy link
+          </button>
+          <button type="button" class="mini-btn" (click)="board.shareConversion(converted.leadId, converted.name)">
+            <mat-icon aria-hidden="true">chat</mat-icon>WhatsApp
+          </button>
+          <button type="button" class="icon-btn" (click)="board.convertedNotice.set(null)" aria-label="Dismiss converted notice">
+            <mat-icon aria-hidden="true">close</mat-icon>
+          </button>
+        </div>
+      </section>
+    }
+
+    @if (board.pendingConvert(); as pending) {
+      <section class="confirm-banner" role="alertdialog" aria-label="Confirm conversion">
+        <span class="banner-icon banner-icon--warn" aria-hidden="true"><mat-icon>how_to_reg</mat-icon></span>
+        <div class="banner-copy">
+          <strong>Convert {{ board.names(pending) }}?</strong>
+          <span>This issues their personal signup link and moves the deal to Converted.</span>
+        </div>
+        <div class="banner-actions">
+          <button type="button" class="confirm-btn" (click)="board.confirmConvert()" [disabled]="board.actingId() !== null">
+            Convert deal
+          </button>
+          <button type="button" class="cancel-btn" (click)="board.pendingConvert.set(null)">Not yet</button>
+        </div>
+      </section>
+    }
+
+    @if (board.totalCards() === 0 && !board.hasFilters()) {
+      <section class="board-empty">
+        <span class="empty-mark" aria-hidden="true"><mat-icon>view_kanban</mat-icon></span>
+        <p class="eyebrow">Your board is ready</p>
+        <h2>Add the first prospect to start moving deals.</h2>
+        <p>Every prospect you add appears here as a card you can drag through your pipeline.</p>
+        <div class="empty-actions">
+          <a class="hero-primary" routerLink="/dashboard/prospects/new">
+            <mat-icon aria-hidden="true">person_add</mat-icon>
+            Add prospect
+          </a>
+          <a class="cancel-link" routerLink="/dashboard/prospects/pipeline">Open table view</a>
+        </div>
+      </section>
+    } @else {
+      <section class="board-toolbar" aria-label="Board tools">
+        <label class="search-box">
+          <mat-icon aria-hidden="true">search</mat-icon>
+          <input
+            type="search"
+            [value]="board.search()"
+            (input)="onSearch($any($event.target).value)"
+            placeholder="Search name, phone or email"
+            aria-label="Search deals"
+          />
+          @if (board.search()) {
+            <button type="button" class="clear-search" (click)="board.search.set('')" aria-label="Clear search">
+              <mat-icon aria-hidden="true">close</mat-icon>
+            </button>
+          }
+        </label>
+
+        <button
+          type="button"
+          class="stuck-toggle"
+          [class.is-active]="board.stuckOnly()"
+          [disabled]="board.stuckCount() === 0"
+          [attr.aria-pressed]="board.stuckOnly()"
+          (click)="board.toggleStuckOnly()"
+        >
+          <mat-icon aria-hidden="true">warning_amber</mat-icon>
+          Stuck
+          <span>{{ board.stuckCount() }}</span>
+        </button>
+
+        @if (board.hasFilters()) {
+          <button type="button" class="clear-filters" (click)="board.clearFilters()">Clear filters</button>
+        }
+
+        <span class="drag-hint">
+          <mat-icon aria-hidden="true">drag_indicator</mat-icon>
+          Drag a card to move the deal
+        </span>
+
+        <div class="stage-jumps" role="group" aria-label="Jump to a stage">
+          @for (col of board.columns(); track col.stage) {
+            <button
+              type="button"
+              class="stage-jump"
+              (click)="scrollToStage(col.stage)"
+              [attr.aria-label]="'Jump to ' + col.meta.label"
+            >
+              <span class="jump-dot jump-dot--{{ board.stageTone(col.stage) }}" aria-hidden="true"></span>
+              {{ col.meta.label }}
+              <b>{{ col.cards.length }}</b>
+            </button>
+          }
+        </div>
+      </section>
+
+      @if (board.visibleCards() === 0 && board.hasFilters()) {
+        <section class="filter-empty" role="status">
+          <mat-icon aria-hidden="true">search_off</mat-icon>
+          <div>
+            <strong>No deals match these filters</strong>
+            <span>Try another search or clear the stuck filter.</span>
+          </div>
+          <button type="button" class="mini-btn" (click)="board.clearFilters()">Clear filters</button>
+        </section>
+      }
+
+      <div class="board-scroll" aria-label="Prospect board">
+        <div class="board">
+          @for (col of board.columns(); track col.stage) {
+            <section class="column column--{{ board.stageTone(col.stage) }}" [attr.aria-labelledby]="'col-head-' + col.stage">
+              <header class="column-head" [id]="'col-head-' + col.stage">
+                <span class="stage-dot" aria-hidden="true"></span>
+                <div class="column-title">
+                  <strong>{{ col.meta.label }}</strong>
+                  <span>{{ col.cards.length }} {{ col.cards.length === 1 ? 'deal' : 'deals' }}</span>
+                </div>
+                @if (stuckInColumn(col.cards) > 0) {
+                  <span class="column-stuck">{{ stuckInColumn(col.cards) }} stuck</span>
+                }
+                <span class="column-count">{{ col.cards.length }}</span>
+              </header>
+
+              <div
+                class="card-list"
+                [id]="board.columnId(col.stage)"
+                cdkDropList
+                [cdkDropListData]="col.cards"
+                [cdkDropListConnectedTo]="board.columnIds()"
+                (cdkDropListDropped)="onDrop($event, col.stage)"
+              >
+                @for (lead of col.cards; track lead.id) {
+                  <div
+                    class="drag-slot"
+                    cdkDrag
+                    [cdkDragData]="lead"
+                    [cdkDragDisabled]="board.actingId() !== null"
+                  >
+                    <async-pipeline-board-card [lead]="lead" />
+                  </div>
+                } @empty {
+                  <div class="column-empty">
+                    <mat-icon aria-hidden="true">{{ board.hasFilters() ? 'filter_alt_off' : 'add' }}</mat-icon>
+                    <span>{{ board.hasFilters() ? 'No matching deals' : 'Drop a card here' }}</span>
+                  </div>
+                }
+              </div>
+            </section>
+          }
+        </div>
+      </div>
+    }
+  }
+</section>

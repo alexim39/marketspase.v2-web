@@ -1,0 +1,253 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.lead-card {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px;
+  border: 1px solid var(--ms-line);
+  border-radius: 15px;
+  background: var(--ms-surface);
+  box-shadow: 0 5px 16px rgba(20, 18, 43, 0.05);
+}
+
+.lead-card.is-converted {
+  border-color: color-mix(in srgb, var(--ms-success) 35%, var(--ms-line));
+}
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.card-avatar {
+  display: inline-flex;
+  flex: none;
+  font-size: 0.86rem;
+}
+
+.card-id {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.card-name {
+  overflow: hidden;
+  color: var(--ms-text);
+  font-size: 0.85rem;
+  font-weight: 750;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-name:hover {
+  color: var(--ms-primary-strong);
+}
+
+.card-contact {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 3px;
+  overflow: hidden;
+  color: var(--ms-text-muted);
+  font-size: 0.66rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-contact mat-icon {
+  width: 11px;
+  height: 11px;
+  flex: none;
+  font-size: 11px;
+}
+
+.card-email {
+  color: var(--ms-text-soft);
+  font-size: 0.63rem;
+}
+
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 6px;
+  border-radius: 7px;
+  background: var(--ms-canvas);
+  color: var(--ms-text-muted);
+  font-size: 0.56rem;
+  font-weight: 650;
+}
+
+.meta-chip mat-icon {
+  width: 11px;
+  height: 11px;
+  font-size: 11px;
+}
+
+.meta-chip--warn {
+  background: var(--ms-warning-soft);
+  color: var(--ms-warning);
+}
+
+.meta-chip--bad {
+  background: var(--ms-error-soft);
+  color: var(--ms-error);
+}
+
+.card-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.stuck-badge,
+.joined-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.57rem;
+  font-weight: 750;
+}
+
+.stuck-badge {
+  background: var(--ms-error-soft);
+  color: var(--ms-error);
+}
+
+.joined-badge {
+  background: var(--ms-success-soft);
+  color: var(--ms-success);
+}
+
+.joined-badge--pending {
+  background: var(--ms-warning-soft);
+  color: var(--ms-warning);
+}
+
+.stuck-badge mat-icon,
+.joined-badge mat-icon {
+  width: 11px;
+  height: 11px;
+  font-size: 11px;
+}
+
+.next-btn {
+  display: inline-flex;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 10px;
+  border: 1px solid color-mix(in srgb, var(--ms-primary) 40%, var(--ms-line));
+  border-radius: 10px;
+  background: var(--ms-primary-soft);
+  color: var(--ms-primary-strong);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 750;
+}
+
+.next-btn:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.next-btn mat-icon {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  font-size: 15px;
+}
+
+.spin {
+  animation: spin 900ms linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.card-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.card-actions--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.card-action {
+  display: inline-flex;
+  min-height: 40px;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 0 6px;
+  border: 1px solid var(--ms-line);
+  border-radius: 9px;
+  background: var(--ms-canvas);
+  color: var(--ms-text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.card-action:hover {
+  border-color: var(--ms-primary);
+  color: var(--ms-primary-strong);
+}
+
+.card-action:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.card-action mat-icon {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  font-size: 13px;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--ms-primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 340px) {
+  .card-actions--three {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
+}
