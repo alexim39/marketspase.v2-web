@@ -8,6 +8,8 @@ import { RouterModule } from '@angular/router';
 import { PwaInstallService } from '../../../core/pwa/pwa-install.service';
 import { NotificationStreamService } from '../../../core/notifications/notification-stream.service';
 import { NotificationBellComponent } from '../../notifications/bell/notification-bell.component';
+import { AvatarComponent } from '../../../_common/avatar.component';
+import type { PresenceStatus } from '../../../core/presence/presence.service';
 
 /**
  * Desktop command-centre topbar. Preserved from the original shell so the
@@ -24,6 +26,7 @@ import { NotificationBellComponent } from '../../notifications/bell/notification
     MatToolbarModule,
     RouterModule,
     NotificationBellComponent,
+    AvatarComponent,
   ],
   template: `
     <mat-toolbar class="ms-topbar" role="banner">
@@ -54,6 +57,22 @@ import { NotificationBellComponent } from '../../notifications/bell/notification
         <button mat-icon-button [matMenuTriggerFor]="notifMenu" title="Notifications" [attr.aria-label]="stream.unreadCount() ? 'Notifications, ' + stream.unreadCount() + ' unread' : 'Notifications'">
           <mat-icon aria-hidden="false" [attr.aria-label]="stream.unreadCount() ? 'Notifications, ' + stream.unreadCount() + ' unread' : 'Notifications'" [matBadge]="stream.unreadCount()" [matBadgeHidden]="stream.unreadCount() === 0" matBadgeColor="warn" matBadgeDescription="unread notifications">notifications</mat-icon>
         </button>
+
+        @if (profileName()) {
+          <a
+            class="ms-profile-link"
+            [routerLink]="profileLink()"
+            [attr.aria-label]="'Your profile' + (profileName() ? ': ' + profileName() : '')"
+            [title]="'Your profile' + (profileName() ? ' — ' + profileName() : '')"
+          >
+            <async-avatar
+              [photo]="profilePhoto()"
+              [name]="profileName()"
+              size="sm"
+              [presence]="profilePresence()"
+            />
+          </a>
+        }
 
         <button mat-icon-button (click)="signOut.emit()" title="Sign out" aria-label="Sign out">
           <mat-icon aria-hidden="true">power_settings_circle</mat-icon>
@@ -111,6 +130,27 @@ import { NotificationBellComponent } from '../../notifications/bell/notification
     }
 
     .ms-top-actions a { color: var(--ms-text); }
+
+    .ms-profile-link {
+      display: inline-flex;
+      min-width: var(--ms-touch-target);
+      min-height: var(--ms-touch-target);
+      align-items: center;
+      justify-content: center;
+      margin: 0 2px;
+      border-radius: var(--ms-radius-pill);
+      text-decoration: none;
+      transition: background 150ms ease;
+    }
+
+    .ms-profile-link:hover,
+    .ms-profile-link:focus-visible {
+      background: var(--ms-primary-soft);
+    }
+
+    .ms-profile-link async-avatar {
+      font-size: 1rem;
+    }
   `],
 })
 export class DesktopDashboardTopbarComponent {
@@ -118,6 +158,10 @@ export class DesktopDashboardTopbarComponent {
   protected readonly install = inject(PwaInstallService);
 
   readonly pageTitle = input('Dashboard');
+  readonly profilePhoto = input<string | null>(null);
+  readonly profileName = input('');
+  readonly profilePresence = input<PresenceStatus>('online');
+  readonly profileLink = input('/dashboard/settings/profiles');
   readonly isAdmin = input(false);
   readonly adminUrl = input('');
 

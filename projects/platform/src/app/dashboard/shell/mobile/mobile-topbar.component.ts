@@ -9,6 +9,8 @@ import { BrandLogoComponent } from '@marketspase/shared/ui/brand-logo/brand-logo
 import { PwaInstallService } from '../../../core/pwa/pwa-install.service';
 import { NotificationStreamService } from '../../../core/notifications/notification-stream.service';
 import { NotificationBellComponent } from '../../notifications/bell/notification-bell.component';
+import { AvatarComponent } from '../../../_common/avatar.component';
+import type { PresenceStatus } from '../../../core/presence/presence.service';
 
 /**
  * Native-style mobile command-centre app bar.
@@ -27,6 +29,7 @@ import { NotificationBellComponent } from '../../notifications/bell/notification
     MatMenuModule,
     RouterModule,
     NotificationBellComponent,
+    AvatarComponent,
   ],
   template: `
     <header class="ms-mobile-dashboard-topbar" role="banner">
@@ -63,6 +66,21 @@ import { NotificationBellComponent } from '../../notifications/bell/notification
             matBadgeDescription="unread notifications"
           >notifications</mat-icon>
         </button>
+
+        @if (profileName()) {
+          <a
+            class="icon-btn profile-btn"
+            [routerLink]="profileLink()"
+            [attr.aria-label]="'Your profile' + (profileName() ? ': ' + profileName() : '')"
+          >
+            <async-avatar
+              [photo]="profilePhoto()"
+              [name]="profileName()"
+              size="sm"
+              [presence]="profilePresence()"
+            />
+          </a>
+        }
 
         <button type="button" class="icon-btn" [matMenuTriggerFor]="moreMenu" aria-label="More actions">
           <mat-icon aria-hidden="true">more_vert</mat-icon>
@@ -136,6 +154,7 @@ import { NotificationBellComponent } from '../../notifications/bell/notification
       min-height: var(--ms-touch-target);
       margin: 0 6px;
       text-decoration: none;
+      flex: none;
     }
 
     .spacer { flex: 1; }
@@ -144,6 +163,7 @@ import { NotificationBellComponent } from '../../notifications/bell/notification
       display: inline-grid;
       width: var(--ms-touch-target);
       height: var(--ms-touch-target);
+      flex: none;
       place-items: center;
       padding: 0;
       border: 0;
@@ -164,6 +184,18 @@ import { NotificationBellComponent } from '../../notifications/bell/notification
       width: 23px;
       height: 23px;
     }
+
+    .profile-btn {
+      text-decoration: none;
+    }
+
+    .profile-btn async-avatar {
+      font-size: 0.94rem;
+    }
+
+    @media (max-width: 359.98px) {
+      .brand { display: none; }
+    }
   `],
 })
 export class MobileDashboardTopbarComponent {
@@ -173,6 +205,10 @@ export class MobileDashboardTopbarComponent {
 
   readonly isAdmin = input(false);
   readonly adminUrl = input('');
+  readonly profilePhoto = input<string | null>(null);
+  readonly profileName = input('');
+  readonly profilePresence = input<PresenceStatus>('online');
+  readonly profileLink = input('/dashboard/settings/profiles');
 
   readonly menu = output<void>();
   readonly search = output<void>();

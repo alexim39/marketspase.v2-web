@@ -1,0 +1,328 @@
+<async-mobile-page-shell
+  eyebrow="New pipeline lead"
+  title="Add prospect"
+  backLink="/dashboard/prospects/pipeline"
+>
+  <a
+    mobileActions
+    class="app-action"
+    routerLink="/dashboard/prospects/pipeline"
+    aria-label="Close add prospect"
+  >
+    <mat-icon aria-hidden="true">close</mat-icon>
+  </a>
+
+  <div class="lead-add">
+    <header class="add-intro">
+      <div class="intro-copy">
+        <span class="intro-kicker">
+          <span class="live-dot" aria-hidden="true"></span>
+          Start a conversation
+        </span>
+        <h2>Give the next chat<br />a place to grow.</h2>
+        <p>Add someone you are already talking to. We will keep the context, consent and follow-ups together.</p>
+      </div>
+      <div class="intro-mark" aria-hidden="true">
+        <mat-icon>person_add_alt_1</mat-icon>
+        <span class="mark-ring mark-ring--one"></span>
+        <span class="mark-ring mark-ring--two"></span>
+      </div>
+    </header>
+
+    <nav class="add-steps" aria-label="Add prospect progress">
+      @for (item of steps; track item.value; let last = $last) {
+        <button
+          type="button"
+          class="add-step"
+          [class.is-active]="step() === item.value"
+          [class.is-done]="step() > item.value"
+          [attr.aria-current]="step() === item.value ? 'step' : null"
+          [attr.aria-label]="'Step ' + item.value + ': ' + item.label"
+          (click)="goToStep(item.value)"
+        >
+          <span class="step-mark">
+            @if (step() > item.value) {
+              <mat-icon aria-hidden="true">check</mat-icon>
+            } @else {
+              {{ item.value }}
+            }
+          </span>
+          <span class="step-label">{{ item.label }}</span>
+        </button>
+        @if (!last) {
+          <span class="step-line" [class.is-done]="step() > item.value" aria-hidden="true"></span>
+        }
+      }
+    </nav>
+
+    @if (error(); as message) {
+      <div class="form-alert" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <span>{{ message }}</span>
+      </div>
+    }
+
+    <form id="prospect-form" (ngSubmit)="next()">
+      <section class="step-card" [attr.aria-labelledby]="'step-title-' + step()">
+        <header class="step-head">
+          <span class="step-number" aria-hidden="true">0{{ step() }}</span>
+          <div>
+            <h3 [id]="'step-title-' + step()">{{ stepTitle() }}</h3>
+            <p>{{ stepHint() }}</p>
+          </div>
+          <span class="step-count">{{ step() }} / 3</span>
+        </header>
+
+        @switch (step()) {
+          @case (1) {
+            <div class="person-preview" [class.has-name]="displayName()">
+              <span class="preview-avatar" aria-hidden="true">{{ initials() }}</span>
+              <span class="preview-copy">
+                <strong>{{ displayName() || 'New prospect' }}</strong>
+                <span>{{ form.prospectPhone.trim() || 'Phone not added yet' }}</span>
+              </span>
+              @if (step1Valid()) {
+                <span class="ready-pill"><mat-icon aria-hidden="true">check</mat-icon>Ready</span>
+              }
+            </div>
+
+            <div class="field-stack">
+              <label class="field" [class.has-error]="nameError()">
+                <span class="field-top">
+                  <span class="field-label">First name <em>Required</em></span>
+                  @if (nameError()) { <span class="field-error">Enter at least 2 letters</span> }
+                </span>
+                <input
+                  name="prospectName"
+                  [(ngModel)]="form.prospectName"
+                  maxlength="80"
+                  autocomplete="given-name"
+                  placeholder="e.g. Ada"
+                  enterkeyhint="next"
+                />
+              </label>
+
+              <label class="field">
+                <span class="field-top">
+                  <span class="field-label">Surname <em>Optional</em></span>
+                </span>
+                <input
+                  name="prospectSurname"
+                  [(ngModel)]="form.prospectSurname"
+                  maxlength="80"
+                  autocomplete="family-name"
+                  placeholder="e.g. Obi"
+                  enterkeyhint="next"
+                />
+              </label>
+
+              <label class="field" [class.has-error]="phoneError()">
+                <span class="field-top">
+                  <span class="field-label">Phone <em>Required</em></span>
+                  @if (phoneError()) { <span class="field-error">Add a valid phone number</span> }
+                </span>
+                <span class="input-with-icon">
+                  <mat-icon aria-hidden="true">call</mat-icon>
+                  <input
+                    name="prospectPhone"
+                    [(ngModel)]="form.prospectPhone"
+                    maxlength="20"
+                    inputmode="tel"
+                    autocomplete="tel"
+                    placeholder="0803 123 4567"
+                    enterkeyhint="next"
+                  />
+                </span>
+              </label>
+
+              <label class="field">
+                <span class="field-top">
+                  <span class="field-label">Email <em>Optional</em></span>
+                </span>
+                <span class="input-with-icon">
+                  <mat-icon aria-hidden="true">mail_outline</mat-icon>
+                  <input
+                    type="email"
+                    name="prospectEmail"
+                    [(ngModel)]="form.prospectEmail"
+                    maxlength="254"
+                    inputmode="email"
+                    autocomplete="email"
+                    placeholder="name@example.com"
+                    enterkeyhint="next"
+                  />
+                </span>
+              </label>
+            </div>
+
+            <p class="privacy-note">
+              <mat-icon aria-hidden="true">lock_outline</mat-icon>
+              Contact details stay inside your MarketSpase workspace.
+            </p>
+          }
+
+          @case (2) {
+            <div class="choice-block">
+              <div class="choice-head">
+                <span class="field-label">How did you meet? <em>Required</em></span>
+                <span class="choice-hint">Pick the closest fit</span>
+              </div>
+              <div class="choice-grid" role="group" aria-label="Prospect source">
+                @for (source of sourceOptions; track source) {
+                  <button
+                    type="button"
+                    class="choice-chip"
+                    [class.is-selected]="form.prospectSource === source"
+                    [attr.aria-pressed]="form.prospectSource === source"
+                    (click)="setSource(source)"
+                  >
+                    <span class="choice-check"><mat-icon aria-hidden="true">check</mat-icon></span>
+                    {{ source }}
+                  </button>
+                }
+              </div>
+            </div>
+
+            <div class="choice-block">
+              <div class="choice-head">
+                <span class="field-label">Relationship</span>
+                <span class="choice-hint">Optional context</span>
+              </div>
+              <div class="choice-grid choice-grid--compact" role="group" aria-label="Relationship">
+                @for (relationship of relationships; track relationship) {
+                  <button
+                    type="button"
+                    class="choice-chip"
+                    [class.is-selected]="form.relationship === relationship"
+                    [attr.aria-pressed]="form.relationship === relationship"
+                    (click)="setRelationship(relationship)"
+                  >
+                    <span class="choice-check"><mat-icon aria-hidden="true">check</mat-icon></span>
+                    {{ relationship }}
+                  </button>
+                }
+              </div>
+            </div>
+
+            <label class="field field--notes">
+              <span class="field-top">
+                <span class="field-label">Notes for your next conversation <em>Optional</em></span>
+                <span class="field-count">{{ notesCount() }}/2000</span>
+              </span>
+              <textarea
+                name="notes"
+                [(ngModel)]="form.notes"
+                rows="5"
+                maxlength="2000"
+                placeholder="What do they need? What did you promise? Anything to remember before the next chat…"
+              ></textarea>
+            </label>
+          }
+
+          @case (3) {
+            <div class="review-card">
+              <div class="review-identity">
+                <span class="preview-avatar" aria-hidden="true">{{ initials() }}</span>
+                <span class="review-copy">
+                  <strong>{{ displayName() }}</strong>
+                  <span>{{ form.prospectPhone }}</span>
+                </span>
+                <button type="button" class="review-edit" (click)="goToStep(1)">
+                  <mat-icon aria-hidden="true">edit</mat-icon>Edit
+                </button>
+              </div>
+
+              <dl class="review-facts">
+                <div>
+                  <dt>Source</dt>
+                  <dd>{{ form.prospectSource }}</dd>
+                </div>
+                <div>
+                  <dt>Relationship</dt>
+                  <dd>{{ form.relationship || 'Not set' }}</dd>
+                </div>
+                <div>
+                  <dt>Email</dt>
+                  <dd>{{ form.prospectEmail.trim() || 'Not added' }}</dd>
+                </div>
+                <div class="review-facts-wide">
+                  <dt>Notes</dt>
+                  <dd>{{ form.notes.trim() || 'No notes yet' }}</dd>
+                </div>
+              </dl>
+            </div>
+
+            <button
+              type="button"
+              class="consent-card"
+              [class.is-checked]="form.consentToContact"
+              [attr.aria-pressed]="form.consentToContact"
+              (click)="toggleConsent()"
+            >
+              <span class="consent-box" aria-hidden="true">
+                @if (form.consentToContact) {
+                  <mat-icon>check</mat-icon>
+                }
+              </span>
+              <span class="consent-copy">
+                <strong>Contact consent</strong>
+                <span>This person has agreed to be contacted. Leave off if consent is not recorded.</span>
+              </span>
+            </button>
+
+            @if (!form.consentToContact) {
+              <p class="consent-warning">
+                <mat-icon aria-hidden="true">shield_outlined</mat-icon>
+                You can still save them, but outreach actions stay cautious until consent is recorded.
+              </p>
+            }
+
+            <div class="save-note">
+              <span class="save-note-icon" aria-hidden="true"><mat-icon>bolt</mat-icon></span>
+              <span>
+                <strong>Added straight to your pipeline</strong>
+                <span>They start in the New stage, ready for your first follow-up.</span>
+              </span>
+            </div>
+
+            @if (error(); as message) {
+              <div class="form-alert form-alert--inline" role="alert">
+                <mat-icon aria-hidden="true">error_outline</mat-icon>
+                <span>{{ message }}</span>
+              </div>
+            }
+          }
+        }
+      </section>
+    </form>
+
+    <p class="step-tip">
+      <mat-icon aria-hidden="true">{{ step() === 3 ? 'verified_user' : 'info_outline' }}</mat-icon>
+      {{ stepTip() }}
+    </p>
+
+    <div class="action-dock">
+      <async-mobile-sticky-action ariaLabel="Add prospect actions">
+        @if (step() > 1) {
+          <button type="button" class="back-btn" (click)="back()" [disabled]="saving()" aria-label="Go back">
+            <mat-icon aria-hidden="true">arrow_back</mat-icon>
+          </button>
+        }
+        <button
+          type="submit"
+          form="prospect-form"
+          class="primary-btn"
+          [disabled]="saving()"
+        >
+          @if (saving()) {
+            <span class="btn-spinner" aria-hidden="true"></span>
+            Saving…
+          } @else {
+            {{ continueLabel() }}
+            <mat-icon aria-hidden="true">{{ step() === 3 ? 'check' : 'arrow_forward' }}</mat-icon>
+          }
+        </button>
+      </async-mobile-sticky-action>
+    </div>
+  </div>
+</async-mobile-page-shell>

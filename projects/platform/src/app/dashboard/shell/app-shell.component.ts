@@ -267,6 +267,16 @@ export class AppShellComponent {
       || !filled(p.address?.street) || !filled(p.address?.city) || !filled(p.address?.state);
   }
 
+  protected profileName(): string {
+    const user = this.presence.currentUser();
+    const full = `${user?.name || this.partner?.name || ''} ${user?.surname || this.partner?.surname || ''}`.trim();
+    return full || String(user?.username || this.partner?.username || '');
+  }
+
+  protected profilePhoto(): string | null {
+    return this.presence.currentUser()?.profileImage ?? this.partner?.profileImage ?? null;
+  }
+
   /** Breadcrumb-ish page title derived from the single nav config. */
   private titleFor(url: string): string {
     const path = url.split('?')[0].split('#')[0];
