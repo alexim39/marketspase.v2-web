@@ -194,7 +194,13 @@
                   [attr.aria-current]="selectedId() === row.lead.id ? 'true' : null"
                   (click)="selectLead(row.lead.id)"
                 >
-                  <span class="row-avatar" aria-hidden="true">{{ row.initials }}</span>
+                  <async-avatar
+                    class="row-avatar"
+                    [photo]="photoOf(row.lead)"
+                    [name]="row.name"
+                    size="sm"
+                    [presence]="presenceOf(row.lead)"
+                  />
                   <span class="row-copy">
                     <span class="row-top">
                       <strong>{{ row.name }}</strong>
@@ -312,6 +318,8 @@
           [loading]="selectedDetailLoading()"
           [error]="selectedDetailError()"
           [closable]="narrow()"
+          [photo]="photoOf(selectedLead())"
+          [presence]="presenceOf(selectedLead())"
           (closed)="closeInspector()"
           (retry)="retryDetail()"
         />

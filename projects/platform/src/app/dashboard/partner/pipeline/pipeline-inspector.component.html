@@ -2,7 +2,13 @@
   <article class="inspector-card">
     <header class="inspector-head">
       <div class="identity-row">
-        <span class="inspector-avatar" aria-hidden="true">{{ initials() }}</span>
+        <async-avatar
+          class="inspector-avatar"
+          [photo]="photo()"
+          [name]="name()"
+          size="md"
+          [presence]="presence()"
+        />
         <div class="identity-copy">
           <div class="eyebrow-row">
             <span class="source-pill">{{ source() }}</span>

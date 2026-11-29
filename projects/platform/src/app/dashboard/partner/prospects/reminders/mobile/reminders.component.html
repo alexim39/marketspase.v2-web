@@ -1,0 +1,201 @@
+<async-mobile-page-shell eyebrow="Prospects" title="Reminders" [showBack]="false">
+  <button
+    mobileActions
+    type="button"
+    class="app-action"
+    (click)="reload()"
+    [disabled]="loading()"
+    aria-label="Refresh reminders"
+  >
+    <mat-icon [class.spin]="loading()" aria-hidden="true">refresh</mat-icon>
+  </button>
+
+  <div class="reminders-page">
+    <header class="reminder-hero">
+      <div class="hero-top">
+        <span class="hero-mark" aria-hidden="true"><mat-icon>alarm</mat-icon></span>
+        <span class="hero-kicker">Follow-up promises</span>
+        @if (stats().maxOverdue > 0) {
+          <span class="hero-alert">{{ stats().maxOverdue }}d max</span>
+        }
+      </div>
+      <h2>Nothing gets dropped.</h2>
+      <p>Keep the commitments you made. A fresh touch clears the reminder automatically.</p>
+
+      <div class="hero-stats">
+        <button type="button" [class.is-active]="filter() === 'overdue'" (click)="setFilter('overdue')">
+          <strong>{{ stats().overdue }}</strong>
+          <span>Overdue</span>
+        </button>
+        <button type="button" [class.is-active]="filter() === 'today'" (click)="setFilter('today')">
+          <strong>{{ stats().today }}</strong>
+          <span>Due today</span>
+        </button>
+        <button type="button" [class.is-active]="filter() === 'upcoming'" (click)="setFilter('upcoming')">
+          <strong>{{ stats().upcoming }}</strong>
+          <span>Coming up</span>
+        </button>
+        <button type="button" [class.is-active]="filter() === 'all'" (click)="setFilter('all')">
+          <strong>{{ stats().total }}</strong>
+          <span>Total</span>
+        </button>
+      </div>
+    </header>
+
+    @if (loading()) {
+      <async-page-skeleton layout="list" [rows]="4" label="your reminders" [showHeader]="false" />
+    } @else if (error(); as message) {
+      <async-error-state [message]="message" context="your reminders">
+        <button type="button" class="secondary-btn" (click)="reload()">Try again</button>
+        <a class="cancel-link" routerLink="/dashboard/prospects/pipeline">Back to pipeline</a>
+      </async-error-state>
+    } @else if (data(); as d) {
+      @if (focus(); as f) {
+        <section class="focus-card" [class.focus-card--today]="f.bucket === 'today'">
+          <div class="focus-head">
+            <span class="focus-icon" aria-hidden="true">
+              <mat-icon>{{ f.bucket === 'overdue' ? 'priority_high' : 'today' }}</mat-icon>
+            </span>
+            <span class="focus-kicker">{{ f.bucket === 'overdue' ? 'Start here' : 'Due today' }}</span>
+            <span class="focus-due">
+              {{ f.bucket === 'overdue' ? f.entry.daysOverdue + 'd late' : 'Today' }}
+            </span>
+          </div>
+          <h2>{{ f.entry.name }}</h2>
+          <p>
+            @if (f.bucket === 'overdue') {
+              The commitment was for {{ f.entry.followUpDate | date:'mediumDate' }}.
+            } @else {
+              A quick message keeps the relationship warm.
+            }
+          </p>
+          <div class="focus-actions">
+            <a class="focus-primary" [routerLink]="['/dashboard/prospects/detail', f.entry.prospectId]">
+              Open prospect
+            </a>
+            <a class="focus-ghost" routerLink="/dashboard/prospects/pipeline">Pipeline</a>
+          </div>
+        </section>
+      }
+
+      @if (d.total > 0) {
+        <section class="queue-panel" aria-labelledby="queue-title">
+          <header class="queue-head">
+            <div>
+              <p class="eyebrow">Follow-up queue</p>
+              <h3 id="queue-title">{{ filterTitle() }}</h3>
+            </div>
+            <span class="count-pill">{{ filteredCount() }}</span>
+          </header>
+
+          <div class="search-row">
+            <label class="search-box">
+              <mat-icon aria-hidden="true">search</mat-icon>
+              <input
+                type="search"
+                [value]="query()"
+                (input)="onSearch($any($event.target).value)"
+                placeholder="Find a prospect"
+                aria-label="Search reminders"
+              />
+              @if (query()) {
+                <button type="button" class="clear-search" (click)="onSearch('')" aria-label="Clear search">
+                  <mat-icon aria-hidden="true">close</mat-icon>
+                </button>
+              }
+            </label>
+          </div>
+
+          <div class="filter-scroll" role="group" aria-label="Reminder bucket">
+            <button type="button" class="filter-chip" [class.is-active]="filter() === 'all'" (click)="setFilter('all')">
+              All <b>{{ stats().total }}</b>
+            </button>
+            <button type="button" class="filter-chip" [class.is-active]="filter() === 'overdue'" (click)="setFilter('overdue')">
+              Overdue <b>{{ stats().overdue }}</b>
+            </button>
+            <button type="button" class="filter-chip" [class.is-active]="filter() === 'today'" (click)="setFilter('today')">
+              Today <b>{{ stats().today }}</b>
+            </button>
+            <button type="button" class="filter-chip" [class.is-active]="filter() === 'upcoming'" (click)="setFilter('upcoming')">
+              Upcoming <b>{{ stats().upcoming }}</b>
+            </button>
+          </div>
+
+          @if (filteredGroups().length > 0) {
+            <div class="bucket-list">
+              @for (group of filteredGroups(); track group.key) {
+                <section class="bucket" [class.bucket--overdue]="group.key === 'overdue'" [class.bucket--today]="group.key === 'today'">
+                  <header class="bucket-head">
+                    <span class="bucket-icon" aria-hidden="true"><mat-icon>{{ group.icon }}</mat-icon></span>
+                    <div>
+                      <h4>{{ group.label }}</h4>
+                      <p>{{ group.items.length }} {{ group.items.length === 1 ? 'promise' : 'promises' }}</p>
+                    </div>
+                    <span class="bucket-count">{{ group.items.length }}</span>
+                  </header>
+
+                  <div class="reminder-list">
+                    @for (entry of group.items; track entry.prospectId) {
+                      <a class="reminder-row" [routerLink]="['/dashboard/prospects/detail', entry.prospectId]">
+                        <async-avatar
+                          class="reminder-avatar"
+                          [photo]="photoOf(entry)"
+                          [name]="entry.name"
+                          size="md"
+                          [presence]="presenceOf(entry)"
+                        />
+                        <span class="reminder-copy">
+                          <strong>{{ entry.name }}</strong>
+                          <span class="reminder-meta">{{ group.caption(entry) }} · {{ entry.followUpDate | date:'MMM d' }}</span>
+                          <span class="reminder-tags">
+                            @if (entry.stage) {
+                              <span [class]="'dp-status reminder-stage ' + stageTone(entry.stage)">{{ entry.stage }}</span>
+                            }
+                            @if (entry.priority === 'high') {
+                              <span class="tag tag--warn"><mat-icon aria-hidden="true">bolt</mat-icon>High</span>
+                            }
+                            @if (entry.source) {
+                              <span class="tag">{{ entry.source }}</span>
+                            }
+                          </span>
+                        </span>
+                        <span
+                          class="due-badge"
+                          [class.due-badge--overdue]="group.key === 'overdue'"
+                          [class.due-badge--today]="group.key === 'today'"
+                        >
+                          {{ dueLabel(entry, group.key) }}
+                        </span>
+                        <mat-icon class="row-chevron" aria-hidden="true">chevron_right</mat-icon>
+                      </a>
+                    }
+                  </div>
+                </section>
+              }
+            </div>
+            <p class="footnote">
+              <mat-icon aria-hidden="true">info</mat-icon>
+              Logging a fresh touch clears the reminder automatically.
+            </p>
+          } @else {
+            <div class="empty-card">
+              <h3>No reminders match</h3>
+              <p>Try another name or bucket to see the rest of your follow-ups.</p>
+              <button type="button" class="empty-cta" (click)="clearFilters()">Clear filters</button>
+            </div>
+          }
+        </section>
+      } @else {
+        <section class="empty-card empty-card--clear">
+          <span class="empty-icon" aria-hidden="true"><mat-icon>task_alt</mat-icon></span>
+          <h3>Every promise is kept</h3>
+          <p>No follow-ups are due. Add a prospect or open the pipeline to create your next commitment.</p>
+          <div class="empty-actions">
+            <a class="empty-primary" routerLink="/dashboard/prospects/new">Add prospect</a>
+            <a class="empty-ghost" routerLink="/dashboard/prospects/pipeline">Open pipeline</a>
+          </div>
+        </section>
+      }
+    }
+  </div>
+</async-mobile-page-shell>

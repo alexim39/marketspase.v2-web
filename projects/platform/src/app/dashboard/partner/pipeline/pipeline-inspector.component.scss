@@ -27,17 +27,9 @@
 }
 
 .inspector-avatar {
-  display: grid;
-  width: 48px;
-  height: 48px;
+  display: inline-flex;
   flex: none;
-  place-items: center;
-  border-radius: 13px;
-  background: var(--ms-primary-soft);
-  color: var(--ms-primary-strong);
-  font-family: var(--ms-font-display);
   font-size: 0.95rem;
-  font-weight: 800;
 }
 
 .identity-copy {

@@ -371,10 +371,19 @@
           </header>
 
           <div class="snapshot-identity">
-            <span class="snapshot-avatar" aria-hidden="true">{{ initials() }}</span>
+            <async-avatar
+              class="snapshot-avatar"
+              [photo]="avatarPhoto()"
+              [name]="displayName()"
+              size="md"
+              [presence]="presence()"
+            />
             <div>
               <strong>{{ displayName() }}</strong>
               <span>{{ sourceValue() }}</span>
+              @if (presenceLabel(); as label) {
+                <span class="snapshot-presence"><span class="presence-dot" aria-hidden="true"></span>{{ label }}</span>
+              }
             </div>
           </div>
 

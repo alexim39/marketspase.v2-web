@@ -75,7 +75,13 @@
           <div class="signup-list">
             @for (member of signupRows(); track member.id) {
               <article class="signup-row">
-                <span class="member-avatar" aria-hidden="true">{{ memberInitial(member) }}</span>
+                <async-avatar
+                  class="member-avatar"
+                  [photo]="memberPhoto(member)"
+                  [name]="member.name + ' ' + member.surname"
+                  size="sm"
+                  [presence]="memberPresence(member)"
+                />
                 <span class="member-copy">
                   <strong>{{ member.name }} {{ member.surname }}</strong>
                   <span>&#64;{{ member.username }}@if (member.joinedAt) { · Joined {{ member.joinedAt | date:'MMM d' }} }</span>
@@ -194,7 +200,13 @@
             @for (lead of filtered(); track lead.id) {
               <article class="lead-card" [class.is-converted]="isConverted(lead)">
                 <header class="lead-head">
-                  <span class="lead-avatar" aria-hidden="true">{{ initials(lead) }}</span>
+                  <async-avatar
+                    class="lead-avatar"
+                    [photo]="leadPhoto(lead)"
+                    [name]="names(lead)"
+                    size="md"
+                    [presence]="leadPresence(lead)"
+                  />
                   <div class="lead-identity">
                     <div class="lead-name-row">
                       <a class="lead-name" [routerLink]="['../detail', lead.id]">{{ names(lead) }}</a>

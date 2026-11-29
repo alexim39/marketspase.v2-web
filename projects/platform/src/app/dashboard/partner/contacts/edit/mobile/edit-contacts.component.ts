@@ -6,6 +6,7 @@ import { RouterModule } from '@angular/router';
 import { MobilePageShellComponent } from '@marketspase/shared/ui/mobile-page-shell/mobile-page-shell.component';
 import { MobileStickyActionComponent } from '@marketspase/shared/ui/mobile-sticky-action/mobile-sticky-action.component';
 import { PageSkeletonComponent } from '@marketspase/shared/ui/page-skeleton/page-skeleton.component';
+import { AvatarComponent } from '../../../../../_common/avatar.component';
 import { EditContactsFacade } from '../state/edit-contacts.facade';
 
 const SOURCE_OPTIONS = [
@@ -44,6 +45,7 @@ const QUICK_TIMES = [
     MobilePageShellComponent,
     MobileStickyActionComponent,
     PageSkeletonComponent,
+    AvatarComponent,
   ],
   templateUrl: './edit-contacts.component.html',
   styleUrls: ['./edit-contacts.component.scss'],
@@ -57,6 +59,9 @@ export class EditContactsMobileComponent {
   protected readonly error = this.facade.error;
   protected readonly formError = this.facade.formError;
   protected readonly prospectName = this.facade.prospectName;
+  protected readonly avatarPhoto = this.facade.avatarPhoto;
+  protected readonly presence = this.facade.presence;
+  protected readonly presenceLabel = this.facade.presenceLabel;
   protected readonly tags = this.facade.tags;
   protected readonly sourceOptions = SOURCE_OPTIONS;
   protected readonly quickSources = QUICK_SOURCES;

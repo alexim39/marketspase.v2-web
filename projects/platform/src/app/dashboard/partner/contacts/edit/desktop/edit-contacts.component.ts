@@ -13,6 +13,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterModule } from '@angular/router';
 import { PageSkeletonComponent } from '@marketspase/shared/ui/page-skeleton/page-skeleton.component';
 import { ErrorStateComponent } from '@marketspase/shared/ui/error-state/error-state.component';
+import { AvatarComponent } from '../../../../../_common/avatar.component';
 import { EditContactsFacade } from '../state/edit-contacts.facade';
 
 const SOURCE_OPTIONS = [
@@ -59,6 +60,7 @@ type ChangeDefinition = {
     RouterModule,
     PageSkeletonComponent,
     ErrorStateComponent,
+    AvatarComponent,
   ],
   templateUrl: './edit-contacts.component.html',
   styleUrls: ['./edit-contacts.component.scss'],
@@ -72,6 +74,9 @@ export class EditContactsDesktopComponent {
   protected readonly error = this.facade.error;
   protected readonly formError = this.facade.formError;
   protected readonly prospectName = this.facade.prospectName;
+  protected readonly avatarPhoto = this.facade.avatarPhoto;
+  protected readonly presence = this.facade.presence;
+  protected readonly presenceLabel = this.facade.presenceLabel;
   protected readonly tags = this.facade.tags;
   protected readonly sourceOptions = SOURCE_OPTIONS;
   protected readonly quickSources = QUICK_SOURCES;

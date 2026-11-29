@@ -1,10 +1,13 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { Location } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, Validators } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LeadPipelineService } from '../../../prospects/lead-pipeline/lead-pipeline.service';
 import { RELATIONSHIP_TAGS } from '../../../prospects/lead-pipeline/lead.models';
 import { ApiError } from '../../../../../core/http/api-error';
+import { PeopleIdentityService } from '../../../../../_common/services/people-identity.service';
+import { PresenceService, PresenceStatus } from '../../../../../core/presence/presence.service';
 
 const NG_PHONE_RE = /^(?:\+?234|0)([789]\d{9})$/;
 const nigerianPhoneValidator = (control: AbstractControl): ValidationErrors | null => {
@@ -26,6 +29,9 @@ export class EditContactsFacade {
   private readonly location = inject(Location);
   private readonly leads = inject(LeadPipelineService);
   private readonly fb = inject(FormBuilder);
+  private readonly people = inject(PeopleIdentityService);
+  private readonly presenceApi = inject(PresenceService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly prospectId = this.route.snapshot.paramMap.get('id');
   readonly loading = signal(false);
@@ -34,6 +40,13 @@ export class EditContactsFacade {
   readonly notice = signal<string | null>(null);
   readonly formError = signal<string | null>(null);
   readonly prospectName = signal('');
+  readonly avatarPhoto = signal<string | null>(null);
+  readonly presence = signal<PresenceStatus>(null);
+  readonly presenceLabel = computed(() => {
+    if (this.presence() === 'online') return 'Online now';
+    if (this.presence() === 'recent') return 'Active recently';
+    return null;
+  });
   readonly tags = RELATIONSHIP_TAGS;
   form: FormGroup | null = null;
   private started = false;
@@ -48,6 +61,8 @@ export class EditContactsFacade {
     if (!this.prospectId) return;
     this.loading.set(true);
     this.error.set(null);
+    this.avatarPhoto.set(null);
+    this.presence.set(null);
     this.leads.getById(this.prospectId).subscribe({
       next: (res) => {
         const p = (res as unknown as { data?: Record<string, unknown> })?.data as Record<string, unknown>
@@ -57,6 +72,7 @@ export class EditContactsFacade {
         const name = String(data['prospectName'] ?? '');
         const surname = String(data['prospectSurname'] ?? '');
         this.prospectName.set(`${name} ${surname}`.trim() || name);
+        this.resolveIdentity(data);
         this.form = this.fb.group({
           prospectName: [String(data['prospectName'] ?? ''), [Validators.required, Validators.minLength(2), Validators.maxLength(80)]],
           prospectSurname: [String(data['prospectSurname'] ?? '')],
@@ -84,6 +100,33 @@ export class EditContactsFacade {
     } else {
       void this.router.navigate(['/dashboard/prospects/pipeline']);
     }
+  }
+
+  private resolveIdentity(data: Record<string, unknown>): void {
+    const extras = data as Record<string, unknown> & {
+      profileImage?: string | null;
+      avatar?: string | null;
+      avatarUrl?: string | null;
+      profileUserId?: string | null;
+      userId?: string | null;
+      lastSeenAt?: string | null;
+    };
+    const directPhoto = extras.profileImage ?? extras.avatarUrl ?? extras.avatar ?? null;
+    if (directPhoto) this.avatarPhoto.set(directPhoto);
+    if (extras.lastSeenAt) this.presence.set(this.presenceApi.statusOf(extras.lastSeenAt));
+
+    const linkedId = String(
+      extras.userId ?? extras.profileUserId ?? extras['convertedPartnerId'] ?? '',
+    ).trim() || null;
+    if (!linkedId) return;
+    this.people.resolve([linkedId])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((map) => {
+        const identity = map[String(linkedId)];
+        if (!identity) return;
+        if (!directPhoto && identity.photo) this.avatarPhoto.set(identity.photo);
+        if (identity.presence) this.presence.set(identity.presence);
+      });
   }
 
   save(): void {
