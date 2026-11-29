@@ -1,16 +1,12 @@
 ﻿import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
 import { MyStoreFacade } from '../state/my-store.facade';
 
 /** Desktop settings editor with a live storefront preview. */
 @Component({
   selector: 'async-store-settings-desktop',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatIconModule, MatInputModule],
+  imports: [MatIconModule],
   templateUrl: './store-settings.component.html',
   styleUrls: ['./store-settings.component.scss'],
 })

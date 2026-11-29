@@ -1,16 +1,12 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
 import { MyStoreFacade } from '../state/my-store.facade';
 
 /** Mobile store settings: brand media, identity, contacts, policies and automation. */
 @Component({
   selector: 'async-store-settings',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatIconModule, MatInputModule],
+  imports: [MatIconModule],
   templateUrl: './store-settings.component.html',
   styleUrls: ['./store-settings.component.scss'],
 })

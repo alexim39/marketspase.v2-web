@@ -178,6 +178,14 @@ export class LeadPipelineFacade {
     this.reload();
   }
 
+  resetFilters(): void {
+    this.search.set('');
+    this.stageFilter.set(null);
+    this.stuckOnly.set(false);
+    this.pageIndex.set(0);
+    this.reload();
+  }
+
   onPage(pageSize: number, pageIndex: number): void {
     this.pageSize.set(pageSize);
     this.pageIndex.set(pageIndex);
