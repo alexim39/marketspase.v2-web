@@ -73,7 +73,7 @@ type WizardStep = 1 | 2 | 3 | 4;
     CampaignWorkspacesComponent,
   ],
   templateUrl: './campaigns.component.html',
-  styleUrls: ['./campaigns.component.scss'],
+  styleUrls: ['./campaigns.component.scss', './form-fields.scss'],
 })
 export class CampaignsComponent implements OnInit {
   private readonly onboarding = inject(OnboardingService);

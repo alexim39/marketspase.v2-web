@@ -200,7 +200,7 @@
 
               <div class="form-grid" [formGroup]="form">
                 @if (step() === 1) {
-                  <mat-form-field appearance="outline" class="span-2">
+                  <mat-form-field appearance="outline" class="form-field span-2" data-label="Campaign name" subscriptSizing="dynamic">
                     <mat-label>Campaign name</mat-label>
                     <input matInput formControlName="name" maxlength="80" placeholder="e.g. Lagos young professionals" />
                     <mat-hint>Short, specific and easy to recognise later.</mat-hint>
@@ -209,7 +209,7 @@
                     }
                   </mat-form-field>
 
-                  <mat-form-field appearance="outline" class="span-2">
+                  <mat-form-field appearance="outline" class="form-field span-2" data-label="Theme" subscriptSizing="dynamic">
                     <mat-label>Theme</mat-label>
                     <mat-select formControlName="category">
                       @for (category of categories; track category) {
@@ -220,7 +220,7 @@
                 }
 
                 @if (step() === 2) {
-                  <mat-form-field appearance="outline">
+                  <mat-form-field class="form-field" appearance="outline" data-label="Partner slots" subscriptSizing="dynamic">
                     <mat-label>Partner slots</mat-label>
                     <input matInput type="number" formControlName="capacityTotal" [min]="minProspects" max="20" />
                     <mat-icon matSuffix class="info-icon" [matTooltip]="'The number of activated partners this campaign can receive. Each slot costs ₦' + (costPerProspect | number) + '.'" aria-label="Partner slots information">info_outline</mat-icon>
@@ -230,7 +230,7 @@
                     }
                   </mat-form-field>
 
-                  <mat-form-field appearance="outline">
+                  <mat-form-field class="form-field" appearance="outline" data-label="Maximum per week" subscriptSizing="dynamic">
                     <mat-label>Maximum per week</mat-label>
                     <input matInput type="number" formControlName="maxPerWeek" [min]="1" [max]="formSlots()" />
                     <mat-icon matSuffix class="info-icon" [matTooltip]="'The maximum number of new partners allocated in one week. This spreads the budget across the campaign.'" aria-label="Maximum per week information">info_outline</mat-icon>
@@ -240,7 +240,7 @@
                     }
                   </mat-form-field>
 
-                  <mat-form-field appearance="outline" class="span-2">
+                  <mat-form-field appearance="outline" class="form-field span-2" data-label="Preferred states" subscriptSizing="dynamic">
                     <mat-label>Preferred states</mat-label>
                     <mat-select formControlName="targetStates" multiple (selectionChange)="onStatesChange($event.value)">
                       <mat-option [value]="allStates">All states</mat-option>
@@ -261,7 +261,7 @@
                 }
 
                 @if (step() === 3) {
-                  <mat-form-field appearance="outline">
+                  <mat-form-field class="form-field" appearance="outline" data-label="Budget (₦)" subscriptSizing="dynamic">
                     <mat-label>Budget (₦)</mat-label>
                     <input matInput type="number" formControlName="budgetAmount" [min]="requiredBudget()" step="550" />
                     <mat-hint>Min ₦{{ requiredBudget() | number: '1.0-0' }} for {{ formSlots() }} slots.</mat-hint>
@@ -270,14 +270,14 @@
                     }
                   </mat-form-field>
 
-                  <mat-form-field appearance="outline">
+                  <mat-form-field class="form-field" appearance="outline" data-label="Start date" subscriptSizing="dynamic">
                     <mat-label>Start date</mat-label>
                     <input matInput [matDatepicker]="startPicker" formControlName="startAt" />
                     <mat-datepicker-toggle matIconSuffix [for]="startPicker" />
                     <mat-datepicker #startPicker />
                   </mat-form-field>
 
-                  <mat-form-field appearance="outline">
+                  <mat-form-field class="form-field" appearance="outline" data-label="End date" subscriptSizing="dynamic">
                     <mat-label>End date</mat-label>
                     <input matInput [matDatepicker]="endPicker" formControlName="endAt" [min]="form.controls.startAt.value ?? today" />
                     <mat-datepicker-toggle matIconSuffix [for]="endPicker" />
@@ -311,7 +311,7 @@
                 }
 
                 @if (step() === 4) {
-                  <mat-form-field appearance="outline" class="span-2">
+                  <mat-form-field appearance="outline" class="form-field span-2" data-label="Campaign brief" subscriptSizing="dynamic">
                     <mat-label>Campaign brief</mat-label>
                     <textarea matInput rows="4" formControlName="brief" maxlength="600" placeholder="Audience, angle, offer and what the ad should say."></textarea>
                     <mat-hint>Optional. Helps ad operations shape the campaign.</mat-hint>

@@ -72,7 +72,7 @@ type WizardStep = 1 | 2 | 3 | 4;
     RouterModule,
   ],
   templateUrl: './campaigns.component.html',
-  styleUrls: ['./campaigns.component.scss'],
+  styleUrls: ['./campaigns.component.scss', '../form-fields.scss'],
   providers: [provideNativeDateAdapter()],
 })
 export class CampaignsMobileComponent implements OnInit {

@@ -1,0 +1,144 @@
+/**
+ * Campaign form fields aligned with the boxed field language used across
+ * My store settings: uppercase label, bordered canvas shell and inline hint.
+ * Material keeps the datepicker/select behaviour; only the chrome changes.
+ */
+mat-form-field.form-field {
+  display: flex;
+  width: 100%;
+  box-sizing: border-box;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--ms-line);
+  border-radius: 13px;
+  background: var(--ms-canvas);
+  transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+}
+
+mat-form-field.form-field::before {
+  content: attr(data-label);
+  color: var(--ms-text-muted);
+  font-size: 0.61rem;
+  font-weight: 800;
+  letter-spacing: 0.075em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+mat-form-field.form-field:focus-within {
+  border-color: var(--ms-primary);
+  background: var(--ms-surface);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ms-primary) 12%, transparent);
+}
+
+mat-form-field.form-field.mat-form-field-disabled {
+  opacity: 0.6;
+}
+
+mat-form-field.form-field.mat-form-field-disabled:focus-within {
+  border-color: var(--ms-line);
+  background: var(--ms-canvas);
+  box-shadow: none;
+}
+
+mat-form-field.form-field ::ng-deep .mat-mdc-text-field-wrapper {
+  padding: 0;
+  background: transparent;
+}
+
+mat-form-field.form-field ::ng-deep .mat-mdc-form-field-flex {
+  height: auto;
+  min-height: 0;
+  align-items: center;
+}
+
+mat-form-field.form-field ::ng-deep .mat-mdc-form-field-infix {
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  border-top: 0;
+}
+
+mat-form-field.form-field ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+  margin-top: 2px;
+}
+
+mat-form-field.form-field ::ng-deep .mdc-notched-outline,
+mat-form-field.form-field ::ng-deep .mdc-line-ripple {
+  display: none;
+}
+
+/* The visible label is the pseudo above; keep the Material label for AT only. */
+mat-form-field.form-field ::ng-deep .mdc-floating-label {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+  transform: none !important;
+}
+
+mat-form-field.form-field ::ng-deep .mat-mdc-input-element {
+  height: auto;
+  padding: 2px 0;
+  color: var(--ms-text);
+  font-family: inherit;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+mat-form-field.form-field ::ng-deep textarea.mat-mdc-input-element {
+  min-height: 84px;
+  padding-top: 3px;
+  resize: vertical;
+}
+
+mat-form-field.form-field ::ng-deep .mat-mdc-input-element::placeholder {
+  color: color-mix(in srgb, var(--ms-text-muted) 70%, transparent);
+}
+
+mat-form-field.form-field ::ng-deep .mat-mdc-select-trigger {
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+mat-form-field.form-field ::ng-deep .mat-mdc-select-value-text,
+mat-form-field.form-field ::ng-deep .mat-mdc-select-placeholder {
+  font-size: 0.9rem;
+}
+
+mat-form-field.form-field ::ng-deep .mat-mdc-form-field-icon-suffix {
+  padding: 0 0 0 4px;
+  color: var(--ms-text-muted);
+}
+
+mat-form-field.form-field ::ng-deep .mat-mdc-form-field-hint-wrapper,
+mat-form-field.form-field ::ng-deep .mat-mdc-form-field-error-wrapper {
+  padding: 0;
+}
+
+mat-form-field.form-field ::ng-deep .mat-mdc-form-field-hint {
+  color: var(--ms-text-muted);
+  font-size: 0.58rem;
+  line-height: 1.4;
+}
+
+mat-form-field.form-field ::ng-deep .mat-mdc-form-field-error {
+  color: var(--ms-error);
+  font-size: 0.58rem;
+  line-height: 1.4;
+}
+
+mat-form-field.form-field ::ng-deep .mat-datepicker-toggle {
+  color: var(--ms-text-muted);
+}
+
+mat-form-field.form-field ::ng-deep .mat-mdc-form-field-icon-suffix .mat-datepicker-toggle-default-icon {
+  width: 18px;
+  height: 18px;
+}

@@ -1,0 +1,64 @@
+@if (partner(); as partner) {
+  <article class="partner-card">
+    <header class="partner-top">
+      <async-avatar
+        class="partner-avatar"
+        [photo]="partner.profileImage"
+        [name]="facade.displayName(partner)"
+        size="md"
+        [presence]="facade.presenceStatus(partner._id)"
+      />
+      <div class="partner-identity">
+        <span class="name-line">
+          <strong>{{ facade.displayName(partner) }}</strong>
+          <span class="member-badge" [class.member-badge--partner]="facade.isActivatedPartner(partner)">
+            {{ facade.isActivatedPartner(partner) ? 'Partner' : 'Member' }}
+          </span>
+        </span>
+        <span class="handle">&#64;{{ partner.username || 'partner' }}</span>
+        <span class="meta-line">
+          @if (facade.info(partner._id)?.relation; as relation) {
+            <span>{{ relation }}</span>
+          }
+          @if (partner.createdAt) {
+            <span>Joined {{ partner.createdAt | date:'mediumDate' }}</span>
+          }
+        </span>
+      </div>
+    </header>
+
+    <div class="stamp-block">
+      @if (facade.info(partner._id); as info) {
+        <div class="stamp-row" role="group" aria-label="Training stamps">
+          <span class="stamp" [class.is-done]="info.ipoDone"><mat-icon aria-hidden="true">{{ info.ipoDone ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>IPO</span>
+          <span class="stamp" [class.is-done]="info.qsgDone"><mat-icon aria-hidden="true">{{ info.qsgDone ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>QSG</span>
+          <span class="stamp" [class.is-done]="info.smoDone"><mat-icon aria-hidden="true">{{ info.smoDone ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>SMO</span>
+          <span class="stamp-count">{{ facade.stampProgress(partner) }}/3 gates</span>
+        </div>
+        @if (info.overdue) {
+          <span class="overdue-chip"><mat-icon aria-hidden="true">schedule</mat-icon>Follow-up due</span>
+        }
+      } @else {
+        <span class="stamp-empty">Activation snapshot loading…</span>
+      }
+    </div>
+
+    <dl class="partner-facts">
+      <div><dt>Phone</dt><dd>{{ partner.phone || '—' }}</dd></div>
+      <div><dt>Email</dt><dd>{{ partner.email || '—' }}</dd></div>
+      <div><dt>Relationship</dt><dd>{{ facade.info(partner._id)?.relation || 'Direct' }}</dd></div>
+      <div><dt>Commission</dt><dd>{{ partner.commissionRank || 'Partner' }}</dd></div>
+    </dl>
+
+    <footer class="partner-actions">
+      <button type="button" class="ghost-action" (click)="facade.chat(partner)" [attr.aria-label]="'Message ' + facade.displayName(partner)">
+        <mat-icon aria-hidden="true">chat</mat-icon>
+        Message
+      </button>
+      <a class="primary-action" [routerLink]="['/dashboard/mentorship/partners/my-partners/detail', partner._id]" [attr.aria-label]="'Open ' + facade.displayName(partner)">
+        Open partner
+        <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+      </a>
+    </footer>
+  </article>
+}

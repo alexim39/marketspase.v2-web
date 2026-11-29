@@ -1,0 +1,146 @@
+<async-mobile-page-shell
+  eyebrow="Mentorship"
+  title="My partners"
+  backLink="/dashboard/team"
+  backLabel="Back to team"
+>
+  <button mobileActions type="button" class="app-action" (click)="focusSearch()" aria-label="Search partners">
+    <mat-icon aria-hidden="true">search</mat-icon>
+  </button>
+  <button mobileActions type="button" class="app-action" [matMenuTriggerFor]="pageMenu" aria-label="Partner page actions">
+    <mat-icon aria-hidden="true">more_vert</mat-icon>
+  </button>
+
+  <mat-menu #pageMenu="matMenu">
+    <a mat-menu-item routerLink="/dashboard/mentorship/team/activation">
+      <mat-icon>priority_high</mat-icon>Activation board
+    </a>
+    <a mat-menu-item routerLink="/dashboard/team">
+      <mat-icon>groups</mat-icon>Team overview
+    </a>
+    <button mat-menu-item type="button" (click)="reload()" [disabled]="facade.loading()">
+      <mat-icon>refresh</mat-icon>Refresh partners
+    </button>
+  </mat-menu>
+
+  <div class="partners-mobile">
+    @if (facade.initialLoading()) {
+      <async-page-skeleton layout="list" [rows]="5" label="your partners" [showHeader]="false" />
+    } @else if (facade.error() && facade.partners().length === 0) {
+      <async-error-state [message]="facade.error() ?? ''" context="your partners">
+        <button type="button" class="secondary-btn" (click)="reload()">Try again</button>
+        <a class="cancel-link" routerLink="/dashboard/team">Back to team</a>
+      </async-error-state>
+    } @else {
+      @if (facade.error(); as message) {
+        <div class="error-banner" role="alert">
+          <mat-icon aria-hidden="true">error_outline</mat-icon>
+          <span>{{ message }}</span>
+          <button type="button" (click)="reload()">Retry</button>
+        </div>
+      }
+
+      <section class="pulse-strip" aria-label="Direct team summary">
+        <div class="pulse-tile">
+          <span class="pulse-icon" aria-hidden="true"><mat-icon>groups</mat-icon></span>
+          <div><strong>{{ facade.teamCount() }}</strong><span>Direct team</span><small>First-line partners</small></div>
+        </div>
+        <div class="pulse-tile">
+          <span class="pulse-icon pulse-icon--ok" aria-hidden="true"><mat-icon>verified</mat-icon></span>
+          <div><strong>{{ facade.activatedCount() }}</strong><span>Partners</span><small>{{ facade.needsSupportCount() }} {{ facade.needsSupportCount() === 1 ? 'member' : 'members' }}</small></div>
+        </div>
+        <div class="pulse-tile" [class.is-attention]="facade.pendingStampCount() > 0">
+          <span class="pulse-icon pulse-icon--warn" aria-hidden="true"><mat-icon>school</mat-icon></span>
+          <div><strong>{{ facade.pendingStampPartnersCount() }}</strong><span>Pending stamps</span><small>{{ facade.pendingStampCount() }} gates to clear</small></div>
+        </div>
+        <div class="pulse-tile" [class.is-attention]="facade.overdueCount() > 0">
+          <span class="pulse-icon pulse-icon--bad" aria-hidden="true"><mat-icon>schedule</mat-icon></span>
+          <div><strong>{{ facade.overdueCount() }}</strong><span>Follow-up due</span><small>Needs a check-in</small></div>
+        </div>
+      </section>
+
+      <div class="search-bar">
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <input
+          #searchInput
+          type="search"
+          [value]="facade.filterText()"
+          (input)="onSearch($event)"
+          placeholder="Search name or username"
+          aria-label="Search partners"
+        />
+        @if (facade.filterText()) {
+          <button type="button" class="clear-search" (click)="facade.applyFilter('')" aria-label="Clear search">
+            <mat-icon aria-hidden="true">close</mat-icon>
+          </button>
+        }
+      </div>
+
+      <div class="segment-rail" role="group" aria-label="Partner filter">
+        @for (option of facade.filterOptions(); track option.value) {
+          <button
+            type="button"
+            class="segment-chip"
+            [class.is-active]="facade.statusFilter() === option.value"
+            [attr.aria-pressed]="facade.statusFilter() === option.value"
+            (click)="setStatus(option.value)"
+          >
+            {{ option.label }}
+            <span class="segment-count">{{ option.count }}</span>
+          </button>
+        }
+      </div>
+
+      @if (facade.hasFilters()) {
+        <div class="filter-note">
+          <mat-icon aria-hidden="true">filter_alt</mat-icon>
+          <span>{{ facade.totalFiltered() }} {{ facade.totalFiltered() === 1 ? 'partner matches' : 'partners match' }}</span>
+          <button type="button" (click)="clearFilters()">Clear</button>
+        </div>
+      }
+
+      <div class="list-head">
+        <h2>Partner directory</h2>
+        <span>{{ facade.totalFiltered() }} of {{ facade.teamCount() }}</span>
+      </div>
+
+      @if (facade.pagedPartners().length > 0) {
+        <div class="partner-list">
+          @for (partner of facade.pagedPartners(); track partner._id) {
+            <async-partner-card-mobile [partner]="partner" />
+          }
+        </div>
+
+        @if (facade.totalPages() > 1) {
+          <div class="pager">
+            <button type="button" (click)="prevPage()" [disabled]="facade.pageIndex() === 0">
+              <mat-icon aria-hidden="true">chevron_left</mat-icon>
+              Previous
+            </button>
+            <span>Page {{ facade.pageNumber() }} of {{ facade.totalPages() }}</span>
+            <button type="button" (click)="nextPage()" [disabled]="facade.pageNumber() >= facade.totalPages()">
+              Next
+              <mat-icon aria-hidden="true">chevron_right</mat-icon>
+            </button>
+          </div>
+        }
+      } @else {
+        <div class="empty-card">
+          <span class="empty-icon" aria-hidden="true"><mat-icon>{{ facade.hasFilters() ? 'search_off' : 'group_add' }}</mat-icon></span>
+          <h3>{{ facade.hasFilters() ? 'No partners match' : 'No partners yet' }}</h3>
+          <p>{{ facade.hasFilters()
+            ? 'Try another name or filter, or clear the filters to see your full direct team.'
+            : 'Invite someone or wait for a campaign placement. Their training progress will appear here.' }}</p>
+          @if (facade.hasFilters()) {
+            <button type="button" class="empty-action" (click)="clearFilters()">Clear filters</button>
+          } @else {
+            <a class="empty-action" routerLink="/dashboard/mentorship/team/activation">
+              <mat-icon aria-hidden="true">priority_high</mat-icon>
+              Activation board
+            </a>
+          }
+        </div>
+      }
+    }
+  </div>
+</async-mobile-page-shell>
