@@ -1,233 +1,203 @@
-import {Component, Input, ChangeDetectionStrategy, inject} from '@angular/core';
-import {MatTabsModule} from '@angular/material/tabs';
-import {MatSelectModule} from '@angular/material/select';
-import {MatFormFieldModule} from '@angular/material/form-field';
-import {MatInputModule} from '@angular/material/input';
-import {FormsModule} from '@angular/forms';
-
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import templatesData from '../../../../../../../public/resource-templates/text/source.json';
-import { PartnerInterface } from '../../../../../_common/services/partner.service';
-import { MatButtonModule } from '@angular/material/button';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { DeviceService } from '@marketspase/shared/core/ui/device.service';
+import { PartnerInterface } from '../../../../../_common/services/partner.service';
 import { publicLeadPageUrl } from '../../../../../core/store/public-links';
+import { copyText, messageWithLink, openWhatsApp } from '../content-actions';
+import {
+  ALL_PLATFORMS,
+  ALL_THEMES,
+  LIBRARY_PLATFORMS,
+  TEXT_TEMPLATES,
+  TEXT_THEMES,
+  TextTemplate,
+} from '../library-content';
+import { TextPreviewDialogComponent } from '../text-preview-dialog.component';
 
-interface TextTemplate {
-  title: string;
-  description: string;
-  platforms?: string[];
-}
+const PAGE_SIZE = 24;
+
+const shuffled = (): TextTemplate[] => {
+  const list = [...TEXT_TEMPLATES];
+  for (let i = list.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+};
 
 /**
- * @title Text templates — copy a template and share it.
+ * Message library: filter by theme and platform, search the copy, then read,
+ * copy or share any message with the partner's personal link attached.
  */
 @Component({
-selector: 'async-text-download',
-template: `
-
-<div class="wrapper">
-  <div class="toolbar">
-    <mat-form-field appearance="outline" subscriptSizing="dynamic">
-      <mat-label>Search templates</mat-label>
-      <input matInput type="search" [(ngModel)]="query" (input)="filterTemplates()" placeholder="Words or phrases" />
-    </mat-form-field>
-    <mat-form-field appearance="outline" subscriptSizing="dynamic">
-      <mat-label>Platform</mat-label>
-      <mat-select [(ngModel)]="selectedPlatform" (selectionChange)="filterTemplates()">
-        <mat-option value="All Platforms">All Platforms</mat-option>
-        <mat-option value="Facebook">Facebook</mat-option>
-        <mat-option value="Twitter">Twitter</mat-option>
-        <mat-option value="Instagram">Instagram</mat-option>
-        <mat-option value="WhatsApp">WhatsApp</mat-option>
-        <mat-option value="LinkedIn">LinkedIn</mat-option>
-        <mat-option value="Pinterest">Pinterest</mat-option>
-        <mat-option value="TikTok">TikTok</mat-option>
-        <mat-option value="YouTube">YouTube</mat-option>
-      </mat-select>
-    </mat-form-field>
-  </div>
-
-  @if (filteredTemplates.length > 0) {
-    <section class="template-list">
-      @for (template of visibleTemplates; track template.title) {
-        <div class="template-item dp-card">
-          <div class="template-top">
-            <h3>{{ template.title }}</h3>
-            <button mat-icon-button (click)="copyContent(template)" title="Copy with my link" aria-label="Copy with my link">
-              <mat-icon>content_copy</mat-icon>
-            </button>
-          </div>
-          <p class="template-copy">{{ template.description }}</p>
-          <p class="muted">Posts with <strong>{{ partnerLink() }}</strong></p>
-          <div class="template-actions">
-            <button mat-flat-button color="primary" (click)="shareOnWhatsApp(template)" aria-label="Share this message on WhatsApp">
-              <mat-icon>chat</mat-icon> WhatsApp
-            </button>
-            <button mat-button (click)="copyContent(template)">Copy</button>
-          </div>
-        </div>
-      }
-    </section>
-    <div class="list-footer">
-      <span class="muted">Showing {{ visibleTemplates.length }} of {{ filteredTemplates.length }} messages</span>
-      @if (visibleTemplates.length < filteredTemplates.length) {
-        <button mat-stroked-button (click)="loadMore()">Load more</button>
-      }
-    </div>
-  } @else {
-    <p class="empty">No templates match — try another search or platform.</p>
-  }
-
-  <button mat-mini-fab color="primary" class="scroll-to-top" (click)="scrollToTop()" aria-label="Scroll to top">
-    <mat-icon>arrow_upward</mat-icon>
-  </button>
-</div>
-
-`,
-styles: [`
-
-.wrapper { padding: 0.5em 0; }
-.toolbar { display: flex; gap: 0.75em; flex-wrap: wrap; align-items: center; margin-bottom: 1em; }
-.toolbar mat-form-field { flex: 1; min-width: 200px; }
-
-.template-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-    gap: 1rem;
-}
-
-.template-item {
-    padding: 1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.4em;
-}
-
-.template-item h3 {
-    margin: 0;
-    font-size: 1.05rem;
-}
-
-.template-item p { margin: 0; font-size: 0.9rem; }
-.template-copy { white-space: pre-line; line-height: 1.55; }
-.muted { color: var(--ms-text-muted); font-size: 0.85em; }
-.muted strong { color: var(--ms-primary-strong); }
-
-.template-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5em; }
-.template-top button { min-height: 44px; }
-.template-actions { display: flex; gap: 0.4em; flex-wrap: wrap; margin-top: 0.3em; }
-.template-actions button { min-height: 44px; }
-.list-footer { display: flex; justify-content: space-between; align-items: center; gap: 0.75em; flex-wrap: wrap; margin-top: 1.25em; }
-.list-footer button { min-height: 44px; }
-
-.empty { color: var(--ms-text-muted); text-align: center; padding: 2em 1em; }
-
-@media (max-width: 480px) {
-    .template-list {
-        grid-template-columns: 1fr;
-    }
-}
-
-.scroll-to-top {
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    z-index: 1000;
-}
-
-/* Lift above the mobile bottom tab bar. */
-@media (max-width: 600px) {
-    .scroll-to-top {
-        bottom: 5.5em;
-        right: 0.75em;
-    }
-}
-
-`],
-changeDetection: ChangeDetectionStrategy.Eager,
-imports: [MatTabsModule, MatFormFieldModule, MatButtonModule, MatIconModule, FormsModule, MatInputModule, MatSelectModule]
+  selector: 'async-text-download',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [MatIconModule],
+  templateUrl: './text-download.component.html',
+  styleUrls: ['./text-download.component.scss'],
 })
 export class TextDownloadComponent {
-  templates: TextTemplate[] = [...(templatesData as TextTemplate[])];
-  filteredTemplates: TextTemplate[] = [...this.templates];
-  visibleTemplates: TextTemplate[] = [];
-  selectedPlatform: string = 'All Platforms';
-  query = '';
-  private readonly pageSize = 24;
-  private visibleCount = this.pageSize;
+  readonly partner = input.required<PartnerInterface>();
 
-  @Input() partner!: PartnerInterface;
+  private readonly dialog = inject(MatDialog);
+  private readonly snackBar = inject(MatSnackBar);
+  protected readonly device = inject(DeviceService);
 
-  constructor(
-    private snackBar: MatSnackBar
-  ) {}
+  protected readonly allThemes = ALL_THEMES;
+  protected readonly allPlatforms = ALL_PLATFORMS;
 
-    ngOnInit(): void {
-        this.templates = this.shuffleArray([...(templatesData as TextTemplate[])]);
-        this.filterTemplates();
-    }
+  protected readonly query = signal('');
+  protected readonly theme = signal(ALL_THEMES);
+  protected readonly platform = signal(ALL_PLATFORMS);
+  protected readonly filtersOpen = signal(false);
+  protected readonly visibleCount = signal(PAGE_SIZE);
+  protected readonly templates = signal<TextTemplate[]>(shuffled());
 
-    private shuffleArray(array: TextTemplate[]): TextTemplate[] {
-      for (let i = array.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [array[i], array[j]] = [array[j], array[i]];
-      }
-      return array;
-    }
+  protected readonly filteredTemplates = computed(() => this.filter(this.templates()));
+  protected readonly visibleTemplates = computed(() =>
+    this.filteredTemplates().slice(0, this.visibleCount()),
+  );
 
-    protected partnerLink(): string {
-      return publicLeadPageUrl(String(this.partner?.username ?? ''));
-    }
+  protected readonly themeOptions = computed(() =>
+    TEXT_THEMES.map((value) => ({
+      value,
+      count: this.filter(this.templates(), true, false).filter((item) => item.theme === value).length,
+    })),
+  );
+  protected readonly allThemeCount = computed(() =>
+    this.themeOptions().reduce((total, option) => total + option.count, 0),
+  );
 
-    private fullContent(template: TextTemplate): string {
-      return `${template.description}\n\nStart here: ${this.partnerLink()}`;
-    }
+  protected readonly platformOptions = computed(() =>
+    LIBRARY_PLATFORMS.map((value) => ({
+      value,
+      count: this.filter(this.templates(), false, true).filter((item) => item.platforms.includes(value)).length,
+    })),
+  );
 
-    copyContent(template: TextTemplate): void {
-      navigator.clipboard.writeText(this.fullContent(template)).then(() => {
-        this.showSnackbar('Content and link copied to clipboard!');
-      }).catch(() => {
-        this.showSnackbar('Failed to copy content. Please try again.');
-      });
-    }
+  protected readonly activeFilterCount = computed(
+    () => (this.theme() === ALL_THEMES ? 0 : 1) + (this.platform() === ALL_PLATFORMS ? 0 : 1),
+  );
+  protected readonly hasFilters = computed(
+    () => this.activeFilterCount() > 0 || !!this.query().trim(),
+  );
+  protected readonly resultSummary = computed(() => {
+    const count = this.filteredTemplates().length;
+    return `${count} ${count === 1 ? 'message' : 'messages'}`;
+  });
 
-    shareOnWhatsApp(template: TextTemplate): void {
-      const url = `https://wa.me/?text=${encodeURIComponent(this.fullContent(template))}`;
-      window.open(url, '_blank', 'noopener,noreferrer');
-    }
+  readonly partnerLink = computed(() => publicLeadPageUrl(String(this.partner()?.username ?? '')));
 
-    private showSnackbar(message: string): void {
-      this.snackBar.open(message, 'Close', {
-        duration: 3000,
-        horizontalPosition: 'center',
-        verticalPosition: 'bottom',
-      });
-    }
+  protected onQuery(event: Event): void {
+    this.query.set((event.target as HTMLInputElement).value);
+    this.resetPage();
+  }
 
+  protected selectTheme(value: string): void {
+    this.theme.set(this.theme() === value ? ALL_THEMES : value);
+    this.resetPage();
+  }
 
-  filterTemplates() {
-    const q = this.query.trim().toLowerCase();
-    this.filteredTemplates = this.templates.filter((template) => {
-      const platformOk = this.selectedPlatform === 'All Platforms'
-        || template.platforms?.includes(this.selectedPlatform);
-      if (!platformOk) return false;
-      if (!q) return true;
-      return `${template.title ?? ''} ${template.description ?? ''}`.toLowerCase().includes(q);
+  protected selectPlatform(value: string): void {
+    this.platform.set(this.platform() === value ? ALL_PLATFORMS : value);
+    this.resetPage();
+  }
+
+  protected clearSearch(): void {
+    this.query.set('');
+    this.resetPage();
+  }
+
+  protected clearFilters(): void {
+    this.theme.set(ALL_THEMES);
+    this.platform.set(ALL_PLATFORMS);
+    this.query.set('');
+    this.filtersOpen.set(false);
+    this.resetPage();
+  }
+
+  protected toggleFilters(): void {
+    this.filtersOpen.update((open) => !open);
+  }
+
+  protected closeFilters(): void {
+    this.filtersOpen.set(false);
+  }
+
+  protected loadMore(): void {
+    this.visibleCount.update((count) => count + PAGE_SIZE);
+  }
+
+  protected reshuffle(): void {
+    this.templates.set(shuffled());
+    this.resetPage();
+    this.notify('Fresh mix ready — new messages first.');
+  }
+
+  protected preview(template: TextTemplate): string {
+    const text = template.description.replace(/\s+/g, ' ').trim();
+    return text.length > 190 ? `${text.slice(0, 187)}…` : text;
+  }
+
+  protected platformsFor(template: TextTemplate): string[] {
+    return template.platforms.slice(0, 3);
+  }
+
+  protected openPreview(template: TextTemplate): void {
+    const mobile = this.device.isMobileView();
+    this.dialog.open(TextPreviewDialogComponent, {
+      data: {
+        title: template.headline,
+        theme: template.theme,
+        description: template.description,
+        platforms: template.platforms,
+        link: this.partnerLink(),
+      },
+      panelClass: 'ms-content-dialog',
+      width: mobile ? '100vw' : '760px',
+      maxWidth: mobile ? '100vw' : '92vw',
+      maxHeight: mobile ? '92dvh' : '86vh',
     });
-    this.visibleCount = this.pageSize;
-    this.applyPage();
   }
 
-  loadMore(): void {
-    this.visibleCount += this.pageSize;
-    this.applyPage();
+  protected async copyContent(template: TextTemplate): Promise<void> {
+    const ok = await copyText(messageWithLink(template.description, this.partnerLink()));
+    this.notify(ok ? 'Message and your link copied.' : 'Could not copy — please try again.');
   }
 
-  private applyPage(): void {
-    this.visibleTemplates = this.filteredTemplates.slice(0, this.visibleCount);
+  protected shareOnWhatsApp(template: TextTemplate): void {
+    openWhatsApp(messageWithLink(template.description, this.partnerLink()));
   }
 
-  scrollToTop() {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  private filter(
+    source: TextTemplate[],
+    ignoreTheme = false,
+    ignorePlatform = false,
+  ): TextTemplate[] {
+    const query = this.query().trim().toLowerCase();
+    const theme = ignoreTheme ? ALL_THEMES : this.theme();
+    const platform = ignorePlatform ? ALL_PLATFORMS : this.platform();
+
+    return source.filter((item) => {
+      if (theme !== ALL_THEMES && item.theme !== theme) return false;
+      if (platform !== ALL_PLATFORMS && !item.platforms.includes(platform)) return false;
+      if (!query) return true;
+      return `${item.headline} ${item.theme} ${item.description}`.toLowerCase().includes(query);
+    });
+  }
+
+  private resetPage(): void {
+    this.visibleCount.set(PAGE_SIZE);
+  }
+
+  private notify(message: string): void {
+    this.snackBar.open(message, 'Close', {
+      duration: 2600,
+      horizontalPosition: 'center',
+      verticalPosition: 'bottom',
+      panelClass: 'ms-snack',
+    });
   }
 }

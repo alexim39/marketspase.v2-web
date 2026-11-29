@@ -1,87 +1,90 @@
-import {Component, inject, Input, ChangeDetectionStrategy} from '@angular/core';
-import {MatTabsModule} from '@angular/material/tabs';
-import { PartnerInterface } from '../../../../_common/services/partner.service';
-import { Subscription } from 'rxjs';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { HelpDialogComponent } from '../../../../_common/help-dialog.component';
 import { MatIconModule } from '@angular/material/icon';
-import { MatButtonModule } from '@angular/material/button';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { RouterModule } from '@angular/router';
-import { TextDownloadComponent } from './text-download/text-download.component';
+import { HelpDialogComponent } from '../../../../_common/help-dialog.component';
+import { PartnerInterface } from '../../../../_common/services/partner.service';
+import { publicLeadPageUrl } from '../../../../core/store/public-links';
+import { copyText } from './content-actions';
+import {
+  IMAGE_COUNT,
+  PLATFORM_COUNT,
+  TEXT_COUNT,
+  TEXT_THEMES,
+} from './library-content';
 import { ImageDownloadComponent } from './image-download/image-download.component';
+import { TextDownloadComponent } from './text-download/text-download.component';
 
-
+type LibraryTab = 'texts' | 'images';
 
 /**
- * @title Content library — ready-made texts and images with your link.
+ * Content library desktop workspace: a personal-link hero, a message/image
+ * library, and a focused reading experience for every template.
  */
 @Component({
-selector: 'async-resource-download',
-template: `
-
-<section class="breadcrumb-wrapper">
-  <div class="breadcrumb">
-    <a routerLink="/dashboard">Dashboard</a> &gt;
-    <a>Marketing</a> &gt;
-    <a>Share</a> &gt;
-    <span>Content library</span>
-  </div>
-</section>
-
-<section class="library-page">
-  <div class="page-head">
-    <div>
-      <h2>Content library</h2>
-      <p class="subtitle">400 ready-to-post messages and 30 branded images that present MarketSpase as an online business and passive-income opportunity. Copy or share directly on WhatsApp — every message carries your personal link.</p>
-    </div>
-    <button mat-button (click)="showDescription()">What is this?</button>
-  </div>
-
-  <section class="dp-card library-card">
-    <mat-tab-group>
-      <mat-tab label="Texts">
-        @if (partner) {
-          <async-text-download [partner]="partner"/>
-        }
-      </mat-tab>
-      <mat-tab label="Images">
-        @if (partner) {
-          <async-image-download [partner]="partner"/>
-        }
-      </mat-tab>
-    </mat-tab-group>
-  </section>
-</section>
-
-`,
-styles: [`
-
-.library-page { display: flex; flex-direction: column; gap: 1em; padding-bottom: 2em; }
-.page-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1em; }
-.page-head h2 { margin: 0; }
-.page-head button { min-height: 44px; }
-.subtitle { margin: 0.25em 0 0; color: var(--ms-text-muted); max-width: 44em; }
-.library-card { padding: 1em; }
-.breadcrumb-wrapper { margin-bottom: 1em; }
-.breadcrumb a { text-decoration: none; }
-
-`],
-changeDetection: ChangeDetectionStrategy.Eager,
-imports: [MatTabsModule, MatIconModule, MatButtonModule, RouterModule, TextDownloadComponent, ImageDownloadComponent]
+  selector: 'async-resource-download',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [MatIconModule, RouterModule, TextDownloadComponent, ImageDownloadComponent],
+  templateUrl: './resource-download.component.html',
+  styleUrls: ['./resource-download.component.scss'],
 })
 export class ResourceDownloadComponent {
-  @Input() partner!: PartnerInterface;
-  subscriptions: Subscription[] = [];
-  readonly dialog = inject(MatDialog);
+  readonly partner = input.required<PartnerInterface>();
 
-  showDescription () {
-    this.dialog.open(HelpDialogComponent, {
-      data: {help: 'Pick a message or image, then copy it or share it directly on WhatsApp. Your personal lead link is attached automatically, so every share points people to your page.'},
-    });
+  private readonly dialog = inject(MatDialog);
+  private readonly snackBar = inject(MatSnackBar);
+
+  protected readonly tab = signal<LibraryTab>('texts');
+  protected readonly textCount = TEXT_COUNT;
+  protected readonly imageCount = IMAGE_COUNT;
+  protected readonly themeCount = TEXT_THEMES.length;
+  protected readonly platformCount = PLATFORM_COUNT;
+
+  protected readonly partnerLink = computed(() =>
+    publicLeadPageUrl(String(this.partner()?.username ?? '')),
+  );
+
+  protected setTab(tab: LibraryTab): void {
+    this.tab.set(tab);
   }
 
-  ngOnDestroy() {
-    // unsubscribe list
-    this.subscriptions.forEach(subscription => subscription.unsubscribe());
+  protected onTabKeydown(event: KeyboardEvent, current: LibraryTab): void {
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+    event.preventDefault();
+    const next: LibraryTab = current === 'texts' ? 'images' : 'texts';
+    this.tab.set(next);
+    window.setTimeout(() => {
+      document.getElementById(`library-tab-${next}`)?.focus();
+    }, 0);
+  }
+
+  protected async copyLink(): Promise<void> {
+    const ok = await copyText(this.partnerLink());
+    this.snackBar.open(
+      ok ? 'Your personal link is copied.' : 'Could not copy — please try again.',
+      'Close',
+      {
+        duration: 2400,
+        horizontalPosition: 'center',
+        verticalPosition: 'bottom',
+        panelClass: 'ms-snack',
+      },
+    );
+  }
+
+  protected showDescription(): void {
+    this.dialog.open(HelpDialogComponent, {
+      width: '520px',
+      maxWidth: '92vw',
+      data: {
+        help: `
+          <p><strong>Everything here is ready to share.</strong></p>
+          <p>Use the message tab to search 400 field-tested posts, filter by theme or platform, and open any message to read it in full. Copy it or send it straight to WhatsApp — your personal lead link is added automatically.</p>
+          <p>The images tab has 30 branded square images. Preview one, download it for a feed post or story, or copy the caption with your link.</p>
+          <p>Tip: personalise the opening line before you post. The link stays yours, so every conversation comes back to your page.</p>
+        `,
+      },
+    });
   }
 }

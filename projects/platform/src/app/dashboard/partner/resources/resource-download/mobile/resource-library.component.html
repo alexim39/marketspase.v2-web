@@ -1,0 +1,66 @@
+<async-mobile-page-shell
+  eyebrow="Resources"
+  title="Content library"
+  backLink="/dashboard/promote"
+  backLabel="Back to Promote"
+>
+  <button mobileActions type="button" class="app-action" (click)="showDescription()" aria-label="How the content library works">
+    <mat-icon aria-hidden="true">help_outline</mat-icon>
+  </button>
+
+  <div class="library-mobile">
+    <section class="share-card" aria-label="Your personal share link">
+      <div class="share-head">
+        <span class="share-icon" aria-hidden="true"><mat-icon>link</mat-icon></span>
+        <div class="share-copy">
+          <strong>Your link travels with every share</strong>
+          <span>{{ partnerLink() }}</span>
+        </div>
+      </div>
+      <div class="share-actions">
+        <button type="button" class="share-copy-btn" (click)="copyLink()">
+          <mat-icon aria-hidden="true">{{ linkCopied() ? 'check' : 'content_copy' }}</mat-icon>
+          {{ linkCopied() ? 'Copied!' : 'Copy link' }}
+        </button>
+        <a class="share-open" [href]="partnerLink()" target="_blank" rel="noopener noreferrer">
+          Open page
+          <mat-icon aria-hidden="true">north_east</mat-icon>
+        </a>
+      </div>
+    </section>
+
+    <div class="library-pulse" aria-label="Library summary">
+      <div><strong>{{ textCount }}</strong><span>Messages</span></div>
+      <div><strong>{{ imageCount }}</strong><span>Images</span></div>
+      <div><strong>{{ themeCount }}</strong><span>Themes</span></div>
+    </div>
+
+    <div class="tabs-sticky">
+      <async-mobile-segmented-tabs
+        [tabs]="tabs"
+        [active]="tab()"
+        (activeChange)="setTab($event)"
+        ariaLabel="Content type"
+      />
+    </div>
+
+    <div class="mobile-panel" [hidden]="tab() !== 'texts'">
+      <async-text-download [partner]="partner()" />
+    </div>
+    <div class="mobile-panel" [hidden]="tab() !== 'images'">
+      <async-image-download [partner]="partner()" />
+    </div>
+
+    <footer class="library-footer">
+      <a class="guides-link" routerLink="/dashboard/resources/prospecting-contents">
+        <mat-icon aria-hidden="true">menu_book</mat-icon>
+        <span>Need the conversation? Open prospecting guides</span>
+        <mat-icon aria-hidden="true">chevron_right</mat-icon>
+      </a>
+      <p class="library-tip">
+        <mat-icon aria-hidden="true">tips_and_updates</mat-icon>
+        Personalise the first line before you post. The link stays yours.
+      </p>
+    </footer>
+  </div>
+</async-mobile-page-shell>
