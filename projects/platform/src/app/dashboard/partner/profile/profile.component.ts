@@ -1,8 +1,9 @@
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy, inject } from '@angular/core';
 import { PartnerInterface } from '../../../_common/services/partner.service';
 import { AvatarComponent } from '../../../_common/avatar.component';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
+import { AuthService } from '../../../core/auth/auth.service';
 
 /**
  * @title Profile — sidenav identity header.
@@ -15,7 +16,7 @@ selector: 'async-profile',
 template: `
 
 <div class="identity">
-  <async-avatar [photo]="partner?.profileImage" [name]="displayName()" size="lg" presence="online" />
+  <async-avatar [photo]="photo()" [name]="displayName()" size="lg" presence="online" />
   <div class="who">
     @if (hasName()) {
       <div class="name">{{ partner?.name | titlecase }} {{ partner?.surname | titlecase }}</div>
@@ -80,11 +81,19 @@ changeDetection: ChangeDetectionStrategy.OnPush,
 imports: [CommonModule, AvatarComponent, RouterModule]
 })
 export class ProfileComponent {
+  private readonly auth = inject(AuthService);
+
   @Input() partner!: PartnerInterface;
 
   protected displayName(): string {
     if (!this.partner) return '';
-    return `${this.partner.name ?? ''} ${this.partner.surname ?? ''}`.trim() || this.partner.username || '';
+    const user = this.auth.currentUser();
+    const full = `${user?.name || this.partner.name || ''} ${user?.surname || this.partner.surname || ''}`.trim();
+    return full || this.partner.username || user?.username || '';
+  }
+
+  protected photo(): string | null {
+    return this.auth.currentUser()?.profileImage ?? this.partner?.profileImage ?? null;
   }
 
   protected hasName(): boolean {

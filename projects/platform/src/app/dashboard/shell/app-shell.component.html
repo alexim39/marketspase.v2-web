@@ -107,6 +107,8 @@
       <async-mobile-dashboard-topbar
         [isAdmin]="partner?.role === 'admin'"
         [adminUrl]="adminUrl"
+        [profilePhoto]="profilePhoto()"
+        [profileName]="profileName()"
         (menu)="drawer.toggle()"
         (search)="openSearch()"
         (signOut)="signOut()"
@@ -116,6 +118,8 @@
         [pageTitle]="pageTitle()"
         [isAdmin]="partner?.role === 'admin'"
         [adminUrl]="adminUrl"
+        [profilePhoto]="profilePhoto()"
+        [profileName]="profileName()"
         (search)="openSearch()"
         (signOut)="signOut()"
       />
