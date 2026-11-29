@@ -1,0 +1,153 @@
+<button
+  type="button"
+  class="sheet-backdrop"
+  aria-label="Close activity form"
+  (click)="close()"
+></button>
+
+<section
+  #logSheet
+  class="log-sheet"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="log-title"
+  tabindex="-1"
+>
+  <header class="sheet-head">
+    <div>
+      <p class="eyebrow">Activity</p>
+      <h2 id="log-title">Log a touch</h2>
+      <p>{{ names() }}</p>
+    </div>
+    <button type="button" class="sheet-close" aria-label="Close activity form" (click)="close()">
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  <form class="log-form" [formGroup]="logForm" (ngSubmit)="save()">
+    <div class="sheet-body">
+      <div class="field">
+        <span class="field-label">Activity type</span>
+        <div class="type-grid">
+          @for (type of commTypes; track type) {
+            <button
+              type="button"
+              class="type-option"
+              [class.active]="logForm.controls.type.value === type"
+              [attr.aria-pressed]="logForm.controls.type.value === type"
+              (click)="setType(type)"
+            >
+              <mat-icon aria-hidden="true">{{ commIcon(type) }}</mat-icon>
+              <span>{{ type | titlecase }}</span>
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field-label">Interest</span>
+        <div class="segmented">
+          @for (level of interestLevels; track level) {
+            <button
+              type="button"
+              [class.active]="logForm.controls.interestLevel.value === level"
+              [attr.aria-pressed]="logForm.controls.interestLevel.value === level"
+              (click)="setInterest(level)"
+            >
+              {{ level | titlecase }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field-label">Outcome</span>
+        <div class="outcome-chips">
+          @for (outcome of commOutcomes; track outcome) {
+            <button
+              type="button"
+              [class.active]="logForm.controls.outcome.value === outcome"
+              [attr.aria-pressed]="logForm.controls.outcome.value === outcome"
+              (click)="pickOutcome(outcome)"
+            >
+              {{ outcome }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="two-col">
+        <label class="input-field">
+          <span>Date</span>
+          <input
+            type="date"
+            [value]="dateInput(logForm.controls.date.value)"
+            (change)="setLogDate($event)"
+          >
+          @if (logForm.controls.date.invalid && logForm.controls.date.touched) {
+            <small class="field-error">Pick a date.</small>
+          }
+        </label>
+        <label class="input-field">
+          <span>Time</span>
+          <input
+            type="time"
+            [value]="timeInput(logForm.controls.time.value)"
+            (change)="setLogTime($event)"
+          >
+          @if (logForm.controls.time.invalid && logForm.controls.time.touched) {
+            <small class="field-error">Pick a time.</small>
+          }
+        </label>
+      </div>
+
+      <div class="two-col">
+        <label class="input-field">
+          <span>Duration (min)</span>
+          <input type="number" min="0" formControlName="duration">
+          @if (logForm.controls.duration.invalid && logForm.controls.duration.touched) {
+            <small class="field-error">Enter a duration.</small>
+          }
+        </label>
+        <label class="input-field">
+          <span>Follow up by</span>
+          <input
+            type="date"
+            [value]="dateInput(logForm.controls.followUpDate.value)"
+            (change)="setFollowUpDate($event)"
+          >
+          @if (logForm.controls.followUpDate.invalid && logForm.controls.followUpDate.touched) {
+            <small class="field-error">Pick when to follow up.</small>
+          }
+        </label>
+      </div>
+
+      <label class="input-field">
+        <span>What happened?</span>
+        <textarea formControlName="description" rows="3" maxlength="5000" placeholder="Keep it short and useful."></textarea>
+        @if (logForm.controls.description.invalid && logForm.controls.description.touched) {
+          <small class="field-error">Add a short description of the conversation.</small>
+        }
+      </label>
+
+      <label class="input-field">
+        <span>Next action</span>
+        <input type="text" formControlName="followUpAction" maxlength="500" placeholder="e.g. Call Thursday with pricing">
+      </label>
+
+      @if (logError(); as err) {
+        <div class="form-error" role="alert">
+          <mat-icon aria-hidden="true">error_outline</mat-icon>
+          <span>{{ err }}</span>
+        </div>
+      }
+    </div>
+
+    <footer class="sheet-actions">
+      <button mat-stroked-button type="button" (click)="close()">Cancel</button>
+      <button mat-flat-button color="primary" type="submit" [disabled]="logging()">
+        {{ logging() ? 'Saving…' : 'Save activity' }}
+      </button>
+    </footer>
+  </form>
+</section>
