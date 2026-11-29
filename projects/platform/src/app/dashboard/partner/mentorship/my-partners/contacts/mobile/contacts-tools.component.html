@@ -1,0 +1,100 @@
+<section class="section-stack" aria-label="Prospect book tools">
+  <section class="surface-card tool-card" aria-labelledby="bulk-title">
+    <header class="card-head">
+      <span class="section-icon" aria-hidden="true"><mat-icon>checklist</mat-icon></span>
+      <div>
+        <p class="eyebrow">Bulk coaching</p>
+        <h2 id="bulk-title">Move several at once</h2>
+        <p>Select prospects in the queue, then move them to one stage together.</p>
+      </div>
+    </header>
+
+    @if (facade.selectionCount() > 0) {
+      <div class="selection-summary">
+        <span><strong>{{ facade.selectionCount() }}</strong> selected</span>
+        <button type="button" (click)="facade.clearSelection()">Clear</button>
+      </div>
+      <div class="tool-actions">
+        <button type="button" class="primary-btn" (click)="facade.openStagePicker()" [disabled]="facade.bulkBusy()">
+          <mat-icon aria-hidden="true">swap_horiz</mat-icon>
+          {{ facade.bulkBusy() ? 'Moving…' : 'Move to stage' }}
+        </button>
+        <button type="button" class="secondary-btn" (click)="facade.exportCsv(context().ownerId, context().canViewContact)" [disabled]="facade.exporting()">
+          <mat-icon aria-hidden="true">download</mat-icon>
+          Export
+        </button>
+      </div>
+    } @else {
+      <button type="button" class="secondary-btn full-btn" (click)="facade.toggleSelectionMode()">
+        <mat-icon aria-hidden="true">checklist</mat-icon>
+        Choose prospects
+      </button>
+    }
+  </section>
+
+  <section class="surface-card tool-card" aria-labelledby="export-title">
+    <header class="card-head">
+      <span class="section-icon section-icon--ok" aria-hidden="true"><mat-icon>download</mat-icon></span>
+      <div>
+        <p class="eyebrow">Export</p>
+        <h2 id="export-title">Take the book with you</h2>
+        <p>Download the current view — filters included — as a CSV for planning or offline review.</p>
+      </div>
+    </header>
+    <button type="button" class="secondary-btn full-btn" (click)="facade.exportCsv(context().ownerId, context().canViewContact)" [disabled]="facade.exporting()">
+      <mat-icon aria-hidden="true">{{ facade.exporting() ? 'hourglass_top' : 'download' }}</mat-icon>
+      {{ facade.exporting() ? 'Preparing CSV…' : 'Download current view' }}
+    </button>
+  </section>
+
+  <section class="surface-card tool-card" aria-labelledby="partner-tools-title">
+    <header class="card-head">
+      <span class="section-icon section-icon--warm" aria-hidden="true"><mat-icon>support_agent</mat-icon></span>
+      <div>
+        <p class="eyebrow">Partner</p>
+        <h2 id="partner-tools-title">Support {{ context().ownerName }}</h2>
+        <p>Keep the coaching conversation and the prospect book in sync.</p>
+      </div>
+    </header>
+
+    <div class="tool-list">
+      <button type="button" class="tool-row" (click)="facade.messagePartner(context().ownerId, context().ownerName)">
+        <span class="row-icon" aria-hidden="true"><mat-icon>chat</mat-icon></span>
+        <span><strong>Message partner</strong><small>Talk through the queue</small></span>
+        <mat-icon class="row-chev" aria-hidden="true">chevron_right</mat-icon>
+      </button>
+      <button type="button" class="tool-row" (click)="facade.openDossier(context().ownerId)">
+        <span class="row-icon" aria-hidden="true"><mat-icon>assignment_ind</mat-icon></span>
+        <span><strong>Partner dossier</strong><small>Pipeline, goals and business health</small></span>
+        <mat-icon class="row-chev" aria-hidden="true">chevron_right</mat-icon>
+      </button>
+      <button type="button" class="tool-row" (click)="facade.copyLeadPage(context().myPartner?.username)">
+        <span class="row-icon" aria-hidden="true"><mat-icon>link</mat-icon></span>
+        <span><strong>Copy lead page</strong><small>Share their public lead link</small></span>
+        <mat-icon class="row-chev" aria-hidden="true">chevron_right</mat-icon>
+      </button>
+      <a class="tool-row" routerLink="/dashboard/mentorship/partners/my-partners">
+        <span class="row-icon" aria-hidden="true"><mat-icon>groups</mat-icon></span>
+        <span><strong>All partners</strong><small>Back to your partner list</small></span>
+        <mat-icon class="row-chev" aria-hidden="true">chevron_right</mat-icon>
+      </a>
+    </div>
+  </section>
+
+  @if (!context().canViewContact) {
+    <section class="surface-card privacy-card" aria-labelledby="privacy-title">
+      <header class="card-head">
+        <span class="section-icon" aria-hidden="true"><mat-icon>lock</mat-icon></span>
+        <div>
+          <p class="eyebrow">Privacy</p>
+          <h2 id="privacy-title">Contact details are masked</h2>
+          <p>Phone and email appear only for the direct upline and only when the prospect consented. You can still coach stages and notes.</p>
+        </div>
+      </header>
+    </section>
+  }
+
+  <footer class="page-foot">
+    <span>Partner support · Private to your team</span>
+  </footer>
+</section>

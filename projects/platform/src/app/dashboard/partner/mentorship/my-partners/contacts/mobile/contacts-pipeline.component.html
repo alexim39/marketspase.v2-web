@@ -1,0 +1,65 @@
+<section class="section-stack" aria-label="Pipeline breakdown">
+  <section class="surface-card focus-card" [class.focus-card--warn]="context().stats.attention > 0">
+    <span class="focus-icon" aria-hidden="true">
+      <mat-icon>{{ context().stats.attention > 0 ? 'notification_important' : context().stats.unworked > 0 ? 'fiber_new' : 'verified' }}</mat-icon>
+    </span>
+    <div class="focus-copy">
+      @if (context().stats.attention > 0) {
+        <p class="eyebrow">Coach’s focus</p>
+        <h2>{{ context().stats.attention }} waiting for a next step</h2>
+        <p>Start with the prospects who have gone quiet longest. A short, consent-based check-in is usually enough.</p>
+      } @else if (context().stats.unworked > 0) {
+        <p class="eyebrow">Coach’s focus</p>
+        <h2>{{ context().stats.unworked }} new prospect{{ context().stats.unworked === 1 ? '' : 's' }} to work</h2>
+        <p>Make the first touch while the interest is fresh, then set a follow-up so nothing slips.</p>
+      } @else {
+        <p class="eyebrow">Coach’s focus</p>
+        <h2>Pipeline is moving</h2>
+        <p>Nothing is stuck right now. Keep the next touch booked and protect the conversation.</p>
+      }
+    </div>
+    <button
+      type="button"
+      class="focus-btn"
+      (click)="facade.focusSegment(context().stats.attention > 0 ? 'attention' : context().stats.unworked > 0 ? 'unworked' : 'all')">
+      Open queue
+      <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+    </button>
+  </section>
+
+  <div class="segment-grid">
+    @for (segment of context().pipelineSegments; track segment.id) {
+      <button
+        type="button"
+        [class]="'segment-card segment-card--' + segment.tone"
+        (click)="facade.focusSegment(segment.id)">
+        <span class="segment-icon" aria-hidden="true"><mat-icon>{{ segment.icon }}</mat-icon></span>
+        <strong>{{ segment.count }}</strong>
+        <span class="segment-label">{{ segment.label }}</span>
+        <small>{{ segment.hint }}</small>
+        <span class="segment-link">View list <mat-icon aria-hidden="true">arrow_forward</mat-icon></span>
+      </button>
+    }
+  </div>
+
+  <section class="surface-card path-card" aria-labelledby="stage-path-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">Suggested path</p>
+        <h2 id="stage-path-title">Move with the conversation</h2>
+      </div>
+    </header>
+    <div class="stage-path" aria-label="Core prospect stages">
+      @for (stage of facade.stagePath; track stage; let last = $last) {
+        <span class="stage-step">{{ stage }}</span>
+        @if (!last) {
+          <mat-icon class="stage-arrow" aria-hidden="true">chevron_right</mat-icon>
+        }
+      }
+    </div>
+    <p class="card-note">
+      <mat-icon aria-hidden="true">info</mat-icon>
+      Stages are changed from a prospect’s detail page, where you can also log the outcome and set the next follow-up.
+    </p>
+  </section>
+</section>

@@ -1,0 +1,198 @@
+<section class="prospects">
+  <header class="section-head">
+    <div class="heading">
+      <p class="eyebrow">Prospect book</p>
+      <div class="title-row">
+        <h2>{{ facade.listLabel() }}</h2>
+        <span class="count-pill">{{ context().total }}</span>
+      </div>
+      <p class="meta">
+        {{ context().stats.total }} contact{{ context().stats.total === 1 ? '' : 's' }} ·
+        {{ context().stats.attention }} need attention ·
+        {{ context().stats.converted }} converted
+      </p>
+    </div>
+
+    <div class="head-actions">
+      @if (!context().canViewContact) {
+        <span class="privacy-pill"><mat-icon aria-hidden="true">visibility_off</mat-icon>Details masked</span>
+      }
+      <button type="button" class="secondary-btn" (click)="facade.refresh(context().ownerId, context().contactsReady)" [disabled]="context().loadingList">
+        <mat-icon aria-hidden="true" [class.spin]="context().loadingList">refresh</mat-icon>
+        Refresh
+      </button>
+      <button type="button" class="secondary-btn" (click)="facade.exportCsv(context().ownerId, context().canViewContact)" [disabled]="facade.exporting()">
+        <mat-icon aria-hidden="true">download</mat-icon>
+        {{ facade.exporting() ? 'Preparing…' : 'Export view' }}
+      </button>
+    </div>
+  </header>
+
+  @if (!context().canViewContact) {
+    <div class="privacy-banner" role="note">
+      <mat-icon aria-hidden="true">visibility_off</mat-icon>
+      <div>
+        <strong>Coaching view — contact details are masked.</strong>
+        <span>Phone and email are visible to the direct upline, and only when the prospect consented. Stage coaching, notes and exports of masked data remain available.</span>
+      </div>
+    </div>
+  }
+
+  <section class="surface-card toolbar-card" aria-label="Filter and search prospects">
+    <div class="toolbar-row">
+      <label class="search-box">
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <input
+          type="search"
+          [value]="facade.query()"
+          (input)="facade.onSearch($any($event.target).value)"
+          placeholder="Search by name, phone or email…"
+          aria-label="Search prospects" />
+        @if (facade.query()) {
+          <button type="button" class="search-clear" (click)="facade.clearSearch()" aria-label="Clear search">
+            <mat-icon aria-hidden="true">close</mat-icon>
+          </button>
+        }
+      </label>
+
+      <label class="filter-field">
+        <span>Stage</span>
+        <span class="select-control">
+          <select [value]="facade.status()" (change)="onStatusChange($event)" aria-label="Filter by stage">
+            <option value="" [selected]="facade.status() === ''">All stages</option>
+            @for (status of statuses; track status) {
+              <option [value]="status" [selected]="facade.status() === status">{{ status }}</option>
+            }
+          </select>
+          <mat-icon aria-hidden="true">expand_more</mat-icon>
+        </span>
+      </label>
+
+      <label class="filter-field">
+        <span>Channel</span>
+        <span class="select-control">
+          <select [value]="facade.channel()" (change)="onChannelChange($event)" aria-label="Filter by channel">
+            <option value="all" [selected]="facade.channel() === 'all'">All channels</option>
+            <option value="link" [selected]="facade.channel() === 'link'">From link</option>
+            <option value="other" [selected]="facade.channel() === 'other'">Other source</option>
+          </select>
+          <mat-icon aria-hidden="true">expand_more</mat-icon>
+        </span>
+      </label>
+
+      <label class="filter-field">
+        <span>Sort</span>
+        <span class="select-control">
+          <select [value]="facade.sort()" (change)="onSortChange($event)" aria-label="Sort prospects">
+            @for (option of sortOptions; track option.id) {
+              <option [value]="option.id" [selected]="facade.sort() === option.id">{{ option.label }}</option>
+            }
+          </select>
+          <mat-icon aria-hidden="true">expand_more</mat-icon>
+        </span>
+      </label>
+
+      <button
+        type="button"
+        class="clear-btn"
+        (click)="facade.clearAllFilters()"
+        [disabled]="!facade.hasActiveFilters()">
+        <mat-icon aria-hidden="true">filter_alt_off</mat-icon>
+        Clear
+      </button>
+    </div>
+
+    <div class="segment-row" role="tablist" aria-label="Quick prospect segments">
+      @for (segment of context().quickSegments; track segment.id) {
+        <button
+          type="button"
+          role="tab"
+          class="segment-chip"
+          [class.active]="facade.attention() === segment.id"
+          [attr.aria-selected]="facade.attention() === segment.id"
+          (click)="facade.setAttention(segment.id)">
+          {{ segment.label }}
+          <b>{{ segment.count }}</b>
+        </button>
+      }
+    </div>
+
+    @if (facade.activeFilters().length > 0) {
+      <div class="active-filters">
+        @for (chip of facade.activeFilters(); track chip.key) {
+          <button type="button" class="active-chip" (click)="facade.clearFilterChip(chip.key)">
+            {{ chip.label }}
+            <mat-icon aria-hidden="true">close</mat-icon>
+          </button>
+        }
+        <button type="button" class="clear-all" (click)="facade.clearAllFilters()">Clear all filters</button>
+      </div>
+    }
+  </section>
+
+  @if (facade.selectionCount() > 0) {
+    <div class="bulk-bar" role="toolbar" aria-label="Selected prospect actions">
+      <div class="bulk-count">
+        <strong>{{ facade.selectionCount() }}</strong>
+        <span>selected</span>
+      </div>
+
+      <label class="bulk-stage">
+        <mat-icon aria-hidden="true">swap_horiz</mat-icon>
+        <select [value]="facade.bulkStatus()" (change)="onBulkStatusChange($event)" aria-label="Move selected prospects to stage">
+          <option value="" [selected]="facade.bulkStatus() === ''">Move to stage…</option>
+          @for (status of statuses; track status) {
+            <option [value]="status" [selected]="facade.bulkStatus() === status">{{ status }}</option>
+          }
+        </select>
+        <mat-icon aria-hidden="true">expand_more</mat-icon>
+      </label>
+
+      <button
+        type="button"
+        class="primary-btn bulk-apply"
+        (click)="facade.applyBulkStatus()"
+        [disabled]="!facade.bulkStatus() || facade.busy()">
+        <mat-icon aria-hidden="true">{{ facade.busy() ? 'hourglass_top' : 'check' }}</mat-icon>
+        {{ facade.busy() ? 'Moving…' : 'Apply stage' }}
+      </button>
+
+      <span class="bulk-divider" aria-hidden="true"></span>
+
+      <button type="button" class="secondary-btn" (click)="facade.exportCsv(context().ownerId, context().canViewContact)" [disabled]="facade.exporting()">
+        <mat-icon aria-hidden="true">download</mat-icon>
+        Export selected
+      </button>
+      <button type="button" class="clear-btn" (click)="facade.clearSelection()">Clear</button>
+    </div>
+  }
+
+  @if (context().loadingList && !context().responded) {
+    <async-page-skeleton layout="table" [rows]="5" label="prospects" [showHeader]="false" />
+  } @else if (context().stats.total === 0) {
+    <section class="empty surface-card">
+      <span class="empty-icon" aria-hidden="true"><mat-icon>group_add</mat-icon></span>
+      <h3>No prospects in this book yet</h3>
+      <p>{{ context().ownerName }} hasn’t added anyone. Share their lead page or open the coaching dossier to start the first conversation.</p>
+      <div class="empty-actions">
+        <button type="button" class="primary-btn" (click)="facade.copyLeadPage(context().myPartner?.username)">
+          <mat-icon aria-hidden="true">link</mat-icon>
+          Copy lead page
+        </button>
+        <button type="button" class="secondary-btn" (click)="facade.openDossier(context().ownerId)">
+          <mat-icon aria-hidden="true">support_agent</mat-icon>
+          Open dossier
+        </button>
+      </div>
+    </section>
+  } @else if (context().total === 0) {
+    <section class="empty surface-card">
+      <span class="empty-icon" aria-hidden="true"><mat-icon>search_off</mat-icon></span>
+      <h3>No prospects match these filters</h3>
+      <p>Try another name, stage or segment. Clear the filters to return to the full book.</p>
+      <button type="button" class="secondary-btn" (click)="facade.clearAllFilters()">Clear all filters</button>
+    </section>
+  } @else {
+    <async-contacts-table-desktop [context]="context()" />
+  }
+</section>

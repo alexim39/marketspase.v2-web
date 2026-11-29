@@ -1,0 +1,194 @@
+<section class="section-stack" aria-label="Prospect book">
+  @if (!context().canViewContact) {
+    <div class="privacy-note" role="note">
+      <mat-icon aria-hidden="true">visibility_off</mat-icon>
+      <p><strong>Coaching view — contact details masked.</strong> Phone and email are visible to the direct upline, and only when the contact consented.</p>
+    </div>
+  }
+
+  <div class="list-toolbar">
+    <label class="search-box">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <input
+        type="search"
+        inputmode="search"
+        [value]="facade.query()"
+        (input)="facade.onSearch($any($event.target).value)"
+        placeholder="Search prospects"
+        aria-label="Search prospects"
+        maxlength="80" />
+      @if (facade.query()) {
+        <button type="button" class="search-clear" (click)="facade.clearSearch()" aria-label="Clear search">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      }
+    </label>
+
+    <button
+      type="button"
+      class="tool-btn"
+      [class.is-active]="facade.hasSheetFilters()"
+      (click)="facade.openFilterSheet()"
+      aria-label="Filter and sort prospects">
+      <mat-icon aria-hidden="true">tune</mat-icon>
+      @if (facade.hasSheetFilters()) {
+        <span class="tool-dot" aria-hidden="true"></span>
+      }
+    </button>
+
+    <button
+      type="button"
+      class="tool-btn"
+      [class.is-active]="facade.selectionMode()"
+      (click)="facade.toggleSelectionMode()"
+      [attr.aria-pressed]="facade.selectionMode()"
+      aria-label="Select prospects for bulk coaching">
+      <mat-icon aria-hidden="true">checklist</mat-icon>
+    </button>
+  </div>
+
+  <div class="quick-chips" role="tablist" aria-label="Quick prospect segments">
+    @for (segment of context().quickSegments; track segment.id) {
+      <button
+        type="button"
+        role="tab"
+        class="quick-chip"
+        [class.is-active]="facade.attention() === segment.id"
+        [attr.aria-selected]="facade.attention() === segment.id"
+        (click)="facade.setAttention(segment.id)">
+        <span>{{ segment.label }}</span>
+        <b>{{ segment.count }}</b>
+      </button>
+    }
+  </div>
+
+  @if (facade.selectionMode()) {
+    <div class="select-row" role="toolbar" aria-label="Selection actions">
+      <span><strong>{{ facade.selectionCount() }}</strong> selected</span>
+      <button type="button" (click)="facade.togglePageSelection(context().items)">
+        {{ facade.allPageSelected(context().items) ? 'Clear page' : 'Select page' }}
+      </button>
+      <button type="button" (click)="facade.clearSelection()">Done</button>
+    </div>
+  }
+
+  @if (facade.filterChips().length > 0) {
+    <div class="active-filters">
+      @for (chip of facade.filterChips(); track chip.key) {
+        <button type="button" class="filter-chip" (click)="facade.clearFilterChip(chip.key)">
+          {{ chip.label }}
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      }
+      <button type="button" class="clear-all" (click)="facade.clearAllFilters()">Clear all</button>
+    </div>
+  }
+
+  <div class="list-head">
+    <div>
+      <p class="eyebrow">Prospect queue</p>
+      <h2>{{ facade.listLabel() }}</h2>
+    </div>
+    <span>{{ context().total }} contact{{ context().total === 1 ? '' : 's' }}</span>
+  </div>
+
+  @if (context().loadingList && !context().responded) {
+    <async-page-skeleton layout="list" [rows]="4" label="prospects" [showHeader]="false" />
+  } @else if (context().stats.total === 0) {
+    <div class="empty-card">
+      <span class="empty-icon" aria-hidden="true"><mat-icon>group_add</mat-icon></span>
+      <h3>No prospects yet</h3>
+      <p>{{ context().ownerName }} hasn’t added anyone. Help them share their lead page and build the first conversation.</p>
+      <div class="empty-actions">
+        <button type="button" class="primary-btn" (click)="facade.copyLeadPage(context().myPartner?.username)">
+          <mat-icon aria-hidden="true">link</mat-icon>
+          Copy lead page
+        </button>
+        <button type="button" class="secondary-btn" (click)="facade.openDossier(context().ownerId)">
+          Open dossier
+        </button>
+      </div>
+    </div>
+  } @else if (context().total === 0) {
+    <div class="empty-card">
+      <span class="empty-icon" aria-hidden="true"><mat-icon>search_off</mat-icon></span>
+      <h3>No prospects match</h3>
+      <p>Try another name, stage or segment. The quick chips above clear the queue fast.</p>
+      <button type="button" class="secondary-btn" (click)="facade.clearAllFilters()">Clear filters</button>
+    </div>
+  } @else {
+    @if (context().loadingList) {
+      <div class="loading-strip" role="status" aria-label="Refreshing prospects"></div>
+    }
+
+    <div class="contact-list">
+      @for (contact of context().items; track facade.rowId(contact)) {
+        <article
+          class="contact-card"
+          [class.is-stuck]="facade.rowNeeds(contact)"
+          [class.is-selected]="facade.isSelected(contact)">
+          <button type="button" class="card-main" (click)="facade.onCardTap(contact, context().ownerId)">
+            @if (facade.selectionMode()) {
+              <span class="select-mark" [class.is-on]="facade.isSelected(contact)" aria-hidden="true">
+                <mat-icon>{{ facade.isSelected(contact) ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+              </span>
+            } @else {
+              <span class="mini-avatar mini-avatar--lg" aria-hidden="true">{{ facade.rowInitials(contact) }}</span>
+            }
+
+            <span class="contact-copy">
+              <span class="name-row">
+                <strong>{{ facade.rowName(contact) }}</strong>
+                <span [class]="'stage-pill stage-pill--' + facade.rowTone(contact)">{{ facade.rowStatus(contact) }}</span>
+              </span>
+
+              <span class="contact-line">
+                <span><mat-icon aria-hidden="true">call</mat-icon>{{ facade.phoneDisplay(contact, context().canViewContact) }}</span>
+                <span><mat-icon aria-hidden="true">mail</mat-icon>{{ facade.emailDisplay(contact, context().canViewContact) }}</span>
+              </span>
+
+              <span class="meta-row">
+                <span class="source-chip">{{ facade.sourceLabel(contact) }}</span>
+                @if (facade.rowNeeds(contact)) {
+                  <span class="stuck-chip"><mat-icon aria-hidden="true">schedule</mat-icon>{{ facade.rowDays(contact) }}d waiting</span>
+                } @else {
+                  <span class="touch-label">{{ facade.touchLabel(contact) }}</span>
+                }
+                @if (contact.consentToContact === false) {
+                  <span class="no-consent"><mat-icon aria-hidden="true">shield</mat-icon>No consent</span>
+                }
+              </span>
+            </span>
+
+            @if (!facade.selectionMode()) {
+              <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+            }
+          </button>
+        </article>
+      }
+    </div>
+
+    <footer class="pager" aria-label="Prospect pages">
+      <button
+        type="button"
+        class="page-btn"
+        (click)="facade.prevPage()"
+        [disabled]="facade.pageIndex() === 0"
+        aria-label="Previous page">
+        <mat-icon aria-hidden="true">chevron_left</mat-icon>
+      </button>
+      <span class="page-copy">
+        <strong>Page {{ facade.pageIndex() + 1 }} of {{ facade.pageCount(context().total) }}</strong>
+        <small>{{ facade.pageStart(context().total) }}–{{ facade.pageEnd(context().total) }} of {{ context().total }} prospects</small>
+      </span>
+      <button
+        type="button"
+        class="page-btn"
+        (click)="facade.nextPage(context().total)"
+        [disabled]="facade.pageIndex() + 1 >= facade.pageCount(context().total)"
+        aria-label="Next page">
+        <mat-icon aria-hidden="true">chevron_right</mat-icon>
+      </button>
+    </footer>
+  }
+</section>

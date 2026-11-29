@@ -1,0 +1,216 @@
+<async-mobile-page-shell
+  eyebrow="Partner support"
+  [title]="context().ownerName"
+  [backLink]="context().backLink"
+  backLabel="Back to partner dossier">
+
+  <button
+    mobileActions
+    type="button"
+    class="app-action"
+    (click)="facade.refresh(context().ownerId, context().contactsReady)"
+    [disabled]="context().loading"
+    aria-label="Refresh prospect book">
+    <mat-icon aria-hidden="true" [class.spin]="context().loadingList">refresh</mat-icon>
+  </button>
+
+  <button
+    mobileActions
+    type="button"
+    class="app-action"
+    [matMenuTriggerFor]="pageMenu"
+    aria-label="Prospect book actions">
+    <mat-icon aria-hidden="true">more_vert</mat-icon>
+  </button>
+
+  <mat-menu #pageMenu="matMenu">
+    <button mat-menu-item type="button" (click)="facade.openProspectBook()">
+      <mat-icon>groups</mat-icon>Prospect book
+    </button>
+    <button mat-menu-item type="button" (click)="facade.toggleSelectionMode()">
+      <mat-icon>checklist</mat-icon>Select prospects
+    </button>
+    <button
+      mat-menu-item
+      type="button"
+      (click)="facade.exportCsv(context().ownerId, context().canViewContact)"
+      [disabled]="facade.exporting()">
+      <mat-icon>download</mat-icon>Export view as CSV
+    </button>
+    <button mat-menu-item type="button" (click)="facade.messagePartner(context().ownerId, context().ownerName)">
+      <mat-icon>chat</mat-icon>Message partner
+    </button>
+    <button mat-menu-item type="button" (click)="facade.openDossier(context().ownerId)">
+      <mat-icon>support_agent</mat-icon>Partner dossier
+    </button>
+    <button mat-menu-item type="button" (click)="facade.copyLeadPage(context().myPartner?.username)">
+      <mat-icon>link</mat-icon>Copy partner lead page
+    </button>
+    <a mat-menu-item routerLink="/dashboard/mentorship/partners/my-partners">
+      <mat-icon>arrow_back</mat-icon>All partners
+    </a>
+  </mat-menu>
+
+  @if (context().loading) {
+    <async-page-skeleton layout="cards" [rows]="5" label="partner prospects" [showHeader]="false" />
+  } @else if (!context().contactsReady && context().error) {
+    <async-error-state [message]="context().error ?? 'This partner prospect book could not be loaded.'" context="this partner prospect book">
+      <button type="button" class="secondary-btn" (click)="facade.refresh(context().ownerId, context().contactsReady)">Try again</button>
+      <a class="cancel-link" routerLink="/dashboard/mentorship/partners/my-partners">Back to my partners</a>
+    </async-error-state>
+  } @else {
+    @if (context().error; as message) {
+      <div class="inline-alert" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <p>{{ message }}</p>
+        <button type="button" (click)="facade.refresh(context().ownerId, context().contactsReady)">Retry</button>
+      </div>
+    }
+
+    <div class="contacts-page">
+      <header class="partner-hero">
+        <div class="hero-top">
+          <async-avatar
+            class="owner-avatar"
+            [photo]="context().myPartner?.profileImage"
+            [name]="context().ownerName"
+            size="lg" />
+
+          <div class="hero-copy">
+            <span class="hero-kicker">
+              <span class="hero-dot" aria-hidden="true"></span>
+              Coaching workspace
+            </span>
+            <h2>{{ context().ownerName }}</h2>
+            <span class="hero-handle">{{ context().ownerHandle }} · {{ context().ownerRank }}</span>
+          </div>
+
+          <button type="button" class="hero-open" (click)="facade.openDossier(context().ownerId)" aria-label="Open partner dossier">
+            <mat-icon aria-hidden="true">arrow_outward</mat-icon>
+          </button>
+        </div>
+
+        <div class="hero-chips">
+          <span class="pill">Partner support</span>
+          @if (context().myPartner?.createdAt; as joined) {
+            <span class="pill">Joined {{ joined | date:'MMM y' }}</span>
+          }
+          @if (!context().canViewContact) {
+            <span class="pill pill--lock">
+              <mat-icon aria-hidden="true">lock</mat-icon>
+              Details masked
+            </span>
+          }
+        </div>
+
+        <div class="hero-actions">
+          <button type="button" class="hero-btn hero-btn--light" (click)="facade.openProspectBook()">
+            <mat-icon aria-hidden="true">groups</mat-icon>
+            Prospect book
+          </button>
+          <button type="button" class="hero-btn hero-btn--ghost" (click)="facade.messagePartner(context().ownerId, context().ownerName)">
+            <mat-icon aria-hidden="true">chat</mat-icon>
+            Message
+          </button>
+        </div>
+
+        <div class="hero-stats" aria-label="Prospect book summary">
+          <button type="button" class="hero-stat" (click)="facade.focusSegment('all')">
+            <strong>{{ context().stats.total }}</strong>
+            <span>Total</span>
+          </button>
+          <button type="button" class="hero-stat" (click)="facade.focusSegment('attention')">
+            <strong>{{ context().stats.attention }}</strong>
+            <span>Needs you</span>
+          </button>
+          <button type="button" class="hero-stat" (click)="facade.focusSegment('hot')">
+            <strong>{{ context().stats.hot }}</strong>
+            <span>Hot</span>
+          </button>
+          <button type="button" class="hero-stat" (click)="facade.focusSegment('converted')">
+            <strong>{{ context().stats.converted }}</strong>
+            <span>Won</span>
+          </button>
+        </div>
+      </header>
+
+      <nav class="section-nav" id="contact-sections" aria-label="Partner prospect sections">
+        <button
+          type="button"
+          [class.active]="facade.tab() === 'overview'"
+          [attr.aria-current]="facade.tab() === 'overview' ? 'page' : null"
+          (click)="facade.setTab('overview')">
+          <mat-icon aria-hidden="true">space_dashboard</mat-icon>
+          <span>Overview</span>
+        </button>
+        <button
+          type="button"
+          [class.active]="facade.tab() === 'prospects'"
+          [attr.aria-current]="facade.tab() === 'prospects' ? 'page' : null"
+          (click)="facade.setTab('prospects')">
+          <mat-icon aria-hidden="true">groups</mat-icon>
+          <span>Prospects</span>
+        </button>
+        <button
+          type="button"
+          [class.active]="facade.tab() === 'pipeline'"
+          [attr.aria-current]="facade.tab() === 'pipeline' ? 'page' : null"
+          (click)="facade.setTab('pipeline')">
+          <mat-icon aria-hidden="true">account_tree</mat-icon>
+          <span>Pipeline</span>
+        </button>
+        <button
+          type="button"
+          [class.active]="facade.tab() === 'tools'"
+          [attr.aria-current]="facade.tab() === 'tools' ? 'page' : null"
+          (click)="facade.setTab('tools')">
+          <mat-icon aria-hidden="true">tune</mat-icon>
+          <span>Tools</span>
+        </button>
+      </nav>
+
+      @if (context().listError; as message) {
+        <div class="inline-alert" role="alert">
+          <mat-icon aria-hidden="true">sync_problem</mat-icon>
+          <p>{{ message }}</p>
+          <button type="button" (click)="facade.refresh(context().ownerId, context().contactsReady)">Retry</button>
+        </div>
+      }
+
+      @switch (facade.tab()) {
+        @case ('overview') { <async-contacts-overview [context]="context()" /> }
+        @case ('prospects') { <async-contacts-prospects [context]="context()" /> }
+        @case ('pipeline') { <async-contacts-pipeline [context]="context()" /> }
+        @default { <async-contacts-tools [context]="context()" /> }
+      }
+
+      @if (facade.selectionCount() > 0) {
+        <div class="selection-spacer" aria-hidden="true"></div>
+      }
+    </div>
+  }
+
+  <div mobileFooter>
+    @if (facade.selectionCount() > 0) {
+      <div class="bulk-bar" role="region" aria-label="Selected prospects actions">
+        <div class="bulk-bar-inner">
+          <button type="button" class="bulk-primary" (click)="facade.openStagePicker()" [disabled]="facade.bulkBusy()">
+            <mat-icon aria-hidden="true">swap_horiz</mat-icon>
+            {{ facade.bulkBusy() ? 'Moving…' : 'Move ' + facade.selectionCount() + (facade.selectionCount() === 1 ? ' prospect' : ' prospects') }}
+          </button>
+          <button
+            type="button"
+            class="bulk-icon"
+            (click)="facade.exportCsv(context().ownerId, context().canViewContact)"
+            [disabled]="facade.exporting()"
+            aria-label="Export selected prospects">
+            <mat-icon aria-hidden="true">{{ facade.exporting() ? 'hourglass_top' : 'download' }}</mat-icon>
+          </button>
+          <button type="button" class="bulk-icon" (click)="facade.clearSelection()" aria-label="Cancel selection">
+            <mat-icon aria-hidden="true">close</mat-icon>
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</async-mobile-page-shell>
