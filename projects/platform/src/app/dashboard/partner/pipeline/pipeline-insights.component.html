@@ -1,0 +1,64 @@
+<div class="insights-grid">
+  <section class="health-panel" aria-labelledby="health-title">
+    <header class="panel-head">
+      <div>
+        <p class="eyebrow">Pipeline health</p>
+        <h2 id="health-title">Stage distribution</h2>
+        <p class="panel-sub">{{ conversionRate() }}% conversion · {{ total() }} records</p>
+      </div>
+      <span class="count-pill">{{ total() }}</span>
+    </header>
+
+    <div class="stage-grid">
+      @for (row of stageRows(); track row.stage) {
+        <button
+          type="button"
+          class="stage-card"
+          [class.active]="activeStage() === row.stage"
+          [disabled]="row.count === 0"
+          [attr.aria-label]="'Show ' + row.count + ' ' + row.stage + ' prospects'"
+          (click)="focusStage.emit(row.stage)"
+        >
+          <span class="stage-name">{{ stageLabel(row.stage) }}</span>
+          <strong>{{ row.count }}</strong>
+          <span class="stage-track">
+            <span [class]="'stage-fill stage-fill--' + row.tone" [style.width.%]="row.percent"></span>
+          </span>
+          <small>{{ row.percent }}%</small>
+        </button>
+      }
+    </div>
+  </section>
+
+  <section class="tools-panel" aria-labelledby="tools-title">
+    <header class="panel-head">
+      <div>
+        <p class="eyebrow">Quick tools</p>
+        <h2 id="tools-title">Keep moving</h2>
+      </div>
+    </header>
+
+    <div class="tool-list">
+      <a routerLink="/dashboard/prospects/pipeline">
+        <span class="tool-icon" aria-hidden="true"><mat-icon>filter_alt</mat-icon></span>
+        <span><strong>Full pipeline</strong><small>Filters, sorting and stage actions</small></span>
+        <mat-icon aria-hidden="true">chevron_right</mat-icon>
+      </a>
+      <a routerLink="/dashboard/prospects/board">
+        <span class="tool-icon" aria-hidden="true"><mat-icon>view_kanban</mat-icon></span>
+        <span><strong>Deal board</strong><small>Drag deals through every stage</small></span>
+        <mat-icon aria-hidden="true">chevron_right</mat-icon>
+      </a>
+      <a routerLink="/dashboard/prospects/customer-leads">
+        <span class="tool-icon" aria-hidden="true"><mat-icon>groups</mat-icon></span>
+        <span><strong>Customer leads</strong><small>People who checked out from your store</small></span>
+        <mat-icon aria-hidden="true">chevron_right</mat-icon>
+      </a>
+      <a routerLink="/dashboard/prospects/reminders">
+        <span class="tool-icon" aria-hidden="true"><mat-icon>notifications_active</mat-icon></span>
+        <span><strong>Reminders</strong><small>Every follow-up commitment in one list</small></span>
+        <mat-icon aria-hidden="true">chevron_right</mat-icon>
+      </a>
+    </div>
+  </section>
+</div>
