@@ -1,0 +1,366 @@
+<section class="add-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/dashboard">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a routerLink="/dashboard/prospects/pipeline">Pipeline</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Add prospect</span>
+  </nav>
+
+  <header class="page-head">
+    <div class="page-heading">
+      <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Prospects · New conversation</p>
+      <h1>Add a prospect.</h1>
+      <p class="subtitle">
+        Capture the person, the context and the next step. Everything stays together from the first conversation to conversion.
+      </p>
+    </div>
+    <div class="head-actions">
+      <span class="shortcut-hint"><kbd>Ctrl</kbd><span>+</span><kbd>Enter</kbd><span>to save</span></span>
+      <a class="ghost-btn" routerLink="/dashboard/prospects/pipeline">
+        <mat-icon aria-hidden="true">arrow_back</mat-icon>
+        Pipeline
+      </a>
+      <button class="primary-btn" type="submit" form="prospect-form" [disabled]="saving()">
+        @if (saving()) {
+          <span class="btn-spinner" aria-hidden="true"></span>
+          Saving…
+        } @else {
+          <mat-icon aria-hidden="true">person_add</mat-icon>
+          Add to pipeline
+        }
+      </button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <form
+      id="prospect-form"
+      class="form-card"
+      novalidate
+      (ngSubmit)="submit()"
+      (keydown.control.enter)="submitShortcut($event)"
+      (keydown.meta.enter)="submitShortcut($event)"
+    >
+      @if (saving()) {
+        <mat-progress-bar class="saving-bar" mode="indeterminate" aria-label="Saving prospect" />
+      }
+
+      <div class="form-body">
+        @if (error(); as message) {
+          <div class="form-alert" role="alert">
+            <mat-icon aria-hidden="true">error_outline</mat-icon>
+            <div>
+              <strong>Could not add this prospect</strong>
+              <span>{{ message }}</span>
+            </div>
+          </div>
+        }
+
+        <section class="form-section" aria-labelledby="person-section-title">
+          <header class="section-head">
+            <span class="section-icon" aria-hidden="true"><mat-icon>badge</mat-icon></span>
+            <div class="section-copy">
+              <span class="section-index">01 · Person</span>
+              <h2 id="person-section-title">Who are you adding?</h2>
+              <p>Start with the person and the best way to reach them.</p>
+            </div>
+            <span class="section-tag">Required</span>
+          </header>
+
+          <div class="field-grid">
+            <label class="field" [class.has-error]="nameError()">
+              <span class="field-top">
+                <span class="field-label">First name <em>Required</em></span>
+                @if (nameError()) { <span class="field-error">Enter at least 2 letters</span> }
+              </span>
+              <span class="input-shell">
+                <mat-icon aria-hidden="true">person_outline</mat-icon>
+                <input
+                  #firstName
+                  name="prospectName"
+                  [(ngModel)]="form.prospectName"
+                  maxlength="80"
+                  autocomplete="given-name"
+                  placeholder="e.g. Ada"
+                  [attr.aria-invalid]="nameError()"
+                />
+              </span>
+            </label>
+
+            <label class="field">
+              <span class="field-top">
+                <span class="field-label">Surname <em>Optional</em></span>
+              </span>
+              <span class="input-shell">
+                <mat-icon aria-hidden="true">person_outline</mat-icon>
+                <input
+                  name="prospectSurname"
+                  [(ngModel)]="form.prospectSurname"
+                  maxlength="80"
+                  autocomplete="family-name"
+                  placeholder="e.g. Obi"
+                />
+              </span>
+            </label>
+
+            <label class="field" [class.has-error]="phoneError()">
+              <span class="field-top">
+                <span class="field-label">Phone <em>Required</em></span>
+                @if (phoneError()) { <span class="field-error">Add a valid phone number</span> }
+              </span>
+              <span class="input-shell">
+                <mat-icon aria-hidden="true">call</mat-icon>
+                <input
+                  name="prospectPhone"
+                  [(ngModel)]="form.prospectPhone"
+                  maxlength="20"
+                  inputmode="tel"
+                  autocomplete="tel"
+                  placeholder="0803 123 4567"
+                  [attr.aria-invalid]="phoneError()"
+                />
+              </span>
+            </label>
+
+            <label class="field">
+              <span class="field-top">
+                <span class="field-label">Email <em>Optional</em></span>
+              </span>
+              <span class="input-shell">
+                <mat-icon aria-hidden="true">mail_outline</mat-icon>
+                <input
+                  type="email"
+                  name="prospectEmail"
+                  [(ngModel)]="form.prospectEmail"
+                  maxlength="254"
+                  autocomplete="email"
+                  placeholder="name@example.com"
+                />
+              </span>
+            </label>
+          </div>
+        </section>
+
+        <section class="form-section" aria-labelledby="context-section-title">
+          <header class="section-head">
+            <span class="section-icon" aria-hidden="true"><mat-icon>forum</mat-icon></span>
+            <div class="section-copy">
+              <span class="section-index">02 · Context</span>
+              <h2 id="context-section-title">How did the conversation start?</h2>
+              <p>A little context makes the next conversation easier.</p>
+            </div>
+            <span class="section-tag">Optional</span>
+          </header>
+
+          <div class="field" [class.has-error]="sourceError()">
+            <span class="field-top">
+              <span class="field-label">Source <em>Required</em></span>
+              @if (sourceError()) { <span class="field-error">Add a source</span> }
+              <span class="field-hint">Choose a quick option or type your own</span>
+            </span>
+            <span class="input-shell">
+              <mat-icon aria-hidden="true">explore</mat-icon>
+              <input
+                name="prospectSource"
+                [(ngModel)]="form.prospectSource"
+                list="prospect-source-options"
+                maxlength="120"
+                autocomplete="off"
+                placeholder="e.g. Referral"
+                [attr.aria-invalid]="sourceError()"
+              />
+            </span>
+            <datalist id="prospect-source-options">
+              @for (option of sourceOptions; track option.value) {
+                <option [value]="option.value"></option>
+              }
+            </datalist>
+            <div class="quick-choices" role="group" aria-label="Suggested sources">
+              @for (option of sourceOptions; track option.value) {
+                <button
+                  type="button"
+                  class="source-choice"
+                  [class.is-selected]="form.prospectSource === option.value"
+                  [attr.aria-pressed]="form.prospectSource === option.value"
+                  (click)="setSource(option.value)"
+                >
+                  <mat-icon aria-hidden="true">{{ option.icon }}</mat-icon>
+                  {{ option.label }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-top">
+              <span class="field-label">Relationship</span>
+              <span class="field-hint">Optional context</span>
+            </span>
+            <div class="choice-grid" role="group" aria-label="Relationship">
+              @for (relationship of relationships; track relationship) {
+                <button
+                  type="button"
+                  class="choice-chip"
+                  [class.is-selected]="form.relationship === relationship"
+                  [attr.aria-pressed]="form.relationship === relationship"
+                  (click)="setRelationship(relationship)"
+                >
+                  <span class="choice-check" aria-hidden="true"><mat-icon>check</mat-icon></span>
+                  {{ relationship }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <label class="field field--notes">
+            <span class="field-top">
+              <span class="field-label">Notes for your next conversation <em>Optional</em></span>
+              <span class="field-count">{{ notesCount() }}/2000</span>
+            </span>
+            <textarea
+              name="notes"
+              [(ngModel)]="form.notes"
+              rows="4"
+              maxlength="2000"
+              placeholder="What do they need? What did you promise? Anything to remember before the next chat…"
+            ></textarea>
+          </label>
+        </section>
+
+        <section class="form-section form-section--last" aria-labelledby="consent-section-title">
+          <header class="section-head">
+            <span class="section-icon" aria-hidden="true"><mat-icon>verified_user</mat-icon></span>
+            <div class="section-copy">
+              <span class="section-index">03 · Permission</span>
+              <h2 id="consent-section-title">Respect the conversation.</h2>
+              <p>Record consent so every follow-up is welcome and traceable.</p>
+            </div>
+          </header>
+
+          <button
+            type="button"
+            class="consent-card"
+            role="switch"
+            [attr.aria-checked]="form.consentToContact"
+            [class.is-on]="form.consentToContact"
+            (click)="toggleConsent()"
+          >
+            <span class="consent-icon" aria-hidden="true">
+              <mat-icon>{{ form.consentToContact ? 'verified_user' : 'shield' }}</mat-icon>
+            </span>
+            <span class="consent-copy">
+              <strong>Contact consent</strong>
+              <span>This person has agreed to be contacted. Leave off if consent is not recorded.</span>
+            </span>
+            <span class="switch" aria-hidden="true"><span></span></span>
+          </button>
+
+          @if (!form.consentToContact) {
+            <p class="consent-note">
+              <mat-icon aria-hidden="true">info_outline</mat-icon>
+              You can still save them. Outreach reminders stay cautious until consent is recorded.
+            </p>
+          }
+
+          <p class="privacy-note">
+            <mat-icon aria-hidden="true">lock_outline</mat-icon>
+            Contact details stay private to your workspace. Nothing is sent automatically.
+          </p>
+        </section>
+      </div>
+
+      <footer class="form-actions">
+        <span class="form-assurance">
+          <mat-icon aria-hidden="true">bolt</mat-icon>
+          Starts in New · ready for your first follow-up
+        </span>
+        <div class="action-group">
+          <a class="cancel-btn" routerLink="/dashboard/prospects/pipeline">Cancel</a>
+          <button class="primary-btn" type="submit" [disabled]="saving()">
+            @if (saving()) {
+              <span class="btn-spinner" aria-hidden="true"></span>
+              Saving…
+            } @else {
+              <mat-icon aria-hidden="true">person_add</mat-icon>
+              Add to pipeline
+            }
+          </button>
+        </div>
+      </footer>
+    </form>
+
+    <aside class="preview-rail" aria-label="Prospect preview and guidance">
+      <section class="preview-card" aria-label="Live prospect preview">
+        <header class="preview-head">
+          <span class="preview-eyebrow"><span class="live-dot" aria-hidden="true"></span>Live preview</span>
+          <span class="stage-pill">New</span>
+        </header>
+
+        <div class="preview-identity">
+          <span class="preview-avatar" [class.is-empty]="!initials()">
+            @if (initials()) {
+              {{ initials() }}
+            } @else {
+              <mat-icon aria-hidden="true">person</mat-icon>
+            }
+          </span>
+          <div>
+            <h2>{{ displayName() || 'New prospect' }}</h2>
+            <p>{{ form.prospectSource || 'Source pending' }}</p>
+          </div>
+        </div>
+
+        <div class="preview-contact">
+          <span><mat-icon aria-hidden="true">call</mat-icon>{{ previewPhone() }}</span>
+          <span><mat-icon aria-hidden="true">mail</mat-icon>{{ previewEmail() }}</span>
+        </div>
+
+        <div class="preview-tags">
+          <span><mat-icon aria-hidden="true">explore</mat-icon>{{ form.prospectSource || 'Source pending' }}</span>
+          <span><mat-icon aria-hidden="true">diversity_3</mat-icon>{{ form.relationship || 'Other' }}</span>
+          <span [class.is-positive]="form.consentToContact">
+            <mat-icon aria-hidden="true">{{ form.consentToContact ? 'verified_user' : 'shield' }}</mat-icon>
+            {{ form.consentToContact ? 'Consent recorded' : 'Consent pending' }}
+          </span>
+        </div>
+      </section>
+
+      <section class="readiness-card" aria-labelledby="readiness-title">
+        <header class="readiness-head">
+          <div>
+            <p class="eyebrow">Readiness</p>
+            <h2 id="readiness-title">{{ readyCount() }} of 4 checks</h2>
+            <p>Complete the essentials before you save.</p>
+          </div>
+          <span
+            class="completion-ring"
+            [style.--progress]="completion() + '%'"
+            [attr.aria-label]="completion() + '% complete'"
+          >
+            <span>{{ completion() }}%</span>
+          </span>
+        </header>
+
+        <ul class="readiness-list">
+          @for (item of readiness(); track item.key) {
+            <li [class.is-done]="item.done">
+              <span class="readiness-check" aria-hidden="true">
+                @if (item.done) {
+                  <mat-icon>check</mat-icon>
+                }
+              </span>
+              <span class="readiness-copy">
+                <strong>{{ item.label }}</strong>
+                <small>{{ item.detail }}</small>
+              </span>
+              <span class="readiness-tag" [class.is-optional]="!item.required">
+                {{ item.required ? 'Required' : 'Optional' }}
+              </span>
+            </li>
+          }
+        </ul>
+      </section>
+    </aside>
+  </div>
+</section>
