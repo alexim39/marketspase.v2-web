@@ -1,0 +1,296 @@
+<async-mobile-page-shell
+  eyebrow="Prospects"
+  title="Pipeline"
+  [showBack]="false">
+
+  <button
+    mobileActions
+    class="app-action"
+    type="button"
+    (click)="reload()"
+    [disabled]="loading()"
+    aria-label="Refresh pipeline"
+  >
+    <mat-icon [class.spin]="loading()" aria-hidden="true">refresh</mat-icon>
+  </button>
+
+  <div class="pipeline-page">
+    <header class="pipeline-hero">
+      <div class="hero-top">
+        <span class="hero-mark" aria-hidden="true"><mat-icon>account_tree</mat-icon></span>
+        <p class="hero-eyebrow">Daily focus</p>
+      </div>
+      <h2>Who needs you today.</h2>
+      <p>{{ focusMessage() }}</p>
+      <div class="hero-actions">
+        <a class="hero-btn hero-btn--primary" routerLink="/dashboard/prospects/new">
+          <mat-icon aria-hidden="true">person_add</mat-icon>
+          Add prospect
+        </a>
+        <a class="hero-btn hero-btn--ghost" routerLink="/dashboard/prospects/pipeline">
+          <mat-icon aria-hidden="true">filter_alt</mat-icon>
+          All prospects
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat hero-stat--overdue">
+          <strong>{{ overdueValue() }}</strong>
+          <span>Overdue</span>
+        </div>
+        <div class="hero-stat hero-stat--today">
+          <strong>{{ todayValue() }}</strong>
+          <span>Due today</span>
+        </div>
+        <div class="hero-stat">
+          <strong>{{ openValue() }}</strong>
+          <span>Open leads</span>
+        </div>
+      </div>
+    </header>
+
+    @if (loading() && !hasData()) {
+      <async-page-skeleton layout="list" [rows]="4" label="your pipeline" [showHeader]="false" />
+    } @else if (error() && !hasData()) {
+      <section class="state-card error-state" role="alert">
+        <span class="state-icon" aria-hidden="true"><mat-icon>cloud_off</mat-icon></span>
+        <h2>Could not load your pipeline</h2>
+        <p>{{ error() }}</p>
+        <button mat-flat-button color="primary" type="button" (click)="reload()">Try again</button>
+      </section>
+    } @else {
+      @if (error()) {
+        <div class="inline-alert" role="alert">
+          <mat-icon aria-hidden="true">warning_amber</mat-icon>
+          <span>{{ error() }}</span>
+          <button type="button" (click)="reload()">Retry</button>
+        </div>
+      }
+
+      <section class="panel follow-card" aria-labelledby="follow-title">
+        <header class="panel-head">
+          <div>
+            <p class="eyebrow">Follow-up queue</p>
+            <h2 id="follow-title">Needs attention</h2>
+          </div>
+          <a class="panel-link" routerLink="/dashboard/prospects/reminders">
+            All reminders
+            <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+          </a>
+        </header>
+
+        @if (!remindersUnavailable()) {
+          <nav class="follow-tabs" aria-label="Filter follow-ups">
+            @for (tab of followTabs(); track tab.key) {
+              <button
+                type="button"
+                [class.active]="followFilter() === tab.key"
+                [attr.aria-pressed]="followFilter() === tab.key"
+                (click)="setFollowFilter(tab.key)"
+              >
+                {{ tab.label }}
+                <span>{{ tab.count }}</span>
+              </button>
+            }
+          </nav>
+        }
+
+        @if (remindersUnavailable()) {
+          <div class="queue-empty queue-empty--warn">
+            <mat-icon aria-hidden="true">cloud_off</mat-icon>
+            <div>
+              <strong>Follow-ups unavailable</strong>
+              <p>We could not load the queue. Retry from the banner above to refresh it.</p>
+            </div>
+          </div>
+        } @else if (followRows().length === 0) {
+          <div class="queue-empty">
+            <mat-icon aria-hidden="true">task_alt</mat-icon>
+            <div>
+              <strong>{{ followEmptyTitle() }}</strong>
+              <p>{{ followEmptyCopy() }}</p>
+            </div>
+          </div>
+        } @else {
+          <div class="follow-list">
+            @for (row of followRows(); track row.entry.prospectId) {
+              <a
+                class="follow-row"
+                [routerLink]="['/dashboard/prospects/detail', row.entry.prospectId]"
+              >
+                <span [class]="'follow-dot follow-dot--' + row.bucket" aria-hidden="true"></span>
+                <span class="follow-copy">
+                  <strong>{{ row.entry.name || 'Prospect' }}</strong>
+                  <span>{{ row.entry.followUpDate | date:'mediumDate' }}</span>
+                </span>
+                <span [class]="'follow-badge follow-badge--' + row.bucket">
+                  @if (row.bucket === 'overdue') {
+                    {{ row.entry.daysOverdue }}d late
+                  } @else if (row.bucket === 'today') {
+                    Today
+                  } @else {
+                    Upcoming
+                  }
+                </span>
+                <mat-icon aria-hidden="true">chevron_right</mat-icon>
+              </a>
+            }
+          </div>
+        }
+      </section>
+
+      @if (prospects().length > 0) {
+        <section class="panel health-card" aria-labelledby="health-title">
+          <header class="panel-head">
+            <div>
+              <p class="eyebrow">Pipeline health</p>
+              <h2 id="health-title">Stage mix</h2>
+              <p class="panel-sub">{{ conversionRate() }}% converted · {{ prospects().length }} records</p>
+            </div>
+            <span class="count-pill">{{ prospects().length }}</span>
+          </header>
+
+          <div class="stage-list">
+            @for (row of stageRows(); track row.stage) {
+              <button
+                type="button"
+                class="stage-row"
+                [class.active]="stageFilter() === row.stage"
+                [attr.aria-label]="'Show ' + row.count + ' ' + row.stage + ' prospects'"
+                (click)="focusStage(row.stage)"
+              >
+                <span class="stage-label">{{ stageLabel(row.stage) }}</span>
+                <span class="stage-track">
+                  <span
+                    [class]="'stage-fill stage-fill--' + row.tone"
+                    [style.width.%]="row.percent"
+                  ></span>
+                </span>
+                <strong>{{ row.count }}</strong>
+              </button>
+            }
+          </div>
+        </section>
+      }
+
+      <section #prospectSection class="panel prospect-book" aria-labelledby="prospects-title">
+        <header class="section-head">
+          <div>
+            <p class="eyebrow">Prospect book</p>
+            <h2 id="prospects-title">All prospects</h2>
+            <p class="panel-sub">
+              @if (prospectsUnavailable()) {
+                Temporarily unavailable
+              } @else {
+                {{ prospectTotal() | number }} in your pipeline
+              }
+            </p>
+          </div>
+          <a class="add-inline" routerLink="/dashboard/prospects/new">
+            <mat-icon aria-hidden="true">person_add</mat-icon>
+            Add
+          </a>
+        </header>
+
+        @if (!prospectsUnavailable()) {
+          <div class="book-search">
+            <mat-icon aria-hidden="true">search</mat-icon>
+            <input
+              type="search"
+              [value]="query()"
+              (input)="setQuery($any($event.target).value)"
+              placeholder="Search name, phone or source"
+              aria-label="Search prospects"
+            >
+            @if (query()) {
+              <button type="button" class="search-clear" (click)="clearQuery()" aria-label="Clear search">
+                <mat-icon aria-hidden="true">close</mat-icon>
+              </button>
+            }
+          </div>
+
+          <nav class="stage-chips" aria-label="Filter prospects by stage">
+            @for (chip of stageChips(); track chip.key) {
+              <button
+                type="button"
+                [class.active]="stageFilter() === chip.key"
+                [attr.aria-pressed]="stageFilter() === chip.key"
+                (click)="setStageFilter(chip.key)"
+              >
+                {{ chip.label }}
+                <span>{{ chip.count }}</span>
+              </button>
+            }
+          </nav>
+
+          <p class="book-meta" aria-live="polite">
+            <span>{{ prospectRows().length }} {{ prospectRows().length === 1 ? 'prospect' : 'prospects' }}</span>
+            @if (hasActiveProspectFilters()) {
+              <button type="button" class="reset-link" (click)="clearProspectFilters()">Reset filters</button>
+            }
+          </p>
+        }
+
+        @if (prospectsUnavailable()) {
+          <div class="empty-state">
+            <span class="state-icon" aria-hidden="true"><mat-icon>cloud_off</mat-icon></span>
+            <h3>Prospects unavailable</h3>
+            <p>We could not load your prospect book. Retry from the banner above to refresh it.</p>
+            <button mat-stroked-button type="button" (click)="reload()">Try again</button>
+          </div>
+        } @else if (prospects().length === 0) {
+          <div class="empty-state">
+            <span class="state-icon" aria-hidden="true"><mat-icon>person_add</mat-icon></span>
+            <h3>No prospects yet</h3>
+            <p>Add someone you can help this week. Your follow-ups, stage mix and daily focus will build from there.</p>
+            <a mat-flat-button color="primary" routerLink="/dashboard/prospects/new">Add your first prospect</a>
+          </div>
+        } @else if (prospectRows().length === 0) {
+          <div class="empty-state">
+            <span class="state-icon" aria-hidden="true"><mat-icon>search_off</mat-icon></span>
+            <h3>No prospects match</h3>
+            <p>Try another name, phone number or stage.</p>
+            <button mat-stroked-button type="button" (click)="clearProspectFilters()">Clear filters</button>
+          </div>
+        } @else {
+          <div class="prospect-list">
+            @for (row of visibleProspectRows(); track row.lead.id) {
+              <async-pipeline-prospect-card [row]="row" />
+            }
+          </div>
+
+          @if (hasMoreProspects()) {
+            <button mat-stroked-button type="button" class="load-more" (click)="showMoreProspects()">
+              Show {{ hiddenProspectCount() }} more
+            </button>
+          }
+        }
+      </section>
+
+      <section class="panel tools-card" aria-labelledby="tools-title">
+        <header class="panel-head">
+          <div>
+            <p class="eyebrow">Quick tools</p>
+            <h2 id="tools-title">Work the pipeline</h2>
+          </div>
+        </header>
+        <div class="tool-list">
+          <a routerLink="/dashboard/prospects/board">
+            <span class="tool-icon" aria-hidden="true"><mat-icon>view_kanban</mat-icon></span>
+            <span><strong>Deal board</strong><small>Move deals through every stage</small></span>
+            <mat-icon aria-hidden="true">chevron_right</mat-icon>
+          </a>
+          <a routerLink="/dashboard/prospects/customer-leads">
+            <span class="tool-icon" aria-hidden="true"><mat-icon>groups</mat-icon></span>
+            <span><strong>Customer leads</strong><small>People who checked out from your store</small></span>
+            <mat-icon aria-hidden="true">chevron_right</mat-icon>
+          </a>
+          <a routerLink="/dashboard/prospects/reminders">
+            <span class="tool-icon" aria-hidden="true"><mat-icon>notifications_active</mat-icon></span>
+            <span><strong>Reminders</strong><small>Every follow-up commitment in one list</small></span>
+            <mat-icon aria-hidden="true">chevron_right</mat-icon>
+          </a>
+        </div>
+      </section>
+    }
+  </div>
+</async-mobile-page-shell>
