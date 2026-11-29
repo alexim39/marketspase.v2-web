@@ -57,7 +57,7 @@ export const ProspectsRoutes: Routes = [
         {
             path: 'edit/:id',
             component: EditContactsIndexComponent,
-            title: "Edit Contacts Details",
+            title: "Edit prospect",
         },
     ],
   },
