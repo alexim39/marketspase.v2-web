@@ -1,140 +1,235 @@
-<section class="breadcrumb-wrapper">
-  <div class="breadcrumb">
-    <a routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" (click)="scrollToTop()">Dashboard</a> &gt;
-    <a>Mentorship</a> &gt;
-    <a routerLink="/dashboard/mentorship/partners/my-partners" (click)="scrollToTop()">My partners</a> &gt;
-    <span>{{ displayName() }}</span>
-  </div>
-</section>
-
 <section class="support-page">
-  <section class="member-hero">
-    <button mat-icon-button class="back-btn" (click)="back()" title="Back to My partners" aria-label="Back to My partners">
-      <mat-icon>arrow_back</mat-icon>
-    </button>
-    <async-avatar [photo]="myPartner?.profileImage" [name]="displayName()" size="lg" />
-    <div class="hero-copy">
-      <p class="eyebrow">Member support · Coaching dossier</p>
-      <h1>{{ displayName() }}</h1>
-      <p class="hero-meta">
-        &#64;{{ myPartner?.username || '—' }}
-        · {{ myPartner?.commissionRank || 'Partner' }}
-        @if (supportInfo()?.relation) { · {{ supportInfo()?.relation }} }
-        @if (myPartner?.createdAt) { · joined {{ myPartner.createdAt | date:'mediumDate' }} }
-      </p>
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/dashboard">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a routerLink="/dashboard/mentorship/partners/my-partners">My partners</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{{ displayName() }}</span>
+  </nav>
+
+  <header class="partner-hero">
+    <div class="hero-main">
+      <div class="hero-top">
+        <async-avatar
+          class="partner-avatar"
+          [photo]="avatarPhoto()"
+          [name]="displayName()"
+          size="lg"
+          [presence]="presence()"
+        />
+        <div class="hero-copy">
+          <span class="hero-kicker">
+            <span class="dot" aria-hidden="true"></span>
+            Direct partner
+            @if (presenceLabel(); as label) { · {{ label }} }
+          </span>
+          <h1>{{ displayName() }}</h1>
+          <p class="hero-handle">
+            &#64;{{ myPartner?.username || '—' }}
+            · {{ myPartner?.commissionRank || 'Partner' }}
+            @if (supportInfo()?.relation; as relation) { · {{ relation }} }
+            @if (myPartner?.createdAt) { · joined {{ myPartner.createdAt | date:'mediumDate' }} }
+          </p>
+        </div>
+        @if (atRisk()) {
+          <span class="risk-pill"><mat-icon aria-hidden="true">priority_high</mat-icon>At risk</span>
+        }
+      </div>
+
       <div class="hero-chips">
         <span class="pill">{{ (myPartner?.accountState === 'partner' || myPartner?.activatedAt) ? 'Activated partner' : 'Member' }}</span>
         <span class="pill">KYC {{ myPartner?.kycStatus || 'not started' }}</span>
-        @if (supportInfo()?.playbook; as p) {
-          <span class="pill" [class.pill--warn]="p.atRisk">{{ p.atRisk ? 'At risk' : 'On track' }}</span>
+        @if (supportInfo()?.playbook; as playbook) {
+          <span class="pill" [class.pill--warn]="playbook.atRisk">{{ playbook.atRisk ? 'Needs a check-in' : 'On track' }}</span>
         }
       </div>
+
+      <div class="hero-actions">
+        <button type="button" class="hero-primary" (click)="chat()">
+          <mat-icon aria-hidden="true">chat</mat-icon>
+          Message
+        </button>
+        <a class="hero-ghost" [routerLink]="['/dashboard/messages/sms']" [queryParams]="{ partner: memberId() }">
+          <mat-icon aria-hidden="true">sms</mat-icon>
+          Send SMS
+        </a>
+        <button type="button" class="hero-ghost" (click)="viewAs.open(memberId())">
+          <mat-icon aria-hidden="true">visibility</mat-icon>
+          View as member
+        </button>
+        @if (canViewContact()) {
+          <button type="button" class="hero-ghost" (click)="viewContactList()">
+            <mat-icon aria-hidden="true">person_search</mat-icon>
+            Prospects
+          </button>
+        }
+        <a class="hero-ghost" routerLink="/dashboard/mentorship/partners/my-partners">
+          <mat-icon aria-hidden="true">arrow_back</mat-icon>
+          All partners
+        </a>
+      </div>
     </div>
-    <div class="hero-actions">
-      <button mat-flat-button color="primary" type="button" (click)="chat()"><mat-icon>chat</mat-icon> Message</button>
-      <a mat-stroked-button [routerLink]="['/dashboard/messages/sms']" [queryParams]="{ partner: memberId() }"><mat-icon>sms</mat-icon> Send SMS</a>
-      <button mat-stroked-button type="button" (click)="viewAs.open(memberId())"><mat-icon>visibility</mat-icon> View as member</button>
-      @if (canViewContact()) {
-        <button mat-stroked-button type="button" (click)="viewContactList()"><mat-icon>person_search</mat-icon> Prospects</button>
-      }
+
+    <div class="hero-summary" aria-label="Partner summary">
+      <div>
+        <strong>{{ trainingCount() }}/3</strong>
+        <span>Training stamps</span>
+        <small>IPO · QSG · SMO</small>
+      </div>
+      <div>
+        <strong>{{ goals().length }}</strong>
+        <span>Active goals</span>
+        <small>{{ goalsComplete() }} complete</small>
+      </div>
+      <div>
+        <strong>{{ stuck().length }}</strong>
+        <span>Stuck prospects</span>
+        <small>Need a next step</small>
+      </div>
+      <div>
+        <strong>{{ myPartnerPartners ? myPartnerPartners.length : 0 }}</strong>
+        <span>Direct downline</span>
+        <small>Partners they support</small>
+      </div>
     </div>
-  </section>
+  </header>
 
   @if (loading()) {
-    <async-page-skeleton layout="dashboard" [rows]="3" label="member support view" [showHeader]="false" />
-  }
-
-  @if (error(); as err) {
-    <div class="alert" role="alert">
-      <mat-icon>error_outline</mat-icon>
-      <p>{{ err }}</p>
-      <button mat-stroked-button type="button" (click)="back()">Back to My partners</button>
+    <async-page-skeleton layout="dashboard" [rows]="4" label="partner dossier" [showHeader]="false" />
+  } @else if (error(); as message) {
+    <div class="error-card" role="alert">
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      <div><strong>Some support data did not load</strong><span>{{ message }}</span></div>
+      <button type="button" class="secondary-btn" (click)="back()">Back to partners</button>
     </div>
-  }
+  } @else {
+    @if (atRisk()) {
+      <div class="risk-banner" role="status">
+        <mat-icon aria-hidden="true">priority_high</mat-icon>
+        <div><strong>Needs a check-in today</strong><span>This partner is at risk. Message them or log the next check-in.</span></div>
+        <a routerLink="/dashboard/mentorship/team/activation">Open activation board</a>
+      </div>
+    }
 
-  @if (!loading() && !error()) {
-    <section class="summary-strip" aria-label="Member summary">
-      <div class="summary-card"><span class="summary-icon"><mat-icon>school</mat-icon></span><div><strong>{{ trainingDone('ipo') ? (trainingDone('qsg') ? (trainingDone('smo') ? '3/3' : '2/3') : '1/3') : '0/3' }}</strong><span>Training stamps</span><small>IPO · QSG · SMO</small></div></div>
-      <div class="summary-card"><span class="summary-icon summary-icon--info"><mat-icon>flag</mat-icon></span><div><strong>{{ goals().length }}</strong><span>Active goals</span><small>{{ goalsComplete() }} complete</small></div></div>
-      <div class="summary-card"><span class="summary-icon summary-icon--warn"><mat-icon>hourglass_bottom</mat-icon></span><div><strong>{{ stuck().length }}</strong><span>Stuck prospects</span><small>Need a next step</small></div></div>
-      <div class="summary-card"><span class="summary-icon summary-icon--ok"><mat-icon>group</mat-icon></span><div><strong>{{ myPartnerPartners ? myPartnerPartners.length : 0 }}</strong><span>Direct downline</span><small>Partners they support</small></div></div>
-    </section>
-
-    <div class="support-grid">
-      <div class="support-main">
+    <div class="workspace">
+      <div class="workspace-main">
         @if (supportInfo(); as info) {
-          <section class="panel playbook-panel" [class.playbook-panel--risk]="info.playbook?.atRisk">
-            <div class="panel-head">
-              <div><p class="eyebrow">First 7 days</p><h2>Mentor playbook</h2></div>
-              @if (info.playbook; as p) { <span class="pill">{{ p.completed }}/{{ p.total }} complete</span> }
-            </div>
-            @if (info.playbook; as p) {
+          <section class="panel playbook-panel" [class.playbook-panel--risk]="info.playbook?.atRisk" aria-labelledby="playbook-title">
+            <header class="panel-head">
+              <span class="panel-icon" aria-hidden="true"><mat-icon>rocket_launch</mat-icon></span>
+              <div>
+                <p class="eyebrow">First 7 days</p>
+                <h2 id="playbook-title">Mentor playbook</h2>
+                <p>Help this partner build the habits that stick.</p>
+              </div>
+              @if (info.playbook; as playbook) {
+                <span class="panel-count">{{ playbook.completed }}/{{ playbook.total }}</span>
+              }
+            </header>
+
+            @if (info.playbook; as playbook) {
+              <div class="progress-track" aria-hidden="true">
+                <span [style.width.%]="(playbook.total ? (playbook.completed / playbook.total) * 100 : 0)"></span>
+              </div>
               <div class="task-grid">
-                @for (task of p.tasks; track task.key) {
-                  <span class="task" [class.task--done]="task.done"><mat-icon>{{ task.done ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>{{ task.label }}</span>
+                @for (task of playbook.tasks; track task.key) {
+                  <span class="task" [class.task--done]="task.done">
+                    <mat-icon aria-hidden="true">{{ task.done ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+                    {{ task.label }}
+                  </span>
                 }
               </div>
               <div class="playbook-meta">
-                <span>Check-ins: <strong>{{ p.checkins.count }}</strong>@if (p.checkins.lastAt) { · last {{ p.checkins.lastAt | date:'mediumDate' }} }</span>
-                @if (p.checkins.nextKind) { <span>Next: <strong>{{ checkinLabel(p.checkins.nextKind) }}</strong></span> }
-                @if (p.mentorBonus; as bonus) {
-                  <span>Mentor bonus: <strong>{{ bonus.status }}</strong> · ₦{{ bonus.amount | number:'1.0-0' }}</span>
+                <span>Check-ins <strong>{{ playbook.checkins.count }}</strong>@if (playbook.checkins.lastAt) { · last {{ playbook.checkins.lastAt | date:'mediumDate' }} }</span>
+                @if (playbook.checkins.nextKind) {
+                  <span>Next <strong>{{ checkinLabel(playbook.checkins.nextKind) }}</strong></span>
+                }
+                @if (playbook.mentorBonus; as bonus) {
+                  <span>Mentor bonus <strong>{{ bonus.status }}</strong> · ₦{{ bonus.amount | number:'1.0-0' }}</span>
                 }
               </div>
             }
-            <div class="next-action-row">
+
+            <div class="next-action">
               <span class="next-label">Next action</span>
               <strong>{{ info.nextAction }}</strong>
-              <a mat-stroked-button routerLink="/dashboard/mentorship/team/activation">Open activation board</a>
+              <a routerLink="/dashboard/mentorship/team/activation">Open activation board</a>
             </div>
           </section>
         }
 
-        <section class="panel" aria-label="Rank and training">
-          <div class="panel-head">
-            <div><p class="eyebrow">Journey</p><h2>{{ myPartner?.commissionRank || 'Partner' }} rank</h2></div>
-            <span class="pill">Partner → Ambassador</span>
-          </div>
-          <p class="panel-copy">Core training is recorded automatically from the certificate — no upline approval.</p>
+        <section class="panel" aria-labelledby="journey-title">
+          <header class="panel-head">
+            <span class="panel-icon" aria-hidden="true"><mat-icon>school</mat-icon></span>
+            <div>
+              <p class="eyebrow">Journey</p>
+              <h2 id="journey-title">{{ myPartner?.commissionRank || 'Partner' }} rank</h2>
+              <p>Training records automatically from each certificate.</p>
+            </div>
+            <span class="track-pill">Partner → Ambassador</span>
+          </header>
           <div class="stamp-grid">
-            @for (t of trainingTrack; track t.key) {
-              <div class="stamp" [class.stamp--done]="trainingDone(t.key)">
-                <mat-icon>{{ trainingDone(t.key) ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
-                <span><strong>{{ t.label }}</strong><small>{{ trainingDone(t.key) ? 'Recorded' : 'Not completed' }}</small></span>
+            @for (track of trainingTrack; track track.key) {
+              <div class="stamp" [class.stamp--done]="trainingDone(track.key)">
+                <mat-icon aria-hidden="true">{{ trainingDone(track.key) ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+                <span><strong>{{ track.label }}</strong><small>{{ trainingDone(track.key) ? 'Recorded' : 'Not completed' }}</small></span>
               </div>
             }
           </div>
         </section>
 
-        <section class="panel" aria-label="Goals">
-          <div class="panel-head"><div><p class="eyebrow">Targets</p><h2>Goals</h2></div><span class="pill">{{ goals().length }}</span></div>
+        <section class="panel" aria-labelledby="goals-title">
+          <header class="panel-head">
+            <span class="panel-icon" aria-hidden="true"><mat-icon>flag</mat-icon></span>
+            <div>
+              <p class="eyebrow">Targets</p>
+              <h2 id="goals-title">Goals</h2>
+              <p>Keep the next milestone visible.</p>
+            </div>
+            <span class="panel-count">{{ goals().length }}</span>
+          </header>
           @if (goals().length > 0) {
-            <ul class="plain-list">
+            <div class="goal-list">
               @for (goal of goals().slice(0, 5); track goal.id) {
-                <li>
-                  <span><strong>{{ goal.title || goal.kind }}</strong><small class="muted">{{ goal.kind }}</small></span>
-                  <span class="goal-progress">{{ goal.progress.percent }}% · {{ goal.progress.complete ? 'complete' : (goal.progress.onTrack ? 'on track' : 'behind') }}</span>
-                </li>
+                <div class="goal-row">
+                  <div class="goal-head">
+                    <strong>{{ goal.title || goal.kind }}</strong>
+                    <span>{{ goal.progress.percent }}%</span>
+                  </div>
+                  <div class="goal-track" aria-hidden="true">
+                    <span [style.width.%]="goal.progress.percent"></span>
+                  </div>
+                  <small>{{ goal.progress.complete ? 'Complete' : (goal.progress.onTrack ? 'On track' : 'Behind') }}</small>
+                </div>
               }
-            </ul>
+            </div>
           } @else {
-            <div class="empty"><mat-icon>flag</mat-icon><p>No active goals — help them set one.</p></div>
+            <div class="empty-row"><mat-icon aria-hidden="true">flag</mat-icon><span>No active goals — help them set one.</span></div>
           }
         </section>
 
-        <section class="panel" aria-label="Needs attention">
-          <div class="panel-head"><div><p class="eyebrow">Pipeline</p><h2>Needs attention</h2></div><span class="pill">{{ stuck().length }}</span></div>
+        <section class="panel" aria-labelledby="attention-title">
+          <header class="panel-head">
+            <span class="panel-icon" aria-hidden="true"><mat-icon>hourglass_bottom</mat-icon></span>
+            <div>
+              <p class="eyebrow">Pipeline</p>
+              <h2 id="attention-title">Needs attention</h2>
+              <p>Prospects stuck in this partner's pipeline.</p>
+            </div>
+            <span class="panel-count">{{ stuck().length }}</span>
+          </header>
           @if (stuck().length > 0) {
-            <ul class="plain-list">
-              @for (s of stuck().slice(0, 5); track s.prospectId) {
-                <li>
-                  <span><strong>{{ s.name }}</strong><small class="muted">{{ s.stage }}</small></span>
-                  <span class="stuck-chip">Stuck {{ s.daysInStage }}d</span>
-                </li>
+            <div class="stuck-list">
+              @for (item of stuck().slice(0, 5); track item.prospectId) {
+                <a class="stuck-row" [routerLink]="['/dashboard/prospects/detail', item.prospectId]">
+                  <span><strong>{{ item.name }}</strong><small>{{ item.stage }}</small></span>
+                  <span class="stuck-chip">{{ item.daysInStage }}d stuck</span>
+                  <mat-icon aria-hidden="true">chevron_right</mat-icon>
+                </a>
               }
-            </ul>
+            </div>
           } @else {
-            <div class="empty"><mat-icon>check_circle</mat-icon><p>Nothing stuck — their pipeline is moving.</p></div>
+            <div class="empty-row"><mat-icon aria-hidden="true">check_circle</mat-icon><span>Nothing stuck — their pipeline is moving.</span></div>
           }
         </section>
 
@@ -142,46 +237,64 @@
           <async-partner-business-kpi
             [myPartner]="myPartner"
             [myPartnerPartners]="myPartnerPartners"
-            [supportInfo]="supportInfo()" />
+            [supportInfo]="supportInfo()"
+          />
         }
       </div>
 
-      <aside class="support-aside">
-        <section class="panel">
-          <div class="panel-head"><div><p class="eyebrow">Contact</p><h2>Member details</h2></div></div>
-          @if (canViewContact()) {
-            @if (myPartner?.phone) { <div class="detail-row"><span class="muted">Phone</span><strong>{{ myPartner.phone }}</strong></div> }
-            @if (myPartner?.email) { <div class="detail-row"><span class="muted">Email</span><strong>{{ myPartner.email | lowercase }}</strong></div> }
-            <p class="fine">Contact details are gated to the member, direct upline and admin.</p>
-          } @else {
-            <p class="fine">Contact details are hidden for privacy — use Message to reach this partner.</p>
-          }
-          <div class="detail-row"><span class="muted">Lead page</span><a [href]="publicLink()" target="_blank" rel="noopener">{{ publicLink().replace('https://', '') }}</a></div>
-          <div class="detail-row"><span class="muted">Downline</span><strong>{{ myPartnerPartners ? myPartnerPartners.length : 0 }} direct partners</strong></div>
-          @if (myPartner?.createdAt) {
-            <div class="detail-row"><span class="muted">Joined</span><strong>{{ myPartner.createdAt | date:'mediumDate' }}</strong></div>
-          }
-        </section>
-
-        <section class="panel">
-          <div class="panel-head"><div><p class="eyebrow">Actions</p><h2>Support tools</h2></div></div>
-          <div class="action-stack">
-            <button mat-stroked-button type="button" (click)="chat()"><mat-icon>chat</mat-icon> Message</button>
-            <button mat-stroked-button type="button" (click)="viewAs.open(memberId())"><mat-icon>visibility</mat-icon> View as member</button>
+      <aside class="workspace-aside">
+        <section class="panel" aria-labelledby="contact-title">
+          <header class="panel-head">
+            <span class="panel-icon" aria-hidden="true"><mat-icon>contact_phone</mat-icon></span>
+            <div>
+              <p class="eyebrow">Contact</p>
+              <h2 id="contact-title">Member details</h2>
+            </div>
+          </header>
+          <div class="detail-list">
             @if (canViewContact()) {
-              <button mat-stroked-button type="button" (click)="viewContactList()"><mat-icon>person_search</mat-icon> Prospects</button>
+              @if (myPartner?.phone) {
+                <div class="detail-row"><span>Phone</span><a [href]="'tel:' + myPartner?.phone">{{ myPartner?.phone }}</a></div>
+              }
+              @if (myPartner?.email) {
+                <div class="detail-row"><span>Email</span><a [href]="'mailto:' + myPartner?.email">{{ myPartner?.email | lowercase }}</a></div>
+              }
+            } @else {
+              <p class="privacy-note"><mat-icon aria-hidden="true">lock</mat-icon>Contact details are hidden for privacy — use Message to reach this partner.</p>
             }
-            <button mat-stroked-button type="button" (click)="showKpi.set(!showKpi())">
-              <mat-icon>monitoring</mat-icon>
-              {{ showKpi() ? 'Hide business health' : 'Business health' }}
-            </button>
-            <a mat-stroked-button routerLink="/dashboard/mentorship/partners/my-partners"><mat-icon>arrow_back</mat-icon> All partners</a>
+            <div class="detail-row"><span>Lead page</span><a [href]="publicLink()" target="_blank" rel="noopener">{{ publicLink().replace('https://', '') }}</a></div>
+            <div class="detail-row"><span>Downline</span><strong>{{ myPartnerPartners ? myPartnerPartners.length : 0 }} direct partners</strong></div>
+            @if (myPartner?.createdAt) {
+              <div class="detail-row"><span>Joined</span><strong>{{ myPartner?.createdAt | date:'mediumDate' }}</strong></div>
+            }
           </div>
         </section>
 
-        @if (supportInfo()?.playbook?.atRisk) {
-          <section class="panel risk-card">
-            <mat-icon>priority_high</mat-icon>
+        <section class="panel" aria-labelledby="tools-title">
+          <header class="panel-head">
+            <span class="panel-icon" aria-hidden="true"><mat-icon>handyman</mat-icon></span>
+            <div>
+              <p class="eyebrow">Actions</p>
+              <h2 id="tools-title">Support tools</h2>
+            </div>
+          </header>
+          <div class="tool-stack">
+            <button type="button" class="tool-btn" (click)="chat()"><mat-icon aria-hidden="true">chat</mat-icon>Message</button>
+            <button type="button" class="tool-btn" (click)="viewAs.open(memberId())"><mat-icon aria-hidden="true">visibility</mat-icon>View as member</button>
+            @if (canViewContact()) {
+              <button type="button" class="tool-btn" (click)="viewContactList()"><mat-icon aria-hidden="true">person_search</mat-icon>Partner prospects</button>
+            }
+            <button type="button" class="tool-btn" (click)="showKpi.set(!showKpi())">
+              <mat-icon aria-hidden="true">monitoring</mat-icon>
+              {{ showKpi() ? 'Hide business health' : 'Business health' }}
+            </button>
+            <a class="tool-btn" routerLink="/dashboard/mentorship/partners/my-partners"><mat-icon aria-hidden="true">arrow_back</mat-icon>All partners</a>
+          </div>
+        </section>
+
+        @if (atRisk()) {
+          <section class="risk-card">
+            <span class="risk-icon" aria-hidden="true"><mat-icon>priority_high</mat-icon></span>
             <div><strong>Needs a check-in</strong><p>This member is at risk. Log a check-in or message them today.</p></div>
           </section>
         }
