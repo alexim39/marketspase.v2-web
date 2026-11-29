@@ -157,9 +157,8 @@
 
 /* ── Tabs + panels ─────────────────────────────────────────────────────── */
 .tabs-sticky {
-  position: sticky;
-  top: calc(var(--ms-mobile-appbar-height) + var(--ms-safe-top));
-  z-index: 15;
+  position: relative;
+  z-index: 5;
   padding: 3px 0 4px;
   background: var(--ms-canvas);
 }

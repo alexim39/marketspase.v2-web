@@ -232,20 +232,6 @@
 }
 .image-fallback mat-icon { width: 28px; height: 28px; font-size: 28px; }
 
-.size-badge {
-  position: absolute;
-  top: 7px;
-  right: 7px;
-  padding: 2px 6px;
-  border-radius: var(--ms-radius-pill);
-  background: rgba(14, 12, 29, 0.62);
-  color: #fff;
-  font-size: 0.5rem;
-  font-weight: 650;
-  letter-spacing: 0.02em;
-  pointer-events: none;
-}
-
 .image-overlay {
   position: absolute;
   inset: 0;
@@ -427,7 +413,6 @@
 }
 .image-library.is-mobile .image-button { border-radius: 12px; }
 .image-library.is-mobile .image-overlay { display: none; }
-.image-library.is-mobile .size-badge { display: none; }
 .image-library.is-mobile .image-info h3 { font-size: 0.78rem; }
 .image-library.is-mobile .download-btn {
   min-height: 40px;
