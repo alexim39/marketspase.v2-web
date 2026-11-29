@@ -1,0 +1,210 @@
+<section class="reminders-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/dashboard">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a routerLink="/dashboard/prospects/pipeline">Pipeline</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Reminders</span>
+  </nav>
+
+  <header class="reminder-hero">
+    <div class="hero-copy">
+      <div class="hero-topline">
+        <span class="hero-mark" aria-hidden="true"><mat-icon>alarm</mat-icon></span>
+        <span class="hero-kicker">Follow-up promises</span>
+        @if (stats().maxOverdue > 0) {
+          <span class="hero-alert">{{ stats().maxOverdue }}d max overdue</span>
+        }
+        <button type="button" class="hero-refresh" (click)="reload()" [disabled]="loading()" aria-label="Refresh reminders">
+          <mat-icon [class.spin]="loading()" aria-hidden="true">refresh</mat-icon>
+        </button>
+      </div>
+      <h1>Keep every promise.</h1>
+      <p>Work your commitments by urgency, open the prospect and keep the next conversation moving.</p>
+      <div class="hero-actions">
+        <a class="hero-primary" routerLink="/dashboard/prospects/new">
+          <mat-icon aria-hidden="true">person_add</mat-icon>
+          Add prospect
+        </a>
+        <a class="hero-ghost" routerLink="/dashboard/prospects/pipeline">
+          <mat-icon aria-hidden="true">view_kanban</mat-icon>
+          Open pipeline
+        </a>
+        <a class="hero-ghost" routerLink="/dashboard/prospects/customer-leads">
+          <mat-icon aria-hidden="true">groups</mat-icon>
+          Customer leads
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-stats" aria-label="Reminder summary">
+      <button type="button" [class.is-active]="filter() === 'overdue'" (click)="setFilter('overdue')">
+        <strong>{{ stats().overdue }}</strong>
+        <span>Overdue</span>
+        <small>{{ stats().maxOverdue > 0 ? 'up to ' + stats().maxOverdue + 'd late' : 'nothing late' }}</small>
+      </button>
+      <button type="button" [class.is-active]="filter() === 'today'" (click)="setFilter('today')">
+        <strong>{{ stats().today }}</strong>
+        <span>Due today</span>
+        <small>Clear these first</small>
+      </button>
+      <button type="button" [class.is-active]="filter() === 'upcoming'" (click)="setFilter('upcoming')">
+        <strong>{{ stats().upcoming }}</strong>
+        <span>Coming up</span>
+        <small>Plan ahead</small>
+      </button>
+      <button type="button" [class.is-active]="filter() === 'all'" (click)="setFilter('all')">
+        <strong>{{ stats().total }}</strong>
+        <span>Total promises</span>
+        <small>Across your pipeline</small>
+      </button>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <async-page-skeleton layout="list" [rows]="5" label="your reminders" [showHeader]="false" />
+  } @else if (error(); as message) {
+    <async-error-state [message]="message" context="your reminders">
+      <button type="button" class="secondary-btn" (click)="reload()">Try again</button>
+      <a class="cancel-link" routerLink="/dashboard/prospects/pipeline">Back to pipeline</a>
+    </async-error-state>
+  } @else if (data(); as d) {
+    @if (focus(); as f) {
+      <section class="focus-card" [class.focus-card--today]="f.bucket === 'today'">
+        <async-avatar
+          class="focus-avatar"
+          [photo]="photoOf(f.entry)"
+          [name]="f.entry.name"
+          size="lg"
+          [presence]="presenceOf(f.entry)"
+        />
+        <div class="focus-copy">
+          <p class="eyebrow">{{ f.bucket === 'overdue' ? 'Start here · oldest promise' : 'Start here · due today' }}</p>
+          <h2>{{ f.entry.name }}</h2>
+          <p>
+            @if (f.bucket === 'overdue') {
+              {{ f.entry.daysOverdue }} day{{ f.entry.daysOverdue === 1 ? '' : 's' }} overdue — the commitment was for {{ f.entry.followUpDate | date:'mediumDate' }}.
+            } @else {
+              The follow-up is due today. A quick message keeps the relationship warm.
+            }
+          </p>
+        </div>
+        <span class="focus-due" [class.focus-due--today]="f.bucket === 'today'">
+          {{ f.bucket === 'overdue' ? f.entry.daysOverdue + 'd late' : 'Due today' }}
+        </span>
+        <div class="focus-actions">
+          <a class="focus-primary" [routerLink]="['/dashboard/prospects/detail', f.entry.prospectId]">Open prospect</a>
+          <a class="focus-ghost" routerLink="/dashboard/prospects/pipeline">View pipeline</a>
+        </div>
+      </section>
+    }
+
+    @if (d.total > 0) {
+      <section class="toolbar-card" aria-label="Reminder filters">
+        <label class="search-box">
+          <mat-icon aria-hidden="true">search</mat-icon>
+          <input
+            type="search"
+            [value]="query()"
+            (input)="onSearch($any($event.target).value)"
+            placeholder="Find a prospect"
+            aria-label="Search reminders"
+          />
+          @if (query()) {
+            <button type="button" class="clear-search" (click)="onSearch('')" aria-label="Clear search">
+              <mat-icon aria-hidden="true">close</mat-icon>
+            </button>
+          }
+        </label>
+        <div class="filter-row" role="group" aria-label="Reminder bucket">
+          <button type="button" class="filter-chip" [class.is-active]="filter() === 'all'" (click)="setFilter('all')">
+            All <b>{{ stats().total }}</b>
+          </button>
+          <button type="button" class="filter-chip" [class.is-active]="filter() === 'overdue'" (click)="setFilter('overdue')">
+            Overdue <b>{{ stats().overdue }}</b>
+          </button>
+          <button type="button" class="filter-chip" [class.is-active]="filter() === 'today'" (click)="setFilter('today')">
+            Today <b>{{ stats().today }}</b>
+          </button>
+          <button type="button" class="filter-chip" [class.is-active]="filter() === 'upcoming'" (click)="setFilter('upcoming')">
+            Upcoming <b>{{ stats().upcoming }}</b>
+          </button>
+        </div>
+      </section>
+
+      @if (filteredGroups().length > 0) {
+        <div class="bucket-grid">
+          @for (group of filteredGroups(); track group.key) {
+            <section class="bucket" [class.bucket--overdue]="group.key === 'overdue'" [class.bucket--today]="group.key === 'today'">
+              <header class="bucket-head">
+                <span class="bucket-icon" aria-hidden="true"><mat-icon>{{ group.icon }}</mat-icon></span>
+                <div>
+                  <h2>{{ group.label }}</h2>
+                  <p>{{ group.items.length }} promise{{ group.items.length === 1 ? '' : 's' }}</p>
+                </div>
+                <span class="bucket-count">{{ group.items.length }}</span>
+              </header>
+
+              <div class="reminder-list">
+                @for (entry of group.items; track entry.prospectId) {
+                  <a class="reminder-row" [routerLink]="['/dashboard/prospects/detail', entry.prospectId]">
+                    <async-avatar
+                      class="reminder-avatar"
+                      [photo]="photoOf(entry)"
+                      [name]="entry.name"
+                      size="md"
+                      [presence]="presenceOf(entry)"
+                    />
+                    <span class="reminder-copy">
+                      <strong>{{ entry.name }}</strong>
+                      <span class="reminder-meta">{{ group.caption(entry) }} · due {{ entry.followUpDate | date:'mediumDate' }}</span>
+                      <span class="reminder-tags">
+                        @if (entry.stage) {
+                          <span [class]="'dp-status reminder-stage ' + stageTone(entry.stage)">{{ entry.stage }}</span>
+                        }
+                        @if (entry.priority === 'high') {
+                          <span class="tag tag--warn"><mat-icon aria-hidden="true">bolt</mat-icon>High</span>
+                        }
+                        @if (entry.source) {
+                          <span class="tag">{{ entry.source }}</span>
+                        }
+                      </span>
+                    </span>
+                    <span
+                      class="due-badge"
+                      [class.due-badge--overdue]="group.key === 'overdue'"
+                      [class.due-badge--today]="group.key === 'today'"
+                    >
+                      {{ dueLabel(entry, group.key) }}
+                    </span>
+                    <span class="row-open">Open <mat-icon aria-hidden="true">chevron_right</mat-icon></span>
+                  </a>
+                }
+              </div>
+            </section>
+          }
+        </div>
+        <p class="footnote">
+          <mat-icon aria-hidden="true">info</mat-icon>
+          Reminders clear automatically when you log a fresh touch on the prospect.
+        </p>
+      } @else {
+        <section class="empty-card">
+          <h2>No reminders match</h2>
+          <p>Try another name or bucket to see the rest of your follow-ups.</p>
+          <button type="button" class="empty-cta" (click)="clearFilters()">Clear filters</button>
+        </section>
+      }
+    } @else {
+      <section class="empty-card empty-card--clear">
+        <span class="empty-icon" aria-hidden="true"><mat-icon>task_alt</mat-icon></span>
+        <h2>Every promise is kept</h2>
+        <p>No follow-ups are due. Add a prospect or open the pipeline to create your next commitment.</p>
+        <div class="empty-actions">
+          <a class="empty-primary" routerLink="/dashboard/prospects/new">Add a prospect</a>
+          <a class="empty-ghost" routerLink="/dashboard/prospects/pipeline">Open pipeline</a>
+        </div>
+      </section>
+    }
+  }
+</section>
