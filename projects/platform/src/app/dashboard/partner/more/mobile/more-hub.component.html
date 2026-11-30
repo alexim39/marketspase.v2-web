@@ -1,0 +1,192 @@
+<async-mobile-page-shell
+  eyebrow="More · One stop centre"
+  title="More"
+  backLink="/dashboard"
+  backLabel="Back to dashboard">
+  <button
+    mobileActions
+    type="button"
+    class="app-action"
+    [matMenuTriggerFor]="moreMenu"
+    aria-label="More actions">
+    <mat-icon aria-hidden="true">more_vert</mat-icon>
+  </button>
+
+  <mat-menu #moreMenu="matMenu">
+    <a mat-menu-item routerLink="/dashboard/settings/profiles">
+      <mat-icon>edit</mat-icon>Edit profile
+    </a>
+    <a mat-menu-item routerLink="/dashboard/notifications/center">
+      <mat-icon>inbox</mat-icon>Notifications
+    </a>
+    <a mat-menu-item routerLink="/dashboard/settings/verification">
+      <mat-icon>verified_user</mat-icon>Verification & KYC
+    </a>
+    <a mat-menu-item routerLink="/dashboard/ora">
+      <mat-icon>smart_toy</mat-icon>Ask Ora
+    </a>
+    <a mat-menu-item routerLink="/dashboard/support/ticket">
+      <mat-icon>help</mat-icon>Get help
+    </a>
+  </mat-menu>
+
+  <div class="more-page">
+    <header class="account-hero">
+      <div class="hero-topline">
+        <span class="hero-kicker"><span class="hero-dot" aria-hidden="true"></span>Your MarketSpase</span>
+        <a class="hero-edit" routerLink="/dashboard/settings/profiles" aria-label="Edit profile">
+          <mat-icon aria-hidden="true">edit</mat-icon>
+        </a>
+      </div>
+
+      <div class="identity">
+        <async-avatar [photo]="facade.user()?.profileImage" [name]="facade.userName()" size="lg" presence="online" />
+        <div class="identity-copy">
+          <h1>{{ facade.userName() }}</h1>
+          <p>{{ facade.userHandle() }}{{ facade.contact() ? ' · ' + facade.contact() : '' }}</p>
+        </div>
+      </div>
+
+      <div class="account-chips">
+        <span>{{ facade.roleLabel() }}</span>
+        <span>{{ facade.accountLabel() }}</span>
+        <span>KYC {{ facade.kycLabel() }}</span>
+      </div>
+
+      <div class="profile-progress">
+        <div class="progress-head">
+          <span>Profile completeness</span>
+          <strong>{{ facade.profilePercent() }}%</strong>
+        </div>
+        <div class="progress-track" role="progressbar" [attr.aria-valuenow]="facade.profilePercent()" aria-valuemin="0" aria-valuemax="100" aria-label="Profile completeness">
+          <span [style.width.%]="facade.profilePercent()"></span>
+        </div>
+        <div class="progress-foot">
+          <span>{{ facade.missingProfile() === 0 ? 'Everything looks complete.' : facade.missingProfile() + ' detail' + (facade.missingProfile() === 1 ? '' : 's') + ' left to complete.' }}</span>
+          @if (facade.profilePercent() < 100) {
+            <a routerLink="/dashboard/settings/profiles">Complete</a>
+          }
+        </div>
+      </div>
+
+      <div class="hero-actions">
+        <a class="hero-btn hero-btn--light" routerLink="/dashboard/settings/profiles">
+          <mat-icon aria-hidden="true">manage_accounts</mat-icon>
+          Edit profile
+        </a>
+        <a class="hero-btn hero-btn--ghost" routerLink="/dashboard/notifications/center">
+          <mat-icon aria-hidden="true">notifications</mat-icon>
+          Notifications
+        </a>
+      </div>
+    </header>
+
+    <label class="search-box">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <input
+        type="search"
+        [value]="facade.query()"
+        (input)="facade.setQuery($any($event.target).value)"
+        placeholder="Find a setting, tool or help topic"
+        aria-label="Search settings and tools" />
+      @if (facade.query()) {
+        <button type="button" class="clear-search" (click)="facade.clearQuery()" aria-label="Clear search">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      }
+    </label>
+
+    @if (!facade.hasQuery()) {
+      <section class="quick-section" aria-labelledby="quick-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Quick actions</p>
+            <h2 id="quick-title">The things you use most</h2>
+          </div>
+        </div>
+        <div class="quick-grid">
+          @for (link of facade.quickLinks(); track link.label) {
+            <a class="quick-card" [routerLink]="link.link">
+              <span class="quick-icon"><mat-icon aria-hidden="true">{{ link.icon }}</mat-icon></span>
+              <span class="quick-copy">
+                <strong>{{ link.label }}</strong>
+                <small>{{ link.detail }}</small>
+              </span>
+              <mat-icon class="chev" aria-hidden="true">arrow_forward</mat-icon>
+            </a>
+          }
+        </div>
+      </section>
+    }
+
+    <div class="section-status" role="status" aria-live="polite">
+      @if (facade.hasQuery()) {
+        <span>{{ facade.resultCount() }} result{{ facade.resultCount() === 1 ? '' : 's' }} for “{{ facade.query().trim() }}”</span>
+        <button type="button" (click)="facade.clearQuery()">Clear</button>
+      } @else {
+        <span>{{ facade.totalDestinations() }} destinations, grouped for you</span>
+      }
+    </div>
+
+    @if (facade.filteredGroups().length === 0) {
+      <section class="empty-card">
+        <span class="empty-icon"><mat-icon aria-hidden="true">search_off</mat-icon></span>
+        <h2>No matching destination</h2>
+        <p>Try a different word, or clear the search to see every account, insight and support tool.</p>
+        <button type="button" class="secondary-btn" (click)="facade.clearQuery()">Clear search</button>
+      </section>
+    } @else {
+      @for (group of facade.filteredGroups(); track group.key) {
+        <section class="link-group" [attr.aria-labelledby]="'group-' + group.key">
+          <header class="group-head">
+            <span class="group-icon tone-{{ group.tone }}"><mat-icon aria-hidden="true">{{ group.icon }}</mat-icon></span>
+            <h2 [id]="'group-' + group.key">{{ group.label }}</h2>
+            <span class="group-count">{{ group.links.length }}</span>
+          </header>
+          <div class="link-list">
+            @for (link of group.links; track link.label) {
+              <a class="link-row" [routerLink]="link.link">
+                <span class="link-icon"><mat-icon aria-hidden="true">{{ link.icon }}</mat-icon></span>
+                <span class="link-copy">
+                  <strong>{{ link.label }}</strong>
+                  <small>{{ link.detail }}</small>
+                </span>
+                <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+              </a>
+            }
+          </div>
+        </section>
+      }
+    }
+
+    @if (!facade.hasQuery()) {
+      <async-install-app />
+
+      @if (facade.isAdmin()) {
+        <a class="admin-card" [href]="facade.adminUrl" target="_blank" rel="noopener">
+          <span class="admin-icon"><mat-icon aria-hidden="true">admin_panel_settings</mat-icon></span>
+          <span class="admin-copy">
+            <strong>Admin console</strong>
+            <small>Money, growth, commerce and members in the standalone admin app.</small>
+          </span>
+          <mat-icon class="chev" aria-hidden="true">open_in_new</mat-icon>
+        </a>
+      }
+    }
+
+    <section class="help-card">
+      <span class="help-icon"><mat-icon aria-hidden="true">smart_toy</mat-icon></span>
+      <div>
+        <p class="eyebrow">Need a hand?</p>
+        <h2>Ask Ora or open a support ticket</h2>
+        <p>Ora can point you to the right setting. Support can trace anything that needs a human.</p>
+        <div class="help-actions">
+          <a class="secondary-btn" routerLink="/dashboard/ora">Ask Ora</a>
+          <a class="text-btn" routerLink="/dashboard/support/ticket">Get help <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+        </div>
+      </div>
+    </section>
+
+    <p class="page-note"><mat-icon aria-hidden="true">apps</mat-icon><span>One place for your account, insights, app and support.</span></p>
+  </div>
+</async-mobile-page-shell>
