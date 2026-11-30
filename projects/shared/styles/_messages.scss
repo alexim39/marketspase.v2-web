@@ -1553,10 +1553,6 @@
 .mob-confirm p { margin: 2px 0 7px; color: var(--ms-text); font-size: 0.62rem; }
 .mob-confirm > div { display: flex; gap: 6px; }
 
-@media (max-width: 599.98px) {
-  .messages-mobile { margin-inline: calc(-1 * var(--ms-mobile-gutter)); }
-}
-
 @media (max-width: 350px) {
   .messages-mobile .mob-head-row h1 { font-size: 1.55rem; }
   .messages-mobile .mob-icon-btn { width: 36px; height: 36px; }

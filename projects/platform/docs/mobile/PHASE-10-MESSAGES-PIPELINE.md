@@ -22,6 +22,9 @@ and the pipeline hub keeps its action/health cards readable at 390px.
   cover the send action.
 - Group chats and channels reuse the same one-pane behaviour; opening the
   group panel shows the panel instead of squeezing three columns.
+- The chat list keeps the shell's mobile gutters instead of pulling itself
+  edge-to-edge, so avatars, names and headings are never clipped by the page
+  wrapper's horizontal overflow guard.
 - The pipeline hub keeps follow-up counts, focus queue, stage mix and
   shortcuts in a single mobile flow.
 - Each mobile shell clips horizontal overflow.
@@ -32,6 +35,8 @@ and the pipeline hub keeps its action/health cards readable at 390px.
 - At `390×844`: inbox loads, opening a conversation sets `thread-open`, hides
   the list, shows the thread and back button, and keeps the composer visible.
 - Pipeline hub checked at `390×844`; Messages also checked at `1440×900`.
+- The mobile chat list was rechecked at `390×844` and `320×720`: headings,
+  avatars, names and unread badges render fully with no left-edge clipping.
 - No document-level horizontal scroll.
 
 Admin remains out of scope.
