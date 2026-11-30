@@ -1,12 +1,16 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { VerificationComponent } from '../verification.component';
+import { DatePipe } from '@angular/common';
+import { RouterModule } from '@angular/router';
+import { MatIconModule } from '@angular/material/icon';
+import { PageSkeletonComponent } from '@marketspase/shared/ui/page-skeleton/page-skeleton.component';
+import { VerificationBase } from '../verification.base';
 
-/** Dedicated mobile entry point for VerificationComponent. */
+/** Native mobile verification journey. */
 @Component({
   selector: 'async-verification-mobile',
   changeDetection: ChangeDetectionStrategy.Default,
-  imports: [VerificationComponent],
-  template: `<async-verification />`,
-  styles: [`:host { display: block; min-width: 0; overflow-x: clip; }`],
+  imports: [DatePipe, MatIconModule, PageSkeletonComponent, RouterModule],
+  templateUrl: './verification-mobile.component.html',
+  styleUrls: ['./verification-mobile.component.scss'],
 })
-export class VerificationMobileComponent {}
+export class VerificationMobileComponent extends VerificationBase {}
