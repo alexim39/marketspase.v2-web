@@ -1,0 +1,203 @@
+<section class="verification-mobile" [class.has-dock]="canResubmit()">
+  <header class="vm-appbar">
+    <a class="vm-icon-btn" routerLink="/dashboard/settings/profiles" aria-label="Back to profile settings">
+      <mat-icon aria-hidden="true">arrow_back</mat-icon>
+    </a>
+    <div class="vm-appbar-copy">
+      <span class="eyebrow">Account</span>
+      <h1>Verification</h1>
+    </div>
+    <button type="button" class="vm-icon-btn" (click)="refresh()" [disabled]="loading()" aria-label="Refresh verification status">
+      <mat-icon [class.spin]="loading()" aria-hidden="true">refresh</mat-icon>
+    </button>
+  </header>
+
+  @if (loading() && !status()) {
+    <async-page-skeleton layout="form" [rows]="5" label="your verification status" [showHeader]="false" />
+  } @else {
+    @if (error(); as err) {
+      <div class="vm-alert is-error" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <span>{{ err }}</span>
+        <button type="button" (click)="error.set(null)" aria-label="Dismiss error"><mat-icon aria-hidden="true">close</mat-icon></button>
+      </div>
+    }
+    @if (notice(); as message) {
+      <div class="vm-alert is-ok" role="status">
+        <mat-icon aria-hidden="true">check_circle</mat-icon>
+        <span>{{ message }}</span>
+        <button type="button" (click)="notice.set(null)" aria-label="Dismiss message"><mat-icon aria-hidden="true">close</mat-icon></button>
+      </div>
+    }
+
+    @if (status(); as s) {
+      <section class="vm-status" [class.is-verified]="tone() === 'verified'" [class.is-pending]="tone() === 'pending'" [class.is-rejected]="tone() === 'rejected'">
+        <div class="vm-status-top">
+          <span class="vm-status-icon" aria-hidden="true"><mat-icon>{{ statusIcon() }}</mat-icon></span>
+          <span class="vm-status-pill">{{ statusShortLabel() }}</span>
+        </div>
+        <h2>{{ statusLabel() }}</h2>
+        <p>{{ statusCopy() }}</p>
+        <div class="vm-progress" aria-hidden="true"><span [style.width.%]="progressPercent()"></span></div>
+        <div class="vm-status-meta">
+          <span>{{ nextStepLabel() }}</span>
+          <strong>{{ progressPercent() }}%</strong>
+        </div>
+      </section>
+
+      <section class="vm-card vm-journey" aria-labelledby="vm-journey-title">
+        <header class="vm-card-head">
+          <div>
+            <span class="eyebrow">Your journey</span>
+            <h2 id="vm-journey-title">Verification progress</h2>
+          </div>
+          <span class="vm-count">{{ completedSteps() }}/{{ steps().length }}</span>
+        </header>
+        <ol class="vm-stepper">
+          @for (step of steps(); track step.key; let i = $index) {
+            <li [class.is-done]="step.state === 'done'" [class.is-current]="step.state === 'current'" [class.is-error]="step.state === 'error'">
+              <span class="vm-step-dot" aria-hidden="true">
+                @if (step.state === 'done') {
+                  <mat-icon>check</mat-icon>
+                } @else if (step.state === 'error') {
+                  <mat-icon>priority_high</mat-icon>
+                } @else {
+                  {{ i + 1 }}
+                }
+              </span>
+              <span class="vm-step-label">{{ step.label }}</span>
+            </li>
+          }
+        </ol>
+        <p class="vm-step-caption">{{ steps()[activeStepIndex()].caption }}</p>
+      </section>
+
+      @if (reviewNote(); as note) {
+        <section class="vm-review" aria-labelledby="vm-review-title">
+          <span class="vm-review-icon" aria-hidden="true"><mat-icon>priority_high</mat-icon></span>
+          <div>
+            <strong id="vm-review-title">Review feedback</strong>
+            <p>{{ note }}</p>
+          </div>
+        </section>
+      }
+
+      <section class="vm-card vm-identity" aria-labelledby="vm-identity-title">
+        <header class="vm-card-head">
+          <div>
+            <span class="eyebrow">Private record</span>
+            <h2 id="vm-identity-title">Identity details</h2>
+          </div>
+          <span class="vm-lock"><mat-icon aria-hidden="true">lock</mat-icon></span>
+        </header>
+
+        @if (kyc(); as k) {
+          <dl class="vm-facts">
+            @if (k.dateOfBirth) {
+              <div>
+                <dt>Date of birth</dt>
+                <dd>
+                  {{ k.dateOfBirth | date: 'mediumDate' }}
+                  @if (age(k.dateOfBirth); as years) { <span>{{ years }} years old</span> }
+                </dd>
+              </div>
+            }
+            @if (k.idType) {
+              <div><dt>ID type</dt><dd>{{ idTypeLabel(k.idType) }}</dd></div>
+            }
+            @if (k.idLast4) {
+              <div><dt>ID number</dt><dd class="masked-id">•••• {{ k.idLast4 }}</dd></div>
+            }
+            @if (addressLine(k); as line) {
+              <div><dt>Address</dt><dd>{{ line }}</dd></div>
+            }
+          </dl>
+          <p class="vm-privacy-line"><mat-icon aria-hidden="true">shield</mat-icon>Your full ID number is never displayed.</p>
+        } @else {
+          <div class="vm-empty">
+            <span aria-hidden="true"><mat-icon>fingerprint</mat-icon></span>
+            <div>
+              <strong>No identity details yet</strong>
+              <p>Complete the check to record your date of birth, ID reference and address.</p>
+            </div>
+          </div>
+        }
+      </section>
+
+      <section class="vm-card vm-next" [class.is-verified]="isVerified()" [class.is-pending]="isPending()" [class.is-rejected]="isRejected()">
+        <header class="vm-next-head">
+          <span class="vm-next-icon" aria-hidden="true"><mat-icon>{{ isVerified() ? 'task_alt' : isPending() ? 'hourglass_top' : isRejected() ? 'priority_high' : 'fingerprint' }}</mat-icon></span>
+          <div>
+            <span class="eyebrow">{{ isVerified() ? 'Complete' : isPending() ? 'In progress' : 'Next step' }}</span>
+            <h2>{{ statusLabel() }}</h2>
+          </div>
+        </header>
+        @if (isVerified()) {
+          <p>Your identity is verified. Payouts and high-trust actions are unlocked. Keep your details current if anything changes.</p>
+        } @else if (isPending()) {
+          <p>Your identity check is with our compliance team. Most reviews finish within one business day. You do not need to resubmit.</p>
+        } @else if (isRejected()) {
+          <p>Review the compliance note, make sure your details are current, then resubmit the identity check.</p>
+        } @else {
+          <p>The identity step records your age check, government ID reference and address. It takes a minute and unlocks activation.</p>
+        }
+        <div class="vm-next-actions">
+          @if (isMember()) {
+            <a class="vm-primary-btn" routerLink="/dashboard/activate">
+              <mat-icon aria-hidden="true">rocket_launch</mat-icon>
+              Continue activation
+            </a>
+          }
+          @if (isPending()) {
+            <button type="button" class="vm-secondary-btn" (click)="refresh()" [disabled]="loading()">
+              <mat-icon aria-hidden="true">refresh</mat-icon>
+              Check status
+            </button>
+          }
+          <a class="vm-secondary-btn" routerLink="/dashboard/settings/profiles">Profile settings</a>
+        </div>
+      </section>
+
+      <section class="vm-card vm-checks" aria-labelledby="vm-checks-title">
+        <header class="vm-card-head">
+          <div>
+            <span class="eyebrow">Checklist</span>
+            <h2 id="vm-checks-title">What we verify</h2>
+          </div>
+        </header>
+        <ul>
+          <li><span class="vm-check-icon"><mat-icon>cake</mat-icon></span><span><strong>Age 18+</strong> from your date of birth.</span></li>
+          <li><span class="vm-check-icon"><mat-icon>badge</mat-icon></span><span><strong>Government ID</strong> stored as a hash, shown by the last four characters.</span></li>
+          <li><span class="vm-check-icon"><mat-icon>home_pin</mat-icon></span><span><strong>Address</strong> for activation and compliance records.</span></li>
+          <li><span class="vm-check-icon"><mat-icon>mark_email_read</mat-icon></span><span><strong>Email ownership</strong> so we can reach you securely.</span></li>
+        </ul>
+      </section>
+
+      <section class="vm-card vm-privacy" aria-labelledby="vm-privacy-title">
+        <header class="vm-card-head">
+          <div>
+            <span class="eyebrow">Privacy</span>
+            <h2 id="vm-privacy-title">Your data is protected</h2>
+          </div>
+          <span class="vm-lock"><mat-icon aria-hidden="true">shield</mat-icon></span>
+        </header>
+        <p>Full ID numbers are never displayed. Identity records are limited to authorised compliance access, and review notes are visible only to you and the review team.</p>
+      </section>
+
+      <a class="vm-support" routerLink="/dashboard/support/ticket">
+        <span class="vm-support-icon" aria-hidden="true"><mat-icon>support_agent</mat-icon></span>
+        <span><strong>Need help with verification?</strong><small>Open a support ticket with the compliance team.</small></span>
+        <mat-icon aria-hidden="true">chevron_right</mat-icon>
+      </a>
+    }
+  }
+
+  @if (canResubmit()) {
+    <div class="vm-dock">
+      <button type="button" class="vm-dock-btn" (click)="resubmit()" [disabled]="busy()">
+        <mat-icon aria-hidden="true">{{ busy() ? 'hourglass_top' : 'verified_user' }}</mat-icon>
+        {{ busy() ? 'Completing…' : 'Complete identity check' }}
+      </button>
+    </div>
+  }
+</section>
