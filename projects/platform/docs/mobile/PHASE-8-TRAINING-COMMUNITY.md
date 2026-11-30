@@ -28,7 +28,12 @@ lesson navigation keeps the same mobile entry.
   card grid.
 - Feed posts keep author, reaction, pin and comment actions readable on a
   narrow card.
-- Events keep their tabs and create/RSVP actions at 44px or larger.
+- Events becomes a native social event workspace: a gathering hero with event
+  pulse and next-up card, upcoming/my-events tabs, RSVP cards with host and
+  audience context, invite sheets, discussions with replies, attendance recap
+  and a bottom-sheet event composer. Desktop mirrors it with a cinematic event
+  hero, pulse panel, filterable card list, next-event/host sidebar and inline
+  event studio.
 - Each mobile shell clips horizontal overflow.
 
 ## Verification

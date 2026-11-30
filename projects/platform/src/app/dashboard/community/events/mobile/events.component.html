@@ -1,0 +1,167 @@
+<async-mobile-page-shell
+  eyebrow="Community · Events"
+  title="Events"
+  backLink="/dashboard/community"
+  backLabel="Back to community">
+  <button
+    mobileActions
+    type="button"
+    class="app-action"
+    [matMenuTriggerFor]="eventsMenu"
+    aria-label="Community event actions">
+    <mat-icon aria-hidden="true">more_vert</mat-icon>
+  </button>
+
+  <mat-menu #eventsMenu="matMenu">
+    <button mat-menu-item type="button" (click)="facade.openComposer()">
+      <mat-icon>add</mat-icon>Host an event
+    </button>
+    <button mat-menu-item type="button" (click)="facade.setTab('upcoming')">
+      <mat-icon>event_available</mat-icon>Upcoming events
+    </button>
+    <button mat-menu-item type="button" (click)="facade.setTab('mine')">
+      <mat-icon>event_note</mat-icon>My events
+    </button>
+    <button mat-menu-item type="button" (click)="facade.reload()" [disabled]="facade.loading()">
+      <mat-icon>refresh</mat-icon>Refresh events
+    </button>
+  </mat-menu>
+
+  @if (facade.loading()) {
+    <async-page-skeleton layout="cards" [rows]="4" label="community events" [showHeader]="false" />
+  } @else if (facade.error() && facade.upcoming().length === 0 && facade.mine().length === 0) {
+    <div class="state-card" role="alert">
+      <span class="state-icon is-error"><mat-icon aria-hidden="true">cloud_off</mat-icon></span>
+      <strong>We could not load community events</strong>
+      <p>{{ facade.error() }}</p>
+      <button type="button" class="primary-btn" (click)="facade.reload()">
+        <mat-icon aria-hidden="true">refresh</mat-icon>
+        Try again
+      </button>
+      <a class="state-link" routerLink="/dashboard/community">Back to community</a>
+    </div>
+  } @else {
+    <div class="events-page">
+      <header class="events-hero">
+        <div class="hero-topline">
+          <span class="hero-kicker"><span class="hero-dot" aria-hidden="true"></span>Community gatherings</span>
+          <button type="button" class="hero-refresh" (click)="facade.reload()" [disabled]="facade.loading()" aria-label="Refresh events">
+            <mat-icon aria-hidden="true">refresh</mat-icon>
+          </button>
+        </div>
+        <h1>Show up. Belong.</h1>
+        <p>Meetups, trainings and team moments worth showing up for. RSVP, invite your network and keep the conversation going.</p>
+
+        <div class="hero-stats" aria-label="Event summary">
+          <div><strong>{{ facade.upcoming().length }}</strong><span>Upcoming</span></div>
+          <div><strong class="is-in">{{ facade.totalGoing() }}</strong><span>Going</span></div>
+          <div><strong class="is-warm">{{ facade.featuredCount() }}</strong><span>Featured</span></div>
+        </div>
+
+        @if (facade.nextEvent(); as next) {
+          <button type="button" class="next-up" (click)="facade.setTab('upcoming')">
+            <span class="next-date">
+              <strong>{{ next.startsAt | date:'d' }}</strong>
+              <small>{{ next.startsAt | date:'MMM' }}</small>
+            </span>
+            <span class="next-copy">
+              <small>Next up · {{ facade.nextEventIn() }}</small>
+              <strong>{{ next.title }}</strong>
+              <span>{{ next.startsAt | date:'EEE, h:mm a' }}{{ next.location ? ' · ' + next.location : '' }}</span>
+            </span>
+            <mat-icon aria-hidden="true">chevron_right</mat-icon>
+          </button>
+        }
+
+        <div class="hero-actions">
+          <button type="button" class="hero-btn hero-btn--light" (click)="facade.openComposer()">
+            <mat-icon aria-hidden="true">add</mat-icon>
+            Host an event
+          </button>
+          <button type="button" class="hero-btn hero-btn--ghost" (click)="facade.setTab('mine')">
+            <mat-icon aria-hidden="true">event_note</mat-icon>
+            My events
+          </button>
+        </div>
+      </header>
+
+      @if (facade.notice(); as note) {
+        <div class="inline-success" role="status">
+          <mat-icon aria-hidden="true">celebration</mat-icon>
+          <span>{{ note }}</span>
+          <button type="button" (click)="facade.clearNotice()" aria-label="Dismiss message">
+            <mat-icon aria-hidden="true">close</mat-icon>
+          </button>
+        </div>
+      }
+
+      @if (facade.pageError(); as pageError) {
+        <div class="inline-alert" role="alert">
+          <mat-icon aria-hidden="true">error_outline</mat-icon>
+          <span>{{ pageError }}</span>
+          <button type="button" (click)="facade.clearError()">Dismiss</button>
+        </div>
+      }
+
+      <nav class="event-tabs" role="tablist" aria-label="Event lists">
+        <button type="button" role="tab" [class.active]="facade.tab() === 'upcoming'" [attr.aria-selected]="facade.tab() === 'upcoming'" (click)="facade.setTab('upcoming')">
+          <mat-icon aria-hidden="true">event_available</mat-icon>
+          Upcoming
+          <span>{{ facade.upcoming().length }}</span>
+        </button>
+        <button type="button" role="tab" [class.active]="facade.tab() === 'mine'" [attr.aria-selected]="facade.tab() === 'mine'" (click)="facade.setTab('mine')">
+          <mat-icon aria-hidden="true">event_note</mat-icon>
+          My events
+          <span>{{ facade.mine().length }}</span>
+        </button>
+      </nav>
+
+      @if (facade.visible().length === 0) {
+        <section class="empty-card">
+          <span class="empty-icon"><mat-icon aria-hidden="true">{{ facade.tab() === 'upcoming' ? 'event_available' : 'event_note' }}</mat-icon></span>
+          <h2>{{ facade.tab() === 'upcoming' ? 'Nothing scheduled yet' : 'No events hosted yet' }}</h2>
+          <p>{{ facade.tab() === 'upcoming' ? 'Check back soon, or host a gathering for your team and network.' : 'Create your first event and invite your people — it only takes a minute.' }}</p>
+          <button type="button" class="primary-btn" (click)="facade.openComposer()">
+            <mat-icon aria-hidden="true">add</mat-icon>
+            Host an event
+          </button>
+        </section>
+      } @else {
+        <div class="event-list">
+          @for (event of facade.visible(); track event.id) {
+            <async-event-card [event]="event" />
+          }
+        </div>
+      }
+
+      <p class="page-note">
+        <mat-icon aria-hidden="true">verified_user</mat-icon>
+        <span>Events are visible to their chosen audience. RSVPs help hosts plan and keep the community accountable.</span>
+      </p>
+    </div>
+
+    @if (facade.composerOpen()) {
+      <div class="composer-backdrop" (click)="facade.closeComposer()" aria-hidden="true"></div>
+      <section
+        #eventSheet
+        class="event-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="event-sheet-title"
+        tabindex="-1">
+        <div class="sheet-grab" aria-hidden="true"><span></span></div>
+        <header class="sheet-head">
+          <span class="sheet-icon"><mat-icon aria-hidden="true">{{ facade.editingId() ? 'edit_calendar' : 'add_task' }}</mat-icon></span>
+          <div>
+            <p class="eyebrow">{{ facade.editingId() ? 'Edit gathering' : 'Event studio' }}</p>
+            <h2 id="event-sheet-title">{{ facade.editingId() ? 'Update this event' : 'Host a gathering' }}</h2>
+          </div>
+          <button type="button" class="sheet-close" (click)="facade.closeComposer()" aria-label="Close event composer">
+            <mat-icon aria-hidden="true">close</mat-icon>
+          </button>
+        </header>
+        <async-event-composer-form />
+      </section>
+    }
+  }
+</async-mobile-page-shell>

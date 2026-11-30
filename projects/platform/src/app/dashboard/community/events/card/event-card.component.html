@@ -1,0 +1,268 @@
+<article class="event-card" [class.is-featured]="event().featured" [class.is-past]="facade.isPast(event())">
+  <div class="event-date" aria-hidden="true">
+    <span class="date-month">{{ event().startsAt | date:'MMM' }}</span>
+    <strong class="date-day">{{ event().startsAt | date:'d' }}</strong>
+    <span class="date-weekday">{{ event().startsAt | date:'EEE' }}</span>
+  </div>
+
+  <div class="event-main">
+    <header class="event-top">
+      <div class="event-title">
+        <div class="event-chips">
+          @if (event().featured) {
+            <span class="chip chip--featured"><mat-icon aria-hidden="true">star</mat-icon>Featured</span>
+          }
+          @if (facade.isPast(event())) {
+            <span class="chip chip--past"><mat-icon aria-hidden="true">history</mat-icon>Past</span>
+          } @else {
+            <span class="chip chip--upcoming"><mat-icon aria-hidden="true">event_available</mat-icon>Upcoming</span>
+          }
+          <span class="chip chip--scope"><mat-icon aria-hidden="true">{{ event().scope === 'global' ? 'public' : 'groups' }}</mat-icon>{{ facade.scopeLabel(event().scope) }}</span>
+        </div>
+        <h3>{{ event().title }}</h3>
+        <div class="byline">
+          <async-avatar
+            [photo]="event().author?.profileImage"
+            [name]="event().author?.name ?? 'Teammate'"
+            size="xs"
+            [presence]="facade.presenceOf(event().authorId)" />
+          <span>Hosted by <strong>{{ event().author?.name ?? 'Teammate' }}</strong></span>
+        </div>
+      </div>
+
+      @if (facade.canFeature(event()) || facade.isMine(event())) {
+        <button type="button" class="tools-btn" [matMenuTriggerFor]="cardMenu" aria-label="Event actions">
+          <mat-icon aria-hidden="true">more_horiz</mat-icon>
+        </button>
+        <mat-menu #cardMenu="matMenu" xPosition="before">
+          @if (facade.canFeature(event())) {
+            <button mat-menu-item type="button" (click)="facade.toggleFeature(event())" [disabled]="facade.actingId() !== null">
+              <mat-icon>{{ event().featured ? 'star_border' : 'star' }}</mat-icon>
+              {{ event().featured ? 'Remove highlight' : 'Feature event' }}
+            </button>
+          }
+          @if (facade.isMine(event())) {
+            <button mat-menu-item type="button" (click)="edit()" [disabled]="facade.actingId() !== null">
+              <mat-icon>edit</mat-icon>Edit event
+            </button>
+            <button mat-menu-item type="button" class="menu-danger" (click)="facade.requestCancel(event())">
+              <mat-icon>event_busy</mat-icon>Cancel event
+            </button>
+          }
+        </mat-menu>
+      }
+    </header>
+
+    <div class="event-meta">
+      <span>
+        <mat-icon aria-hidden="true">schedule</mat-icon>
+        {{ event().startsAt | date:'EEE, MMM d · h:mm a' }}@if (event().endsAt) {<span class="meta-end"> – {{ event().endsAt | date:'h:mm a' }}</span>}
+      </span>
+      @if (event().location) {
+        <span><mat-icon aria-hidden="true">place</mat-icon>{{ event().location }}</span>
+      }
+    </div>
+
+    <div class="event-body">
+      <p [class.clamped]="bodyLong() && !expanded()">{{ event().body }}</p>
+      @if (bodyLong()) {
+        <button type="button" class="text-btn" (click)="expanded.set(!expanded())">
+          {{ expanded() ? 'Show less' : 'Read more' }}
+        </button>
+      }
+    </div>
+
+    <div class="rsvp-block">
+      <div class="rsvp-head">
+        <span>Will you attend?</span>
+        <span>{{ event().rsvps?.going ?? 0 }} going · {{ event().rsvps?.interested ?? 0 }} interested</span>
+      </div>
+      <div class="rsvp-options" role="group" aria-label="RSVP">
+        @for (option of facade.rsvpOptions; track option.value) {
+          <button
+            type="button"
+            class="rsvp-btn"
+            [class.active]="event().myRsvp === option.value"
+            [class.is-going]="option.value === 'going'"
+            [class.is-interested]="option.value === 'interested'"
+            [class.is-declined]="option.value === 'declined'"
+            [attr.aria-pressed]="event().myRsvp === option.value"
+            [disabled]="facade.actingId() !== null"
+            (click)="rsvp(option.value)">
+            <mat-icon aria-hidden="true">{{ option.icon }}</mat-icon>
+            {{ option.label }}
+            <span class="rsvp-count">{{ event().rsvps?.[option.value] ?? 0 }}</span>
+          </button>
+        }
+      </div>
+    </div>
+
+    <footer class="event-actions">
+      <button type="button" class="action-btn" [class.active]="facade.shareEventId() === event().id" (click)="facade.toggleShare(event())" [attr.aria-expanded]="facade.shareEventId() === event().id">
+        <mat-icon aria-hidden="true">share</mat-icon>
+        Invite
+      </button>
+      <button type="button" class="action-btn" [class.active]="facade.openThreadId() === event().id" (click)="facade.toggleThread(event())" [attr.aria-expanded]="facade.openThreadId() === event().id">
+        <mat-icon aria-hidden="true">forum</mat-icon>
+        Discussion{{ event().commentCount ? ' (' + event().commentCount + ')' : '' }}
+      </button>
+      @if (event().teamId) {
+        <a class="action-btn" routerLink="/dashboard/messages" [queryParams]="{ teamGroup: event().teamId }">
+          <mat-icon aria-hidden="true">chat</mat-icon>
+          Team chat
+        </a>
+      }
+      @if (facade.canManageAttendees(event()) && facade.isPast(event())) {
+        <button type="button" class="action-btn" [class.active]="facade.attendeesOpenId() === event().id" (click)="facade.toggleAttendees(event())" [attr.aria-expanded]="facade.attendeesOpenId() === event().id">
+          <mat-icon aria-hidden="true">how_to_reg</mat-icon>
+          Attendance{{ facade.recap(event().id).going > 0 ? ' (' + facade.recap(event().id).attended + '/' + facade.recap(event().id).going + ')' : '' }}
+        </button>
+      }
+    </footer>
+
+    @if (facade.shareEventId() === event().id) {
+      <section class="card-panel" aria-label="Invite to this event">
+        <div class="panel-head">
+          <span class="panel-icon"><mat-icon aria-hidden="true">share</mat-icon></span>
+          <div><h4>Invite your network</h4><p>Copy the invite or share it where your people already are.</p></div>
+        </div>
+        <p class="invite-text">{{ facade.inviteText(event()) }}</p>
+        <div class="share-actions">
+          <button type="button" class="share-btn" (click)="copyInvite()"><mat-icon aria-hidden="true">content_copy</mat-icon>Copy invite</button>
+          <button type="button" class="share-btn" (click)="copyLink()"><mat-icon aria-hidden="true">link</mat-icon>Copy my link</button>
+          <button type="button" class="share-btn" (click)="whatsApp()"><mat-icon aria-hidden="true">chat</mat-icon>WhatsApp</button>
+          <button type="button" class="share-btn" (click)="facebook()"><mat-icon aria-hidden="true">public</mat-icon>Facebook</button>
+        </div>
+      </section>
+    }
+
+    @if (facade.attendeesOpenId() === event().id) {
+      <section class="card-panel" aria-label="Attendance">
+        <div class="panel-head">
+          <span class="panel-icon"><mat-icon aria-hidden="true">how_to_reg</mat-icon></span>
+          <div><h4>Attendance</h4><p>Mark who showed up to keep the recap accurate.</p></div>
+        </div>
+        @if (facade.attendeesLoading()) {
+          <p class="panel-note"><mat-icon class="spin" aria-hidden="true">sync</mat-icon>Loading attendees…</p>
+        } @else if (facade.attendeeList(event().id).length > 0) {
+          <ul class="attend-list">
+            @for (attendee of facade.attendeeList(event().id); track attendee.partnerId) {
+              <li>
+                <async-avatar [photo]="null" [name]="attendee.name" size="xs" />
+                <span class="who"><strong>{{ attendee.name }}</strong><small>&#64;{{ attendee.username ?? '—' }} · {{ attendee.status }}</small></span>
+                <span class="attend-actions">
+                  <button type="button" class="mark-btn" [class.active]="attendee.attended === true" [disabled]="facade.markingId() !== null" (click)="facade.setAttendance(event(), attendee, true)" [attr.aria-pressed]="attendee.attended === true">Here</button>
+                  <button type="button" class="mark-btn" [class.warn]="attendee.attended === false" [disabled]="facade.markingId() !== null" (click)="facade.setAttendance(event(), attendee, false)" [attr.aria-pressed]="attendee.attended === false">Absent</button>
+                </span>
+              </li>
+            }
+          </ul>
+          <p class="recap">{{ facade.recap(event().id).attended }} attended · {{ facade.recap(event().id).noShow }} no-show</p>
+        } @else {
+          <p class="panel-note">No RSVPs yet.</p>
+        }
+      </section>
+    }
+
+    @if (facade.openThreadId() === event().id) {
+      <section class="card-panel thread-panel" aria-label="Discussion">
+        <div class="panel-head">
+          <span class="panel-icon"><mat-icon aria-hidden="true">forum</mat-icon></span>
+          <div><h4>Discussion</h4><p>Ask the host or coordinate with other attendees.</p></div>
+        </div>
+
+        @if (facade.threadLoading()) {
+          <p class="panel-note"><mat-icon class="spin" aria-hidden="true">sync</mat-icon>Loading discussion…</p>
+        }
+        @if (facade.threadError()) {
+          <p class="panel-error" role="alert">{{ facade.threadError() }}</p>
+        }
+
+        @for (comment of facade.topComments(event().id); track comment.id) {
+          <article class="comment">
+            <div class="comment-head">
+              <async-avatar [photo]="comment.author?.profileImage" [name]="comment.author?.name ?? 'Teammate'" size="xs" [presence]="facade.presenceOf(comment.authorId)" />
+              <strong>{{ comment.author?.name ?? 'Teammate' }}</strong>
+              <span class="comment-time">{{ comment.createdAt | date:'short' }}</span>
+            </div>
+            <p>{{ comment.body }}</p>
+            <div class="comment-foot">
+              <button type="button" class="text-btn" (click)="reply(comment)">Reply</button>
+              @if (facade.canDeleteComment(event(), comment)) {
+                <button type="button" class="text-btn danger" (click)="facade.requestDeleteComment(comment)">Delete</button>
+              }
+            </div>
+            @if (facade.confirmingCommentId() === comment.id) {
+              <div class="comment-confirm" role="alertdialog" aria-label="Confirm comment deletion">
+                <span>Delete this comment{{ facade.replies(event().id, comment.id).length ? ' and its replies' : '' }}?</span>
+                <button type="button" class="text-btn" (click)="facade.cancelDeleteComment()">Keep</button>
+                <button type="button" class="danger-btn" (click)="facade.deleteThreadComment(event(), comment)">Delete</button>
+              </div>
+            }
+            @for (child of facade.replies(event().id, comment.id); track child.id) {
+              <div class="comment reply">
+                <div class="comment-head">
+                  <async-avatar [photo]="child.author?.profileImage" [name]="child.author?.name ?? 'Teammate'" size="xs" [presence]="facade.presenceOf(child.authorId)" />
+                  <strong>{{ child.author?.name ?? 'Teammate' }}</strong>
+                  <span class="comment-time">{{ child.createdAt | date:'short' }}</span>
+                </div>
+                <p>{{ child.body }}</p>
+                @if (facade.canDeleteComment(event(), child)) {
+                  <div class="comment-foot">
+                    <button type="button" class="text-btn danger" (click)="facade.requestDeleteComment(child)">Delete</button>
+                  </div>
+                }
+                @if (facade.confirmingCommentId() === child.id) {
+                  <div class="comment-confirm" role="alertdialog" aria-label="Confirm reply deletion">
+                    <span>Delete this reply?</span>
+                    <button type="button" class="text-btn" (click)="facade.cancelDeleteComment()">Keep</button>
+                    <button type="button" class="danger-btn" (click)="facade.deleteThreadComment(event(), child)">Delete</button>
+                  </div>
+                }
+              </div>
+            }
+          </article>
+        } @empty {
+          @if (!facade.threadLoading() && !facade.threadError()) {
+            <p class="panel-note">No questions yet — ask the host anything below.</p>
+          }
+        }
+
+        <div class="comment-composer">
+          @if (facade.replyTo(); as replyTarget) {
+            <div class="replying">
+              <span>Replying to {{ replyTarget.name }}</span>
+              <button type="button" (click)="facade.replyTo.set(null)">Cancel</button>
+            </div>
+          }
+          <div class="composer-row">
+            <input
+              type="text"
+              maxlength="1000"
+              [value]="facade.threadDraft()"
+              (input)="facade.threadDraft.set($any($event.target).value)"
+              (keydown.enter)="sendComment()"
+              [placeholder]="facade.replyTo() ? 'Write your reply…' : 'Ask a question…'"
+              aria-label="Discussion message" />
+            <button type="button" class="send-btn" (click)="sendComment()" [disabled]="!facade.threadDraft().trim() || facade.threadSending()" aria-label="Post message">
+              <mat-icon aria-hidden="true">{{ facade.threadSending() ? 'sync' : 'send' }}</mat-icon>
+            </button>
+          </div>
+        </div>
+      </section>
+    }
+
+    @if (facade.confirmingCancelId() === event().id) {
+      <div class="delete-confirm" role="alertdialog" aria-label="Confirm event cancellation">
+        <mat-icon aria-hidden="true">warning</mat-icon>
+        <span>Cancel this event? RSVPs go with it — this cannot be undone.</span>
+        <div>
+          <button type="button" class="text-btn" (click)="facade.cancelDelete()">Keep event</button>
+          <button type="button" class="danger-btn" (click)="facade.confirmCancel(event())" [disabled]="facade.actingId() === event().id">
+            {{ facade.actingId() === event().id ? 'Cancelling…' : 'Yes, cancel' }}
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</article>
