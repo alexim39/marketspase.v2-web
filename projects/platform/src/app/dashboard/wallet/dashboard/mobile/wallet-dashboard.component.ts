@@ -1,35 +1,32 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
-import { DatePipe, DecimalPipe } from '@angular/common';
-import { MatButtonModule } from '@angular/material/button';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterModule } from '@angular/router';
 import { EmptyStateComponent } from '@marketspase/shared/ui/empty-state/empty-state.component';
 import { ErrorStateComponent } from '@marketspase/shared/ui/error-state/error-state.component';
-import { MobileCardComponent } from '@marketspase/shared/ui/mobile-card/mobile-card.component';
+import { MobilePageShellComponent } from '@marketspase/shared/ui/mobile-page-shell/mobile-page-shell.component';
 import { PageSkeletonComponent } from '@marketspase/shared/ui/page-skeleton/page-skeleton.component';
+import { StatusChipComponent } from '@marketspase/shared/ui/status-chip/status-chip.component';
+import { HelpDialogComponent } from '../../../../_common/help-dialog.component';
 import { WalletTransaction } from '../../../../core/wallet/wallet.models';
 import { WalletDashboardFacade } from '../state/wallet-dashboard.facade';
 import { WalletCashflowChartComponent } from '../cashflow/wallet-cashflow-chart.component';
+import { WALLET_HELP_HTML } from '../wallet-help';
 
-/**
- * Wallet dashboard — native mobile view.
- *
- * Shares the same facade as the desktop view: one load, one source of truth,
- * and no duplicate API calls when the device class changes.
- */
+/** Wallet dashboard — native mobile view. */
 @Component({
   selector: 'async-wallet-dashboard-mobile',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     DatePipe,
-    DecimalPipe,
     EmptyStateComponent,
     ErrorStateComponent,
-    MatButtonModule,
     MatIconModule,
-    MobileCardComponent,
+    MobilePageShellComponent,
     PageSkeletonComponent,
     RouterModule,
+    StatusChipComponent,
     WalletCashflowChartComponent,
   ],
   templateUrl: './wallet-dashboard.component.html',
@@ -37,24 +34,35 @@ import { WalletCashflowChartComponent } from '../cashflow/wallet-cashflow-chart.
 })
 export class WalletDashboardMobileComponent implements OnInit {
   private readonly facade = inject(WalletDashboardFacade);
+  private readonly dialog = inject(MatDialog);
 
   protected readonly loading = this.facade.loading;
+  protected readonly refreshing = this.facade.refreshing;
   protected readonly error = this.facade.error;
+  protected readonly hasData = this.facade.hasData;
+  protected readonly lastUpdated = this.facade.lastUpdated;
   protected readonly balance = this.facade.balance;
+  protected readonly balanceHidden = this.facade.balanceHidden;
+  protected readonly holderName = this.facade.holderName;
+  protected readonly holderMeta = this.facade.holderMeta;
+  protected readonly holderInitials = this.facade.holderInitials;
   protected readonly moneyIn = this.facade.moneyIn;
   protected readonly moneyOut = this.facade.moneyOut;
+  protected readonly netFlow = this.facade.netFlow;
   protected readonly txCount = this.facade.txCount;
   protected readonly pendingCommissions = this.facade.pendingCommissions;
   protected readonly releasedCommissions = this.facade.releasedCommissions;
+  protected readonly totalCommissions = this.facade.totalCommissions;
+  protected readonly releasedShare = this.facade.releasedShare;
   protected readonly campaignHeld = this.facade.campaignHeld;
   protected readonly recent = this.facade.recent;
 
+  protected readonly displayBalance = computed(() => (
+    this.balanceHidden() ? '₦••••••' : this.facade.money(this.balance())
+  ));
+
   ngOnInit(): void {
     this.facade.ensureLoaded();
-  }
-
-  protected isCreditTx(tx: WalletTransaction): boolean {
-    return this.facade.isCreditTx(tx);
   }
 
   protected money(value: number, decimals = 2): string {
@@ -65,7 +73,43 @@ export class WalletDashboardMobileComponent implements OnInit {
     return this.facade.creditMoney(value, credit);
   }
 
-  protected reload(): void {
+  protected netLabel(): string {
+    const value = this.netFlow();
+    return value > 0 ? `+${this.money(value)}` : this.money(value);
+  }
+
+  protected isCreditTx(tx: WalletTransaction): boolean {
+    return this.facade.isCreditTx(tx);
+  }
+
+  protected txTitle(tx: WalletTransaction): string {
+    return this.facade.txTitle(tx);
+  }
+
+  protected txReference(tx: WalletTransaction): string {
+    return this.facade.txReference(tx);
+  }
+
+  protected txStatusLabel(tx: WalletTransaction): string {
+    return this.facade.txStatusLabel(tx);
+  }
+
+  protected txStatusTone(tx: WalletTransaction): 'neutral' | 'success' | 'warning' | 'danger' {
+    return this.facade.txStatusTone(tx);
+  }
+
+  protected toggleBalanceVisibility(): void {
+    this.facade.toggleBalanceVisibility();
+  }
+
+  protected refresh(): void {
     this.facade.reload();
+  }
+
+  protected showHelp(): void {
+    this.dialog.open(HelpDialogComponent, {
+      maxWidth: '94vw',
+      data: { help: WALLET_HELP_HTML },
+    });
   }
 }

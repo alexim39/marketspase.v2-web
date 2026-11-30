@@ -1,0 +1,276 @@
+<section class="wallet-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/dashboard">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Wallet</span>
+  </nav>
+
+  <header class="page-intro">
+    <div class="intro-copy">
+      <span class="eyebrow">Money · Wallet</span>
+      <h1>Every naira, accounted for.</h1>
+      <p>Available balance, commission pipeline, campaign budgets and every movement in one clear view.</p>
+    </div>
+    <div class="intro-actions">
+      <span class="sync-note" role="status">
+        @if (refreshing()) {
+          <mat-icon class="spin" aria-hidden="true">sync</mat-icon>
+          Syncing…
+        } @else {
+          <mat-icon aria-hidden="true">schedule</mat-icon>
+          @if (lastUpdated()) {
+            Updated {{ lastUpdated() | date:'shortTime' }}
+          } @else {
+            Not synced yet
+          }
+        }
+      </span>
+      <button type="button" class="icon-btn" (click)="refresh()" [disabled]="refreshing()" aria-label="Refresh wallet">
+        <mat-icon [class.spin]="refreshing()" aria-hidden="true">refresh</mat-icon>
+      </button>
+      <button type="button" class="icon-btn" (click)="showHelp()" aria-label="How your wallet works">
+        <mat-icon aria-hidden="true">help_outline</mat-icon>
+      </button>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <async-page-skeleton layout="wallet" [rows]="3" label="wallet" [showHeader]="false" />
+  } @else if (error() && !hasData()) {
+    <async-error-state [message]="error() ?? ''" context="your wallet">
+      <button type="button" class="secondary-btn" (click)="refresh()">Try again</button>
+      <a class="cancel-link" routerLink="/dashboard">Back to dashboard</a>
+    </async-error-state>
+  } @else {
+    @if (error(); as message) {
+      <div class="sync-error" role="alert">
+        <mat-icon aria-hidden="true">cloud_off</mat-icon>
+        <span>{{ message }}</span>
+        <button type="button" (click)="refresh()">Retry</button>
+      </div>
+    }
+
+    <div class="hero-grid">
+      <article class="balance-card" aria-label="Available balance">
+        <header class="balance-head">
+          <div class="holder">
+            <span class="holder-avatar" aria-hidden="true">{{ holderInitials() }}</span>
+            <div>
+              <strong>{{ holderName() }}</strong>
+              <span>{{ holderMeta() || 'Personal wallet' }}</span>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="eye-btn"
+            (click)="toggleBalanceVisibility()"
+            [attr.aria-label]="balanceHidden() ? 'Show available balance' : 'Hide available balance'"
+          >
+            <mat-icon aria-hidden="true">{{ balanceHidden() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+        </header>
+
+        <div class="balance-main">
+          <span class="balance-label">Available balance</span>
+          <strong class="balance-value">{{ displayBalance() }}</strong>
+          <span class="balance-status"><i aria-hidden="true"></i>Ready to use</span>
+        </div>
+
+        <div class="balance-flow" aria-label="Wallet flow summary">
+          <div>
+            <span>Money in</span>
+            <strong>{{ money(moneyIn()) }}</strong>
+          </div>
+          <div>
+            <span>Money out</span>
+            <strong>{{ money(moneyOut()) }}</strong>
+          </div>
+          <div>
+            <span>Net flow</span>
+            <strong [class.is-negative]="netFlow() < 0">{{ netLabel() }}</strong>
+          </div>
+        </div>
+
+        <footer class="balance-actions">
+          <a class="primary-action" routerLink="/dashboard/wallet/deposit">
+            <mat-icon aria-hidden="true">add</mat-icon>
+            Add money
+          </a>
+          <a class="secondary-action" routerLink="/dashboard/settings/billing">
+            <mat-icon aria-hidden="true">account_balance</mat-icon>
+            Withdraw
+          </a>
+          <a class="text-action" routerLink="/dashboard/wallet/history">
+            View history
+            <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+          </a>
+        </footer>
+      </article>
+
+      <aside class="snapshot-card" aria-labelledby="snapshot-title">
+        <header class="card-head">
+          <div>
+            <span class="eyebrow">Money snapshot</span>
+            <h2 id="snapshot-title">Where the money sits</h2>
+          </div>
+          <a routerLink="/dashboard/compensation">Commissions <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+        </header>
+
+        <dl class="snapshot-list">
+          <div>
+            <dt>Pending commissions<small>Earned, not released</small></dt>
+            <dd>{{ money(pendingCommissions()) }}</dd>
+          </div>
+          <div>
+            <dt>Released commissions<small>Added to your balance</small></dt>
+            <dd>{{ money(releasedCommissions()) }}</dd>
+          </div>
+          <div>
+            <dt>Campaign budget held<small>Reserved for active campaigns</small></dt>
+            <dd>{{ money(campaignHeld()) }}</dd>
+          </div>
+        </dl>
+
+        <div class="release-progress">
+          <div class="progress-head">
+            <span>Commission release</span>
+            <strong>{{ releasedShare() }}%</strong>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <span [style.width.%]="releasedShare()"></span>
+          </div>
+          <small>{{ money(releasedCommissions()) }} released · {{ money(pendingCommissions()) }} pending</small>
+        </div>
+
+        <a class="snapshot-link" routerLink="/dashboard/campaigns">
+          Manage campaign budget
+          <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+        </a>
+      </aside>
+    </div>
+
+    <section class="actions-strip" aria-label="Money tools">
+      <a class="tool-card" routerLink="/dashboard/wallet/deposit">
+        <span class="tool-icon tone-brand" aria-hidden="true"><mat-icon>add_card</mat-icon></span>
+        <div><strong>Add money</strong><small>Card, transfer or USSD</small></div>
+        <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+      </a>
+      <a class="tool-card" routerLink="/dashboard/settings/billing">
+        <span class="tool-icon tone-success" aria-hidden="true"><mat-icon>account_balance</mat-icon></span>
+        <div><strong>Withdraw</strong><small>Cash out to your bank</small></div>
+        <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+      </a>
+      <a class="tool-card" routerLink="/dashboard/compensation">
+        <span class="tool-icon tone-warning" aria-hidden="true"><mat-icon>workspace_premium</mat-icon></span>
+        <div><strong>Commissions</strong><small>{{ money(pendingCommissions(), 0) }} pending</small></div>
+        <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+      </a>
+      <a class="tool-card" routerLink="/dashboard/wallet/history">
+        <span class="tool-icon tone-info" aria-hidden="true"><mat-icon>receipt_long</mat-icon></span>
+        <div><strong>Full history</strong><small>{{ txCount() }} recorded {{ txCount() === 1 ? 'movement' : 'movements' }}</small></div>
+        <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+      </a>
+    </section>
+
+    <div class="content-grid">
+      <div class="main-column">
+        <async-wallet-cashflow-chart />
+
+        <section class="recent-card" aria-labelledby="recent-title">
+          <header class="card-head">
+            <div>
+              <span class="eyebrow">Activity</span>
+              <h2 id="recent-title">Recent transactions</h2>
+            </div>
+            <a routerLink="/dashboard/wallet/history">View all <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+          </header>
+
+          @if (recent().length === 0) {
+            <async-empty-state
+              icon="receipt_long"
+              title="No wallet movements yet"
+              message="No money has moved through this wallet."
+              reason="No deposit, commission or campaign charge has been recorded."
+              next="Add money or open a campaign to create the first entry."
+            >
+              <a class="secondary-btn" routerLink="/dashboard/wallet/deposit">Add money</a>
+            </async-empty-state>
+          } @else {
+            <ul class="tx-list">
+              @for (tx of recent(); track tx.id) {
+                <li>
+                  <a
+                    class="tx-row"
+                    routerLink="/dashboard/wallet/history"
+                    [attr.aria-label]="txTitle(tx) + ' ' + creditMoney(tx.amount, isCreditTx(tx)) + ' ' + txStatusLabel(tx)"
+                  >
+                    <span class="tx-icon" [class.is-credit]="isCreditTx(tx)" aria-hidden="true">
+                      <mat-icon>{{ isCreditTx(tx) ? 'south_west' : 'north_east' }}</mat-icon>
+                    </span>
+                    <span class="tx-main">
+                      <strong>{{ txTitle(tx) }}</strong>
+                      <small>{{ tx.at | date:'mediumDate' }} · {{ txReference(tx) }}</small>
+                    </span>
+                    <async-status-chip [label]="txStatusLabel(tx)" [tone]="txStatusTone(tx)" />
+                    <span class="tx-amount" [class.is-credit]="isCreditTx(tx)">
+                      {{ creditMoney(tx.amount, isCreditTx(tx)) }}
+                    </span>
+                    <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+                  </a>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      </div>
+
+      <aside class="side-column">
+        <section class="health-card" aria-labelledby="health-title">
+          <header class="card-head">
+            <div>
+              <span class="eyebrow">Wallet health</span>
+              <h2 id="health-title">Commission release</h2>
+            </div>
+          </header>
+          <div class="health-body">
+            <async-progress-ring
+              [value]="releasedShare()"
+              [size]="82"
+              [stroke]="8"
+              [tone]="progressTone()"
+              label="Commission release"
+            />
+            <div class="health-copy">
+              <strong>{{ releasedShare() }}%</strong>
+              <span>of earned commissions are released</span>
+              <small>{{ money(releasedCommissions()) }} released of {{ money(totalCommissions()) }}</small>
+            </div>
+          </div>
+          <a class="health-link" routerLink="/dashboard/compensation">Open compensation <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+        </section>
+
+        <section class="guide-card">
+          <span class="guide-icon" aria-hidden="true"><mat-icon>shield</mat-icon></span>
+          <div>
+            <span class="eyebrow">How money moves</span>
+            <h2>Safe, visible, yours.</h2>
+            <p>Deposits top up your available balance. Released commissions land here. Campaign funding is held until the campaign closes, then unspent budget returns.</p>
+          </div>
+          <button type="button" class="guide-link" (click)="showHelp()">
+            Read the wallet guide
+            <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+          </button>
+        </section>
+
+        <section class="withdraw-card">
+          <span class="withdraw-icon" aria-hidden="true"><mat-icon>account_balance</mat-icon></span>
+          <div>
+            <strong>Withdrawals</strong>
+            <p>Payouts go to the bank account on your billing profile.</p>
+          </div>
+          <a routerLink="/dashboard/settings/billing">Manage payout method <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+        </section>
+      </aside>
+    </div>
+  }
+</section>
