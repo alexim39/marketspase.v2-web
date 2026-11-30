@@ -1,64 +1,63 @@
-<section class="home-mobile">
+<section class="dh-mobile">
   @if (vm.activationNeeded()) {
-    <div class="banner is-activation" role="status">
-      <mat-icon aria-hidden="true">verified_user</mat-icon>
-      <div>
-        <strong>Your partner account is not activated yet</strong>
-        <p>Complete identity and activate with the Essential or Signature plan to unlock allocation and commissions.</p>
-      </div>
-      <a mat-flat-button color="primary" routerLink="/dashboard/activate">Activate</a>
+    <div class="dh-banner is-activation" role="status">
+      <span class="dh-banner-icon"><mat-icon aria-hidden="true">verified_user</mat-icon></span>
+      <div><strong>Your partner account is not activated yet</strong><p>Complete identity and activate with the Essential or Signature plan to unlock allocation and commissions.</p></div>
+      <a class="dh-btn dh-btn--primary" routerLink="/dashboard/activate">Activate</a>
     </div>
   }
 
   @if (vm.profileIncomplete() && !vm.bannerDismissed()) {
-    <div class="banner is-profile" role="status">
-      <mat-icon aria-hidden="true">account_circle</mat-icon>
-      <p>Add your phone and location so your upline and prospects can reach you.</p>
-      <a mat-button routerLink="/dashboard/settings/profiles">Complete</a>
-      <button mat-icon-button type="button" (click)="vm.bannerDismissed.set(true)" aria-label="Dismiss profile reminder">
-        <mat-icon aria-hidden="true">close</mat-icon>
-      </button>
+    <div class="dh-banner is-profile" role="status">
+      <span class="dh-banner-icon"><mat-icon aria-hidden="true">account_circle</mat-icon></span>
+      <div><strong>Finish your profile</strong><p>Add your phone and location so your upline and prospects can reach you.</p></div>
+      <a class="dh-btn dh-btn--soft" routerLink="/dashboard/settings/profiles">Complete</a>
+      <button class="dh-banner-close" type="button" (click)="vm.bannerDismissed.set(true)" aria-label="Dismiss profile reminder"><mat-icon>close</mat-icon></button>
     </div>
   }
 
   @if (vm.bonus()?.campaign; as campaign) {
-    <div class="banner is-bonus" role="status">
-      <mat-icon aria-hidden="true">card_giftcard</mat-icon>
-      <div class="banner-copy">
+    <div class="dh-banner is-bonus" role="status">
+      <span class="dh-banner-icon"><mat-icon aria-hidden="true">card_giftcard</mat-icon></span>
+      <div>
         <strong>{{ campaign.title }} — ₦{{ campaign.amountNgn | number }} waiting</strong>
         <p>{{ campaign.message || 'Claim it into your wallet and put it to work.' }}</p>
-        <p class="bonus-use-note">Platform-use only: SMS, campaigns and other services. It cannot be withdrawn.</p>
+        <p class="dh-bonus-note">Platform-use only: SMS, campaigns and other services. It cannot be withdrawn.</p>
       </div>
-      <button mat-flat-button color="primary" type="button" (click)="vm.claimBonus()" [disabled]="vm.claimingBonus()">
-        {{ vm.claimingBonus() ? 'Claiming…' : 'Claim' }}
-      </button>
+      <button class="dh-btn dh-btn--primary" type="button" (click)="vm.claimBonus()" [disabled]="vm.claimingBonus()">{{ vm.claimingBonus() ? 'Claiming…' : 'Claim' }}</button>
     </div>
   }
 
   @if (vm.bonusNotice(); as note) {
-    <p class="notice" role="status">{{ note }}</p>
+    <p class="dh-notice" role="status">{{ note }}</p>
   }
 
-  <header class="home-hero">
-    <p class="eyebrow">Command center · {{ vm.today | date:'fullDate' }}</p>
+  <section class="dh-hero">
+    <div class="dh-hero-top">
+      <span class="dh-kicker"><span class="dh-dot" aria-hidden="true"></span>Command centre · {{ vm.today | date:'EEE, MMM d' }}</span>
+      <span class="dh-live-pill" [class.is-action]="vm.growthState() === 'member' || vm.growthState() === 'kyc'" [class.is-live]="vm.growthState() === 'active'">{{ vm.growthStateLabel() }}</span>
+    </div>
     <h1>{{ vm.greeting() }}{{ vm.firstName() ? ', ' + vm.firstName() : '' }}</h1>
-    <p class="subtitle">{{ vm.headline() }}</p>
-    <div class="hero-chips">
-      <span class="chip"><mat-icon aria-hidden="true">workspace_premium</mat-icon>{{ vm.rankLabel() }}</span>
-      <span class="chip"><mat-icon aria-hidden="true">verified_user</mat-icon>{{ vm.growthStateLabel() }}</span>
-      <span class="chip"><mat-icon aria-hidden="true">badge</mat-icon>{{ vm.kycLabel() }}</span>
+    <p class="dh-lede">{{ vm.headline() }}</p>
+    <div class="dh-hero-chips">
+      <span><mat-icon aria-hidden="true">workspace_premium</mat-icon>{{ vm.rankLabel() }}</span>
+      <span><mat-icon aria-hidden="true">verified_user</mat-icon>KYC {{ vm.kycLabel() }}</span>
+      <span><mat-icon aria-hidden="true">campaign</mat-icon>{{ vm.activeCampaigns() }} live</span>
     </div>
     @if (vm.roleFocus(); as focus) {
-      <p class="focus"><mat-icon aria-hidden="true">flag</mat-icon> {{ focus }}</p>
+      <p class="dh-focus"><mat-icon aria-hidden="true">flag</mat-icon>{{ focus }}</p>
     }
-  </header>
+    <div class="dh-hero-stats">
+      <div><span>Wallet</span><strong>₦{{ vm.walletBalance() | number }}</strong></div>
+      <div><span>Follow-ups</span><strong>{{ vm.followUpsDue() }}</strong></div>
+      <div><span>Team</span><strong>{{ vm.overview()?.team?.downline?.total ?? 0 }}</strong></div>
+    </div>
+  </section>
 
   @if (vm.error(); as err) {
-    <async-mobile-card>
-      <async-error-state [message]="err" context="your dashboard">
-        <button mat-stroked-button type="button" (click)="vm.reload()">Try again</button>
-      </async-error-state>
-    </async-mobile-card>
+    <async-error-state [message]="err" context="your dashboard">
+      <button class="dh-btn dh-btn--soft" type="button" (click)="vm.reload()">Try again</button>
+    </async-error-state>
   }
 
   @if (vm.loading()) {
@@ -66,268 +65,139 @@
   }
 
   @if (!vm.loading() && !vm.error()) {
-    @if (vm.nextAction(); as action) {
-      <async-mobile-card class="next-card">
-        <p class="eyebrow">Next best action</p>
-        <strong>{{ action.title }}</strong>
-        <p>{{ action.detail }}</p>
-        @if (action.link) {
-          <a mat-flat-button color="primary" [routerLink]="action.link">Take action</a>
+    <section class="dh-next" [class.is-clear]="!vm.nextAction()">
+      <div class="dh-next-icon" aria-hidden="true"><mat-icon>{{ vm.nextAction() ? 'bolt' : 'check_circle' }}</mat-icon></div>
+      <div class="dh-next-copy">
+        <p>Next best action</p>
+        @if (vm.nextAction(); as action) {
+          <strong>{{ action.title }}</strong>
+          <span>{{ action.detail }}</span>
+          @if (action.link) { <a class="dh-text-link" [routerLink]="action.link">Take action <mat-icon>arrow_forward</mat-icon></a> }
+        } @else {
+          <strong>You are all clear</strong>
+          <span>No urgent actions. Add a prospect or fund acquisition to keep momentum.</span>
+          <a class="dh-text-link" routerLink="/dashboard/prospects/pipeline">Add a prospect <mat-icon>arrow_forward</mat-icon></a>
         }
-      </async-mobile-card>
-    } @else {
-      <async-mobile-card class="next-card is-clear">
-        <p class="eyebrow">Next best action</p>
-        <strong>You are all clear</strong>
-        <p>No urgent actions. Add a prospect or fund acquisition to keep momentum.</p>
-        <a mat-flat-button color="primary" routerLink="/dashboard/prospects/pipeline">Add a prospect</a>
-      </async-mobile-card>
-    }
+      </div>
+      @if (vm.overview(); as o) { <span class="dh-next-count">{{ o.actions.total + (vm.storeActionCount() > 0 ? 1 : 0) }}</span> }
+    </section>
 
-    @if (vm.growthLoaded()) {
-      <async-mobile-card class="growth-card">
-        <div class="growth-head">
-          <span
-            class="growth-pill"
-            [class.is-action]="vm.growthState() === 'member' || vm.growthState() === 'kyc'"
-            [class.is-live]="vm.growthState() === 'active'"
-          >{{ vm.growthStateLabel() }}</span>
-        </div>
-        <strong class="section-title">{{ vm.growthHeadline() }}</strong>
-        <p class="muted">{{ vm.growthDetail() }}</p>
-        <div class="growth-metrics">
-          <div><span>KYC</span><strong>{{ vm.kycLabel() }}</strong></div>
-          <div><span>Queue</span><strong>{{ vm.queueLabel() }}</strong></div>
-          <div><span>Campaigns</span><strong>{{ vm.activeCampaigns() }}</strong></div>
-          <div><span>Wallet</span><strong>₦{{ vm.walletBalance() | number }}</strong></div>
-        </div>
-        <div class="growth-actions">
-          @if (vm.growthState() === 'member') {
-            <a mat-flat-button color="primary" routerLink="/dashboard/activate">Activate now</a>
-          } @else if (vm.growthState() === 'kyc') {
-            <a mat-flat-button color="primary" routerLink="/dashboard/activate">Finish KYC</a>
-          } @else {
-            <a mat-stroked-button routerLink="/dashboard/campaigns">Partner acquisition</a>
-          }
-          <a mat-button routerLink="/dashboard/compensation">Compensation</a>
-        </div>
-      </async-mobile-card>
-    }
+    <div class="dh-section-head"><h2>Quick actions</h2><span>Move faster</span></div>
+    <div class="dh-quick-grid">
+      <a class="dh-quick" routerLink="/dashboard/prospects/new"><span><mat-icon>person_add</mat-icon></span><strong>Add prospect</strong><small>New conversation</small></a>
+      @if (vm.storeActionCount() > 0) {
+        <a class="dh-quick" routerLink="/dashboard/products/store-orders"><span><mat-icon>local_shipping</mat-icon></span><strong>Fulfil {{ vm.storeActionCount() }}</strong><small>Store orders</small></a>
+      }
+      <a class="dh-quick" routerLink="/dashboard/campaigns"><span><mat-icon>campaign</mat-icon></span><strong>Acquisition</strong><small>Fund a campaign</small></a>
+      <a class="dh-quick" routerLink="/dashboard/messages"><span><mat-icon>forum</mat-icon></span><strong>Messages</strong><small>Reach a contact</small></a>
+      <a class="dh-quick" routerLink="/dashboard/wallet/deposit"><span><mat-icon>add_card</mat-icon></span><strong>Deposit</strong><small>Fund wallet</small></a>
+      <a class="dh-quick" routerLink="/dashboard/ora"><span><mat-icon>smart_toy</mat-icon></span><strong>Ask Ora</strong><small>Get a next move</small></a>
+    </div>
 
     @if (vm.weeklyVideo(); as weekly) {
       @if (weekly.video; as video) {
         @if (!weekly.progress?.completed || !weekly.reflection) {
-          <a class="weekly-card" [routerLink]="['/dashboard/learn/video-of-the-week', video.id]">
-            <span class="weekly-icon"><mat-icon aria-hidden="true">smart_display</mat-icon></span>
-            <span class="weekly-copy">
-              <span class="eyebrow">Video of the week</span>
-              <strong>{{ weekly.progress?.completed ? 'Your reflection is pending' : 'Watch this week’s briefing' }}</strong>
-              <small>{{ video.title }} · {{ video.weekLabel }}</small>
-            </span>
-            <mat-icon class="weekly-chev" aria-hidden="true">chevron_right</mat-icon>
+          <a class="dh-weekly" [routerLink]="['/dashboard/learn/video-of-the-week', video.id]">
+            <span class="dh-weekly-icon"><mat-icon>smart_display</mat-icon></span>
+            <span class="dh-weekly-copy"><span>Video of the week</span><strong>{{ weekly.progress?.completed ? 'Your reflection is pending' : 'Watch this week’s briefing' }}</strong><small>{{ video.title }} · {{ video.weekLabel }}</small></span>
+            <mat-icon class="dh-chev" aria-hidden="true">chevron_right</mat-icon>
           </a>
         }
       }
     }
 
-    <div class="quick-grid" aria-label="Quick actions">
-      <a class="quick-action" routerLink="/dashboard/prospects/new">
-        <mat-icon aria-hidden="true">person_add</mat-icon><span>Add prospect</span>
-      </a>
-      @if (vm.storeActionCount() > 0) {
-        <a class="quick-action" routerLink="/dashboard/products/store-orders">
-          <mat-icon aria-hidden="true">local_shipping</mat-icon><span>Fulfil {{ vm.storeActionCount() }}</span>
-        </a>
-      }
-      <a class="quick-action" routerLink="/dashboard/campaigns">
-        <mat-icon aria-hidden="true">campaign</mat-icon><span>Fund acquisition</span>
-      </a>
-      <a class="quick-action" routerLink="/dashboard/messages">
-        <mat-icon aria-hidden="true">forum</mat-icon><span>Send message</span>
-      </a>
-      <a class="quick-action" routerLink="/dashboard/wallet/deposit">
-        <mat-icon aria-hidden="true">add_card</mat-icon><span>Deposit</span>
-      </a>
-      <a class="quick-action" routerLink="/dashboard/ora">
-        <mat-icon aria-hidden="true">smart_toy</mat-icon><span>Ask Ora</span>
-      </a>
-    </div>
-
-    <section class="section" aria-labelledby="glance-title">
-      <div class="section-head">
-        <h2 id="glance-title">At a glance</h2>
-      </div>
-      <div class="glance-grid">
-        <async-mobile-card class="glance-card">
-          <div class="glance-head"><mat-icon aria-hidden="true">account_balance_wallet</mat-icon><span>Wallet</span></div>
-          <strong>₦{{ vm.walletBalance() | number }}</strong>
-          <small>₦{{ vm.pendingCommissions() | number }} pending · ₦{{ vm.releasedCommissions() | number }} released</small>
-          <a routerLink="/dashboard/wallet">Open wallet</a>
-        </async-mobile-card>
-
-        <async-mobile-card class="glance-card">
-          <div class="glance-head"><mat-icon aria-hidden="true">storefront</mat-icon><span>Store</span></div>
-          <strong>₦{{ vm.storePendingEarnings() | number }}</strong>
-          <small>{{ vm.storeActionCount() }} to fulfil · ₦{{ vm.storeReleasedEarnings() | number }} released</small>
-          <a routerLink="/dashboard/products/store-orders">Open store orders</a>
-        </async-mobile-card>
-
-        <async-mobile-card class="glance-card">
-          <div class="glance-head"><mat-icon aria-hidden="true">campaign</mat-icon><span>Acquisition</span></div>
-          <strong>{{ vm.activeCampaigns() }}</strong>
-          <small>₦{{ vm.campaignSpend() | number }} spent · ₦{{ vm.campaignRemaining() | number }} left</small>
-          <a routerLink="/dashboard/campaigns">Manage</a>
-        </async-mobile-card>
-
-        <async-mobile-card class="glance-card">
-          <div class="glance-head"><mat-icon aria-hidden="true">groups</mat-icon><span>Team pulse</span></div>
-          <strong>{{ vm.overview()?.team?.downline?.total ?? 0 }}</strong>
-          <small>{{ vm.overview()?.team?.downline?.active ?? 0 }} active · {{ vm.overview()?.team?.recruits?.current ?? 0 }} new</small>
-          <a routerLink="/dashboard/team">View team</a>
-        </async-mobile-card>
-
-        <async-mobile-card class="glance-card">
-          <div class="glance-head"><mat-icon aria-hidden="true">event_available</mat-icon><span>Follow-ups</span></div>
-          <strong>{{ vm.followUpsDue() }}</strong>
-          <small>overdue + due today</small>
-          <a routerLink="/dashboard/prospects/reminders">Open reminders</a>
-        </async-mobile-card>
-
-        <async-mobile-card class="glance-card">
-          <div class="glance-head"><mat-icon aria-hidden="true">school</mat-icon><span>Rank &amp; training</span></div>
-          <strong>{{ vm.rankLabel() }}</strong>
-          <small>{{ vm.trainingSummary() }}</small>
-          <span class="mini-progress" aria-hidden="true"><span [style.width.%]="vm.trainingPercent()"></span></span>
-          <a routerLink="/dashboard/training">Continue learning</a>
-        </async-mobile-card>
-
-        <async-mobile-card class="glance-card is-wide">
-          <div class="glance-head"><mat-icon aria-hidden="true">flag</mat-icon><span>Goals</span></div>
-          <strong>{{ vm.overview()?.goals?.complete ?? 0 }}/{{ vm.overview()?.goals?.total ?? 0 }}</strong>
-          <small>
-            @if ((vm.overview()?.goals?.behind ?? 0) > 0) {
-              {{ vm.overview()?.goals?.behind }} behind
-            } @else {
-              on track
-            }
-          </small>
-          <a routerLink="/dashboard/goals">Review goals</a>
-        </async-mobile-card>
-      </div>
-    </section>
-
-    @if (vm.showStarter()) {
-      <async-mobile-card class="starter-card">
-        <div class="section-head">
-          <h2>Getting started</h2>
-          <span>{{ vm.starterDone() }} of 4 done</span>
+    @if (vm.growthLoaded()) {
+      <section class="dh-card dh-growth">
+        <div class="dh-card-head">
+          <span class="dh-growth-pill" [class.is-action]="vm.growthState() === 'member' || vm.growthState() === 'kyc'" [class.is-live]="vm.growthState() === 'active'">{{ vm.growthStateLabel() }}</span>
+          <span class="dh-card-kicker">Growth engine</span>
         </div>
-        <ol class="starter-list">
-          @for (item of vm.starterItems(); track item.key) {
-            <li [class.is-done]="item.done">
-              <mat-icon aria-hidden="true">{{ item.done ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
-              <span>{{ item.label }}</span>
-              @if (!item.done) {
-                <a [routerLink]="item.link">Start</a>
-              }
-            </li>
-          }
-        </ol>
-      </async-mobile-card>
+        <h2>{{ vm.growthHeadline() }}</h2>
+        <p>{{ vm.growthDetail() }}</p>
+        <div class="dh-growth-metrics">
+          <div><span>KYC</span><strong>{{ vm.kycLabel() }}</strong></div>
+          <div><span>Queue</span><strong>{{ vm.queueLabel() }}</strong></div>
+          <div><span>Campaigns</span><strong>{{ vm.activeCampaigns() }}</strong></div>
+          <div><span>Wallet</span><strong>₦{{ vm.walletBalance() | number }}</strong></div>
+        </div>
+        <div class="dh-card-actions">
+          @if (vm.growthState() === 'member') { <a class="dh-btn dh-btn--primary" routerLink="/dashboard/activate">Activate now</a> }
+          @else if (vm.growthState() === 'kyc') { <a class="dh-btn dh-btn--primary" routerLink="/dashboard/activate">Finish KYC</a> }
+          @else { <a class="dh-btn dh-btn--soft" routerLink="/dashboard/campaigns">Partner acquisition</a> }
+          <a class="dh-text-link" routerLink="/dashboard/compensation">Compensation <mat-icon>chevron_right</mat-icon></a>
+        </div>
+      </section>
     }
 
-    <section class="section" aria-labelledby="plan-title">
-      <div class="section-head">
-        <h2 id="plan-title">Today’s plan</h2>
-        <span>{{ vm.topActions().length }}</span>
-      </div>
-      @if (vm.topActions().length > 0) {
-        <div class="plan-list">
-          @for (action of vm.topActions(); track action.id) {
-            <async-mobile-card class="plan-item" [class.is-urgent]="action.priority === 'high'">
-              <strong>{{ action.title }}</strong>
-              <p>{{ action.detail }}</p>
-              @if (action.link) {
-                <a [routerLink]="action.link">Take action <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
-              }
-            </async-mobile-card>
-          }
-        </div>
-      } @else {
-        <p class="empty">Nothing needs you right now. Momentum is yours to make.</p>
-      }
-    </section>
+    <div class="dh-section-head"><h2>At a glance</h2><span>Your business</span></div>
+    <div class="dh-glance-grid">
+      <a class="dh-glance" routerLink="/dashboard/wallet"><span class="dh-glance-icon"><mat-icon>account_balance_wallet</mat-icon></span><small>Wallet</small><strong>₦{{ vm.walletBalance() | number }}</strong><span>₦{{ vm.pendingCommissions() | number }} pending · ₦{{ vm.releasedCommissions() | number }} released</span></a>
+      <a class="dh-glance" routerLink="/dashboard/products/store-orders"><span class="dh-glance-icon"><mat-icon>storefront</mat-icon></span><small>Store</small><strong>₦{{ vm.storePendingEarnings() | number }}</strong><span>{{ vm.storeActionCount() }} to fulfil · ₦{{ vm.storeReleasedEarnings() | number }} released</span></a>
+      <a class="dh-glance" routerLink="/dashboard/campaigns"><span class="dh-glance-icon"><mat-icon>campaign</mat-icon></span><small>Acquisition</small><strong>{{ vm.activeCampaigns() }}</strong><span>₦{{ vm.campaignSpend() | number }} spent · ₦{{ vm.campaignRemaining() | number }} left</span></a>
+      <a class="dh-glance" routerLink="/dashboard/team"><span class="dh-glance-icon"><mat-icon>groups</mat-icon></span><small>Team pulse</small><strong>{{ vm.overview()?.team?.downline?.total ?? 0 }}</strong><span>{{ vm.overview()?.team?.downline?.active ?? 0 }} active · {{ vm.overview()?.team?.recruits?.current ?? 0 }} new</span></a>
+      <a class="dh-glance" routerLink="/dashboard/prospects/reminders"><span class="dh-glance-icon"><mat-icon>event_available</mat-icon></span><small>Follow-ups</small><strong>{{ vm.followUpsDue() }}</strong><span>overdue + due today</span></a>
+      <a class="dh-glance" routerLink="/dashboard/training"><span class="dh-glance-icon"><mat-icon>school</mat-icon></span><small>Rank &amp; training</small><strong>{{ vm.rankLabel() }}</strong><span>{{ vm.trainingSummary() }}</span><span class="dh-mini-track"><span [style.width.%]="vm.trainingPercent()"></span></span></a>
+      <a class="dh-glance dh-glance--wide" routerLink="/dashboard/goals"><span class="dh-glance-icon"><mat-icon>flag</mat-icon></span><small>Goals</small><strong>{{ vm.overview()?.goals?.complete ?? 0 }}/{{ vm.overview()?.goals?.total ?? 0 }}</strong><span>{{ (vm.overview()?.goals?.behind ?? 0) > 0 ? (vm.overview()?.goals?.behind) + ' behind' : 'on track' }}</span></a>
+    </div>
 
-    <section class="section" aria-labelledby="community-title">
-      <div class="section-head">
-        <h2 id="community-title">What’s happening</h2>
-        <a routerLink="/dashboard/community">Open</a>
-      </div>
-      @if (vm.communityPosts().length > 0) {
-        <div class="post-list">
-          @for (post of vm.communityPosts(); track post.id) {
-            <async-mobile-card class="post-card">
-              <div class="post-head">
-                <span class="byline">
-                  <async-avatar
-                    [photo]="post.author?.profileImage"
-                    [name]="post.author?.name ?? 'Teammate'"
-                    size="xs"
-                    [presence]="vm.presenceOf(post.authorId)"
-                  />
-                  {{ post.author?.name ?? 'Teammate' }}
-                </span>
-                <small>{{ post.likeCount ?? 0 }} likes · {{ post.commentCount ?? 0 }} comments</small>
-              </div>
-              @if (post.title) {
-                <strong>{{ post.title }}</strong>
-              }
-              <p>{{ vm.previewText(post.body) }}</p>
-            </async-mobile-card>
+    @if (vm.showStarter()) {
+      <section class="dh-card dh-starter">
+        <div class="dh-card-head"><div><p class="dh-card-kicker">Getting started</p><h2>Set up your business</h2></div><span class="dh-count">{{ vm.starterDone() }}/4</span></div>
+        <ul class="dh-starter-list">
+          @for (item of vm.starterItems(); track item.key) {
+            <li [class.is-done]="item.done"><mat-icon aria-hidden="true">{{ item.done ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon><span>{{ item.label }}</span>@if (!item.done) { <a [routerLink]="item.link">Start</a> }</li>
           }
-        </div>
-      } @else {
-        <p class="empty">Quiet here — <a routerLink="/dashboard/community">be the first to post</a>.</p>
-      }
-    </section>
+        </ul>
+      </section>
+    }
 
-    <section class="section" aria-labelledby="activity-title">
-      <div class="section-head">
-        <h2 id="activity-title">Recent activity</h2>
+    <div class="dh-section-head"><h2>Today’s plan</h2><span>{{ vm.topActions().length }} actions</span></div>
+    @if (vm.topActions().length > 0) {
+      <div class="dh-plan-list">
+        @for (action of vm.topActions(); track action.id) {
+          <a class="dh-plan" [class.is-urgent]="action.priority === 'high'" [routerLink]="action.link || '/dashboard/insights'">
+            <span class="dh-plan-dot" aria-hidden="true"></span>
+            <span class="dh-plan-copy"><strong>{{ action.title }}</strong><small>{{ action.detail }}</small></span>
+            <mat-icon class="dh-chev" aria-hidden="true">chevron_right</mat-icon>
+          </a>
+        }
       </div>
-      @if (vm.activity().length === 0) {
-        <p class="empty">No activity yet. Allocations, commissions and certificates will appear here.</p>
-      } @else {
-        <async-mobile-card [flush]="true">
-          <ul class="activity-list">
-            @for (item of vm.activity(); track item.id) {
-              <li>
-                <a class="activity-row" [routerLink]="item.link">
-                  <span class="activity-icon"><mat-icon aria-hidden="true">{{ item.icon }}</mat-icon></span>
-                  <span class="activity-copy">
-                    <strong>{{ item.title }}</strong>
-                    <small>{{ item.detail }}</small>
-                  </span>
-                  @if (item.at) {
-                    <span class="activity-date">{{ item.at | date:'MMM d' }}</span>
-                  }
-                  <mat-icon class="activity-chev" aria-hidden="true">chevron_right</mat-icon>
-                </a>
-              </li>
-            }
-          </ul>
-        </async-mobile-card>
-      }
-    </section>
+    } @else {
+      <p class="dh-empty">Nothing needs you right now. Momentum is yours to make.</p>
+    }
+
+    <div class="dh-section-head"><h2>What’s happening</h2><a routerLink="/dashboard/community">Open</a></div>
+    @if (vm.communityPosts().length > 0) {
+      <div class="dh-post-list">
+        @for (post of vm.communityPosts(); track post.id) {
+          <article class="dh-post">
+            <div class="dh-post-head"><span class="dh-byline"><async-avatar [photo]="post.author?.profileImage" [name]="post.author?.name ?? 'Teammate'" size="xs" [presence]="vm.presenceOf(post.authorId)" />{{ post.author?.name ?? 'Teammate' }}</span><small>{{ post.likeCount ?? 0 }} likes · {{ post.commentCount ?? 0 }} comments</small></div>
+            @if (post.title) { <strong>{{ post.title }}</strong> }
+            <p>{{ vm.previewText(post.body) }}</p>
+          </article>
+        }
+      </div>
+    } @else {
+      <p class="dh-empty">Quiet here — <a routerLink="/dashboard/community">be the first to post</a>.</p>
+    }
+
+    <div class="dh-section-head"><h2>Recent activity</h2><span>Latest</span></div>
+    @if (vm.activity().length === 0) {
+      <p class="dh-empty">No activity yet. Allocations, commissions and certificates will appear here.</p>
+    } @else {
+      <section class="dh-card dh-activity">
+        @for (item of vm.activity(); track item.id) {
+          <a class="dh-activity-row" [routerLink]="item.link"><span class="dh-activity-icon"><mat-icon>{{ item.icon }}</mat-icon></span><span class="dh-activity-copy"><strong>{{ item.title }}</strong><small>{{ item.detail }}</small></span>@if (item.at) { <span class="dh-activity-date">{{ item.at | date:'MMM d' }}</span> }<mat-icon class="dh-chev">chevron_right</mat-icon></a>
+        }
+      </section>
+    }
 
     @if (!vm.tutorialsDismissed()) {
-      <div class="tutorials-card">
+      <div class="dh-tutorials">
         <mat-icon aria-hidden="true">smart_display</mat-icon>
         <p><strong>New:</strong> short videos show how each part of the app works.</p>
-        <a mat-button routerLink="/dashboard/training/tutorials">Watch</a>
-        <button mat-icon-button type="button" (click)="vm.tutorialsDismissed.set(true)" aria-label="Dismiss tutorials callout">
-          <mat-icon aria-hidden="true">close</mat-icon>
-        </button>
+        <a routerLink="/dashboard/training/tutorials">Watch</a>
+        <button type="button" (click)="vm.tutorialsDismissed.set(true)" aria-label="Dismiss tutorials callout"><mat-icon>close</mat-icon></button>
       </div>
     }
   }

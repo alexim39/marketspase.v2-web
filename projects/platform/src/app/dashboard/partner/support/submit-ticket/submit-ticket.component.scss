@@ -85,6 +85,10 @@
 .hc-input-shell input::placeholder, .hc-field textarea::placeholder { color: color-mix(in srgb, var(--ms-text-muted) 70%, transparent); }
 .hc-input-shell select { appearance: none; cursor: pointer; }
 .hc-select-chev { margin-left: -5px; pointer-events: none; }
+.hc-field input[type="date"]::-webkit-calendar-picker-indicator { width: 0; margin: 0; padding: 0; opacity: 0; }
+.hc-field-action { display: grid; width: 32px; height: 32px; flex: none; place-items: center; padding: 0; border: 0; border-radius: 8px; background: var(--ms-primary-soft); color: var(--ms-primary-strong); cursor: pointer; }
+.hc-field-action:active { background: var(--ms-primary); color: var(--ms-ink); }
+.hc-field-action mat-icon { width: 17px; height: 17px; font-size: 17px; }
 .hc-field textarea { min-height: 92px; resize: vertical; }
 .hc-field--notes { gap: 6px; }
 .hc-priority-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }

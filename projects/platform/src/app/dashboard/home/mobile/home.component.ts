@@ -1,10 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterModule } from '@angular/router';
 import { ErrorStateComponent } from '@marketspase/shared/ui/error-state/error-state.component';
-import { MobileCardComponent } from '@marketspase/shared/ui/mobile-card/mobile-card.component';
 import { PageSkeletonComponent } from '@marketspase/shared/ui/page-skeleton/page-skeleton.component';
 import { AvatarComponent } from '../../../_common/avatar.component';
 import { HomeFacade } from '../state/home.facade';
@@ -23,9 +21,7 @@ import { HomeFacade } from '../state/home.facade';
     DatePipe,
     DecimalPipe,
     ErrorStateComponent,
-    MatButtonModule,
     MatIconModule,
-    MobileCardComponent,
     PageSkeletonComponent,
     RouterModule,
   ],
