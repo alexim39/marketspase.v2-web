@@ -39,8 +39,11 @@ video route; reflections keeps its own mobile entry.
   with a readable guide library, readiness inspector and pipeline hand-off.
 - Learn keeps the video-of-the-week card, rank comparison and course progress
   in a compact card grid.
-- Video briefing and reflections keep the media, notes and completion actions
-  stacked.
+- Video of the week is a native watch experience: an edge-to-edge player with
+  verified progress, week status, commitment checklist, reflection composer,
+  team reflections and a swipeable past-week archive. Desktop mirrors it with
+  a cinematic player hero, watch progress, commitment/streak sidebar, archive
+  and full reflection workspace.
 - More keeps the profile card, install prompt and utility links in a single
   column.
 - Each mobile shell clips horizontal overflow.

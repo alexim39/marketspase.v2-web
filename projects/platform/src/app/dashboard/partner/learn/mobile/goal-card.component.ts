@@ -39,7 +39,7 @@ import { GOAL_KIND_LABELS, Goal } from '../../../../core/goals/goal.models';
     .goal-icon mat-icon { font-size: 20px; width: 20px; height: 20px; }
     .goal-copy { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
     .goal-top { display: flex; align-items: flex-start; gap: 6px; }
-    .goal-top strong { overflow: hidden; flex: 1; font-size: 0.84rem; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+    .goal-top strong { display: -webkit-box; overflow: hidden; flex: 1; font-size: 0.84rem; line-height: 1.3; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
     .goal-state { flex: none; padding: 2px 7px; border-radius: 999px; background: var(--ms-success-soft); color: var(--ms-success); font-size: 0.59rem; font-weight: 800; white-space: nowrap; }
     .goal-state.is-behind { background: var(--ms-warning-soft); color: var(--ms-warning); }
     .goal-kind { overflow: hidden; color: var(--ms-text-muted); font-size: 0.66rem; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }

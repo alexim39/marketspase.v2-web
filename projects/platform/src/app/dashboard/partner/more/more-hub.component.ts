@@ -151,10 +151,9 @@ export class MoreHubComponent {
       label: 'Account',
       icon: 'person',
       links: [
-        { label: 'Settings', detail: 'Profile, contact details, security and billing.', icon: 'settings', link: '/dashboard/settings/profiles' },
+        { label: 'Settings', detail: 'Profile, contact details and security.', icon: 'settings', link: '/dashboard/settings/profiles' },
         { label: 'Appearance', detail: 'Light, dark or system theme for this device.', icon: 'palette', link: '/dashboard/settings/appearance' },
         { label: 'Verification & KYC', detail: 'Identity status, age check and review notes.', icon: 'verified_user', link: '/dashboard/settings/verification' },
-        { label: 'Billing & withdrawals', detail: 'Bank account, deposits and withdrawals.', icon: 'account_balance', link: '/dashboard/settings/billing' },
         { label: 'Trust & compliance', detail: 'Identity, consent, statements, data export and deletion.', icon: 'shield', link: '/dashboard/settings/trust' },
         { label: 'Personal page', detail: 'Set up the public lead page prospects see.', icon: 'public', link: '/dashboard/settings/landing-page' },
         { label: 'Notification settings', detail: 'Channels and categories.', icon: 'notifications', link: '/dashboard/notifications/preferences' },

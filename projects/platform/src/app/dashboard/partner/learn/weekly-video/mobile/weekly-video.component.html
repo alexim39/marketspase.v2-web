@@ -1,0 +1,330 @@
+<async-mobile-page-shell
+  eyebrow="Academy · Weekly briefing"
+  title="Video of the week"
+  backLink="/dashboard/learn"
+  backLabel="Back to Learn">
+  <button
+    mobileActions
+    type="button"
+    class="app-action"
+    [matMenuTriggerFor]="weeklyMenu"
+    aria-label="Weekly briefing actions">
+    <mat-icon aria-hidden="true">more_vert</mat-icon>
+  </button>
+
+  <mat-menu #weeklyMenu="matMenu">
+    <button mat-menu-item type="button" (click)="facade.goCurrent()" [disabled]="facade.isCurrentWeek()">
+      <mat-icon>smart_display</mat-icon>Current briefing
+    </button>
+    @if (facade.video(); as menuVideo) {
+      <a mat-menu-item [routerLink]="['/dashboard/learn/video-of-the-week', menuVideo.id, 'reflections']">
+        <mat-icon>forum</mat-icon>Team reflections
+      </a>
+    }
+    <a mat-menu-item routerLink="/dashboard/learn">
+      <mat-icon>school</mat-icon>Learn hub
+    </a>
+    <button mat-menu-item type="button" (click)="facade.retry()">
+      <mat-icon>refresh</mat-icon>Refresh briefing
+    </button>
+  </mat-menu>
+
+  @if (facade.loading()) {
+    <async-page-skeleton layout="wallet" [rows]="4" label="weekly briefing" [showHeader]="false" />
+  } @else if (facade.error() && !facade.video()) {
+    <div class="state-card" role="alert">
+      <span class="state-icon is-error"><mat-icon aria-hidden="true">cloud_off</mat-icon></span>
+      <strong>We could not load the weekly briefing</strong>
+      <p>{{ facade.error() }}</p>
+      <button type="button" class="primary-btn" (click)="facade.retry()">
+        <mat-icon aria-hidden="true">refresh</mat-icon>
+        Try again
+      </button>
+      <a class="state-link" routerLink="/dashboard/learn">Back to Learn</a>
+    </div>
+  } @else if (facade.video(); as v) {
+    <div class="video-page">
+      <header class="watch-hero">
+        <div class="hero-topline">
+          <span class="week-tag">{{ v.weekLabel }}</span>
+          <span class="status-tag {{ facade.statusTone() }}">{{ facade.statusLabel() }}</span>
+          <button type="button" class="hero-refresh" (click)="facade.retry()" aria-label="Refresh weekly briefing">
+            <mat-icon aria-hidden="true">refresh</mat-icon>
+          </button>
+        </div>
+
+        <async-weekly-video-player [video]="v" />
+
+        <div class="hero-copy">
+          <h1>{{ v.title }}</h1>
+          <p class="hero-description">{{ v.description }}</p>
+          <div class="hero-meta">
+            <span><mat-icon aria-hidden="true">calendar_today</mat-icon>{{ v.publishedAt ? (v.publishedAt | date:'mediumDate') : 'This week' }}</span>
+            <span><mat-icon aria-hidden="true">schedule</mat-icon>{{ facade.formatDuration(v.durationSeconds) }}</span>
+            <span><mat-icon aria-hidden="true">verified</mat-icon>{{ facade.watchRequirement() }}% to unlock</span>
+            <span><mat-icon aria-hidden="true">local_fire_department</mat-icon>{{ facade.streakLabel() }}</span>
+          </div>
+        </div>
+      </header>
+
+      <section class="surface-card commit-card" aria-labelledby="commit-title">
+        <header class="section-head">
+          <div>
+            <p class="eyebrow">This week’s commitment</p>
+            <h2 id="commit-title">{{ facade.weekCommitted() ? 'Week complete' : facade.statusLabel() }}</h2>
+          </div>
+          <span class="streak-chip">
+            <mat-icon aria-hidden="true">local_fire_department</mat-icon>
+            {{ facade.engagement()?.currentStreak ?? 0 }}
+          </span>
+        </header>
+
+        <div class="watch-meter">
+          <div class="meter-head">
+            <span>Verified watch</span>
+            <strong>{{ facade.verifiedPercent() }}%</strong>
+          </div>
+          <div class="meter-track" role="progressbar" [attr.aria-valuenow]="facade.verifiedPercent()" aria-valuemin="0" aria-valuemax="100" aria-label="Verified watch progress">
+            <span [style.width.%]="facade.verifiedPercent()"></span>
+          </div>
+          <p>
+            @if (facade.weekCommitted()) {
+              Week complete. Your lesson is saved below.
+            } @else if (facade.completed()) {
+              Reflection unlocked. Share one lesson to complete the week.
+            } @else {
+              {{ facade.remainingPercent() }}% more to unlock your reflection.
+            }
+          </p>
+        </div>
+
+        <ul class="checklist">
+          <li [class.done]="facade.completed()">
+            <mat-icon aria-hidden="true">{{ facade.completed() ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+            <span><strong>Watch {{ facade.watchRequirement() }}% of the briefing</strong><small>{{ facade.verifiedPercent() }}% verified so far</small></span>
+          </li>
+          <li [class.done]="!!facade.reflection()">
+            <mat-icon aria-hidden="true">{{ facade.reflection() ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+            <span><strong>Share one lesson you learned</strong><small>At least 20 characters</small></span>
+          </li>
+          <li [class.done]="facade.weekCommitted()">
+            <mat-icon aria-hidden="true">{{ facade.weekCommitted() ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+            <span><strong>Complete the week</strong><small>Keep your learning streak alive</small></span>
+          </li>
+        </ul>
+
+        <div class="streak-strip">
+          <span class="streak-icon"><mat-icon aria-hidden="true">local_fire_department</mat-icon></span>
+          <div>
+            <strong>{{ facade.streakLabel() }}</strong>
+            <small>{{ facade.engagement()?.totalCompleted ?? 0 }} completed · {{ facade.engagement()?.completionRate ?? 0 }}% rate</small>
+          </div>
+        </div>
+
+        @if (facade.isCurrentWeek() && facade.engagement()?.currentWeekPending) {
+          <p class="hint">Complete this briefing before the next one lands to keep the streak alive.</p>
+        }
+        @if (!facade.isCurrentWeek()) {
+          <p class="hint">You are viewing an earlier week. Watching it now is great learning, but it does not repair a missed weekly streak.</p>
+        }
+      </section>
+
+      <section id="reflection" class="surface-card reflection-card" aria-labelledby="reflection-title">
+        <header class="section-head">
+          <div>
+            <p class="eyebrow">Your reflection</p>
+            <h2 id="reflection-title">What did you learn?</h2>
+          </div>
+          <span class="status-pill {{ facade.reflectionStatusTone() }}">{{ facade.reflectionStatus() }}</span>
+        </header>
+
+        @if (!facade.completed()) {
+          <div class="locked-panel">
+            <mat-icon aria-hidden="true">lock</mat-icon>
+            <div>
+              <strong>Your reflection unlocks after {{ facade.watchRequirement() }}% watched</strong>
+              <p>You are at {{ facade.verifiedPercent() }}%. Keep watching — the form will open automatically.</p>
+            </div>
+          </div>
+        } @else if (facade.reflection() && !facade.editingReflection()) {
+          <article class="own-reflection">
+            <div class="reflection-author">
+              <async-avatar [photo]="facade.me()?.profileImage" [name]="facade.meName()" size="sm" presence="online" />
+              <span><strong>You</strong><small>{{ facade.reflection()?.createdAt | date:'mediumDate' }}</small></span>
+            </div>
+            <p>{{ facade.reflection()?.body }}</p>
+            @if (facade.reflectionNotice()) {
+              <p class="inline-success" role="status">{{ facade.reflectionNotice() }}</p>
+            }
+            <button type="button" class="secondary-btn" (click)="facade.editReflection()">
+              <mat-icon aria-hidden="true">edit</mat-icon>
+              Edit reflection
+            </button>
+          </article>
+        } @else {
+          <div class="reflection-form">
+            <div class="reflection-author">
+              <async-avatar [photo]="facade.me()?.profileImage" [name]="facade.meName()" size="sm" presence="online" />
+              <span><strong>{{ facade.meName() }}</strong><small>Online now · writing your reflection</small></span>
+            </div>
+            <label for="weekly-reflection-mobile">One lesson from this week’s video</label>
+            <textarea
+              id="weekly-reflection-mobile"
+              rows="5"
+              maxlength="1000"
+              placeholder="What did you learn? What will you do differently this week?"
+              [value]="facade.reflectionText()"
+              (input)="facade.reflectionText.set($any($event.target).value)"></textarea>
+            <div class="form-foot">
+              <span>{{ facade.reflectionLength() }}/1000 · at least 20 characters</span>
+              @if (facade.editingReflection()) {
+                <button type="button" class="text-btn" (click)="facade.cancelEditReflection()" [disabled]="facade.reflectionSaving()">Cancel</button>
+              }
+              <button type="button" class="primary-btn save-btn" (click)="facade.submitReflection()" [disabled]="facade.reflectionSaving() || !facade.reflectionReady()">
+                @if (facade.reflectionSaving()) {
+                  <mat-icon class="spin" aria-hidden="true">sync</mat-icon>
+                  Saving…
+                } @else {
+                  <mat-icon aria-hidden="true">send</mat-icon>
+                  Save reflection
+                }
+              </button>
+            </div>
+            @if (facade.reflectionError()) {
+              <p class="inline-error" role="alert">{{ facade.reflectionError() }}</p>
+            }
+            @if (facade.reflectionNotice()) {
+              <p class="inline-success" role="status">{{ facade.reflectionNotice() }}</p>
+            }
+          </div>
+        }
+      </section>
+
+      <section class="surface-card community-card" aria-labelledby="community-title">
+        <header class="section-head">
+          <div>
+            <p class="eyebrow">Community</p>
+            <h2 id="community-title">Reflections from the team</h2>
+          </div>
+          <span class="count-chip">{{ facade.reflectionCountLabel() }}</span>
+        </header>
+
+        @if (!facade.completed()) {
+          <div class="locked-panel">
+            <mat-icon aria-hidden="true">lock</mat-icon>
+            <div>
+              <strong>{{ facade.reflectionCountLabel() }} waiting after you finish</strong>
+              <p>Finish the briefing to read what the team learned. Reflections stay hidden until you watch, so everyone writes their own lesson first.</p>
+            </div>
+          </div>
+        } @else if (facade.commentsLoading()) {
+          <async-page-skeleton layout="list" [rows]="3" label="team reflections" [showHeader]="false" />
+        } @else if (facade.commentsError() && facade.comments().length === 0) {
+          <div class="empty-comments" role="alert">
+            <mat-icon aria-hidden="true">cloud_off</mat-icon>
+            <p>{{ facade.commentsError() }}</p>
+            <button type="button" class="secondary-btn" (click)="facade.loadComments(true)">Try again</button>
+          </div>
+        } @else if (facade.comments().length === 0) {
+          <div class="empty-comments">
+            <mat-icon aria-hidden="true">edit_note</mat-icon>
+            <p>No reflections yet. Write the first one above.</p>
+          </div>
+        } @else {
+          <div class="reflection-list">
+            @for (item of facade.comments(); track item.id) {
+              <article class="reflection-item">
+                <async-avatar
+                  [photo]="item.author?.profileImage"
+                  [name]="facade.authorName(item)"
+                  size="sm"
+                  [presence]="facade.presenceOf(item.author?.id)" />
+                <div class="reflection-body">
+                  <div class="reflection-meta">
+                    <strong>{{ facade.authorName(item) }}</strong>
+                    @if (item.author?.commissionRank) {
+                      <span class="rank">{{ item.author?.commissionRank }}</span>
+                    }
+                    <time>{{ item.createdAt | date:'mediumDate' }}</time>
+                  </div>
+                  <p>{{ item.body }}</p>
+                </div>
+              </article>
+            }
+          </div>
+          <div class="comments-foot">
+            @if (facade.commentsError()) {
+              <span class="inline-error">{{ facade.commentsError() }}</span>
+              <button type="button" class="text-btn" (click)="facade.loadComments(true)">Retry</button>
+            } @else if (facade.commentsTotal() > facade.comments().length) {
+              <span>Latest {{ facade.comments().length }} of {{ facade.commentsTotal() }}</span>
+              <a class="secondary-btn" [routerLink]="['/dashboard/learn/video-of-the-week', v.id, 'reflections']">
+                <mat-icon aria-hidden="true">forum</mat-icon>
+                Read all
+              </a>
+            } @else {
+              <span>All {{ facade.commentsTotal() }} reflections shown.</span>
+              <a class="text-btn" [routerLink]="['/dashboard/learn/video-of-the-week', v.id, 'reflections']">Open reflection view</a>
+            }
+          </div>
+        }
+      </section>
+
+      <section class="archive-section" aria-labelledby="archive-title">
+        <header class="section-head">
+          <div>
+            <p class="eyebrow">Archive</p>
+            <h2 id="archive-title">Past weeks</h2>
+          </div>
+          <button type="button" class="text-btn" (click)="facade.goCurrent()" [disabled]="facade.isCurrentWeek()">Current</button>
+        </header>
+
+        @if (facade.pastVideos().length === 0) {
+          <p class="archive-empty">Past briefings will appear here.</p>
+        } @else {
+          <div class="archive-scroll">
+            @for (item of facade.pastVideos(); track item.id) {
+              <button type="button" class="archive-item" (click)="facade.selectHistory(item)">
+                <span class="archive-thumb">
+                  <img [src]="item.thumbnailUrl" [alt]="item.title" loading="lazy" />
+                  <span class="archive-play" aria-hidden="true"><mat-icon>play_arrow</mat-icon></span>
+                  <span class="archive-status {{ facade.historyTone(item) }}">{{ facade.historyStatus(item) }}</span>
+                </span>
+                <span class="archive-copy">
+                  <small>{{ item.weekLabel }}</small>
+                  <strong>{{ item.title }}</strong>
+                  <span>{{ facade.formatDuration(item.durationSeconds) }} · watch briefing</span>
+                </span>
+              </button>
+            }
+          </div>
+        }
+      </section>
+
+      <section class="why-card">
+        <span class="why-icon"><mat-icon aria-hidden="true">lightbulb</mat-icon></span>
+        <div>
+          <p class="eyebrow">Why this matters</p>
+          <h3>One purpose. One lesson. One week.</h3>
+          <p>The weekly briefing gives every partner the same focus and the same language. Watch it, write down one lesson, and use it in your next conversation.</p>
+          <a routerLink="/dashboard/learn">Back to your learning plan <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+        </div>
+      </section>
+
+      <p class="page-note">
+        <mat-icon aria-hidden="true">verified_user</mat-icon>
+        <span>Verified watch counts while this tab stays visible. Pausing or leaving stops credit; your place is saved when you return.</span>
+      </p>
+    </div>
+  } @else {
+    <div class="state-card">
+      <span class="state-icon"><mat-icon aria-hidden="true">smart_display</mat-icon></span>
+      <strong>This week’s video is on the way</strong>
+      <p>The next weekly briefing will appear here on Monday. Check back then.</p>
+      <a class="primary-btn" routerLink="/dashboard/learn">
+        <mat-icon aria-hidden="true">school</mat-icon>
+        Back to Learn
+      </a>
+    </div>
+  }
+</async-mobile-page-shell>

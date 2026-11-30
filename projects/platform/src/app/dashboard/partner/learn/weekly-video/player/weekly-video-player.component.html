@@ -1,0 +1,137 @@
+<section class="video-player" [class.is-active]="playerActive()" aria-label="Weekly briefing player">
+  <div class="video-stage">
+    <div #playerHost class="player-host"></div>
+
+    @if (playerState() === 'idle') {
+      <button
+        type="button"
+        class="poster"
+        (click)="startVideo()"
+        [disabled]="actionBusy()"
+        [attr.aria-label]="posterTitle() + ': ' + video().title">
+        <img [src]="video().thumbnailUrl" [alt]="video().title" />
+        <span class="poster-shade" aria-hidden="true"></span>
+
+        <span class="poster-top">
+          <span class="verified-tag" [class.is-done]="facade.completed()">
+            <mat-icon aria-hidden="true">{{ facade.completed() ? 'verified' : 'visibility' }}</mat-icon>
+            {{ watchBadge() }}
+          </span>
+        </span>
+
+        <span class="play-orb" aria-hidden="true">
+          <mat-icon>play_arrow</mat-icon>
+        </span>
+
+        <span class="poster-bottom">
+          <span class="poster-copy">
+            <strong>{{ actionBusy() ? 'Preparing your player…' : posterTitle() }}</strong>
+            <small>Watch {{ facade.watchRequirement() }}% to unlock reflections</small>
+          </span>
+          <span class="poster-duration">{{ durationLabel() }}</span>
+        </span>
+
+        @if (facade.verifiedPercent() > 0) {
+          <span class="resume-track" aria-hidden="true">
+            <span [style.width.%]="facade.verifiedPercent()"></span>
+          </span>
+        }
+      </button>
+    }
+
+    @if (playerState() === 'starting') {
+      <div class="player-state">
+        <span class="loader" aria-hidden="true"></span>
+        <strong>Preparing your player…</strong>
+        <span>Your verified watch session is being created.</span>
+      </div>
+    }
+
+    @if (playerState() === 'error') {
+      <div class="player-state is-error" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <strong>This video could not play</strong>
+        <span>{{ playerError() }}</span>
+        <button type="button" class="state-btn" (click)="startVideo()">Try again</button>
+      </div>
+    }
+
+    @if (ended()) {
+      <div class="player-state is-ended">
+        <mat-icon aria-hidden="true">{{ facade.completed() ? 'verified' : 'replay' }}</mat-icon>
+        <strong>{{ facade.completed() ? 'Briefing complete' : 'Keep going' }}</strong>
+        <span>{{ facade.completed() ? 'Your reflection is unlocked below.' : 'Replay the video to reach the verified threshold.' }}</span>
+        <div class="ended-actions">
+          <button type="button" class="state-btn" (click)="replay()">Replay</button>
+          @if (facade.completed()) {
+            <a class="state-btn is-light" routerLink="." fragment="reflection">Write reflection</a>
+          }
+        </div>
+      </div>
+    }
+
+    @if (playerActive() && !ended()) {
+      <span class="live-chip" [class.is-done]="facade.completed()">
+        <mat-icon aria-hidden="true">{{ facade.completed() ? 'verified' : 'visibility' }}</mat-icon>
+        {{ watchBadge() }}
+      </span>
+    }
+  </div>
+
+  <div class="player-bar">
+    <button
+      type="button"
+      class="control-btn"
+      (click)="togglePlay()"
+      [disabled]="!playerActive()"
+      [attr.aria-label]="playing() ? 'Pause video' : 'Play video'"
+      aria-keyshortcuts="Space">
+      <mat-icon aria-hidden="true">{{ playing() ? 'pause' : 'play_arrow' }}</mat-icon>
+    </button>
+    <button
+      type="button"
+      class="control-btn"
+      (click)="toggleMute()"
+      [disabled]="!playerActive()"
+      [attr.aria-label]="muted() ? 'Unmute video' : 'Mute video'"
+      aria-keyshortcuts="M">
+      <mat-icon aria-hidden="true">{{ muted() ? 'volume_off' : 'volume_up' }}</mat-icon>
+    </button>
+    <button
+      type="button"
+      class="control-btn"
+      (click)="toggleCaptions()"
+      [disabled]="!playerActive()"
+      [attr.aria-pressed]="captions()"
+      aria-label="Toggle captions">
+      <span class="cc-label" aria-hidden="true">CC</span>
+    </button>
+
+    <div class="bar-progress">
+      <div
+        class="progress-track"
+        role="progressbar"
+        [attr.aria-valuenow]="facade.verifiedPercent()"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        [attr.aria-label]="'Verified watch progress: ' + percentLabel()">
+        <span [style.width.%]="facade.verifiedPercent()"></span>
+      </div>
+      <span class="progress-label">{{ percentLabel() }}</span>
+    </div>
+
+    <button
+      type="button"
+      class="control-btn"
+      (click)="toggleFullscreen()"
+      [disabled]="!playerActive()"
+      aria-label="Fullscreen"
+      aria-keyshortcuts="F">
+      <mat-icon aria-hidden="true">fullscreen</mat-icon>
+    </button>
+  </div>
+
+  @if (heartbeatError()) {
+    <p class="heartbeat-error" role="status">{{ heartbeatError() }}</p>
+  }
+</section>
