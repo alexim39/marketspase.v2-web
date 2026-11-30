@@ -34,6 +34,15 @@ interface StagedMedia {
   error: string | null;
 }
 
+interface CommunityVoice {
+  id: string;
+  name: string;
+  username: string;
+  photo: string | null;
+  posts: number;
+  likes: number;
+}
+
 type MobileFeedFilter = 'all' | 'saved' | PostKind;
 
 const KIND_STYLES: Record<PostKind, string> = {
@@ -134,6 +143,52 @@ export class CommunityFeedComponent implements OnInit, OnDestroy {
     return posts.filter((post) => post.kind === filter);
   });
 
+  /* ---------- Desktop workspace ---------- */
+  protected readonly feedQuery = signal('');
+  protected readonly desktopPosts = computed(() => {
+    const needle = this.feedQuery().trim().toLowerCase();
+    const posts = this.visiblePosts();
+    if (!needle) return posts;
+    return posts.filter((post) => (
+      `${post.title} ${post.body} ${post.author?.name ?? ''} ${post.author?.username ?? ''}`
+        .toLowerCase()
+        .includes(needle)
+    ));
+  });
+  protected readonly topVoices = computed<CommunityVoice[]>(() => {
+    const map = new Map<string, CommunityVoice>();
+    for (const post of this.posts()) {
+      const current = map.get(post.authorId);
+      if (current) {
+        current.posts += 1;
+        current.likes += post.likeCount ?? 0;
+        current.photo = current.photo ?? post.author?.profileImage ?? null;
+      } else {
+        map.set(post.authorId, {
+          id: post.authorId,
+          name: post.author?.name ?? 'Teammate',
+          username: post.author?.username ?? '',
+          photo: post.author?.profileImage ?? null,
+          posts: 1,
+          likes: post.likeCount ?? 0,
+        });
+      }
+    }
+    return [...map.values()]
+      .sort((a, b) => b.likes - a.likes || b.posts - a.posts)
+      .slice(0, 4);
+  });
+  protected readonly upcomingEvents = computed(() => (
+    this.posts().filter((post) => post.kind === 'event').slice(0, 3)
+  ));
+  protected readonly savedCount = computed(() => this.posts().filter((post) => post.savedByMe).length);
+  protected readonly isFeedFiltered = computed(() => (
+    this.mobileFilter() !== 'all' || this.feedQuery().trim().length > 0
+  ));
+  protected readonly desktopFilterLabel = computed(() => (
+    this.mobileFilters.find((filter) => filter.key === this.mobileFilter())?.label ?? 'All posts'
+  ));
+
   protected readonly mobileMenuPostId = signal<string | null>(null);
   protected readonly mobileMenuPost = computed(() => (
     this.posts().find((post) => post.id === this.mobileMenuPostId()) ?? null
@@ -201,6 +256,35 @@ export class CommunityFeedComponent implements OnInit, OnDestroy {
 
   protected setMobileFilter(filter: MobileFeedFilter): void {
     this.mobileFilter.set(filter);
+  }
+
+  protected desktopCount(filter: MobileFeedFilter): number {
+    const posts = this.posts();
+    if (filter === 'all') return posts.length;
+    if (filter === 'saved') return posts.filter((post) => post.savedByMe).length;
+    return posts.filter((post) => post.kind === filter).length;
+  }
+
+  protected desktopFilterIcon(filter: MobileFeedFilter): string {
+    switch (filter) {
+      case 'saved': return 'bookmark';
+      case 'recognition': return 'emoji_events';
+      case 'announcement': return 'campaign';
+      case 'training': return 'school';
+      case 'event': return 'event';
+      default: return 'dynamic_feed';
+    }
+  }
+
+  protected openComposer(kind: PostKind = 'standard'): void {
+    this.setKind(kind);
+    this.showCompose.set(true);
+    this.publishError.set(null);
+  }
+
+  protected clearFeedFilters(): void {
+    this.mobileFilter.set('all');
+    this.feedQuery.set('');
   }
 
   protected openMobileMenu(post: FeedPost): void {

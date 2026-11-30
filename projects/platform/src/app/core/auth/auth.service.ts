@@ -49,6 +49,18 @@ export class AuthService {
     return this.permissions().includes(permission);
   }
 
+  /**
+   * Merge locally-confirmed identity changes (photo, name, contact) into the
+   * session cache. Called whenever the shared partner record is updated, so
+   * the shell topbar, sidenav and every `currentUser()` reader stay in sync
+   * without waiting for the next `/v1/auth/me` read.
+   */
+  patchCurrentUser(patch: Partial<AuthUser>): void {
+    const current = this.userSignal();
+    if (!current) return;
+    this.track({ ...current, ...patch });
+  }
+
   private track(user: AuthUser | null | undefined): void {
     if (user) {
       user = {

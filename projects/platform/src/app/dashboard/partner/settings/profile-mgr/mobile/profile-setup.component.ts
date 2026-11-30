@@ -27,6 +27,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatSelectModule } from '@angular/material/select';
 import { HttpErrorResponse } from '@angular/common/http';
+import { AvatarComponent } from '../../../../../_common/avatar.component';
 import { PartnerInterface, PartnerService } from '../../../../../_common/services/partner.service';
 import { ProfileService } from '../../../profile/profile.service';
 import { MentorHandoffService } from '../../../../../core/mentor-handoff/mentor-handoff.service';
@@ -93,6 +94,7 @@ const MENTOR_OPTIONS: MentorOption[] = [
   selector: 'async-profile-setup-mobile',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AvatarComponent,
     DeleteAccountComponent,
     MatButtonModule,
     MatCheckboxModule,
@@ -278,12 +280,6 @@ export class MobileProfileSetupComponent implements OnInit {
 
   protected get skillControl(): FormControl<string[]> {
     return this.professionalForm.get('skill') as FormControl<string[]>;
-  }
-
-  protected initial(): string {
-    const p = this.profile();
-    const name = `${p?.name ?? ''} ${p?.surname ?? ''}`.trim();
-    return name ? name.charAt(0).toUpperCase() : '?';
   }
 
   protected kycLabel(status?: string): string {

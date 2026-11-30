@@ -29,10 +29,11 @@
 
     <div class="account-panel">
       <div class="account-identity">
-        <async-avatar [photo]="facade.user()?.profileImage" [name]="facade.userName()" size="lg" presence="online" />
+        <async-avatar [photo]="facade.profileImage()" [name]="facade.userName()" size="lg" presence="online" />
         <div>
           <strong>{{ facade.userName() }}</strong>
           <span>{{ facade.userHandle() }}{{ facade.contact() ? ' · ' + facade.contact() : '' }}</span>
+          <span class="online-pill"><span class="online-dot" aria-hidden="true"></span>Online now</span>
         </div>
       </div>
       <div class="account-chips">

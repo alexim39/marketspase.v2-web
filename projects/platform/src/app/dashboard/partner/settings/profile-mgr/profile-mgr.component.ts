@@ -5,25 +5,22 @@ import { AbstractControl, FormControl, FormGroup, FormsModule, Validators } from
 import { COMMA, ENTER } from '@angular/cdk/keycodes';
 import { MatChipInputEvent, MatChipsModule } from '@angular/material/chips';
 import { MatButtonModule } from '@angular/material/button';
-import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatRadioModule } from '@angular/material/radio';
-import { MatTableModule } from '@angular/material/table';
 import { ReactiveFormsModule } from '@angular/forms';
 import { PartnerInterface, PartnerService } from '../../../../_common/services/partner.service';
 import { publicLeadPageUrl } from '../../../../core/store/public-links';
 import { Subscription } from 'rxjs';
-import { MatExpansionModule } from '@angular/material/expansion';
 import { ProfileService } from '../../profile/profile.service';
 import { UiFeedbackService } from '../../../../core/ui/ui-feedback.service';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { ProfilePictureUploadComponent } from './profile-image.component';
 import { DeleteAccountComponent } from './delete-account.component';
+import { AvatarComponent } from '../../../../_common/avatar.component';
 import { HelpDialogComponent } from '../../../../_common/help-dialog.component';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSelectModule } from '@angular/material/select';
@@ -52,119 +49,11 @@ interface MeterItem {
 @Component({
 selector: 'async-profile-mgr',
 templateUrl: 'profile-mgr.component.html',
-styles: [`
-  .eyebrow { margin: 0; color: var(--ms-primary-strong); font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
-
-  .identity-hero { position: relative; overflow: hidden; display: flex; align-items: flex-start; gap: 24px; padding: 32px; margin-bottom: 24px; border-radius: var(--ms-radius-2xl); background: linear-gradient(125deg, #121024 0%, #24204b 58%, #3f4bb8 100%); color: #fff; box-shadow: var(--ms-shadow-md); }
-  .hero-glow { position: absolute; width: 320px; height: 320px; right: 4%; top: -210px; border-radius: 50%; background: radial-gradient(circle, rgba(129, 140, 248, 0.48), transparent 68%); pointer-events: none; }
-  .identity-photo, .identity-main { position: relative; z-index: 1; }
-  .identity-photo { flex: none; }
-  .identity-avatar, .identity-fallback { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; border: 3px solid rgba(255, 255, 255, 0.24); }
-  .identity-fallback { display: grid; place-items: center; background: rgba(255, 255, 255, 0.16); color: #fff; font-family: var(--ms-font-display); font-size: 2rem; font-weight: 700; }
-  .identity-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
-  .identity-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
-  .identity-top .eyebrow { color: rgba(255, 255, 255, 0.62); }
-  .identity-top h2 { margin: 4px 0; font-size: clamp(1.6rem, 3vw, 2.1rem); letter-spacing: -0.02em; }
-  .identity-handle { margin: 0; color: rgba(255, 255, 255, 0.7); font-size: 0.875rem; overflow-wrap: anywhere; }
-  .identity-badges { display: flex; gap: 8px; flex-wrap: wrap; }
-  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.16); color: rgba(255, 255, 255, 0.88); font-size: 0.75rem; font-weight: 600; text-transform: capitalize; }
-  .pill mat-icon { font-size: 16px; width: 16px; height: 16px; }
-  .pill--ok { background: rgba(74, 222, 128, 0.16); border-color: rgba(74, 222, 128, 0.32); color: #bbf7d0; }
-  .pill--warn { background: rgba(250, 204, 21, 0.16); border-color: rgba(250, 204, 21, 0.32); color: #fef08a; }
-  .pill--bad { background: rgba(248, 113, 113, 0.16); border-color: rgba(248, 113, 113, 0.32); color: #fecaca; }
-  .pill--neutral { color: rgba(255, 255, 255, 0.8); }
-
-  .completion { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: var(--ms-radius-lg); background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); }
-  .completion-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-  .completion-value { font-family: var(--ms-font-display); font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .completion-label { flex: 1; min-width: 200px; color: rgba(255, 255, 255, 0.76); font-size: 0.8125rem; }
-  .completion-note { color: rgba(255, 255, 255, 0.6); font-size: 0.75rem; font-weight: 600; }
-  .meter-bar { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); overflow: hidden; }
-  .meter-fill { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #818cf8, #4ade80); transition: width 320ms ease; }
-  .missing { display: flex; flex-wrap: wrap; gap: 6px; }
-  .missing-tag { font-size: 0.6875rem; border: 1px solid rgba(255, 255, 255, 0.24); color: rgba(255, 255, 255, 0.82); border-radius: 999px; padding: 2px 10px; }
-
-  .hero-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .hero-actions a, .hero-actions button { min-height: 40px; }
-  .hero-actions mat-icon { margin-right: 6px; }
-  .view-count { display: inline-flex; align-items: center; gap: 6px; color: rgba(255, 255, 255, 0.64); font-size: 0.8125rem; }
-  .view-count mat-icon { font-size: 16px; width: 16px; height: 16px; }
-
-  .profile-layout { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.65fr); gap: 24px; align-items: start; }
-  .profile-aside { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 96px; }
-  .aside-card { padding: 16px; background: var(--ms-surface); border: 1px solid var(--ms-line); border-radius: var(--ms-radius-lg); display: flex; flex-direction: column; gap: 12px; }
-  .aside-head h3 { margin: 0 0 2px; font-size: 0.9375rem; }
-  .aside-head p { margin: 0; color: var(--ms-text-muted); font-size: 0.8125rem; line-height: 1.5; }
-  .fact-list { display: flex; flex-direction: column; gap: 8px; margin: 0; }
-  .fact-list div { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--ms-line); }
-  .fact-list div:last-child { padding-bottom: 0; border-bottom: 0; }
-  .fact-list dt { color: var(--ms-text-muted); font-size: 0.75rem; font-weight: 600; }
-  .fact-list dd { margin: 0; font-size: 0.8125rem; text-align: right; overflow-wrap: anywhere; }
-  .public-url { color: var(--ms-primary-strong); font-size: 0.8125rem; overflow-wrap: anywhere; }
-  .aside-card button { min-height: 40px; }
-  .aside-card button mat-icon { margin-right: 6px; }
-
-  .profile-main mat-expansion-panel { background: var(--ms-surface); border: 1px solid var(--ms-line); border-radius: var(--ms-radius-lg) !important; box-shadow: none; }
-  .profile-main mat-expansion-panel + mat-expansion-panel { margin-top: 12px; }
-  .profile-main mat-expansion-panel.mat-expanded { border-color: var(--ms-primary); }
-  .panel-icon { display: inline-grid; place-items: center; width: 32px; height: 32px; margin-right: 8px; border-radius: var(--ms-radius-md); background: var(--ms-primary-soft); color: var(--ms-primary-strong); }
-  .panel-icon mat-icon { font-size: 18px; width: 18px; height: 18px; }
-  .panel-body { display: flex; flex-direction: column; gap: 16px; padding-top: 8px; }
-  .flex-form { display: flex; flex-wrap: wrap; gap: 16px; }
-  .form-group { flex: 1 1 calc(50% - 16px); min-width: 220px; display: flex; flex-direction: column; }
-  .form-ungroup { flex: 1 1 100%; display: flex; flex-direction: column; }
-  .form-group mat-form-field, .form-ungroup mat-form-field { width: 100%; }
-  .tag-field { width: 100%; }
-  .tag-field mat-chip-grid { width: 100%; }
-  .tag-field input { min-width: 100px; }
-  .form-actions { flex: 1 1 100%; display: flex; gap: 8px; justify-content: flex-end; border-top: 1px solid var(--ms-line); padding-top: 16px; }
-  .form-actions button { min-height: 44px; }
-  .divider { height: 1px; background: var(--ms-line); }
-
-  .address-section { flex: 1 1 100%; padding: 16px; background: var(--ms-canvas); border: 1px solid var(--ms-line); border-radius: var(--ms-radius-lg); }
-  .address-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
-  .address-head mat-icon { color: var(--ms-primary-strong); }
-  .address-head h4 { margin: 0 0 2px; font-size: 0.9375rem; }
-  .address-note { margin: 0; color: var(--ms-text-muted); font-size: 0.8125rem; line-height: 1.5; }
-  .address-container { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; }
-
-  .muted { color: var(--ms-text-muted); font-size: 0.8125rem; }
-  .mentor-note { margin: 0; color: var(--ms-text-muted); font-size: 0.875rem; line-height: 1.6; }
-  .mentor-options { display: grid; gap: 8px; }
-  .mentor-options mat-radio-button { padding: 12px 16px; border: 1px solid var(--ms-line); border-radius: var(--ms-radius-lg); }
-  .mentor-options mat-radio-button.mat-mdc-radio-checked { border-color: var(--ms-primary); background: var(--ms-primary-soft); }
-  .radio-copy { display: inline-flex; flex-direction: column; gap: 1px; margin-left: 4px; vertical-align: middle; }
-  .radio-copy strong { font-size: 0.875rem; font-weight: 600; }
-  .radio-copy small { color: var(--ms-text-muted); font-size: 0.75rem; }
-  .public-link { margin: 0 0 4px; color: var(--ms-text-muted); overflow-wrap: anywhere; }
-  .public-link a { color: var(--ms-primary-strong); }
-  .section-badge { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; border-radius: 999px; padding: 2px 10px; margin-left: 8px; vertical-align: middle; }
-  .section-badge--required { background: var(--ms-warning-soft); color: var(--ms-warning); }
-  .section-badge--optional { background: var(--ms-canvas); border: 1px solid var(--ms-line); color: var(--ms-text-muted); }
-  html[data-theme="dark"] .section-badge--required { color: #fcd34d; }
-
-  @media (max-width: 1000px) {
-    .profile-layout { grid-template-columns: minmax(0, 1fr); }
-    .profile-aside { position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .profile-aside .aside-card:first-child { grid-column: 1 / -1; }
-  }
-  @media (max-width: 720px) {
-    .identity-hero { flex-direction: column; padding: 24px; gap: 16px; }
-    .identity-photo { align-self: flex-start; }
-    .identity-avatar, .identity-fallback { width: 72px; height: 72px; }
-    .profile-aside { grid-template-columns: minmax(0, 1fr); }
-    .profile-aside .aside-card:first-child { grid-column: auto; }
-    .address-container { grid-template-columns: minmax(0, 1fr); }
-    .form-group { flex: 1 1 100%; min-width: 0; }
-    .form-actions { justify-content: stretch; }
-    .form-actions button { flex: 1; }
-    mat-panel-description { display: none; }
-  }
-`],
+styleUrls: ['./profile-mgr.component.scss'],
 providers: [provideNativeDateAdapter(), ProfileService],
 changeDetection: ChangeDetectionStrategy.OnPush,
-imports: [FormsModule, CommonModule, MatDatepickerModule, MatExpansionModule, MatProgressBarModule,
-    ReactiveFormsModule, MatButtonToggleModule, MatCheckboxModule, MatChipsModule, MatFormFieldModule, MatRadioModule, MatSelectModule, MatTableModule, MatInputModule, MatIconModule, MatButtonModule, MatSnackBarModule, ProfilePictureUploadComponent, DeleteAccountComponent, RouterModule
+imports: [FormsModule, CommonModule, MatDatepickerModule,
+    ReactiveFormsModule, MatCheckboxModule, MatChipsModule, MatFormFieldModule, MatRadioModule, MatSelectModule, MatInputModule, MatIconModule, MatButtonModule, MatSnackBarModule, AvatarComponent, ProfilePictureUploadComponent, DeleteAccountComponent, RouterModule
 ]
 })
 export class ProfileMgrComponent implements OnInit, OnDestroy {
@@ -176,6 +65,13 @@ export class ProfileMgrComponent implements OnInit, OnDestroy {
 
   protected readonly profile = signal<PartnerInterface | null>(null);
   protected readonly mentorBusy = signal(false);
+  protected readonly activeSection = signal<'personal' | 'profession' | 'mentor' | 'security'>('personal');
+  protected readonly sectionMeta = {
+    personal: { eyebrow: 'Profile · Required', title: 'Personal & contact', lede: 'Your name, contact details and the address used for activation delivery.', icon: 'person' },
+    profession: { eyebrow: 'Profile · Optional', title: 'Profession', lede: 'Background, hobbies and skills that give teammates and prospects context.', icon: 'work' },
+    mentor: { eyebrow: 'Profile · Optional', title: 'Mentor contact', lede: 'Choose how your direct mentor may reach you during onboarding.', icon: 'support_agent' },
+    security: { eyebrow: 'Profile · Account', title: 'Account & security', lede: 'Your public username, shareable lead page and password.', icon: 'lock' },
+  } as const;
 
   profileMgrForm!: FormGroup;
   usernameForm!: FormGroup;
@@ -195,6 +91,19 @@ export class ProfileMgrComponent implements OnInit, OnDestroy {
 
   countries: string[] = Countries;
   states: string[] = States;
+  protected readonly educationOptions = [
+    'Basic Education Certificate (Primary School)',
+    'WASSCE',
+    'NECO',
+    'GCE',
+    'ND',
+    'HND',
+    'B.Sc., B.A., B.Eng.',
+    'M.Sc., M.A., M.B.A.',
+    'Ph.D.',
+    'NCE',
+    'None',
+  ];
   isNigeria = true; // Tracks whether the selected country is Nigeria
 
   constructor(
@@ -366,10 +275,55 @@ export class ProfileMgrComponent implements OnInit, OnDestroy {
     };
   }
 
-  protected initial(): string {
+  protected selectSection(section: 'personal' | 'profession' | 'mentor' | 'security'): void {
+    this.activeSection.set(section);
+  }
+
+  protected showProfileHelp(): void {
+    this.dialog.open(HelpDialogComponent, {
+      data: { help: 'Your profile follows you into invitations, the community, team views and your public lead page. Keep your photo, contact details and delivery address current; only your username is public.' },
+    });
+  }
+
+  protected personalComplete(): boolean {
     const p = this.profile();
-    const name = `${p?.name ?? ''} ${p?.surname ?? ''}`.trim();
-    return name ? name.charAt(0).toUpperCase() : '?';
+    const filled = (value: unknown): boolean => String(value ?? '').trim().length > 0;
+    return !!p
+      && filled(p.name) && filled(p.surname) && filled(p.email) && filled(p.phone)
+      && filled(p.address?.street) && filled(p.address?.city)
+      && filled(p.address?.state) && filled(p.address?.country);
+  }
+
+  protected professionComplete(): boolean {
+    const p = this.profile();
+    return !!p
+      && String(p.jobTitle ?? '').trim().length > 0
+      && String(p.educationBackground ?? '').trim().length > 0
+      && normalizeProfileTags(p.hobby).length > 0
+      && normalizeProfileTags(p.skill).length > 0;
+  }
+
+  protected mentorSet(): boolean {
+    return !!this.profile()?.mentorContactPreference;
+  }
+
+  protected securitySet(): boolean {
+    return String(this.profile()?.username ?? '').trim().length > 0;
+  }
+
+  protected accountLabel(): string {
+    return this.profile()?.accountState === 'partner' ? 'Activated partner' : 'Member';
+  }
+
+  protected mentorPreferenceLabel(): string {
+    switch (this.profile()?.mentorContactPreference) {
+      case 'in_app': return 'In-app mentor chat';
+      case 'email': return 'Mentor via email';
+      case 'whatsapp': return 'Mentor via WhatsApp';
+      case 'phone': return 'Mentor phone call';
+      case 'prefer_not_now': return 'Mentor outreach paused';
+      default: return 'Not chosen';
+    }
   }
 
   protected kycLabel(status?: string): string {
@@ -412,6 +366,11 @@ export class ProfileMgrComponent implements OnInit, OnDestroy {
   }
 
   onProfileSubmit() {
+    if (this.profileMgrForm.invalid) {
+      this.profileMgrForm.markAllAsTouched();
+      this.ui.error('Check the highlighted profile fields.');
+      return;
+    }
     const profileObject = this.profileMgrForm.value;
 
 
@@ -438,6 +397,11 @@ export class ProfileMgrComponent implements OnInit, OnDestroy {
   }
 
   onProfessionalSubmit() {
+    if (this.professionalForm.invalid) {
+      this.professionalForm.markAllAsTouched();
+      this.ui.error('Check the highlighted profession fields.');
+      return;
+    }
     const professionalForm = this.professionalForm.value;
 
 
@@ -461,6 +425,11 @@ export class ProfileMgrComponent implements OnInit, OnDestroy {
   }
 
   onUsernameSubmit() {
+    if (this.usernameForm.invalid) {
+      this.usernameForm.markAllAsTouched();
+      this.ui.error('Enter a valid username before saving.');
+      return;
+    }
     const usernameObject = this.usernameForm.value;
 
 
@@ -479,6 +448,11 @@ export class ProfileMgrComponent implements OnInit, OnDestroy {
   }
 
   onPasswordSubmit() {
+    if (this.passwordForm.invalid) {
+      this.passwordForm.markAllAsTouched();
+      this.ui.error('Use at least 8 characters for both password fields.');
+      return;
+    }
     const passwordObject = this.passwordForm.value;
 
 

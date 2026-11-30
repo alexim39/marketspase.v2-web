@@ -26,11 +26,7 @@
               [disabled]="photoBusy()"
               [attr.aria-busy]="photoBusy()"
               aria-label="Change profile photo">
-              @if (photoPreview(); as src) {
-                <img class="avatar-img" [src]="src" alt="" />
-              } @else {
-                <span class="avatar-initial" aria-hidden="true">{{ initial() }}</span>
-              }
+              <async-avatar [photo]="photoPreview()" [name]="p.name + ' ' + p.surname" size="lg" presence="online" />
               <span class="camera-badge" aria-hidden="true">
                 <mat-icon [class.spin]="photoBusy()">{{ photoBusy() ? 'progress_activity' : 'photo_camera' }}</mat-icon>
               </span>
@@ -46,14 +42,19 @@
             <div class="id-copy">
               <h2>{{ p.name || 'Your' }} {{ p.surname }}</h2>
               <p class="id-handle">&#64;{{ p.username || 'choose-a-username' }}</p>
-              <span
-                class="badge"
-                [class.badge--ok]="p.kycStatus === 'verified'"
-                [class.badge--warn]="p.kycStatus === 'pending'"
-                [class.badge--bad]="p.kycStatus === 'rejected'">
-                <mat-icon aria-hidden="true">verified_user</mat-icon>
-                {{ kycLabel(p.kycStatus) }}
-              </span>
+              <span class="online-pill"><span class="online-dot" aria-hidden="true"></span>Online now</span>
+              <div class="id-chips">
+                <span class="badge">{{ p.commissionRank ?? 'Partner' }}</span>
+                <span class="badge">{{ p.accountState === 'partner' ? 'Activated partner' : 'Member' }}</span>
+                <span
+                  class="badge"
+                  [class.badge--ok]="p.kycStatus === 'verified'"
+                  [class.badge--warn]="p.kycStatus === 'pending'"
+                  [class.badge--bad]="p.kycStatus === 'rejected'">
+                  <mat-icon aria-hidden="true">verified_user</mat-icon>
+                  {{ kycLabel(p.kycStatus) }}
+                </span>
+              </div>
             </div>
           </div>
 
