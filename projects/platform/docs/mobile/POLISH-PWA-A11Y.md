@@ -52,9 +52,27 @@ Applied `env(safe-area-inset-*)` to:
 - Focus-visible outlines are retained globally; focused controls receive
   scroll margins so the sticky app bar and bottom navigation cannot cover them.
 
+## Connectivity banner
+
+- One shared component now renders all four network states: offline, slow,
+  saved-copy cache, and lite mode.
+- Each state has a tone-coded icon tile, a small status kicker, a title, a
+  plain-language explanation and the actions that matter for that state.
+- Desktop is a compact floating system card below the app header with inline
+  actions; mobile is a full-width banner with large stacked action buttons.
+- Saved content names the saved copy explicitly and offers Refresh and
+  Dismiss. Offline states what still works and what is paused. Slow mode shows
+  real request completion progress instead of a decorative loader.
+- Top/bottom placements use the existing `--ms-connection-banner-bottom` token
+  so the banner clears the mobile dashboard navigation.
+- Motion respects `prefers-reduced-motion`; all touch actions are 44px on
+  handsets.
+
 ## Verification
 
 - `npm run build:platform`, `npm run build:store` and `npm run ci` pass.
+- Connectivity banner checked at `390×844` and `1400×900` in light and dark
+  themes for saved-copy, offline, slow-with-progress and lite states.
 - Built output contains `platform/manifest.webmanifest`, `platform/push-sw.js`,
   `store/manifest.webmanifest` and `store/store-sw.js`.
 - Keyboard audit: first Tab reaches the skip link with a 2px focus ring;
