@@ -15,9 +15,12 @@ mobile entry below 960px.
 
 ## Mobile behaviour
 
-- Account profile, verification and trust screens keep their status cards and
+- Account profile and verification screens keep their status cards and
   call-to-action groups in a single readable column.
-- Appearance choices remain large tap targets with the selected state visible.
+- Trust &amp; compliance is a native compliance centre: score hero, checklist,
+  records, consent, disclosure, data rights, legal/support and closure.
+- Appearance is a native theme picker: live phone preview, large theme rows,
+  effective-mode summary and a per-device persistence note.
 - Landing-page editing keeps the form and live preview stacked.
 - Billing reuses the wallet patterns already migrated in Phase 3.
 - Support ticket fields and priority controls stack full-width with 44px
@@ -42,11 +45,33 @@ mobile entry below 960px.
 - Required-field validation blocks save requests on both layouts; mentor
   consent, public-link copy, photo upload and delete confirmation are kept.
 
+## Trust & compliance workspace
+
+- Desktop is a compliance workspace: identity hero with score ring, account
+  facts, four-point checklist, records, data rights, consent, earnings
+  disclosure, legal links and a sticky protection/support rail.
+- Mobile is a native compliance centre: app bar, score hero, checklist rows,
+  records, account snapshot, consent, collapsible disclosure, data rights,
+  legal/support and account closure.
+- Both layouts share one facade for the existing reads, records count and
+  data export, so API behaviour and export payloads stay unchanged.
+
+## Appearance workspace
+
+- Mobile uses a native theme-setting flow: app bar, live phone preview,
+  Light / Dark / System rows with thumbnails, selected state, system-follow
+  note and per-device persistence.
+- Desktop uses an appearance hero with a live device preview, three visual
+  theme cards, a current-appearance summary and a guidance rail.
+- Both layouts use the shared `ThemeService`; changes apply instantly and
+  persist on the current device.
+
 ## Verification
 
 - `npm run build:platform` passes (development and production).
-- Checked all eleven routes at `390×844`; settings profile also checked at
-  `1000×900` and `1400×900`.
+- Checked settings profile, appearance and trust &amp; compliance at
+  `390×844`, `1000×900` and `1400×900`; remaining routes checked at
+  `390×844`.
 - No document-level horizontal scroll.
 - Route titles, guards and API payloads are unchanged.
 

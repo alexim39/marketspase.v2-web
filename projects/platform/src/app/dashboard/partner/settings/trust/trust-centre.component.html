@@ -1,0 +1,231 @@
+<section class="trust-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/dashboard">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a routerLink="/dashboard/settings/profiles">Settings</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Trust &amp; compliance</span>
+  </nav>
+
+  <header class="trust-hero">
+    <div class="hero-copy">
+      <span class="hero-kicker"><span class="hero-dot" aria-hidden="true"></span>Settings · Trust &amp; compliance</span>
+      <h1>Trust, in one clear place.</h1>
+      <p>Your identity, consent, records and data rights — with plain answers about how your account and earnings work.</p>
+      <div class="hero-facts">
+        <span><mat-icon aria-hidden="true">fact_check</mat-icon>{{ facade.complianceDone() }}/{{ facade.complianceTotal() }} checks complete</span>
+        <span><mat-icon aria-hidden="true">inventory_2</mat-icon>{{ facade.recordsCount() }} records</span>
+        <span><mat-icon aria-hidden="true">calendar_month</mat-icon>Member since {{ facade.memberSince() }}</span>
+      </div>
+      <div class="hero-actions">
+        <a class="hero-btn hero-btn--light" routerLink="/dashboard/support/ticket">
+          <mat-icon aria-hidden="true">support_agent</mat-icon>Contact support
+        </a>
+        <button class="hero-btn hero-btn--ghost" type="button" (click)="facade.exportData()" [disabled]="facade.exporting()">
+          <mat-icon aria-hidden="true">download</mat-icon>{{ facade.exporting() ? 'Preparing…' : 'Download my data' }}
+        </button>
+      </div>
+    </div>
+
+    <div class="hero-score" [attr.data-tone]="facade.statusTone()">
+      <div class="score-ring" [style.--score]="facade.score()" aria-hidden="true">
+        <span class="score-inner">
+          <strong>{{ facade.loading() ? '—' : facade.score() + '%' }}</strong>
+          <small>complete</small>
+        </span>
+      </div>
+      <div class="score-copy">
+        <span class="score-eyebrow">Compliance health</span>
+        <strong>{{ facade.loading() ? 'Checking your account…' : facade.statusLabel() }}</strong>
+        <small>{{ facade.loading() ? 'Reading identity, consent and records.' : facade.attentionLabel() }}</small>
+      </div>
+    </div>
+  </header>
+
+  @if (facade.loading()) {
+    <async-page-skeleton layout="dashboard" [rows]="4" label="trust and compliance" [showHeader]="false" />
+  } @else {
+    @if (facade.error(); as err) {
+      <div class="alert" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <p>{{ err }}</p>
+        <button class="text-btn" type="button" (click)="facade.retry()">Try again</button>
+      </div>
+    }
+
+    <div class="trust-layout">
+      <div class="trust-main">
+        <section class="surface-card compliance-card" aria-labelledby="compliance-title">
+          <header class="card-head">
+            <div><p class="eyebrow">Compliance health</p><h2 id="compliance-title">Your checks</h2><p>Keep these green to unlock payouts, outreach and high-trust actions.</p></div>
+            <span class="score-pill" [attr.data-tone]="facade.statusTone()">{{ facade.complianceDone() }}/{{ facade.complianceTotal() }}</span>
+          </header>
+
+          <div class="check-list">
+            @for (item of facade.complianceItems(); track item.key) {
+              <div class="check-row" [attr.data-tone]="item.tone">
+                <span class="check-icon" aria-hidden="true"><mat-icon>{{ item.icon }}</mat-icon></span>
+                <div class="check-copy">
+                  <strong>{{ item.title }}</strong>
+                  <small>{{ item.detail }}</small>
+                </div>
+                <span class="status-pill" [class.is-ok]="item.tone === 'ok'" [class.is-pending]="item.tone === 'pending'" [class.is-action]="item.tone === 'action'">{{ item.label }}</span>
+                <a class="row-action" [routerLink]="item.link">{{ item.action }}<mat-icon aria-hidden="true">chevron_right</mat-icon></a>
+              </div>
+            }
+          </div>
+        </section>
+
+        <section class="surface-card records-card" aria-labelledby="records-title">
+          <header class="card-head">
+            <div><p class="eyebrow">Your records</p><h2 id="records-title">Statements and data</h2><p>Every financial and account record in one place.</p></div>
+            <span class="count-pill">{{ facade.recordsCount() }} records</span>
+          </header>
+
+          <div class="record-list">
+            <div class="record-row">
+              <span class="record-icon" aria-hidden="true"><mat-icon>receipt_long</mat-icon></span>
+              <div><strong>Earnings statement</strong><p>Commission entries, gross margin, rates and payout status.</p></div>
+              <a class="secondary-btn" routerLink="/dashboard/compensation">Open earnings</a>
+            </div>
+            <div class="record-row">
+              <span class="record-icon" aria-hidden="true"><mat-icon>account_balance_wallet</mat-icon></span>
+              <div><strong>Wallet activity</strong><p>Deposits, withdrawals, refunds and released earnings.</p></div>
+              <a class="secondary-btn" routerLink="/dashboard/wallet/history">Open ledger</a>
+            </div>
+            <div class="record-row">
+              <span class="record-icon" aria-hidden="true"><mat-icon>download</mat-icon></span>
+              <div><strong>Portable data export</strong><p>A JSON copy of your profile, onboarding, earnings and wallet records.</p></div>
+              <button class="primary-btn" type="button" (click)="facade.exportData()" [disabled]="facade.exporting()">
+                <mat-icon aria-hidden="true">download</mat-icon>{{ facade.exporting() ? 'Preparing…' : 'Export data' }}
+              </button>
+            </div>
+          </div>
+
+          @if (facade.exportNotice(); as note) {
+            <p class="inline-success" role="status"><mat-icon aria-hidden="true">check_circle</mat-icon>{{ note }}</p>
+          }
+          @if (facade.exportError(); as note) {
+            <p class="inline-error" role="alert"><mat-icon aria-hidden="true">error_outline</mat-icon>{{ note }}</p>
+          }
+        </section>
+
+        <section class="surface-card rights-card" aria-labelledby="rights-title">
+          <header class="card-head">
+            <div><p class="eyebrow">Privacy controls</p><h2 id="rights-title">Your data rights</h2><p>Access, correct or close your account whenever you need to.</p></div>
+          </header>
+          <div class="rights-grid">
+            <article class="right-card">
+              <span class="right-icon" aria-hidden="true"><mat-icon>download</mat-icon></span>
+              <strong>Access &amp; portability</strong>
+              <p>Download a machine-readable copy of the records we hold about you.</p>
+              <button class="text-btn" type="button" (click)="facade.exportData()" [disabled]="facade.exporting()">{{ facade.exporting() ? 'Preparing…' : 'Download a copy' }}</button>
+            </article>
+            <article class="right-card">
+              <span class="right-icon" aria-hidden="true"><mat-icon>edit</mat-icon></span>
+              <strong>Correction</strong>
+              <p>Update your name, contact details, delivery address or consent at any time.</p>
+              <a class="text-btn" routerLink="/dashboard/settings/profiles">Edit profile</a>
+            </article>
+            <article class="right-card">
+              <span class="right-icon right-icon--danger" aria-hidden="true"><mat-icon>delete_outline</mat-icon></span>
+              <strong>Erasure</strong>
+              <p>Schedule account deletion after a 30-day review. Financial records are retained where required by law.</p>
+              <a class="text-btn" href="#close-account">Review closure</a>
+            </article>
+          </div>
+        </section>
+
+        <section class="surface-card consent-card" aria-labelledby="consent-title">
+          <header class="card-head">
+            <div><p class="eyebrow">Your choice</p><h2 id="consent-title">Consent and communication</h2><p>You decide who can reach you and what Ora may prepare.</p></div>
+            <a class="text-btn" routerLink="/dashboard/settings/profiles">Manage consent</a>
+          </header>
+          <div class="consent-grid">
+            <div class="consent-item">
+              <span class="consent-icon" aria-hidden="true"><mat-icon>handshake</mat-icon></span>
+              <span>Mentor contact</span>
+              <strong>{{ facade.consentLabel() }}</strong>
+              <p>{{ facade.consentDetail() }}</p>
+            </div>
+            <div class="consent-item">
+              <span class="consent-icon" aria-hidden="true"><mat-icon>forum</mat-icon></span>
+              <span>Customer outreach</span>
+              <strong>Consent-based only</strong>
+              <p>WhatsApp, email and call shortcuts appear only where a customer opted in. Order contact details remain private.</p>
+            </div>
+            <div class="consent-item">
+              <span class="consent-icon" aria-hidden="true"><mat-icon>auto_awesome</mat-icon></span>
+              <span>Ora approvals</span>
+              <strong>You approve every action</strong>
+              <p>Ora can prepare a message, but nothing is sent until you approve it and the backend re-checks consent.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="surface-card disclosure-card" aria-labelledby="disclosure-title">
+          <header class="card-head">
+            <div><p class="eyebrow">Compliance</p><h2 id="disclosure-title">How earnings are described</h2></div>
+            <span class="disclosure-icon" aria-hidden="true"><mat-icon>info</mat-icon></span>
+          </header>
+          <div class="disclosure">
+            <p><strong>Income is not guaranteed.</strong> MarketSpase pays commissions from realised product gross margin after fulfilment. Results depend on product sales, team activity, rank, refunds and applicable qualification rules.</p>
+            <p>Campaign budgets are restricted advertising funds, not rank volume or guaranteed income. Store and resale margin are separate from platform commissions.</p>
+            <p>No one is promised a fixed monthly income, a specific rank or a specific number of allocated prospects. Review the plan in your Earnings hub before making decisions.</p>
+          </div>
+        </section>
+
+        <section class="surface-card legal-card" aria-labelledby="legal-title">
+          <header class="card-head">
+            <div><p class="eyebrow">Legal</p><h2 id="legal-title">Policies and escalation</h2><p>Read the rules or ask a human to explain a decision.</p></div>
+          </header>
+          <div class="link-list">
+            <a href="https://marketspase.com/legal/terms" target="_blank" rel="noopener"><mat-icon aria-hidden="true">description</mat-icon><span>Terms of Service</span><mat-icon class="chev" aria-hidden="true">open_in_new</mat-icon></a>
+            <a href="https://marketspase.com/legal/privacy" target="_blank" rel="noopener"><mat-icon aria-hidden="true">privacy_tip</mat-icon><span>Privacy Policy</span><mat-icon class="chev" aria-hidden="true">open_in_new</mat-icon></a>
+            <a routerLink="/dashboard/support/ticket"><mat-icon aria-hidden="true">support_agent</mat-icon><span>Raise a complaint or support ticket</span><mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon></a>
+            <a href="mailto:contacts@marketspase.com"><mat-icon aria-hidden="true">mail</mat-icon><span>Email the team</span><mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon></a>
+          </div>
+        </section>
+
+        <section class="surface-card close-card" id="close-account" aria-labelledby="close-title">
+          <header class="card-head">
+            <div><p class="eyebrow">Account closure</p><h2 id="close-title">Close your account</h2><p>This schedules deletion after review. You can cancel before the review completes.</p></div>
+          </header>
+          <async-delete-account />
+        </section>
+      </div>
+
+      <aside class="trust-aside">
+        <section class="surface-card snapshot-card">
+          <header class="aside-head"><span class="aside-icon" aria-hidden="true"><mat-icon>fingerprint</mat-icon></span><div><p class="eyebrow">Account snapshot</p><h2>Your compliance facts</h2></div></header>
+          <dl class="fact-list">
+            <div><dt>Account</dt><dd>{{ facade.accountLabel() }}</dd></div>
+            <div><dt>Member since</dt><dd>{{ facade.memberSince() }}</dd></div>
+            <div><dt>Sponsor</dt><dd>{{ facade.sponsorName() }}</dd></div>
+            <div><dt>Email</dt><dd>{{ facade.emailVerified() ? 'Verified' : 'Not verified' }}</dd></div>
+            <div><dt>Latest KYC review</dt><dd>{{ facade.latestKycReview() }}</dd></div>
+            <div><dt>Records on file</dt><dd>{{ facade.recordsCount() }}</dd></div>
+          </dl>
+        </section>
+
+        <section class="surface-card protect-card">
+          <header class="aside-head"><span class="aside-icon" aria-hidden="true"><mat-icon>lock</mat-icon></span><div><p class="eyebrow">Protection</p><h2>How we protect you</h2></div></header>
+          <ul class="protect-list">
+            <li><strong>Identity checks</strong> gate payouts and high-trust actions.</li>
+            <li><strong>Consent gates</strong> stop outreach to customers who did not opt in.</li>
+            <li><strong>Approval first</strong> — Ora never sends, moves money or changes a record without you.</li>
+            <li><strong>Audit trails</strong> record sensitive account and earnings actions.</li>
+            <li><strong>Data controls</strong> let you export or request deletion of your account.</li>
+          </ul>
+        </section>
+
+        <section class="surface-card support-card">
+          <header class="aside-head"><span class="aside-icon" aria-hidden="true"><mat-icon>menu_book</mat-icon></span><div><p class="eyebrow">Human support</p><h2>Need a human?</h2></div></header>
+          <p>Support can explain a commission entry, a KYC decision, a withdrawal or a consent record.</p>
+          <a class="primary-btn" routerLink="/dashboard/support/ticket">Open a ticket</a>
+          <a class="secondary-btn" href="mailto:contacts@marketspase.com">Email support</a>
+        </section>
+      </aside>
+    </div>
+  }
+</section>

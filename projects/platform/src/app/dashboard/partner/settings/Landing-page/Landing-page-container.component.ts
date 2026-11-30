@@ -3,6 +3,7 @@ import {Component, OnDestroy, OnInit, ChangeDetectionStrategy} from '@angular/co
 import { PartnerInterface, PartnerService } from '../../../../_common/services/partner.service';
 import { Subscription } from 'rxjs';
 import { LandingPageSettingComponent } from './Landing-page.component';
+import { LandingPageService } from './landing-page.service';
 
 
 /**
@@ -11,7 +12,7 @@ import { LandingPageSettingComponent } from './Landing-page.component';
 @Component({
     selector: 'async-landing-page-setting-container',
     imports: [LandingPageSettingComponent],
-    providers: [],
+    providers: [LandingPageService],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
   @if (partner) {

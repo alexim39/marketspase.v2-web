@@ -1,0 +1,280 @@
+<section class="landing-mobile">
+  <header class="lm-appbar">
+    <a class="lm-icon-btn" routerLink="/dashboard/settings/profiles" aria-label="Back to settings">
+      <mat-icon aria-hidden="true">arrow_back</mat-icon>
+    </a>
+    <div class="lm-appbar-copy">
+      <span class="eyebrow">Public presence</span>
+      <h1>Lead page</h1>
+    </div>
+    <button type="button" class="lm-icon-btn" (click)="openPreview()" aria-label="Preview my page">
+      <mat-icon aria-hidden="true">visibility</mat-icon>
+    </button>
+    <button type="button" class="lm-icon-btn" (click)="onSave()" [disabled]="saving() || form.invalid" aria-label="Save my page">
+      <mat-icon [class.spin]="saving()" aria-hidden="true">{{ saving() ? 'hourglass_top' : 'check' }}</mat-icon>
+    </button>
+  </header>
+
+  <section class="lm-progress-card">
+    <div class="lm-progress-top">
+      <div>
+        <span class="eyebrow">{{ activeMeta().eyebrow }} · {{ activeIndex() + 1 }} of {{ sections().length }}</span>
+        <h2>{{ activeMeta().label }}</h2>
+      </div>
+      <span class="lm-percent">{{ completionPercent() }}%</span>
+    </div>
+    <div class="lm-progress" aria-hidden="true"><span [style.width.%]="completionPercent()"></span></div>
+    <p>{{ completedCount() }} of {{ sections().length }} sections ready. Your changes are kept as you move.</p>
+  </section>
+
+  <div class="lm-step-rail" role="tablist" aria-label="Page setup steps">
+    @for (section of sections(); track section.key; let i = $index) {
+      <button type="button" role="tab" class="lm-step" [class.is-active]="activeSection() === section.key" [class.is-complete]="section.complete" [attr.aria-selected]="activeSection() === section.key" (click)="goToSection(section.key)">
+        <span class="lm-step-dot">
+          @if (section.complete) {
+            <mat-icon aria-hidden="true">check</mat-icon>
+          } @else {
+            {{ i + 1 }}
+          }
+        </span>
+        {{ section.short }}
+      </button>
+    }
+  </div>
+
+  @if (publicUrl(); as url) {
+    <div class="lm-sharebar">
+      <span class="lm-share-icon" aria-hidden="true"><mat-icon>public</mat-icon></span>
+      <span class="lm-share-copy">
+        <span>Your live page</span>
+        <strong>{{ url }}</strong>
+      </span>
+      <button type="button" class="lm-copy-btn" (click)="copyLink()" aria-label="Copy my page link">
+        <mat-icon aria-hidden="true">content_copy</mat-icon>
+      </button>
+      <a class="lm-copy-btn" [href]="url" target="_blank" rel="noopener" aria-label="Open my live page">
+        <mat-icon aria-hidden="true">open_in_new</mat-icon>
+      </a>
+    </div>
+  }
+
+  @if (error(); as err) {
+    <div class="lm-alert" role="alert"><mat-icon aria-hidden="true">error_outline</mat-icon><span>{{ err }}</span></div>
+  }
+
+  <section class="lm-card">
+    <header class="lm-card-head">
+      <span class="lm-card-icon" aria-hidden="true"><mat-icon>{{ activeMeta().icon }}</mat-icon></span>
+      <div>
+        <h2>{{ activeMeta().label }}</h2>
+        <p>{{ activeMeta().description }}</p>
+      </div>
+    </header>
+
+    <form [formGroup]="form" (ngSubmit)="onSave()" class="lm-form">
+      @switch (activeSection()) {
+        @case ('hero') {
+          <label class="lm-field">
+            <span>Small badge</span>
+            <input formControlName="heroBadge" maxlength="80" placeholder="MarketSpase Partner" />
+            <em>MarketSpase Partner, Mentor, Wellness advocate…</em>
+          </label>
+          <label class="lm-field">
+            <span>Headline</span>
+            <input formControlName="headline" maxlength="140" placeholder="Build income with a mentor you trust" />
+            <em>{{ form.controls['headline'].value?.length ?? 0 }}/140</em>
+          </label>
+          <label class="lm-field">
+            <span>Sub-headline</span>
+            <textarea formControlName="subHeadline" rows="3" maxlength="300" placeholder="I help everyday people start a flexible online business with mentorship and products people reorder."></textarea>
+            <em>{{ form.controls['subHeadline'].value?.length ?? 0 }}/300</em>
+          </label>
+          <label class="lm-field">
+            <span>Your title</span>
+            <input formControlName="jobTitle" maxlength="80" placeholder="Entrepreneur &amp; mentor" />
+          </label>
+          <label class="lm-field">
+            <span>Business tagline <small>optional</small></span>
+            <input formControlName="businessTagline" maxlength="140" placeholder="Mentoring families to financial freedom" />
+          </label>
+        }
+
+        @case ('story') {
+          <label class="lm-field">
+            <span>Short bio</span>
+            <textarea formControlName="bio" rows="3" maxlength="500" placeholder="One or two lines about who you are and who you help."></textarea>
+            <em>{{ form.controls['bio'].value?.length ?? 0 }}/500</em>
+          </label>
+          <label class="lm-field">
+            <span>My story</span>
+            <textarea formControlName="aboutStory" rows="7" maxlength="2000" placeholder="Where you started, what changed, how you help others now…"></textarea>
+            <em>{{ form.controls['aboutStory'].value?.length ?? 0 }}/2000</em>
+          </label>
+          <label class="lm-field">
+            <span>Milestones <small>optional</small></span>
+            <input formControlName="achievements" maxlength="1000" placeholder="50+ mentees guided, Lagos &amp; Abuja meetups" />
+          </label>
+          <label class="lm-field">
+            <span>Location to display</span>
+            <input formControlName="locationDisplay" maxlength="120" placeholder="Lagos, Nigeria" />
+          </label>
+        }
+
+        @case ('opportunity') {
+          <label class="lm-field">
+            <span>What joining with you gives them</span>
+            <textarea formControlName="opportunityPointsText" rows="7" placeholder="Personal mentorship on WhatsApp&#10;Weekly online business showcase&#10;Health &amp; wellness products people reorder"></textarea>
+            <em>One benefit per line, up to 8. {{ opportunityPoints().length }} added.</em>
+          </label>
+          <label class="lm-field">
+            <span>Personal invite note</span>
+            <textarea formControlName="inviteNote" rows="3" maxlength="1000" placeholder="Mention my name on the form so I can personally welcome you."></textarea>
+          </label>
+        }
+
+        @case ('proof') {
+          <label class="lm-field">
+            <span>Written testimonial</span>
+            <textarea formControlName="testimonial" rows="5" placeholder="How MarketSpase changed your life…"></textarea>
+            <em>Use your own words — authenticity beats polish.</em>
+          </label>
+          <label class="lm-field">
+            <span>Video testimonial URL <small>optional</small></span>
+            <input formControlName="videoTestimonialUrl" placeholder="https://youtube.com/…" />
+            <em>YouTube or another public video link.</em>
+          </label>
+        }
+
+        @case ('contact') {
+          <div class="lm-field-pair">
+            <label class="lm-field">
+              <span>WhatsApp group</span>
+              <input formControlName="whatsappGroupLink" placeholder="https://chat.whatsapp.com/…" />
+            </label>
+            <label class="lm-field">
+              <span>WhatsApp chat</span>
+              <input formControlName="whatsappChatLink" placeholder="https://wa.me/…" />
+            </label>
+          </div>
+          <label class="lm-field">
+            <span>WhatsApp button text</span>
+            <input formControlName="whatsappCtaText" maxlength="140" placeholder="Chat with me on WhatsApp" />
+          </label>
+          <div class="lm-field-pair">
+            <label class="lm-field">
+              <span>Phone to display</span>
+              <input formControlName="displayPhone" placeholder="Optional" />
+            </label>
+            <label class="lm-field">
+              <span>Email to display</span>
+              <input formControlName="displayEmail" placeholder="Optional" />
+            </label>
+          </div>
+          <span class="lm-group-label">Social profiles</span>
+          <div class="lm-field-pair">
+            <label class="lm-field">
+              <span>Facebook</span>
+              <input formControlName="facebookPage" placeholder="https://facebook.com/…" />
+            </label>
+            <label class="lm-field">
+              <span>Instagram</span>
+              <input formControlName="instagramPage" placeholder="https://instagram.com/…" />
+            </label>
+          </div>
+          <div class="lm-field-pair">
+            <label class="lm-field">
+              <span>TikTok</span>
+              <input formControlName="tiktokPage" placeholder="https://tiktok.com/@…" />
+            </label>
+            <label class="lm-field">
+              <span>X / Twitter</span>
+              <input formControlName="twitterPage" placeholder="https://x.com/…" />
+            </label>
+          </div>
+          <div class="lm-field-pair">
+            <label class="lm-field">
+              <span>LinkedIn</span>
+              <input formControlName="linkedinPage" placeholder="https://linkedin.com/in/…" />
+            </label>
+            <label class="lm-field">
+              <span>YouTube</span>
+              <input formControlName="youtubePage" placeholder="https://youtube.com/…" />
+            </label>
+          </div>
+        }
+
+        @case ('share') {
+          <div class="lm-publish">
+            <span class="lm-publish-icon" aria-hidden="true"><mat-icon>rocket_launch</mat-icon></span>
+            <div>
+              <span class="eyebrow">Publish</span>
+              <h2>Share your page</h2>
+              <p>Send this link to prospects, add it to your status or use it in a campaign. Leads land in Prospects → Pipeline.</p>
+            </div>
+          </div>
+
+          @if (publicUrl(); as url) {
+            <div class="lm-url-card">
+              <mat-icon aria-hidden="true">link</mat-icon>
+              <span>{{ url }}</span>
+              <button type="button" (click)="copyLink()">Copy</button>
+              <a [href]="url" target="_blank" rel="noopener">Open</a>
+            </div>
+          }
+
+          <ul class="lm-ready-list">
+            @for (section of sections(); track section.key) {
+              <li [class.is-ready]="section.complete">
+                <span class="lm-ready-icon" aria-hidden="true"><mat-icon>{{ section.complete ? 'check' : 'remove' }}</mat-icon></span>
+                <span><strong>{{ section.short }}</strong><small>{{ section.complete ? 'Ready' : 'Can finish later' }}</small></span>
+                <button type="button" (click)="goToSection(section.key)">{{ section.complete ? 'Edit' : 'Add' }}</button>
+              </li>
+            }
+          </ul>
+
+          <button type="button" class="lm-primary-btn" (click)="onSave()" [disabled]="saving() || form.invalid">
+            <mat-icon aria-hidden="true">save</mat-icon>
+            {{ saving() ? 'Saving…' : 'Save & publish page' }}
+          </button>
+        }
+      }
+    </form>
+  </section>
+
+  <div class="lm-dock">
+    <button type="button" class="lm-dock-back" (click)="previousSection()" [disabled]="isFirst()" aria-label="Previous step">
+      <mat-icon aria-hidden="true">arrow_back</mat-icon>
+    </button>
+    @if (isLast()) {
+      <button type="button" class="lm-dock-primary" (click)="onSave()" [disabled]="saving() || form.invalid">
+        <mat-icon aria-hidden="true">{{ saving() ? 'hourglass_top' : 'save' }}</mat-icon>
+        {{ saving() ? 'Saving…' : 'Save page' }}
+      </button>
+    } @else {
+      <button type="button" class="lm-dock-primary" (click)="nextSection()">
+        Continue
+        <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+      </button>
+    }
+  </div>
+
+  @if (previewOpen()) {
+    <div class="lm-backdrop" (click)="closePreview()" aria-hidden="true"></div>
+    <section class="lm-sheet" role="dialog" aria-modal="true" aria-label="Live page preview" (keydown.escape)="closePreview()">
+      <span class="lm-grip" aria-hidden="true"></span>
+      <header class="lm-sheet-head">
+        <div><span class="eyebrow">Live preview</span><h2>Your public page</h2></div>
+        <button type="button" class="lm-icon-btn" (click)="closePreview()" aria-label="Close preview">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      </header>
+      <async-landing-page-preview [draft]="draft()" [name]="partnerName()" [photo]="partnerPhoto()" [url]="publicUrl()" [compact]="true" />
+      <div class="lm-sheet-actions">
+        <button type="button" class="lm-secondary-btn" (click)="copyLink()"><mat-icon aria-hidden="true">content_copy</mat-icon>Copy link</button>
+        @if (publicUrl()) {
+          <a class="lm-primary-btn" [href]="publicUrl()" target="_blank" rel="noopener"><mat-icon aria-hidden="true">open_in_new</mat-icon>Open live page</a>
+        }
+      </div>
+    </section>
+  }
+</section>
