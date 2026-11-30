@@ -268,6 +268,67 @@ body {
   padding: 0 !important;
 }
 
+/* Create / quick-actions dropdown: a grouped command menu for the desk. */
+.ms-create-menu {
+  width: min(372px, calc(100vw - 24px)) !important;
+  max-width: min(372px, calc(100vw - 24px)) !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 1px solid var(--ms-line);
+  border-radius: 18px !important;
+  background: var(--ms-surface) !important;
+  box-shadow: var(--ms-shadow-lg);
+}
+.ms-create-menu .mat-mdc-menu-content {
+  max-width: none;
+  max-height: none;
+  overflow: hidden !important;
+  padding: 0 !important;
+}
+.ms-create-head {
+  padding: 16px 16px 13px;
+  border-bottom: 1px solid var(--ms-line);
+  background:
+    radial-gradient(120% 150% at 100% 0%, var(--ms-primary-soft), transparent 58%),
+    linear-gradient(180deg, var(--ms-surface-2), var(--ms-surface));
+}
+.ms-create-kicker { display: block; color: var(--ms-primary-strong); font-size: 0.625rem; font-weight: 800; letter-spacing: 0.13em; text-transform: uppercase; }
+.ms-create-head h2 { margin: 4px 0 0; color: var(--ms-text); font-family: var(--ms-font-display); font-size: 1.16rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; }
+.ms-create-head p { margin: 3px 0 0; color: var(--ms-text-muted); font-size: 0.75rem; line-height: 1.4; }
+.ms-create-body { max-height: min(560px, calc(100dvh - 190px)); overflow-y: auto; overscroll-behavior: contain; padding: 8px; }
+.ms-create-section { margin: 8px 8px 4px; color: var(--ms-text-muted); font-size: 0.625rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+.ms-create-body > .ms-create-section:first-child { margin-top: 2px; }
+.ms-create-item.mat-mdc-menu-item {
+  display: flex;
+  width: auto;
+  height: auto;
+  min-height: 56px;
+  align-items: stretch;
+  margin: 1px 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--ms-text);
+  line-height: normal;
+  white-space: normal;
+}
+.ms-create-item.mat-mdc-menu-item:hover { border-color: var(--ms-line); background: var(--ms-primary-soft); }
+.ms-create-item.mat-mdc-menu-item:focus-visible { border-color: var(--ms-primary); background: var(--ms-primary-soft); outline: none; }
+.ms-create-item.mat-mdc-menu-item .mat-mdc-menu-item-text { display: block; width: 100%; min-width: 0; padding: 0; }
+.ms-create-inner { display: flex; width: 100%; box-sizing: border-box; align-items: center; gap: 10px; padding: 8px 9px; }
+.ms-create-icon { display: grid; width: 34px; height: 34px; flex: none; place-items: center; border-radius: 10px; }
+.ms-create-icon mat-icon { width: 18px; height: 18px; margin: 0 !important; font-size: 18px; }
+.ms-create-icon--money { background: var(--ms-success-soft); color: var(--ms-success); }
+.ms-create-icon--grow { background: var(--ms-primary-soft); color: var(--ms-primary-strong); }
+.ms-create-icon--connect { background: var(--ms-info-soft); color: var(--ms-info); }
+.ms-create-icon--ora { background: var(--ms-secondary-soft); color: var(--ms-secondary); }
+.ms-create-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 1px; }
+.ms-create-copy strong { color: var(--ms-text); font-size: 0.82rem; font-weight: 750; letter-spacing: -0.005em; line-height: 1.3; }
+.ms-create-copy small { overflow: hidden; color: var(--ms-text-muted); font-size: 0.68rem; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+.ms-create-arrow { width: 16px; height: 16px; flex: none; margin: 0 !important; color: var(--ms-text-muted); font-size: 16px; opacity: 0.55; transition: opacity 140ms ease, transform 140ms ease, color 140ms ease; }
+.ms-create-item.mat-mdc-menu-item:hover .ms-create-arrow { color: var(--ms-primary-strong); opacity: 1; transform: translateX(2px); }
+
 /* Lite mode: a real low-bandwidth path, not a fake toggle. */
 html[data-lite="true"] *,
 html[data-lite="true"] *::before,

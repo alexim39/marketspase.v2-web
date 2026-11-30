@@ -38,7 +38,7 @@ import type { PresenceStatus } from '../../../core/presence/presence.service';
           <mat-icon aria-hidden="true">search</mat-icon>
         </button>
 
-        <button mat-icon-button [matMenuTriggerFor]="createMenu" title="Create" aria-label="Create">
+        <button mat-icon-button class="ms-create-trigger" [matMenuTriggerFor]="createMenu" title="Create" aria-label="Create">
           <mat-icon aria-hidden="true">add</mat-icon>
         </button>
 
@@ -80,13 +80,62 @@ import type { PresenceStatus } from '../../../core/presence/presence.service';
       </div>
     </mat-toolbar>
 
-    <mat-menu #createMenu="matMenu" class="ms-create-menu">
-      <a mat-menu-item routerLink="/dashboard/wallet/deposit"><mat-icon>add_card</mat-icon> Deposit funds</a>
-      <a mat-menu-item routerLink="/dashboard/settings/billing"><mat-icon>paid</mat-icon> Withdraw funds</a>
-      <a mat-menu-item routerLink="/dashboard/prospects/new"><mat-icon>person_add</mat-icon> Add prospect</a>
-      <a mat-menu-item routerLink="/dashboard/campaigns"><mat-icon>campaign</mat-icon> Start campaign</a>
-      <a mat-menu-item routerLink="/dashboard/messages"><mat-icon>forum</mat-icon> Send message</a>
-      <a mat-menu-item routerLink="/dashboard/ora"><mat-icon>smart_toy</mat-icon> Ask Ora</a>
+    <mat-menu #createMenu="matMenu" class="ms-create-menu" yPosition="below" [overlapTrigger]="false" aria-label="Quick actions">
+      <header class="ms-create-head">
+        <span class="ms-create-kicker">Quick actions</span>
+        <h2>Create &amp; connect</h2>
+        <p>Start something new without leaving this page.</p>
+      </header>
+
+      <div class="ms-create-body">
+        <p class="ms-create-section">Money</p>
+        <a mat-menu-item class="ms-create-item" routerLink="/dashboard/wallet/deposit">
+          <span class="ms-create-inner">
+            <span class="ms-create-icon ms-create-icon--money" aria-hidden="true"><mat-icon>add_card</mat-icon></span>
+            <span class="ms-create-copy"><strong>Deposit funds</strong><small>Add money to your wallet</small></span>
+            <mat-icon class="ms-create-arrow" aria-hidden="true">arrow_forward</mat-icon>
+          </span>
+        </a>
+        <a mat-menu-item class="ms-create-item" routerLink="/dashboard/settings/billing">
+          <span class="ms-create-inner">
+            <span class="ms-create-icon ms-create-icon--money" aria-hidden="true"><mat-icon>account_balance</mat-icon></span>
+            <span class="ms-create-copy"><strong>Withdraw funds</strong><small>Move earnings to your bank</small></span>
+            <mat-icon class="ms-create-arrow" aria-hidden="true">arrow_forward</mat-icon>
+          </span>
+        </a>
+
+        <p class="ms-create-section">Grow</p>
+        <a mat-menu-item class="ms-create-item" routerLink="/dashboard/prospects/new">
+          <span class="ms-create-inner">
+            <span class="ms-create-icon ms-create-icon--grow" aria-hidden="true"><mat-icon>person_add</mat-icon></span>
+            <span class="ms-create-copy"><strong>Add prospect</strong><small>Start a new pipeline conversation</small></span>
+            <mat-icon class="ms-create-arrow" aria-hidden="true">arrow_forward</mat-icon>
+          </span>
+        </a>
+        <a mat-menu-item class="ms-create-item" routerLink="/dashboard/campaigns">
+          <span class="ms-create-inner">
+            <span class="ms-create-icon ms-create-icon--grow" aria-hidden="true"><mat-icon>campaign</mat-icon></span>
+            <span class="ms-create-copy"><strong>Start campaign</strong><small>Promote a product or page</small></span>
+            <mat-icon class="ms-create-arrow" aria-hidden="true">arrow_forward</mat-icon>
+          </span>
+        </a>
+
+        <p class="ms-create-section">Connect</p>
+        <a mat-menu-item class="ms-create-item" routerLink="/dashboard/messages">
+          <span class="ms-create-inner">
+            <span class="ms-create-icon ms-create-icon--connect" aria-hidden="true"><mat-icon>forum</mat-icon></span>
+            <span class="ms-create-copy"><strong>Send message</strong><small>Reach a teammate or customer</small></span>
+            <mat-icon class="ms-create-arrow" aria-hidden="true">arrow_forward</mat-icon>
+          </span>
+        </a>
+        <a mat-menu-item class="ms-create-item" routerLink="/dashboard/ora">
+          <span class="ms-create-inner">
+            <span class="ms-create-icon ms-create-icon--ora" aria-hidden="true"><mat-icon>smart_toy</mat-icon></span>
+            <span class="ms-create-copy"><strong>Ask Ora</strong><small>Get help with your next move</small></span>
+            <mat-icon class="ms-create-arrow" aria-hidden="true">arrow_forward</mat-icon>
+          </span>
+        </a>
+      </div>
     </mat-menu>
 
     <mat-menu #notifMenu="matMenu" class="notif-menu-panel" yPosition="below" [overlapTrigger]="false" aria-label="Notifications">
@@ -130,6 +179,17 @@ import type { PresenceStatus } from '../../../core/presence/presence.service';
     }
 
     .ms-top-actions a { color: var(--ms-text); }
+
+    .ms-create-trigger {
+      background: var(--ms-primary-soft);
+      color: var(--ms-primary-strong);
+    }
+
+    .ms-create-trigger:hover,
+    .ms-create-trigger:focus-visible {
+      background: var(--ms-primary);
+      color: #fff;
+    }
 
     .ms-profile-link {
       display: inline-flex;

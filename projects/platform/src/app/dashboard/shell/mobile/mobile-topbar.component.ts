@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, TemplateRef, inject, input, output } from '@angular/core';
 import { MatBadgeModule } from '@angular/material/badge';
-import { MatDividerModule } from '@angular/material/divider';
+import { MatBottomSheet, MatBottomSheetModule, MatBottomSheetRef } from '@angular/material/bottom-sheet';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { RouterModule } from '@angular/router';
@@ -15,8 +15,8 @@ import type { PresenceStatus } from '../../../core/presence/presence.service';
 /**
  * Native-style mobile command-centre app bar.
  *
- * Keeps the primary actions (search, notifications) one tap away and moves the
- * create/admin/install/sign-out set into a bottom-anchored menu.
+ * Keeps search and notifications one tap away, and opens the create /
+ * account actions as a native bottom sheet instead of a cramped menu.
  */
 @Component({
   selector: 'async-mobile-dashboard-topbar',
@@ -24,7 +24,7 @@ import type { PresenceStatus } from '../../../core/presence/presence.service';
   imports: [
     BrandLogoComponent,
     MatBadgeModule,
-    MatDividerModule,
+    MatBottomSheetModule,
     MatIconModule,
     MatMenuModule,
     RouterModule,
@@ -83,41 +83,86 @@ import type { PresenceStatus } from '../../../core/presence/presence.service';
           </a>
         }
 
-        <button type="button" class="icon-btn" [matMenuTriggerFor]="moreMenu" aria-label="More actions">
+        <button type="button" class="icon-btn more-btn" (click)="openMoreSheet(moreSheet)" aria-label="Quick actions">
           <mat-icon aria-hidden="true">more_vert</mat-icon>
         </button>
       </div>
     </header>
 
-    <mat-menu #moreMenu="matMenu" panelClass="ms-mobile-more-menu">
-      <a mat-menu-item routerLink="/dashboard/wallet/deposit"><mat-icon>add_card</mat-icon> Deposit funds</a>
-      <a mat-menu-item routerLink="/dashboard/settings/billing"><mat-icon>paid</mat-icon> Withdraw funds</a>
-      <a mat-menu-item routerLink="/dashboard/prospects/new"><mat-icon>person_add</mat-icon> Add prospect</a>
-      <a mat-menu-item routerLink="/dashboard/campaigns"><mat-icon>campaign</mat-icon> Start campaign</a>
-      <a mat-menu-item routerLink="/dashboard/messages"><mat-icon>forum</mat-icon> Send message</a>
-      <a mat-menu-item routerLink="/dashboard/ora"><mat-icon>smart_toy</mat-icon> Ask Ora</a>
+    <ng-template #moreSheet>
+      <div class="ms-quick-sheet">
+        <span class="ms-quick-grabber" aria-hidden="true"></span>
 
-      @if (install.canInstall() || isAdmin()) {
-        <mat-divider />
-      }
+        <header class="ms-quick-head">
+          <div class="ms-quick-head-copy">
+            <span class="ms-quick-kicker">Quick actions</span>
+            <h2>Get things moving</h2>
+            <p>Everything you need, one tap away.</p>
+          </div>
+          <button type="button" class="ms-quick-close" (click)="closeMoreSheet()" aria-label="Close quick actions">
+            <mat-icon aria-hidden="true">close</mat-icon>
+          </button>
+        </header>
 
-      @if (install.canInstall()) {
-        <button mat-menu-item type="button" (click)="installApp()">
-          <mat-icon>install_mobile</mat-icon> Install app
-        </button>
-      }
+        <div class="ms-quick-scroll">
+          <section class="ms-quick-group" aria-labelledby="ms-quick-money">
+            <p class="ms-quick-label" id="ms-quick-money">Money</p>
+            <a class="ms-quick-row" routerLink="/dashboard/wallet/deposit" (click)="closeMoreSheet()">
+              <span class="ms-quick-icon ms-quick-icon--money" aria-hidden="true"><mat-icon>add_card</mat-icon></span>
+              <span class="ms-quick-copy"><strong>Deposit funds</strong><small>Add money to your wallet</small></span>
+              <mat-icon class="ms-quick-arrow" aria-hidden="true">chevron_right</mat-icon>
+            </a>
+            <a class="ms-quick-row" routerLink="/dashboard/settings/billing" (click)="closeMoreSheet()">
+              <span class="ms-quick-icon ms-quick-icon--money" aria-hidden="true"><mat-icon>account_balance</mat-icon></span>
+              <span class="ms-quick-copy"><strong>Withdraw funds</strong><small>Move earnings to your bank</small></span>
+              <mat-icon class="ms-quick-arrow" aria-hidden="true">chevron_right</mat-icon>
+            </a>
+          </section>
 
-      @if (isAdmin()) {
-        <a mat-menu-item [href]="adminUrl()" target="_blank" rel="noopener">
-          <mat-icon>admin_panel_settings</mat-icon> Admin console
-        </a>
-      }
+          <section class="ms-quick-group" aria-labelledby="ms-quick-grow">
+            <p class="ms-quick-label" id="ms-quick-grow">Grow</p>
+            <a class="ms-quick-row" routerLink="/dashboard/prospects/new" (click)="closeMoreSheet()">
+              <span class="ms-quick-icon ms-quick-icon--grow" aria-hidden="true"><mat-icon>person_add</mat-icon></span>
+              <span class="ms-quick-copy"><strong>Add prospect</strong><small>Start a new pipeline conversation</small></span>
+              <mat-icon class="ms-quick-arrow" aria-hidden="true">chevron_right</mat-icon>
+            </a>
+            <a class="ms-quick-row" routerLink="/dashboard/campaigns" (click)="closeMoreSheet()">
+              <span class="ms-quick-icon ms-quick-icon--grow" aria-hidden="true"><mat-icon>campaign</mat-icon></span>
+              <span class="ms-quick-copy"><strong>Start campaign</strong><small>Promote a product or page</small></span>
+              <mat-icon class="ms-quick-arrow" aria-hidden="true">chevron_right</mat-icon>
+            </a>
+          </section>
 
-      <mat-divider />
-      <button mat-menu-item type="button" (click)="signOut.emit()">
-        <mat-icon>power_settings_circle</mat-icon> Sign out
-      </button>
-    </mat-menu>
+          <section class="ms-quick-group" aria-labelledby="ms-quick-connect">
+            <p class="ms-quick-label" id="ms-quick-connect">Connect</p>
+            <a class="ms-quick-row" routerLink="/dashboard/messages" (click)="closeMoreSheet()">
+              <span class="ms-quick-icon ms-quick-icon--connect" aria-hidden="true"><mat-icon>forum</mat-icon></span>
+              <span class="ms-quick-copy"><strong>Send message</strong><small>Reach a teammate or customer</small></span>
+              <mat-icon class="ms-quick-arrow" aria-hidden="true">chevron_right</mat-icon>
+            </a>
+            <a class="ms-quick-row" routerLink="/dashboard/ora" (click)="closeMoreSheet()">
+              <span class="ms-quick-icon ms-quick-icon--ora" aria-hidden="true"><mat-icon>smart_toy</mat-icon></span>
+              <span class="ms-quick-copy"><strong>Ask Ora</strong><small>Get help with your next move</small></span>
+              <mat-icon class="ms-quick-arrow" aria-hidden="true">chevron_right</mat-icon>
+            </a>
+          </section>
+        </div>
+
+        <footer class="ms-quick-utility">
+          @if (install.canInstall()) {
+            <button type="button" class="ms-quick-utility-row" (click)="installFromSheet()">
+              <mat-icon aria-hidden="true">install_mobile</mat-icon>
+              <span>Install app</span>
+              <small>Add MarketSpase to your home screen</small>
+            </button>
+          }
+          <button type="button" class="ms-quick-utility-row is-danger" (click)="signOutNow()">
+            <mat-icon aria-hidden="true">logout</mat-icon>
+            <span>Sign out</span>
+          </button>
+        </footer>
+      </div>
+    </ng-template>
 
     <mat-menu
       #notifMenu="matMenu"
@@ -194,6 +239,8 @@ import type { PresenceStatus } from '../../../core/presence/presence.service';
       height: 23px;
     }
 
+    .more-btn { color: var(--ms-primary-strong); }
+
     .profile-btn {
       text-decoration: none;
     }
@@ -211,9 +258,10 @@ export class MobileDashboardTopbarComponent {
   protected readonly stream = inject(NotificationStreamService);
   protected readonly install = inject(PwaInstallService);
   protected readonly theme = inject(ThemeService).theme;
+  private readonly bottomSheet = inject(MatBottomSheet);
 
-  readonly isAdmin = input(false);
-  readonly adminUrl = input('');
+  private moreSheetRef: MatBottomSheetRef<unknown> | null = null;
+
   readonly profilePhoto = input<string | null>(null);
   readonly profileName = input('');
   readonly profilePresence = input<PresenceStatus>('online');
@@ -223,7 +271,27 @@ export class MobileDashboardTopbarComponent {
   readonly search = output<void>();
   readonly signOut = output<void>();
 
-  protected installApp(): void {
+  protected openMoreSheet(template: TemplateRef<unknown>): void {
+    this.moreSheetRef = this.bottomSheet.open(template, {
+      panelClass: 'ms-more-sheet',
+      backdropClass: 'ms-more-sheet-backdrop',
+      ariaLabel: 'Quick actions',
+      autoFocus: 'first-heading',
+    });
+  }
+
+  protected closeMoreSheet(): void {
+    this.moreSheetRef?.dismiss();
+    this.moreSheetRef = null;
+  }
+
+  protected installFromSheet(): void {
+    this.closeMoreSheet();
     void this.install.promptInstall();
+  }
+
+  protected signOutNow(): void {
+    this.closeMoreSheet();
+    this.signOut.emit();
   }
 }

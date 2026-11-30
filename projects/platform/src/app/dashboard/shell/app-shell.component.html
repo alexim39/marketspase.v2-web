@@ -105,8 +105,6 @@
   <mat-sidenav-content>
     @if (device.isMobileView()) {
       <async-mobile-dashboard-topbar
-        [isAdmin]="partner?.role === 'admin'"
-        [adminUrl]="adminUrl"
         [profilePhoto]="profilePhoto()"
         [profileName]="profileName()"
         (menu)="drawer.toggle()"

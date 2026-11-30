@@ -48,6 +48,19 @@ chrome around it changes:
 Do not create separate shell components with their own `<router-outlet>`.
 That remounts the routed page and repeats API calls on resize.
 
+## App-bar quick actions
+
+- Desktop keeps the `+` action in the topbar and opens a grouped command menu
+  with Money, Grow and Connect sections. Every row carries a tone-coded icon,
+  a short explanation and a direct route.
+- Mobile replaces the cramped three-dot `mat-menu` with a native bottom sheet:
+  grabber, titled header, close action, grouped touch rows, install action when
+  available and a destructive sign-out row.
+- Admin console is not exposed in the mobile quick-actions sheet. Desktop
+  admins keep the separate topbar shortcut.
+- Both surfaces use the shared light/dark tokens and preserve their existing
+  routes and sign-out/install outputs.
+
 ## Shared mobile primitives
 
 Available from `projects/shared/ui`:
@@ -80,6 +93,8 @@ Each page slice must pass:
 - 44px minimum touch targets
 - no duplicate API calls when resizing
 - guarded actions/forms work end to end
+- quick-actions menu/sheet checked at `390×844` and `1400×900` in light and
+  dark themes, including the mobile sheet at `390×667`
 - `npm run ci`
 
 Phase 0 verification used the local dashboard with a short-lived admin token:
