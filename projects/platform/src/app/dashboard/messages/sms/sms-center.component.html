@@ -1,0 +1,457 @@
+@if (device.isMobileView()) {
+  <section class="sx-mobile">
+    <header class="sx-appbar">
+      <a class="sx-back" routerLink="/dashboard/messages" aria-label="Back to messages">
+        <mat-icon aria-hidden="true">arrow_back</mat-icon>
+      </a>
+      <div class="sx-app-title"><p>Messages</p><h1>SMS centre</h1></div>
+      <span class="sx-app-mark" aria-hidden="true"><mat-icon>sms</mat-icon></span>
+    </header>
+
+    <p class="sx-lede">Reach a prospect, customer or teammate with a personal text. Ora drafts from their activity; you review and send.</p>
+
+    <section class="sx-wallet" aria-label="SMS wallet">
+      <div class="sx-wallet-top">
+        <span class="sx-wallet-kicker"><span class="sx-dot" aria-hidden="true"></span>SMS credit</span>
+        <span class="sx-price-pill">₦{{ pricePerPage }}/page</span>
+      </div>
+      <div class="sx-wallet-balance">
+        <span>Available balance</span>
+        <strong>{{ walletBalance() | currency:'NGN':'symbol-narrow':'1.0-2' }}</strong>
+      </div>
+      <div class="sx-wallet-actions">
+        <a class="sx-btn sx-btn--light" routerLink="/dashboard/wallet/deposit"><mat-icon aria-hidden="true">add_card</mat-icon>Top up</a>
+        <a class="sx-btn sx-btn--ghost" routerLink="/dashboard/messages"><mat-icon aria-hidden="true">forum</mat-icon>Inbox</a>
+      </div>
+    </section>
+
+    <nav class="sx-tabs" aria-label="SMS sections">
+      @for (item of tabs; track item.key) {
+        <button type="button" [class.is-active]="tab() === item.key" [attr.aria-pressed]="tab() === item.key" (click)="openMobileSmsTab(item.key)">
+          <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+          <span>{{ item.label }}</span>
+        </button>
+      }
+    </nav>
+
+    @if (notice(); as note) {
+      <div class="sx-toast" role="status">
+        <mat-icon aria-hidden="true">check_circle</mat-icon>
+        <span>{{ note }}</span>
+        <button type="button" (click)="notice.set(null)" aria-label="Dismiss message"><mat-icon>close</mat-icon></button>
+      </div>
+    }
+
+    @if (tab() === 'compose') {
+      <section class="sx-stepbar" aria-label="Compose progress">
+        @for (step of mobileSteps; track step.step; let last = $last) {
+          <button type="button" class="sx-step" [class.is-active]="mobileStep() === step.step" [class.is-done]="mobileStep() > step.step" [disabled]="!canOpenMobileStep(step.step)" [attr.aria-current]="mobileStep() === step.step ? 'step' : null" (click)="setMobileStep(step.step)">
+            <span class="sx-step-dot">@if (mobileStep() > step.step) { <mat-icon aria-hidden="true">check</mat-icon> } @else { {{ step.step }} }</span>
+            <span>{{ step.label }}</span>
+          </button>
+          @if (!last) { <span class="sx-step-line" [class.is-done]="mobileStep() > step.step" aria-hidden="true"></span> }
+        }
+      </section>
+
+      @if (mobileStep() === 1) {
+        <section class="sx-card">
+          <header class="sx-card-head">
+            <div><p class="eyebrow">Step 1</p><h2>Choose recipients</h2><p class="sx-sub">Pick who should receive this text.</p></div>
+            <span class="sx-count">{{ selected().length }} selected</span>
+          </header>
+
+          <div class="sx-segment" role="group" aria-label="Recipient type">
+            <button type="button" [class.is-active]="recipientType() === 'prospects'" [attr.aria-pressed]="recipientType() === 'prospects'" (click)="setType('prospects')">Prospects</button>
+            <button type="button" [class.is-active]="recipientType() === 'partners'" [attr.aria-pressed]="recipientType() === 'partners'" (click)="setType('partners')">Partners</button>
+            <button type="button" [class.is-active]="recipientType() === 'customer_leads'" [attr.aria-pressed]="recipientType() === 'customer_leads'" (click)="setType('customer_leads')">Customers</button>
+          </div>
+
+          <label class="sx-search">
+            <mat-icon aria-hidden="true">search</mat-icon>
+            <input type="search" [value]="query()" (input)="onSearch($any($event.target).value)" placeholder="Search name, username or phone" aria-label="Search recipients" />
+            @if (query()) { <button type="button" class="sx-search-clear" (click)="query.set(''); onSearch('')" aria-label="Clear search"><mat-icon>close</mat-icon></button> }
+          </label>
+
+          @if (loadingRecipients()) { <mat-progress-bar mode="indeterminate" aria-label="Loading recipients" /> }
+          @if (error(); as err) {
+            <p class="sx-inline-error" role="alert">{{ err }} <button type="button" (click)="loadRecipients()">Retry</button></p>
+          }
+
+          <p class="sx-meta" role="status">Showing {{ recipients().length }} of {{ recipientTotal() }} {{ typeNoun() }}</p>
+
+          <div class="sx-recipient-list">
+            @for (item of visibleRecipients(); track item.type + item.id) {
+              <button type="button" class="sx-recipient" [class.is-selected]="isSelected(item)" [class.is-disabled]="!item.eligible" [disabled]="!item.eligible" (click)="toggleRecipient(item, !isSelected(item))">
+                <span class="sx-avatar" aria-hidden="true">{{ item.name.charAt(0) }}</span>
+                <span class="sx-recipient-copy">
+                  <strong>{{ item.name }}</strong>
+                  <small>{{ item.phoneMasked }}@if (item.username) { · &#64;{{ item.username }}}</small>
+                  @if (!item.eligible) { <em>{{ item.reason }}</em> }
+                </span>
+                <span class="sx-type-pill">{{ typeLabel(item.type) }}</span>
+                <mat-icon class="sx-check" aria-hidden="true">{{ isSelected(item) ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+              </button>
+            } @empty {
+              <p class="sx-empty">No {{ typeNoun() }} found.</p>
+            }
+          </div>
+
+          @if (recipientHasMore()) {
+            <button type="button" class="sx-btn sx-btn--soft sx-btn--full" (click)="loadMore()" [disabled]="loadingMore()">{{ loadingMore() ? 'Loading…' : 'Load more contacts' }}</button>
+          }
+
+          @if (selected().length > 0) {
+            <div class="sx-selected">
+              @for (item of selected(); track item.id) {
+                <button type="button" class="sx-chip" (click)="toggleRecipient(item, false)">{{ item.name }} <mat-icon aria-hidden="true">close</mat-icon></button>
+              }
+              <button type="button" class="sx-text-btn" (click)="clearSelection()">Clear all</button>
+            </div>
+          }
+
+          <div class="sx-step-actions">
+            <span class="sx-meta">{{ selected().length === 0 ? 'Select at least one contact' : selected().length + ' selected' }}</span>
+            <button type="button" class="sx-btn sx-btn--primary" [disabled]="selected().length === 0" (click)="setMobileStep(2)">Continue <mat-icon aria-hidden="true">arrow_forward</mat-icon></button>
+          </div>
+        </section>
+      } @else if (mobileStep() === 2) {
+        <section class="sx-card">
+          <header class="sx-card-head">
+            <div><p class="eyebrow">Step 2</p><h2>Write your message</h2><p class="sx-sub">Keep it personal, short and useful.</p></div>
+            <span class="sx-count">{{ selected().length }} to send</span>
+          </header>
+
+          @if (suggestLoading()) { <p class="sx-meta">Ora is reading the latest activity…</p> }
+          @if (suggestions().length > 0) {
+            <div class="sx-suggestions" aria-label="Ora message suggestions">
+              <p class="sx-suggest-label"><mat-icon aria-hidden="true">auto_awesome</mat-icon>Ora suggests, based on {{ suggestionName() }}’s activity</p>
+              @for (s of suggestions(); track s.body) {
+                <button type="button" class="sx-suggestion" (click)="useSuggestion(s)"><strong>{{ s.label }}</strong><span>{{ s.body }}</span></button>
+              }
+            </div>
+          }
+
+          <label class="sx-field">
+            <span class="sx-field-top"><span class="sx-field-label">Message</span><span class="sx-field-count">{{ body().length }}/459</span></span>
+            <textarea rows="5" maxlength="459" [value]="body()" (input)="onBody($any($event.target).value)" placeholder="Write a short, personal message…"></textarea>
+          </label>
+
+          <div class="sx-tokens">
+            <span>Insert</span>
+            @for (token of tokens; track token) { <button type="button" (click)="insertToken(token)">{{ token }}</button> }
+          </div>
+
+          @if (templates().length > 0) {
+            <div class="sx-template-strip">
+              <div class="sx-field-top"><span class="sx-field-label">Quick templates</span><button type="button" class="sx-text-btn" (click)="openMobileSmsTab('templates')">Manage</button></div>
+              <div class="sx-template-scroll">
+                @for (t of templates(); track t.id) { <button type="button" class="sx-template-pill" (click)="applyTemplate(t)">{{ t.name }}</button> }
+              </div>
+            </div>
+          }
+
+          <label class="sx-switch-row" [class.is-on]="scheduleEnabled()">
+            <input type="checkbox" [checked]="scheduleEnabled()" (change)="scheduleEnabled.set($any($event.target).checked)" />
+            <span class="sx-switch" aria-hidden="true"><span></span></span>
+            <span class="sx-switch-copy"><strong>Schedule for later</strong><small>Send at a chosen date and time.</small></span>
+          </label>
+          @if (scheduleEnabled()) {
+            <label class="sx-field">
+              <span class="sx-field-top"><span class="sx-field-label">Send at</span></span>
+              <input type="datetime-local" [value]="scheduledAt()" (input)="scheduledAt.set($any($event.target).value)" aria-label="Schedule date and time" />
+            </label>
+          }
+
+          <div class="sx-metrics">
+            <div><span>Pages</span><strong>{{ pages() }}</strong></div>
+            <div><span>Recipients</span><strong>{{ selected().length }}</strong></div>
+            <div><span>Estimated</span><strong>{{ estimatedCost() | currency:'NGN':'symbol-narrow':'1.0-2' }}</strong></div>
+          </div>
+
+          @if (quoteLoading()) { <p class="sx-meta">Checking the final price…</p> }
+          @if (quoteError(); as err) { <p class="sx-inline-error" role="alert">Price check failed: {{ err }} <button type="button" (click)="refreshQuote()">Retry</button></p> }
+
+          <div class="sx-step-actions">
+            <button type="button" class="sx-btn sx-btn--soft" (click)="setMobileStep(1)">Back</button>
+            <button type="button" class="sx-btn sx-btn--primary" [disabled]="body().trim().length < 3 || selected().length === 0" (click)="setMobileStep(3)">Review <mat-icon aria-hidden="true">arrow_forward</mat-icon></button>
+          </div>
+        </section>
+      } @else {
+        <section class="sx-card">
+          <header class="sx-card-head">
+            <div><p class="eyebrow">Step 3</p><h2>Review and send</h2><p class="sx-sub">Check the details before your wallet is charged.</p></div>
+            <span class="sx-count">{{ scheduleEnabled() ? 'Scheduled' : 'Now' }}</span>
+          </header>
+
+          <div class="sx-review-message">
+            <span>Message</span>
+            <p>{{ body() }}</p>
+          </div>
+
+          <div class="sx-metrics sx-metrics--review">
+            <div><span>Recipients</span><strong>{{ selected().length }}</strong></div>
+            <div><span>Pages</span><strong>{{ pages() }}</strong></div>
+            <div><span>Total charge</span><strong>{{ estimatedCost() | currency:'NGN':'symbol-narrow':'1.0-2' }}</strong></div>
+            <div><span>Wallet after</span><strong>{{ (walletBalance() - estimatedCost()) | currency:'NGN':'symbol-narrow':'1.0-2' }}</strong></div>
+          </div>
+
+          @if (scheduleEnabled()) { <p class="sx-note"><mat-icon aria-hidden="true">schedule</mat-icon>Scheduled for {{ scheduledAt() ? (scheduledAt() | date:'medium') : 'a date you still need to choose' }}.</p> }
+          @if (quoteLoading()) { <p class="sx-meta">Confirming the final price…</p> }
+          @if (overBudget()) {
+            <div class="sx-warning" role="alert"><mat-icon aria-hidden="true">account_balance_wallet</mat-icon><span>Your wallet is short by {{ shortfall() | currency:'NGN':'symbol-narrow':'1.0-2' }}.</span><a routerLink="/dashboard/wallet/deposit">Top up</a></div>
+          }
+          @if (scheduleInvalid()) { <div class="sx-warning" role="alert"><mat-icon aria-hidden="true">schedule</mat-icon><span>Choose a future date and time to schedule this SMS.</span></div> }
+
+          @if (ineligible().length > 0) {
+            <div class="sx-ineligible" role="status">
+              <strong>{{ ineligible().length }} contact{{ ineligible().length === 1 ? '' : 's' }} will be skipped</strong>
+              <ul>@for (row of ineligible(); track row.type + row.id) { <li><span>{{ row.name }}</span><small>{{ row.reason }}</small></li> }</ul>
+            </div>
+          }
+
+          @if (previews().length > 0) {
+            <details class="sx-previews">
+              <summary>Preview as sent <span>{{ previews().length }}</span></summary>
+              @for (p of previews(); track p.name + p.phoneMasked) { <article><strong>{{ p.name }} · {{ p.phoneMasked }}</strong><p>{{ p.body }}</p></article> }
+            </details>
+          }
+
+          @if (sendError(); as err) { <p class="sx-inline-error" role="alert">{{ err }}</p> }
+
+          <div class="sx-step-actions">
+            <button type="button" class="sx-btn sx-btn--soft" (click)="setMobileStep(2)">Back</button>
+            <button type="button" class="sx-btn sx-btn--primary" [disabled]="!canSend()" (click)="send()"><mat-icon aria-hidden="true">{{ sending() ? 'more_horiz' : (scheduleEnabled() ? 'schedule_send' : 'send') }}</mat-icon>{{ sending() ? 'Sending…' : (scheduleEnabled() ? 'Schedule SMS' : 'Send SMS') }}</button>
+          </div>
+        </section>
+      }
+    } @else if (tab() === 'history') {
+      <section class="sx-card">
+        <header class="sx-card-head">
+          <div><p class="eyebrow">Delivery</p><h2>SMS history</h2><p class="sx-sub">Sent and scheduled campaigns.</p></div>
+          <button type="button" class="sx-icon-btn" (click)="loadHistory()" [disabled]="historyLoading()" aria-label="Refresh SMS history"><mat-icon>refresh</mat-icon></button>
+        </header>
+        @if (historyLoading()) { <mat-progress-bar mode="indeterminate" aria-label="Loading SMS history" /> }
+        @if (historyError(); as err) { <p class="sx-inline-error" role="alert">{{ err }}</p> }
+        <div class="sx-history-list">
+          @for (row of history(); track row.id) {
+            <article class="sx-history-card">
+              <div class="sx-history-top"><span class="sx-status" [attr.data-status]="row.status">{{ statusLabel(row.status) }}</span><time>{{ row.createdAt | date:'mediumDate' }}</time></div>
+              <p>{{ row.body }}</p>
+              <div class="sx-history-meta"><span>{{ row.recipientCount }} recipient{{ row.recipientCount === 1 ? '' : 's' }} · {{ row.pages }} page{{ row.pages === 1 ? '' : 's' }}</span><strong>{{ row.totalCost | currency:'NGN':'symbol-narrow':'1.0-2' }}</strong></div>
+              @if (row.refundedAmount > 0) { <span class="sx-refund">{{ row.refundedAmount | currency:'NGN':'symbol-narrow':'1.0-2' }} refunded</span> }
+              <button type="button" class="sx-text-btn" (click)="openCampaign(row.id)">View details</button>
+            </article>
+          } @empty {
+            <div class="sx-empty"><mat-icon aria-hidden="true">history</mat-icon><strong>No SMS campaigns yet</strong><p>Your first sent or scheduled SMS will appear here.</p></div>
+          }
+        </div>
+      </section>
+    } @else if (tab() === 'templates') {
+      <section class="sx-card">
+        <header class="sx-card-head"><div><p class="eyebrow">Reusable words</p><h2>SMS templates</h2><p class="sx-sub">Reuse the messages that work.</p></div><span class="sx-count">{{ templates().length }}</span></header>
+        <div class="sx-template-list">
+          @for (t of templates(); track t.id) {
+            <article class="sx-template-card">
+              <div class="sx-template-top"><strong>{{ t.name }}</strong>@if (t.system) { <span class="sx-type-pill">System</span> }</div>
+              <p>{{ t.body }}</p>
+              <div class="sx-template-actions"><button type="button" class="sx-text-btn" (click)="useMobileTemplate(t)">Use</button>@if (!t.system) { <button type="button" class="sx-text-btn sx-text-btn--danger" (click)="deleteTemplate(t)">Delete</button> }</div>
+            </article>
+          } @empty { <p class="sx-meta">No templates yet. Create one below.</p> }
+        </div>
+        <div class="sx-create">
+          <h3>Create a template</h3>
+          <label class="sx-field"><span class="sx-field-label">Template name</span><input [value]="templateName()" (input)="templateName.set($any($event.target).value)" maxlength="80" placeholder="e.g. Friendly follow-up" /></label>
+          <label class="sx-field"><span class="sx-field-label">Message</span><textarea rows="3" maxlength="459" [value]="templateBody()" (input)="templateBody.set($any($event.target).value)" placeholder="Write the reusable message…"></textarea></label>
+          <button type="button" class="sx-btn sx-btn--primary sx-btn--full" [disabled]="templateName().trim().length < 2 || templateBody().trim().length < 3" (click)="createTemplate()">Save template</button>
+        </div>
+      </section>
+    } @else {
+      <section class="sx-card">
+        <header class="sx-card-head"><div><p class="eyebrow">Respect the no</p><h2>SMS opt-outs</h2><p class="sx-sub">These numbers are excluded from every campaign.</p></div><span class="sx-count">{{ optouts().length }}</span></header>
+        <div class="sx-optout-form">
+          <label class="sx-field"><span class="sx-field-label">Phone number</span><input type="tel" [value]="optoutPhone()" (input)="optoutPhone.set($any($event.target).value)" placeholder="0803 123 4567" /></label>
+          <label class="sx-field"><span class="sx-field-label">Reason <em>optional</em></span><input [value]="optoutReason()" (input)="optoutReason.set($any($event.target).value)" maxlength="200" placeholder="Why they opted out" /></label>
+          <button type="button" class="sx-btn sx-btn--primary sx-btn--full" [disabled]="optoutPhone().trim().length < 7" (click)="addOptout()">Add opt-out</button>
+        </div>
+        <div class="sx-optout-list">
+          @for (row of optouts(); track row.id) {
+            <div class="sx-optout-row"><span><strong>{{ row.maskedPhone }}</strong><small>{{ row.reason }} · {{ row.createdAt | date:'mediumDate' }}</small></span><button type="button" class="sx-text-btn sx-text-btn--danger" (click)="removeOptout(row)">Remove</button></div>
+          } @empty {
+            <div class="sx-empty"><mat-icon aria-hidden="true">block</mat-icon><strong>No opt-outs yet</strong><p>Numbers you add will be protected from future campaigns.</p></div>
+          }
+        </div>
+      </section>
+    }
+
+    @if (activeCampaign(); as campaign) {
+      <div class="sx-backdrop" (click)="activeCampaign.set(null)" aria-hidden="true"></div>
+      <section class="sx-sheet" role="dialog" aria-modal="true" cdkTrapFocus [cdkTrapFocusAutoCapture]="true" (keydown.escape)="activeCampaign.set(null)" aria-labelledby="sx-detail-title">
+        <span class="sx-sheet-handle" aria-hidden="true"></span>
+        <header class="sx-sheet-head"><div><p class="eyebrow">Campaign detail</p><h2 id="sx-detail-title">{{ statusLabel(campaign.status) }} SMS</h2></div><button type="button" class="sx-icon-btn" (click)="activeCampaign.set(null)" aria-label="Close campaign details"><mat-icon>close</mat-icon></button></header>
+        <div class="sx-metrics"><div><span>Sent</span><strong>{{ campaign.sentCount }}/{{ campaign.recipientCount }}</strong></div><div><span>Charge</span><strong>{{ campaign.totalCost | currency:'NGN':'symbol-narrow':'1.0-2' }}</strong></div></div>
+        <p class="sx-detail-body">{{ campaign.body }}</p>
+        <p class="sx-meta">{{ campaign.createdAt | date:'medium' }}</p>
+        <h3 class="sx-sheet-sub">Recipients</h3>
+        <div class="sx-delivery-list">
+          @for (r of campaign.recipients; track r.id) {
+            <div class="sx-delivery-row"><span class="sx-recipient-copy"><strong>{{ r.name }}</strong><small>{{ r.phoneMasked }}</small></span><span class="sx-status" [attr.data-status]="r.status">{{ r.status }}</span></div>
+          }
+        </div>
+        @if (campaign.status === 'scheduled' || campaign.status === 'failed' || campaign.status === 'partial') {
+          <div class="sx-sheet-actions">
+            @if (campaign.status === 'scheduled') { <button type="button" class="sx-btn sx-btn--soft" (click)="cancelCampaign(campaign)">Cancel &amp; refund</button> }
+            @if (campaign.status === 'failed' || campaign.status === 'partial') { <button type="button" class="sx-btn sx-btn--primary" (click)="retryCampaign(campaign)">Retry failed</button> }
+          </div>
+        }
+      </section>
+    }
+  </section>
+} @else {
+  <section class="sx-page">
+    <nav class="sx-breadcrumb" aria-label="Breadcrumb"><a routerLink="/dashboard">Dashboard</a><span aria-hidden="true">/</span><a routerLink="/dashboard/messages">Messages</a><span aria-hidden="true">/</span><span aria-current="page">SMS centre</span></nav>
+
+    <header class="sx-hero">
+      <div class="sx-hero-copy">
+        <span class="sx-kicker"><span class="sx-dot" aria-hidden="true"></span>Messages · SMS centre</span>
+        <h1>Text that starts a conversation.</h1>
+        <p>Reach a prospect, customer or teammate with a personal message. Ora drafts from their activity; you review every word before it sends.</p>
+        <div class="sx-hero-actions"><a class="sx-hero-btn sx-hero-btn--light" routerLink="/dashboard/wallet/deposit"><mat-icon aria-hidden="true">add_card</mat-icon>Top up wallet</a><a class="sx-hero-btn sx-hero-btn--ghost" routerLink="/dashboard/messages"><mat-icon aria-hidden="true">forum</mat-icon>Back to messages</a></div>
+      </div>
+      <aside class="sx-balance-card">
+        <div class="sx-balance-head"><span>Available SMS credit</span><mat-icon aria-hidden="true">account_balance_wallet</mat-icon></div>
+        <strong>{{ walletBalance() | currency:'NGN':'symbol-narrow':'1.0-2' }}</strong>
+        <span class="sx-balance-note">₦{{ pricePerPage }}/page · {{ templates().length }} templates</span>
+        <a class="sx-balance-link" routerLink="/dashboard/wallet/deposit">Top up credit <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+      </aside>
+    </header>
+
+    <nav class="sx-tabs sx-tabs--desktop" aria-label="SMS sections">
+      @for (item of tabs; track item.key) {
+        <button type="button" [class.is-active]="tab() === item.key" [attr.aria-pressed]="tab() === item.key" (click)="setTab(item.key)"><mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>{{ item.label }}</button>
+      }
+    </nav>
+
+    @if (notice(); as note) {
+      <div class="sx-toast" role="status"><mat-icon aria-hidden="true">check_circle</mat-icon><span>{{ note }}</span><button type="button" (click)="notice.set(null)" aria-label="Dismiss message"><mat-icon>close</mat-icon></button></div>
+    }
+
+    @if (tab() === 'compose') {
+      <div class="sx-compose">
+        <section class="sx-card sx-recipients">
+          <header class="sx-card-head"><div><p class="eyebrow">Step 1</p><h2>Choose recipients</h2><p class="sx-sub">Pick a group, then choose who should receive it.</p></div><span class="sx-count">{{ selected().length }} selected</span></header>
+          <div class="sx-segment" role="group" aria-label="Recipient type">
+            <button type="button" [class.is-active]="recipientType() === 'prospects'" [attr.aria-pressed]="recipientType() === 'prospects'" (click)="setType('prospects')">Prospects</button>
+            <button type="button" [class.is-active]="recipientType() === 'partners'" [attr.aria-pressed]="recipientType() === 'partners'" (click)="setType('partners')">Partners</button>
+            <button type="button" [class.is-active]="recipientType() === 'customer_leads'" [attr.aria-pressed]="recipientType() === 'customer_leads'" (click)="setType('customer_leads')">Customers</button>
+          </div>
+          <label class="sx-search"><mat-icon aria-hidden="true">search</mat-icon><input type="search" [value]="query()" (input)="onSearch($any($event.target).value)" placeholder="Search name, username or phone" aria-label="Search recipients" />@if (query()) { <button type="button" class="sx-search-clear" (click)="query.set(''); onSearch('')" aria-label="Clear search"><mat-icon>close</mat-icon></button> }</label>
+          @if (loadingRecipients()) { <mat-progress-bar mode="indeterminate" aria-label="Loading recipients" /> }
+          @if (error(); as err) { <p class="sx-inline-error" role="alert">{{ err }} <button type="button" (click)="loadRecipients()">Retry</button></p> }
+          <p class="sx-meta" role="status">Showing {{ recipients().length }} of {{ recipientTotal() }} {{ typeNoun() }}</p>
+          <ul class="sx-recipient-list sx-recipient-list--desktop">
+            @for (item of visibleRecipients(); track item.type + item.id) {
+              <li class="sx-recipient" [class.is-selected]="isSelected(item)" [class.is-disabled]="!item.eligible">
+                <button type="button" class="sx-recipient-check" [disabled]="!item.eligible" (click)="toggleRecipient(item, !isSelected(item))" [attr.aria-pressed]="isSelected(item)" [attr.aria-label]="'Select ' + item.name"><mat-icon aria-hidden="true">{{ isSelected(item) ? 'check' : 'circle' }}</mat-icon></button>
+                <span class="sx-avatar" aria-hidden="true">{{ item.name.charAt(0) }}</span>
+                <span class="sx-recipient-copy"><strong>{{ item.name }}</strong><small>{{ item.phoneMasked }}@if (item.username) { · &#64;{{ item.username }}}</small>@if (!item.eligible) { <em>{{ item.reason }}</em> }</span>
+                <span class="sx-type-pill">{{ typeLabel(item.type) }}</span>
+              </li>
+            } @empty { <li class="sx-empty">No {{ typeNoun() }} found.</li> }
+          </ul>
+          @if (recipientHasMore()) { <button type="button" class="sx-btn sx-btn--soft sx-btn--full" (click)="loadMore()" [disabled]="loadingMore()">{{ loadingMore() ? 'Loading…' : 'Load more contacts' }}</button> }
+          @if (selected().length > 0) {
+            <div class="sx-selected">@for (item of selected(); track item.id) { <button type="button" class="sx-chip" (click)="toggleRecipient(item, false)">{{ item.name }} <mat-icon aria-hidden="true">close</mat-icon></button> }<button type="button" class="sx-text-btn" (click)="clearSelection()">Clear all</button></div>
+          }
+        </section>
+
+        <section class="sx-card sx-composer">
+          <header class="sx-card-head"><div><p class="eyebrow">Step 2</p><h2>Write with Ora</h2><p class="sx-sub">Personal, short and consent-aware.</p></div>@if (suggestLoading()) { <span class="sx-meta">Ora is reading the activity…</span> }</header>
+          @if (suggestions().length > 0) {
+            <div class="sx-suggestions" aria-label="Ora message suggestions"><p class="sx-suggest-label"><mat-icon aria-hidden="true">auto_awesome</mat-icon>Ora suggests, based on {{ suggestionName() }}’s activity</p>@for (s of suggestions(); track s.body) { <button type="button" class="sx-suggestion" (click)="useSuggestion(s)"><span>{{ s.label }}</span><small>{{ s.body }}</small></button> }</div>
+          }
+          <label class="sx-field"><span class="sx-field-top"><span class="sx-field-label">Message</span><span class="sx-field-count">{{ body().length }}/459</span></span><textarea rows="6" maxlength="459" [value]="body()" (input)="onBody($any($event.target).value)" placeholder="Write a short, personal message…"></textarea></label>
+          <div class="sx-composer-meta"><span>{{ pages() }} page{{ pages() === 1 ? '' : 's' }} · personalisation included</span><span>{{ selected().length }} recipient{{ selected().length === 1 ? '' : 's' }}</span>@if (quoteLoading()) { <span>Checking price…</span> }<strong>{{ estimatedCost() | currency:'NGN':'symbol-narrow':'1.0-2' }}</strong></div>
+          <div class="sx-tokens"><span>Insert</span>@for (token of tokens; track token) { <button type="button" (click)="insertToken(token)">{{ token }}</button> }</div>
+          @if (templates().length > 0) { <div class="sx-template-strip"><div class="sx-field-top"><span class="sx-field-label">Quick templates</span><button type="button" class="sx-text-btn" (click)="setTab('templates')">Manage</button></div><div class="sx-template-scroll">@for (t of templates(); track t.id) { <button type="button" class="sx-template-pill" (click)="applyTemplate(t)">{{ t.name }}</button> }</div></div> }
+          <label class="sx-switch-row" [class.is-on]="scheduleEnabled()"><input type="checkbox" [checked]="scheduleEnabled()" (change)="scheduleEnabled.set($any($event.target).checked)" /><span class="sx-switch" aria-hidden="true"><span></span></span><span class="sx-switch-copy"><strong>Schedule for later</strong><small>Choose a future date and time.</small></span></label>
+          @if (scheduleEnabled()) { <label class="sx-field"><span class="sx-field-label">Send at</span><input type="datetime-local" [value]="scheduledAt()" (input)="scheduledAt.set($any($event.target).value)" aria-label="Schedule date and time" /></label> }
+          @if (quoteError(); as err) { <p class="sx-inline-error" role="alert">Price check failed: {{ err }} <button type="button" (click)="refreshQuote()">Retry</button></p> }
+          @if (ineligible().length > 0) { <div class="sx-ineligible" role="status"><p><mat-icon aria-hidden="true">info</mat-icon>{{ ineligible().length }} selected contact{{ ineligible().length === 1 ? '' : 's' }} will be skipped</p><ul>@for (row of ineligible(); track row.type + row.id) { <li><strong>{{ row.name }}</strong> — {{ row.reason }}</li> }</ul></div> }
+          @if (previews().length > 0) { <details class="sx-previews"><summary>Preview as sent <span>{{ previews().length }}</span></summary>@for (p of previews(); track p.name + p.phoneMasked) { <article><strong>{{ p.name }} · {{ p.phoneMasked }}</strong><p>{{ p.body }}</p></article> }</details> }
+          <div class="sx-review" [class.is-warn]="selected().length === 0 || overBudget() || scheduleInvalid()">
+            <div class="sx-review-main"><span>Estimated charge</span><strong>{{ estimatedCost() | currency:'NGN':'symbol-narrow':'1.0-2' }}</strong><small>{{ pages() }} page{{ pages() === 1 ? '' : 's' }} max · ₦{{ pricePerPage }}/page · {{ quote()?.recipients ?? selected().length }} recipient{{ (quote()?.recipients ?? selected().length) === 1 ? '' : 's' }}</small></div>
+            @if (overBudget()) { <p>Your wallet is short by {{ shortfall() | currency:'NGN':'symbol-narrow':'1.0-2' }}. <a routerLink="/dashboard/wallet/deposit">Top up</a></p> }
+            @if (scheduleInvalid()) { <p>Choose a date and time in the future to schedule this SMS.</p> }
+            @if (sendError(); as err) { <p class="sx-inline-error" role="alert">{{ err }}</p> }
+            <button type="button" class="sx-btn sx-btn--primary sx-btn--full" [disabled]="!canSend()" (click)="send()"><mat-icon aria-hidden="true">send</mat-icon>{{ sending() ? 'Sending…' : (scheduleEnabled() ? 'Schedule SMS' : 'Send SMS') }}</button>
+          </div>
+        </section>
+      </div>
+    }
+
+    @if (tab() === 'history') {
+      <div class="sx-history-layout" [class.has-detail]="!!activeCampaign()">
+        <section class="sx-card">
+          <header class="sx-card-head"><div><p class="eyebrow">Delivery</p><h2>SMS history</h2><p class="sx-sub">Sent and scheduled campaigns.</p></div><button type="button" class="sx-btn sx-btn--soft" (click)="loadHistory()" [disabled]="historyLoading()"><mat-icon aria-hidden="true">refresh</mat-icon>Refresh</button></header>
+          @if (historyLoading()) { <mat-progress-bar mode="indeterminate" aria-label="Loading SMS history" /> }
+          @if (historyError(); as err) { <p class="sx-inline-error" role="alert">{{ err }}</p> }
+          <div class="sx-history-list">
+            @for (row of history(); track row.id) {
+              <button type="button" class="sx-history-row" [class.is-active]="activeCampaign()?.id === row.id" (click)="openCampaign(row.id)">
+                <span class="sx-history-main"><strong>{{ row.body }}</strong><small>{{ row.createdAt | date:'medium' }} · {{ row.recipientCount }} recipients · {{ row.pages }} page{{ row.pages === 1 ? '' : 's' }}</small>@if (row.refundedAmount > 0) { <em>{{ row.refundedAmount | currency:'NGN':'symbol-narrow':'1.0-2' }} refunded</em> }</span>
+                <span class="sx-status" [attr.data-status]="row.status">{{ statusLabel(row.status) }}</span>
+                <strong class="sx-history-cost">{{ row.totalCost | currency:'NGN':'symbol-narrow':'1.0-2' }}</strong>
+                <mat-icon class="sx-chev" aria-hidden="true">chevron_right</mat-icon>
+              </button>
+            } @empty { <p class="sx-empty">No SMS campaigns yet.</p> }
+          </div>
+        </section>
+        @if (activeCampaign(); as campaign) {
+          <aside class="sx-card sx-detail-card">
+            <header class="sx-card-head"><div><p class="eyebrow">Campaign detail</p><h2>{{ statusLabel(campaign.status) }} SMS</h2></div><button type="button" class="sx-icon-btn" (click)="activeCampaign.set(null)" aria-label="Close details"><mat-icon>close</mat-icon></button></header>
+            <p class="sx-detail-body">{{ campaign.body }}</p>
+            <div class="sx-metrics"><div><span>Sent</span><strong>{{ campaign.sentCount }}/{{ campaign.recipientCount }}</strong></div><div><span>Charge</span><strong>{{ campaign.totalCost | currency:'NGN':'symbol-narrow':'1.0-2' }}</strong></div></div>
+            <p class="sx-meta">{{ campaign.createdAt | date:'medium' }}</p>
+            <h3 class="sx-sheet-sub">Recipients</h3>
+            <div class="sx-delivery-list">@for (r of campaign.recipients; track r.id) { <div class="sx-delivery-row"><span class="sx-recipient-copy"><strong>{{ r.name }}</strong><small>{{ r.phoneMasked }}</small></span><span class="sx-status" [attr.data-status]="r.status">{{ r.status }}</span></div> }</div>
+            <div class="sx-sheet-actions">@if (campaign.status === 'scheduled') { <button type="button" class="sx-btn sx-btn--soft" (click)="cancelCampaign(campaign)">Cancel &amp; refund</button> }@if (campaign.status === 'failed' || campaign.status === 'partial') { <button type="button" class="sx-btn sx-btn--primary" (click)="retryCampaign(campaign)">Retry failed</button> }</div>
+          </aside>
+        }
+      </div>
+    }
+
+    @if (tab() === 'templates') {
+      <div class="sx-template-layout">
+        <section class="sx-card">
+          <header class="sx-card-head"><div><p class="eyebrow">Reusable words</p><h2>SMS templates</h2><p class="sx-sub">Reuse the messages that work.</p></div><span class="sx-count">{{ templates().length }}</span></header>
+          <div class="sx-template-grid">
+            @for (t of templates(); track t.id) {
+              <article class="sx-template-card"><div class="sx-template-top"><strong>{{ t.name }}</strong>@if (t.system) { <span class="sx-type-pill">System</span> }</div><p>{{ t.body }}</p><div class="sx-template-actions"><button type="button" class="sx-text-btn" (click)="useTemplateAndCompose(t)">Use</button>@if (!t.system) { <button type="button" class="sx-text-btn sx-text-btn--danger" (click)="deleteTemplate(t)">Delete</button> }</div></article>
+            } @empty { <p class="sx-meta">No templates yet. Create one on the right.</p> }
+          </div>
+        </section>
+        <aside class="sx-card sx-create-card">
+          <header class="sx-card-head"><div><p class="eyebrow">New template</p><h2>Save reusable words</h2><p class="sx-sub">Name it so it is easy to find later.</p></div></header>
+          <label class="sx-field"><span class="sx-field-label">Template name</span><input [value]="templateName()" (input)="templateName.set($any($event.target).value)" maxlength="80" placeholder="e.g. Friendly follow-up" /></label>
+          <label class="sx-field"><span class="sx-field-top"><span class="sx-field-label">Message</span><span class="sx-field-count">{{ templateBody().length }}/459</span></span><textarea rows="4" maxlength="459" [value]="templateBody()" (input)="templateBody.set($any($event.target).value)" placeholder="Write the reusable message…"></textarea></label>
+          <button type="button" class="sx-btn sx-btn--primary sx-btn--full" [disabled]="templateName().trim().length < 2 || templateBody().trim().length < 3" (click)="createTemplate()">Save template</button>
+        </aside>
+      </div>
+    }
+
+    @if (tab() === 'optouts') {
+      <div class="sx-optout-layout">
+        <section class="sx-card">
+          <header class="sx-card-head"><div><p class="eyebrow">Respect the no</p><h2>SMS opt-outs</h2><p class="sx-sub">Numbers here are excluded from every campaign automatically.</p></div><span class="sx-count">{{ optouts().length }} numbers</span></header>
+          <div class="sx-optout-list">@for (row of optouts(); track row.id) { <div class="sx-optout-row"><span><strong>{{ row.maskedPhone }}</strong><small>{{ row.reason }} · {{ row.createdAt | date:'mediumDate' }}</small></span><button type="button" class="sx-text-btn sx-text-btn--danger" (click)="removeOptout(row)">Remove</button></div> } @empty { <div class="sx-empty"><mat-icon aria-hidden="true">block</mat-icon><strong>No opt-outs yet</strong><p>Add a number to protect it from future campaigns.</p></div> }</div>
+        </section>
+        <aside class="sx-card sx-create-card">
+          <header class="sx-card-head"><div><p class="eyebrow">Add a number</p><h2>Protect a contact</h2><p class="sx-sub">They will never receive another SMS campaign.</p></div></header>
+          <label class="sx-field"><span class="sx-field-label">Phone number</span><input type="tel" [value]="optoutPhone()" (input)="optoutPhone.set($any($event.target).value)" placeholder="0803 123 4567" /></label>
+          <label class="sx-field"><span class="sx-field-top"><span class="sx-field-label">Reason</span><span class="sx-field-count">Optional</span></span><input [value]="optoutReason()" (input)="optoutReason.set($any($event.target).value)" maxlength="200" placeholder="Why they opted out" /></label>
+          <button type="button" class="sx-btn sx-btn--primary sx-btn--full" [disabled]="optoutPhone().trim().length < 7" (click)="addOptout()">Add opt-out</button>
+        </aside>
+      </div>
+    }
+  </section>
+}

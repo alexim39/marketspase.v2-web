@@ -1,0 +1,299 @@
+@if (device.isMobileView()) {
+  <section class="hc-mobile">
+    <header class="hc-appbar">
+      <a class="hc-back" routerLink="/dashboard/more" aria-label="Back to account centre"><mat-icon aria-hidden="true">arrow_back</mat-icon></a>
+      <div class="hc-app-title"><p>Support</p><h1>Help centre</h1></div>
+      <span class="hc-app-mark" aria-hidden="true"><mat-icon>support_agent</mat-icon></span>
+    </header>
+
+    <p class="hc-lede">Tell us what happened and the team will route it to the right person. Clear details get you a faster answer.</p>
+
+    <section class="hc-hero">
+      <span class="hc-kicker"><span class="hc-dot" aria-hidden="true"></span>Help centre</span>
+      <h2>How can we help?</h2>
+      <p>Browse a quick answer or open a ticket. We reply by email and in-app notification.</p>
+      <div class="hc-hero-actions">
+        <a class="hc-btn hc-btn--light" href="#ticket-form"><mat-icon aria-hidden="true">confirmation_number</mat-icon>Start a ticket</a>
+        <button class="hc-btn hc-btn--ghost" type="button" (click)="showDescription()"><mat-icon aria-hidden="true">help_outline</mat-icon>Support guide</button>
+      </div>
+      <div class="hc-hero-facts">
+        <span><mat-icon aria-hidden="true">schedule</mat-icon>~1 business day</span>
+        <span><mat-icon aria-hidden="true">lock</mat-icon>Private &amp; secure</span>
+      </div>
+    </section>
+
+    <div class="hc-section-head"><h2>Popular help</h2><span>Self-service</span></div>
+    <div class="hc-topic-grid">
+      @for (topic of topics; track topic.label) {
+        <a class="hc-topic" [routerLink]="topic.link">
+          <span class="hc-topic-icon" aria-hidden="true"><mat-icon>{{ topic.icon }}</mat-icon></span>
+          <strong>{{ topic.label }}</strong>
+          <small>{{ topic.detail }}</small>
+          <mat-icon class="hc-chev" aria-hidden="true">chevron_right</mat-icon>
+        </a>
+      }
+    </div>
+
+    <section class="hc-card hc-ticket-card" id="ticket-form">
+      @if (submitted()) {
+        <div class="hc-success" role="status">
+          <span class="hc-success-icon" aria-hidden="true"><mat-icon>check_circle</mat-icon></span>
+          <div>
+            <p class="hc-eyebrow">Ticket received</p>
+            <h2>We are on it.</h2>
+            <p>Your ticket has been submitted. We will follow up by email and in-app notification.</p>
+            @if (ticketReference(); as ref) { <p class="hc-ticket-ref">Reference <strong>{{ ref }}</strong></p> }
+          </div>
+        </div>
+        <dl class="hc-summary">
+          <div><dt>Subject</dt><dd>{{ ticketForm.get('subject')?.value }}</dd></div>
+          <div><dt>Category</dt><dd>{{ ticketForm.get('category')?.value }}</dd></div>
+          <div><dt>Priority</dt><dd>{{ ticketForm.get('priority')?.value }}</dd></div>
+          <div><dt>Date occurred</dt><dd>{{ selectedDateLabel() }}</dd></div>
+        </dl>
+        <button type="button" class="hc-btn hc-btn--primary hc-btn--full" (click)="submitAnother()">Submit another ticket</button>
+      } @else {
+        <header class="hc-card-head">
+          <span class="hc-card-icon" aria-hidden="true"><mat-icon>confirmation_number</mat-icon></span>
+          <div><p class="hc-eyebrow">New ticket</p><h2>Tell us what happened</h2><p>Required fields help us route your request without back-and-forth.</p></div>
+        </header>
+
+        <form [formGroup]="ticketForm" (ngSubmit)="onSubmit()" novalidate>
+          <div class="hc-field-grid">
+            <label class="hc-field hc-field--span" [class.has-error]="showError('subject')">
+              <span class="hc-field-top"><span class="hc-field-label">Subject <em>*</em></span><span class="hc-field-count">{{ ticketForm.get('subject')?.value?.length ?? 0 }}/120</span></span>
+              <span class="hc-input-shell"><mat-icon aria-hidden="true">subject</mat-icon><input formControlName="subject" maxlength="120" placeholder="A short summary of the problem" /></span>
+              @if (showError('subject')) { <span class="hc-field-error">Give your ticket a short subject.</span> }
+            </label>
+
+            <label class="hc-field" [class.has-error]="showError('category')">
+              <span class="hc-field-top"><span class="hc-field-label">Category <em>*</em></span></span>
+              <span class="hc-input-shell hc-input-shell--select">
+                <mat-icon aria-hidden="true">category</mat-icon>
+                <select formControlName="category">
+                  <option value="" disabled>Choose a category</option>
+                  @for (category of categories; track category) { <option [value]="category">{{ category }}</option> }
+                </select>
+                <mat-icon class="hc-select-chev" aria-hidden="true">expand_more</mat-icon>
+              </span>
+              @if (showError('category')) { <span class="hc-field-error">Choose the closest category.</span> }
+            </label>
+
+            <label class="hc-field" [class.has-error]="showError('date')">
+              <span class="hc-field-top"><span class="hc-field-label">Date it happened <em>*</em></span></span>
+              <span class="hc-input-shell"><mat-icon aria-hidden="true">event</mat-icon><input type="date" [value]="dateValue()" [max]="todayIso" (input)="onDateInput($event)" aria-label="Date the issue occurred" /></span>
+              @if (showError('date')) { <span class="hc-field-error">Choose the date the issue occurred.</span> }
+            </label>
+
+            <div class="hc-field hc-field--span" [class.has-error]="showError('priority')">
+              <span class="hc-field-top"><span class="hc-field-label">Priority <em>*</em></span><span class="hc-field-count">How urgent is it?</span></span>
+              <div class="hc-priority-grid" role="radiogroup" aria-label="Priority level">
+                @for (priority of priorities; track priority.value) {
+                  <label class="hc-priority" [class.is-active]="ticketForm.get('priority')?.value === priority.value">
+                    <input type="radio" formControlName="priority" [value]="priority.value" />
+                    <span class="hc-priority-icon" aria-hidden="true"><mat-icon>{{ priority.icon }}</mat-icon></span>
+                    <span class="hc-priority-copy"><strong>{{ priority.label }}</strong><small>{{ priority.note }}</small></span>
+                  </label>
+                }
+              </div>
+              @if (showError('priority')) { <span class="hc-field-error">Choose a priority level.</span> }
+            </div>
+
+            <label class="hc-field hc-field--span hc-field--notes" [class.has-error]="showError('description')">
+              <span class="hc-field-top"><span class="hc-field-label">Describe the challenge <em>*</em></span><span class="hc-field-count">{{ ticketForm.get('description')?.value?.length ?? 0 }}/2000</span></span>
+              <textarea formControlName="description" rows="5" maxlength="2000" placeholder="What were you doing? What did you expect? What happened instead?"></textarea>
+              <span class="hc-field-help">Include the steps you took and any error message you saw.</span>
+              @if (showError('description')) { <span class="hc-field-error">Describe what happened.</span> }
+            </label>
+
+            <label class="hc-field hc-field--span hc-field--notes">
+              <span class="hc-field-top"><span class="hc-field-label">Additional comments</span><span class="hc-field-count">Optional</span></span>
+              <textarea formControlName="comment" rows="3" maxlength="1000" placeholder="Anything else that helps us understand the issue?"></textarea>
+            </label>
+          </div>
+
+          <div class="hc-submit-row">
+            <p class="hc-safe-note"><mat-icon aria-hidden="true">lock</mat-icon>Never include passwords or full card details.</p>
+            <button class="hc-btn hc-btn--primary hc-btn--full" type="submit" [disabled]="submitting()">
+              <mat-icon aria-hidden="true">send</mat-icon>{{ submitting() ? 'Submitting…' : 'Submit ticket' }}
+            </button>
+          </div>
+        </form>
+      }
+    </section>
+
+    <div class="hc-section-head"><h2>What happens next</h2><span>3 steps</span></div>
+    <section class="hc-card hc-steps">
+      <div class="hc-step"><span>1</span><div><strong>We review</strong><p>Your ticket is triaged by category and priority.</p></div></div>
+      <div class="hc-step"><span>2</span><div><strong>We investigate</strong><p>Support checks your account and reproduces the issue.</p></div></div>
+      <div class="hc-step"><span>3</span><div><strong>We follow up</strong><p>You get a clear answer by email and notification.</p></div></div>
+    </section>
+
+    <section class="hc-card hc-tips-card">
+      <header class="hc-mini-head"><span class="hc-mini-icon" aria-hidden="true"><mat-icon>lightbulb</mat-icon></span><div><strong>Before you submit</strong><small>A few checks can solve it faster.</small></div></header>
+      <ul class="hc-tips">
+        <li>Refresh the page and try the action once more.</li>
+        <li>Check that your wallet or subscription is funded where relevant.</li>
+        <li>Note the exact time, page and error message.</li>
+        <li>For payment issues, include the transaction reference — never your card PIN.</li>
+      </ul>
+    </section>
+
+    <section class="hc-card hc-contact-card">
+      <header class="hc-mini-head"><span class="hc-mini-icon" aria-hidden="true"><mat-icon>mail</mat-icon></span><div><strong>Prefer email?</strong><small>Reach the team directly.</small></div></header>
+      <a class="hc-btn hc-btn--soft hc-btn--full" href="mailto:contacts@marketspase.com"><mat-icon aria-hidden="true">outgoing_mail</mat-icon>Email support</a>
+      <a class="hc-text-link" routerLink="/dashboard/support/about/app">About MarketSpase <mat-icon aria-hidden="true">chevron_right</mat-icon></a>
+    </section>
+  </section>
+} @else {
+  <section class="hc-page">
+    <nav class="hc-breadcrumb" aria-label="Breadcrumb"><a routerLink="/dashboard">Dashboard</a><span aria-hidden="true">/</span><span>Support</span><span aria-hidden="true">/</span><span aria-current="page">Help centre</span></nav>
+
+    <header class="hc-hero hc-hero--desktop">
+      <div class="hc-hero-copy">
+        <span class="hc-kicker"><span class="hc-dot" aria-hidden="true"></span>Support · Help centre</span>
+        <h1>How can we help?</h1>
+        <p>Tell us what happened and the team will investigate. The more detail you share, the faster your ticket reaches the right person.</p>
+        <div class="hc-hero-actions">
+          <a class="hc-btn hc-btn--light" href="#ticket-form"><mat-icon aria-hidden="true">confirmation_number</mat-icon>Start a ticket</a>
+          <button class="hc-btn hc-btn--ghost" type="button" (click)="showDescription()"><mat-icon aria-hidden="true">help_outline</mat-icon>Support guide</button>
+        </div>
+      </div>
+      <aside class="hc-desk-card">
+        <div class="hc-desk-top"><span><span class="hc-dot" aria-hidden="true"></span>Support desk</span><mat-icon aria-hidden="true">support_agent</mat-icon></div>
+        <strong>~1 business day</strong>
+        <span>Typical first response</span>
+        <div class="hc-desk-facts"><span><mat-icon aria-hidden="true">lock</mat-icon>Private</span><span><mat-icon aria-hidden="true">mail</mat-icon>Email updates</span></div>
+      </aside>
+    </header>
+
+    <div class="hc-layout">
+      <div class="hc-main">
+        <section class="hc-card hc-ticket-card" id="ticket-form">
+          @if (submitted()) {
+            <div class="hc-success" role="status">
+              <span class="hc-success-icon" aria-hidden="true"><mat-icon>check_circle</mat-icon></span>
+              <div>
+                <p class="hc-eyebrow">Ticket received</p>
+                <h2>We are on it.</h2>
+                <p>Your ticket has been submitted. We will follow up by email and in-app notification.</p>
+                @if (ticketReference(); as ref) { <p class="hc-ticket-ref">Reference <strong>{{ ref }}</strong></p> }
+              </div>
+            </div>
+            <dl class="hc-summary">
+              <div><dt>Subject</dt><dd>{{ ticketForm.get('subject')?.value }}</dd></div>
+              <div><dt>Category</dt><dd>{{ ticketForm.get('category')?.value }}</dd></div>
+              <div><dt>Priority</dt><dd>{{ ticketForm.get('priority')?.value }}</dd></div>
+              <div><dt>Date occurred</dt><dd>{{ selectedDateLabel() }}</dd></div>
+            </dl>
+            <button type="button" class="hc-btn hc-btn--primary" (click)="submitAnother()">Submit another ticket</button>
+          } @else {
+            <header class="hc-card-head">
+              <span class="hc-card-icon" aria-hidden="true"><mat-icon>confirmation_number</mat-icon></span>
+              <div><p class="hc-eyebrow">New ticket</p><h2>Tell us what happened</h2><p>Required fields help us route your request without back-and-forth.</p></div>
+            </header>
+
+            <form [formGroup]="ticketForm" (ngSubmit)="onSubmit()" novalidate>
+              <div class="hc-field-grid">
+                <label class="hc-field hc-field--span" [class.has-error]="showError('subject')">
+                  <span class="hc-field-top"><span class="hc-field-label">Subject <em>*</em></span><span class="hc-field-count">{{ ticketForm.get('subject')?.value?.length ?? 0 }}/120</span></span>
+                  <span class="hc-input-shell"><mat-icon aria-hidden="true">subject</mat-icon><input formControlName="subject" maxlength="120" placeholder="A short summary of the problem" /></span>
+                  @if (showError('subject')) { <span class="hc-field-error">Give your ticket a short subject.</span> }
+                </label>
+
+                <label class="hc-field" [class.has-error]="showError('category')">
+                  <span class="hc-field-top"><span class="hc-field-label">Category <em>*</em></span></span>
+                  <span class="hc-input-shell hc-input-shell--select">
+                    <mat-icon aria-hidden="true">category</mat-icon>
+                    <select formControlName="category">
+                      <option value="" disabled>Choose a category</option>
+                      @for (category of categories; track category) { <option [value]="category">{{ category }}</option> }
+                    </select>
+                    <mat-icon class="hc-select-chev" aria-hidden="true">expand_more</mat-icon>
+                  </span>
+                  @if (showError('category')) { <span class="hc-field-error">Choose the closest category.</span> }
+                </label>
+
+                <label class="hc-field" [class.has-error]="showError('date')">
+                  <span class="hc-field-top"><span class="hc-field-label">Date it happened <em>*</em></span></span>
+                  <span class="hc-input-shell"><mat-icon aria-hidden="true">event</mat-icon><input type="date" [value]="dateValue()" [max]="todayIso" (input)="onDateInput($event)" aria-label="Date the issue occurred" /></span>
+                  @if (showError('date')) { <span class="hc-field-error">Choose the date the issue occurred.</span> }
+                </label>
+
+                <div class="hc-field hc-field--span" [class.has-error]="showError('priority')">
+                  <span class="hc-field-top"><span class="hc-field-label">Priority <em>*</em></span><span class="hc-field-count">How urgent is it?</span></span>
+                  <div class="hc-priority-grid" role="radiogroup" aria-label="Priority level">
+                    @for (priority of priorities; track priority.value) {
+                      <label class="hc-priority" [class.is-active]="ticketForm.get('priority')?.value === priority.value">
+                        <input type="radio" formControlName="priority" [value]="priority.value" />
+                        <span class="hc-priority-icon" aria-hidden="true"><mat-icon>{{ priority.icon }}</mat-icon></span>
+                        <span class="hc-priority-copy"><strong>{{ priority.label }}</strong><small>{{ priority.note }}</small></span>
+                      </label>
+                    }
+                  </div>
+                  @if (showError('priority')) { <span class="hc-field-error">Choose a priority level.</span> }
+                </div>
+
+                <label class="hc-field hc-field--span hc-field--notes" [class.has-error]="showError('description')">
+                  <span class="hc-field-top"><span class="hc-field-label">Describe the challenge <em>*</em></span><span class="hc-field-count">{{ ticketForm.get('description')?.value?.length ?? 0 }}/2000</span></span>
+                  <textarea formControlName="description" rows="5" maxlength="2000" placeholder="What were you doing? What did you expect? What happened instead?"></textarea>
+                  <span class="hc-field-help">Include the steps you took and any error message you saw.</span>
+                  @if (showError('description')) { <span class="hc-field-error">Describe what happened.</span> }
+                </label>
+
+                <label class="hc-field hc-field--span hc-field--notes">
+                  <span class="hc-field-top"><span class="hc-field-label">Additional comments</span><span class="hc-field-count">Optional</span></span>
+                  <textarea formControlName="comment" rows="3" maxlength="1000" placeholder="Anything else that helps us understand the issue?"></textarea>
+                </label>
+              </div>
+
+              <div class="hc-submit-row">
+                <p class="hc-safe-note"><mat-icon aria-hidden="true">lock</mat-icon>Never include passwords or full card details.</p>
+                <button class="hc-btn hc-btn--primary" type="submit" [disabled]="submitting()">
+                  <mat-icon aria-hidden="true">send</mat-icon>{{ submitting() ? 'Submitting…' : 'Submit ticket' }}
+                </button>
+              </div>
+            </form>
+          }
+        </section>
+
+        <section class="hc-card">
+          <header class="hc-card-head"><span class="hc-card-icon" aria-hidden="true"><mat-icon>route</mat-icon></span><div><p class="hc-eyebrow">After submission</p><h2>What happens next</h2><p>From submission to resolution.</p></div></header>
+          <div class="hc-steps hc-steps--desktop">
+            <div class="hc-step"><span>1</span><div><strong>We review</strong><p>Your ticket is triaged by category and priority.</p></div></div>
+            <div class="hc-step"><span>2</span><div><strong>We investigate</strong><p>Support checks your account and reproduces the issue.</p></div></div>
+            <div class="hc-step"><span>3</span><div><strong>We follow up</strong><p>You get a clear answer or the next step by email and notification.</p></div></div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="hc-aside">
+        <section class="hc-card hc-topics-card">
+          <header class="hc-card-head"><span class="hc-card-icon" aria-hidden="true"><mat-icon>menu_book</mat-icon></span><div><p class="hc-eyebrow">Self-service</p><h2>Popular help</h2><p>Answers without waiting for a reply.</p></div></header>
+          <div class="hc-topic-list">
+            @for (topic of topics; track topic.label) {
+              <a class="hc-topic-row" [routerLink]="topic.link"><span class="hc-topic-icon" aria-hidden="true"><mat-icon>{{ topic.icon }}</mat-icon></span><span><strong>{{ topic.label }}</strong><small>{{ topic.detail }}</small></span><mat-icon class="hc-chev" aria-hidden="true">chevron_right</mat-icon></a>
+            }
+          </div>
+        </section>
+
+        <section class="hc-card hc-tips-card">
+          <header class="hc-card-head"><span class="hc-card-icon hc-card-icon--warm" aria-hidden="true"><mat-icon>lightbulb</mat-icon></span><div><p class="hc-eyebrow">Before you submit</p><h2>A few quick checks</h2></div></header>
+          <ul class="hc-tips">
+            <li>Refresh the page and try the action once more.</li>
+            <li>Check that your wallet or subscription is funded where relevant.</li>
+            <li>Note the exact time, page and error message.</li>
+            <li>For payment issues, include the transaction reference — never your card PIN.</li>
+          </ul>
+        </section>
+
+        <section class="hc-card hc-contact-card">
+          <header class="hc-mini-head"><span class="hc-mini-icon" aria-hidden="true"><mat-icon>mail</mat-icon></span><div><strong>Prefer email?</strong><small>Reach the team directly.</small></div></header>
+          <a class="hc-btn hc-btn--soft hc-btn--full" href="mailto:contacts@marketspase.com"><mat-icon aria-hidden="true">outgoing_mail</mat-icon>Email support</a>
+          <a class="hc-btn hc-btn--soft hc-btn--full" routerLink="/dashboard/community/feed"><mat-icon aria-hidden="true">forum</mat-icon>Community feed</a>
+          <a class="hc-text-link" routerLink="/dashboard/support/about/app">About MarketSpase <mat-icon aria-hidden="true">chevron_right</mat-icon></a>
+        </section>
+      </aside>
+    </div>
+  </section>
+}
