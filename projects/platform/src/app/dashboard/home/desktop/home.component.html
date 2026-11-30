@@ -1,0 +1,145 @@
+  <section class="dk-page">
+    @if (activationNeeded()) {
+      <div class="dk-banner is-activation" role="status">
+        <span class="dk-banner-icon"><mat-icon aria-hidden="true">verified_user</mat-icon></span>
+        <div><strong>Your partner account is not activated yet</strong><p>Complete the identity step and activate with the Essential or Signature plan to unlock campaign allocation and commissions.</p></div>
+        <a class="dk-btn dk-btn--primary" routerLink="/dashboard/activate">Activate now</a>
+      </div>
+    }
+    @if (profileIncomplete() && !bannerDismissed()) {
+      <div class="dk-banner is-profile" role="status">
+        <span class="dk-banner-icon"><mat-icon aria-hidden="true">account_circle</mat-icon></span>
+        <div><strong>Finish your profile</strong><p>Add your phone number and location so your upline and prospects can reach you.</p></div>
+        <a class="dk-btn dk-btn--soft" routerLink="/dashboard/settings/profiles">Complete profile</a>
+        <button class="dk-banner-close" type="button" (click)="bannerDismissed.set(true)" aria-label="Dismiss profile reminder"><mat-icon>close</mat-icon></button>
+      </div>
+    }
+    @if (bonus()?.campaign; as campaign) {
+      <div class="dk-banner is-bonus" role="status">
+        <span class="dk-banner-icon"><mat-icon aria-hidden="true">card_giftcard</mat-icon></span>
+        <div><strong>{{ campaign.title }} — ₦{{ campaign.amountNgn | number }} waiting</strong><p>{{ campaign.message || 'Claim it into your wallet and put it to work.' }}</p><p class="dk-bonus-note">Platform-use only: SMS, campaigns and other services. It cannot be withdrawn.</p>@if (bonusNotice(); as note) { <p class="dk-notice">{{ note }}</p> }</div>
+        <button class="dk-btn dk-btn--primary" type="button" (click)="claimBonus()" [disabled]="claimingBonus()">{{ claimingBonus() ? 'Claiming…' : 'Claim ₦' + (campaign.amountNgn | number) }}</button>
+      </div>
+    }
+
+    <header class="dk-hero">
+      <div class="dk-hero-copy">
+        <span class="dk-kicker"><span class="dk-dot" aria-hidden="true"></span>Command centre · {{ today | date:'fullDate' }}</span>
+        <h1>{{ greeting() }}{{ firstName() ? ', ' + firstName() : '' }}</h1>
+        <p>{{ headline() }}</p>
+        <div class="dk-chips">
+          <span><mat-icon aria-hidden="true">workspace_premium</mat-icon>{{ rankLabel() }}</span>
+          <span><mat-icon aria-hidden="true">verified_user</mat-icon>{{ growthStateLabel() }}</span>
+          <span><mat-icon aria-hidden="true">badge</mat-icon>KYC {{ kycLabel() }}</span>
+          <span><mat-icon aria-hidden="true">campaign</mat-icon>{{ activeCampaigns() }} live</span>
+        </div>
+        @if (roleFocus(); as focus) { <p class="dk-focus"><mat-icon aria-hidden="true">flag</mat-icon>{{ focus }}</p> }
+      </div>
+      <aside class="dk-next-card">
+        <div class="dk-next-top"><span>Next best action</span>@if (overview(); as o) { <span class="dk-next-count">{{ o.actions.total + (storeActionCount() > 0 ? 1 : 0) }} today</span> }</div>
+        @if (nextAction(); as action) {
+          <strong>{{ action.title }}</strong>
+          <p>{{ action.detail }}</p>
+          @if (action.link) { <a class="dk-btn dk-btn--primary" [routerLink]="action.link">Take action</a> }
+        } @else {
+          <strong>You are all clear</strong>
+          <p>No urgent actions. Add a prospect or fund a campaign to keep momentum.</p>
+          <a class="dk-btn dk-btn--primary" routerLink="/dashboard/prospects/pipeline">Add a prospect</a>
+        }
+      </aside>
+    </header>
+
+    <div class="dk-kpis">
+      <a class="dk-kpi" routerLink="/dashboard/wallet"><span class="dk-kpi-icon"><mat-icon>account_balance_wallet</mat-icon></span><small>Wallet</small><strong>₦{{ walletBalance() | number }}</strong><span>₦{{ pendingCommissions() | number }} pending · ₦{{ releasedCommissions() | number }} released</span></a>
+      <a class="dk-kpi" routerLink="/dashboard/products/store-orders"><span class="dk-kpi-icon"><mat-icon>storefront</mat-icon></span><small>Store</small><strong>₦{{ storePendingEarnings() | number }}</strong><span>{{ storeActionCount() }} to fulfil · ₦{{ storeReleasedEarnings() | number }} released</span></a>
+      <a class="dk-kpi" routerLink="/dashboard/campaigns"><span class="dk-kpi-icon"><mat-icon>campaign</mat-icon></span><small>Partner acquisition</small><strong>{{ activeCampaigns() }}</strong><span>₦{{ campaignSpend() | number }} spent · ₦{{ campaignRemaining() | number }} left</span></a>
+      <a class="dk-kpi" routerLink="/dashboard/team"><span class="dk-kpi-icon"><mat-icon>groups</mat-icon></span><small>Team pulse</small><strong>{{ overview()?.team?.downline?.total ?? 0 }}</strong><span>{{ overview()?.team?.downline?.active ?? 0 }} active · {{ overview()?.team?.recruits?.current ?? 0 }} new</span></a>
+      <a class="dk-kpi" routerLink="/dashboard/prospects/reminders"><span class="dk-kpi-icon"><mat-icon>event_available</mat-icon></span><small>Follow-ups</small><strong>{{ followUpsDue() }}</strong><span>overdue + due today</span></a>
+      <a class="dk-kpi" routerLink="/dashboard/training"><span class="dk-kpi-icon"><mat-icon>school</mat-icon></span><small>Rank &amp; training</small><strong>{{ rankLabel() }}</strong><span>{{ trainingSummary() }}</span><span class="dk-kpi-track"><span [style.width.%]="trainingPercent()"></span></span></a>
+      <a class="dk-kpi" routerLink="/dashboard/goals"><span class="dk-kpi-icon"><mat-icon>flag</mat-icon></span><small>Goals</small><strong>{{ overview()?.goals?.complete ?? 0 }}/{{ overview()?.goals?.total ?? 0 }}</strong><span>{{ (overview()?.goals?.behind ?? 0) > 0 ? (overview()?.goals?.behind) + ' behind' : 'on track' }}</span></a>
+    </div>
+
+    <div class="dk-quick" aria-label="Quick actions">
+      <a routerLink="/dashboard/prospects/new"><mat-icon>person_add</mat-icon>Add prospect</a>
+      @if (storeActionCount() > 0) { <a routerLink="/dashboard/products/store-orders"><mat-icon>local_shipping</mat-icon>Fulfil {{ storeActionCount() }} order{{ storeActionCount() === 1 ? '' : 's' }}</a> }
+      <a routerLink="/dashboard/campaigns"><mat-icon>campaign</mat-icon>Fund acquisition</a>
+      <a routerLink="/dashboard/messages"><mat-icon>forum</mat-icon>Send message</a>
+      <a routerLink="/dashboard/wallet"><mat-icon>add_card</mat-icon>Deposit</a>
+      <a routerLink="/dashboard/ora"><mat-icon>smart_toy</mat-icon>Ask Ora</a>
+    </div>
+
+    @if (loading()) { <async-page-skeleton layout="dashboard" [rows]="3" label="dashboard details" [showHeader]="false" /> }
+    @if (error(); as err) { <p class="dk-error" role="alert">{{ err }} <button class="dk-btn dk-btn--soft" type="button" (click)="reload()">Retry</button></p> }
+
+    @if (!loading() && !error()) {
+      @if (growthLoaded()) {
+        <section class="dk-card dk-growth">
+          <div class="dk-growth-main">
+            <span class="dk-growth-pill" [class.is-action]="growthState() === 'member' || growthState() === 'kyc'" [class.is-live]="growthState() === 'active'">{{ growthStateLabel() }}</span>
+            <h2>{{ growthHeadline() }}</h2>
+            <p>{{ growthDetail() }}</p>
+            <div class="dk-growth-metrics"><div><span>KYC</span><strong>{{ kycLabel() }}</strong></div><div><span>Queue</span><strong>{{ queueLabel() }}</strong></div><div><span>Campaigns</span><strong>{{ activeCampaigns() }}</strong></div><div><span>Wallet</span><strong>₦{{ walletBalance() | number }}</strong></div></div>
+          </div>
+          <div class="dk-growth-actions">
+            @if (growthState() === 'member') { <a class="dk-btn dk-btn--primary" routerLink="/dashboard/activate">Activate now</a> }
+            @else if (growthState() === 'kyc') { <a class="dk-btn dk-btn--primary" routerLink="/dashboard/activate">Finish KYC</a> }
+            @else { <a class="dk-btn dk-btn--soft" routerLink="/dashboard/campaigns">Partner acquisition</a> }
+            <a class="dk-btn dk-btn--soft" routerLink="/dashboard/compensation">Compensation</a>
+          </div>
+        </section>
+      }
+
+      @if (weeklyVideo(); as weekly) {
+        @if (weekly.video; as video) {
+          @if (!weekly.progress?.completed || !weekly.reflection) {
+            <a class="dk-weekly" [routerLink]="['/dashboard/learn/video-of-the-week', video.id]">
+              <span class="dk-weekly-icon"><mat-icon>smart_display</mat-icon></span>
+              <span class="dk-weekly-copy"><span>Video of the week</span><strong>{{ weekly.progress?.completed ? 'Your reflection is pending' : 'Watch this week’s briefing' }}</strong><small>{{ video.title }} · {{ video.weekLabel }}</small></span>
+              <span class="dk-weekly-cta">{{ weekly.progress?.completed ? 'Write reflection' : 'Watch now' }} <mat-icon>arrow_forward</mat-icon></span>
+            </a>
+          }
+        }
+      }
+
+      <div class="dk-columns">
+        <div class="dk-main">
+          <section class="dk-card dk-plan-card">
+            <header class="dk-card-head"><div><p class="dk-card-kicker">Priority</p><h2>Today's plan</h2><p>{{ overview()?.actions?.total ?? 0 }} actions · {{ storeActionCount() }} store</p></div><a class="dk-text-link" routerLink="/dashboard/insights">View all <mat-icon>chevron_right</mat-icon></a></header>
+            @if (topActions().length > 0) {
+              <div class="dk-plan-list">
+                @for (action of topActions(); track action.id) {
+                  <a class="dk-plan" [class.is-urgent]="action.priority === 'high'" [routerLink]="action.link || '/dashboard/insights'"><span class="dk-plan-dot" aria-hidden="true"></span><span><strong>{{ action.title }}</strong><small>{{ action.detail }}</small></span><mat-icon class="dk-chev">chevron_right</mat-icon></a>
+                }
+              </div>
+            } @else { <p class="dk-empty">Nothing needs you right now. Momentum is yours to make.</p> }
+          </section>
+
+          @if (showStarter()) {
+            <section class="dk-card dk-starter">
+              <header class="dk-card-head"><div><p class="dk-card-kicker">Getting started</p><h2>Set up your business</h2></div><span class="dk-count">{{ starterDone() }}/4</span></header>
+              <ul class="dk-starter-list">@for (item of starterItems(); track item.key) { <li [class.is-done]="item.done"><mat-icon>{{ item.done ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon><span>{{ item.label }}</span>@if (!item.done) { <a [routerLink]="item.link">Start</a> }</li> }</ul>
+            </section>
+          }
+
+          <section class="dk-card dk-community">
+            <header class="dk-card-head"><div><p class="dk-card-kicker">Community</p><h2>What's happening</h2></div><a class="dk-text-link" routerLink="/dashboard/community">Open <mat-icon>chevron_right</mat-icon></a></header>
+            @if (communityPosts().length > 0) {
+              <div class="dk-post-list">@for (post of communityPosts(); track post.id) { <article class="dk-post"><div class="dk-post-head"><span class="dk-byline"><async-avatar [photo]="post.author?.profileImage" [name]="post.author?.name ?? 'Teammate'" size="xs" [presence]="presenceOf(post.authorId)" />{{ post.author?.name ?? 'Teammate' }}</span><small>{{ post.likeCount ?? 0 }} likes · {{ post.commentCount ?? 0 }} comments</small></div>@if (post.title) { <strong>{{ post.title }}</strong> }<p>{{ previewText(post.body) }}</p></article> }</div>
+            } @else { <p class="dk-empty">Quiet here — <a routerLink="/dashboard/community">be the first to post</a>.</p> }
+          </section>
+        </div>
+
+        <aside class="dk-side">
+          <section class="dk-card dk-activity-card">
+            <header class="dk-card-head"><div><p class="dk-card-kicker">Timeline</p><h2>Recent activity</h2></div></header>
+            @if (activity().length === 0) { <p class="dk-empty">No activity yet. Allocations, commissions and certificates will appear here.</p> }
+            @else { @for (item of activity(); track item.id) { <a class="dk-activity-row" [routerLink]="item.link"><span class="dk-activity-icon"><mat-icon>{{ item.icon }}</mat-icon></span><span><strong>{{ item.title }}</strong><small>{{ item.detail }}</small></span>@if (item.at) { <time>{{ item.at | date:'MMM d' }}</time> }<mat-icon class="dk-chev">chevron_right</mat-icon></a> } }
+          </section>
+
+          @if (!tutorialsDismissed()) {
+            <div class="dk-tutorials"><mat-icon>smart_display</mat-icon><div><strong>New: short videos</strong><p>See how each part of the app works.</p><a routerLink="/dashboard/training/tutorials">Watch tutorials</a></div><button type="button" (click)="tutorialsDismissed.set(true)" aria-label="Dismiss tutorials callout"><mat-icon>close</mat-icon></button></div>
+          }
+        </aside>
+      </div>
+    }
+  </section>

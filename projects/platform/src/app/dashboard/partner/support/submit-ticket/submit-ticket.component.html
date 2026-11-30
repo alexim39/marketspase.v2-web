@@ -81,7 +81,11 @@
 
             <label class="hc-field" [class.has-error]="showError('date')">
               <span class="hc-field-top"><span class="hc-field-label">Date it happened <em>*</em></span></span>
-              <span class="hc-input-shell"><mat-icon aria-hidden="true">event</mat-icon><input type="date" [value]="dateValue()" [max]="todayIso" (input)="onDateInput($event)" aria-label="Date the issue occurred" /></span>
+              <span class="hc-input-shell">
+                <mat-icon aria-hidden="true">event</mat-icon>
+                <input #dateInput type="date" [value]="dateValue()" [max]="todayIso" (input)="onDateInput($event)" aria-label="Date the issue occurred" />
+                <button class="hc-field-action" type="button" (click)="openDatePicker(dateInput)" aria-label="Open date picker"><mat-icon aria-hidden="true">calendar_month</mat-icon></button>
+              </span>
               @if (showError('date')) { <span class="hc-field-error">Choose the date the issue occurred.</span> }
             </label>
 
@@ -216,7 +220,11 @@
 
                 <label class="hc-field" [class.has-error]="showError('date')">
                   <span class="hc-field-top"><span class="hc-field-label">Date it happened <em>*</em></span></span>
-                  <span class="hc-input-shell"><mat-icon aria-hidden="true">event</mat-icon><input type="date" [value]="dateValue()" [max]="todayIso" (input)="onDateInput($event)" aria-label="Date the issue occurred" /></span>
+                  <span class="hc-input-shell">
+                    <mat-icon aria-hidden="true">event</mat-icon>
+                    <input #dateInput type="date" [value]="dateValue()" [max]="todayIso" (input)="onDateInput($event)" aria-label="Date the issue occurred" />
+                    <button class="hc-field-action" type="button" (click)="openDatePicker(dateInput)" aria-label="Open date picker"><mat-icon aria-hidden="true">calendar_month</mat-icon></button>
+                  </span>
                   @if (showError('date')) { <span class="hc-field-error">Choose the date the issue occurred.</span> }
                 </label>
 

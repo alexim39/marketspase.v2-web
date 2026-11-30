@@ -109,6 +109,20 @@ export class SubmitTicketComponent implements OnInit, OnDestroy {
     return `${date.getFullYear()}-${month}-${day}`;
   }
 
+  protected openDatePicker(input: HTMLInputElement): void {
+    if (!input) return;
+    if (typeof input.showPicker === 'function') {
+      try {
+        input.showPicker();
+        return;
+      } catch {
+        // Fall through to focus/click for browsers without a picker API.
+      }
+    }
+    input.focus();
+    input.click();
+  }
+
   protected onDateInput(event: Event): void {
     const value = (event.target as HTMLInputElement).value;
     const control = this.ticketForm?.get('date');

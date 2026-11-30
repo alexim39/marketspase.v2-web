@@ -28,6 +28,9 @@ mobile entry below 960px.
   direct contact actions.
 - SMS is a native centre: credit hero, four-tab bar, a three-step compose
   flow, delivery history, templates and opt-outs with bottom-sheet details.
+- Home is a native command centre: greeting hero with live business stats,
+  next-action card, quick actions, growth engine, business glance grid,
+  starter checklist, today's plan, community and activity.
 - Content library and prospecting guides keep their copy/share/download
   actions in mobile cards.
 - Ora keeps the chat composer and suggested prompts usable at 390px.
@@ -69,6 +72,19 @@ mobile entry below 960px.
   self-service/tips/contact rail.
 - Ticket submission now sends the plain form payload, preserves all legacy
   categories and priorities, and shows a reference on success.
+- The ticket date field has an explicit calendar action that opens the native
+  date picker on mobile and desktop, with a focus/click fallback.
+
+## Home dashboard workspace
+
+- Mobile uses a native command centre: gradient greeting hero, wallet /
+  follow-up / team stats, next-action card, quick-action grid, growth engine,
+  business glance cards, starter checklist, priority plan and community feed.
+- Desktop uses a complete dashboard: command hero with next action, six KPI
+  cards, quick-action bar, growth engine, weekly briefing, priority plan,
+  business modules, community and an activity rail.
+- Both layouts read the same `HomeFacade`; existing API fan-out, bonus claim,
+  dismissals and navigation are unchanged.
 
 ## SMS workspace
 
@@ -95,9 +111,10 @@ mobile entry below 960px.
 ## Verification
 
 - `npm run build:platform` passes (development and production).
-- Checked settings profile, appearance, trust &amp; compliance, SMS and the
-  help centre at `390×844`, `1000×900` and `1400×900`.
+- Checked settings profile, appearance, trust &amp; compliance, SMS, the help
+  centre and Home at `390×844`, `1000×900` and `1400×900`.
 - Checked ticket validation, full submission and the success summary.
+- Checked the explicit ticket date-picker action on mobile.
 - Checked the billing withdrawal dialog at desktop width, including bank
   search, account resolution, amount entry and the password review step.
 - No document-level horizontal scroll.
