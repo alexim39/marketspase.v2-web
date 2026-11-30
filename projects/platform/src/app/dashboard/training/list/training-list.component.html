@@ -1,108 +1,266 @@
 <section class="catalogue-page">
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <a routerLink="/dashboard">Dashboard</a>
-    <span>/</span>
+    <span aria-hidden="true">/</span>
     <a routerLink="/dashboard/training">Academy</a>
-    <span>/</span>
-    <span>Courses</span>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Courses</span>
   </nav>
 
-  <header class="page-head">
-    <div>
-      <p class="eyebrow">Course catalogue</p>
-      <h1>Every course. One clear next step.</h1>
-      <p>Choose a course, watch each lesson and pass the quiz. Rank-linked courses record their milestone automatically when you finish.</p>
+  <header class="page-intro">
+    <div class="intro-copy">
+      <span class="eyebrow">Leadership Academy · Library</span>
+      <h1>Your course library.</h1>
+      <p>Every published course, your progress and one clear next step. Watch the lessons, pass the quiz, earn the certificate.</p>
     </div>
-    <div class="head-stats">
-      <span><strong>{{ courses().length }}</strong> courses</span>
-      <span><strong>{{ totalLessons() }}</strong> lessons</span>
-      <span><strong>{{ completedLessons() }}</strong> completed</span>
-      <span><strong>{{ certifiedCount() }}</strong> certificates</span>
+    <div class="intro-actions">
+      <a class="secondary-action" routerLink="/dashboard/training">
+        <mat-icon aria-hidden="true">school</mat-icon>
+        Academy dashboard
+      </a>
+      <a class="secondary-action" routerLink="/dashboard/progress">
+        <mat-icon aria-hidden="true">trending_up</mat-icon>
+        My progress
+      </a>
+      <button type="button" class="icon-btn" (click)="reload()" [disabled]="refreshing()" aria-label="Refresh course library">
+        <mat-icon [class.spin]="refreshing()" aria-hidden="true">refresh</mat-icon>
+      </button>
     </div>
   </header>
-
-  <section class="toolbar" aria-label="Filter courses">
-    <div class="filter-row">
-      @for (item of filters; track item.key) {
-        <button
-          type="button"
-          class="filter-chip"
-          [class.active]="filter() === item.key"
-          (click)="filter.set(item.key)"
-        >{{ item.label }}</button>
-      }
-    </div>
-    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-field">
-      <mat-label>Search courses</mat-label>
-      <mat-icon matPrefix>search</mat-icon>
-      <input matInput [value]="query()" (input)="query.set($any($event.target).value)" maxlength="80" />
-    </mat-form-field>
-  </section>
 
   @if (loading()) {
     <async-page-skeleton layout="cards" [rows]="6" label="courses" [showHeader]="false" />
   } @else if (error()) {
     <div class="state-card">
-      <mat-icon>error_outline</mat-icon>
+      <span class="state-icon" aria-hidden="true"><mat-icon>cloud_off</mat-icon></span>
       <h2>Courses could not load</h2>
       <p>{{ error() }}</p>
-      <button mat-flat-button color="primary" type="button" (click)="reload()">Try again</button>
-    </div>
-  } @else if (filtered().length === 0) {
-    <div class="state-card">
-      <mat-icon>{{ filter() === 'bookmarks' ? 'bookmark_border' : filter() === 'recent' ? 'history' : 'auto_stories' }}</mat-icon>
-      <h2>{{ emptyTitle() }}</h2>
-      <p>{{ emptyMessage() }}</p>
-      <button mat-stroked-button type="button" (click)="clearFilters()">Show all courses</button>
+      <button type="button" class="primary-btn" (click)="reload()">Try again</button>
     </div>
   } @else {
-    <div class="course-grid">
-      @for (course of filtered(); track course.id) {
-        <article class="course-card">
-          <div class="course-cover" [class.course-cover--fallback]="!course.coverUrl">
-            @if (course.coverUrl) {
-              <img [src]="course.coverUrl" [alt]="course.title" loading="lazy">
-            } @else {
-              <mat-icon>play_circle</mat-icon>
-            }
-            <span class="track-chip">{{ trackLabel(course) }}</span>
-            <button
-              mat-icon-button
-              type="button"
-              class="bookmark"
-              (click)="toggleBookmark(course.id)"
-              [attr.aria-label]="isBookmarked(course.id) ? 'Remove bookmark' : 'Bookmark course'"
-            >
-              <mat-icon>{{ isBookmarked(course.id) ? 'bookmark' : 'bookmark_border' }}</mat-icon>
+    @if (refreshing()) {
+      <div class="refresh-strip" role="status" aria-label="Refreshing courses"></div>
+    }
+
+    @if (nextCourse(); as course) {
+      <section class="continue-hero" aria-labelledby="continue-title">
+        <div class="hero-copy">
+          <span class="hero-eyebrow">Continue learning</span>
+          <h2 id="continue-title">{{ course.title }}</h2>
+          <p>{{ course.tagline || 'A focused course for your next step.' }}</p>
+
+          <div class="hero-progress">
+            <div class="hero-bar" aria-hidden="true"><span [style.width.%]="course.percent"></span></div>
+            <div class="hero-meta">
+              <span>{{ course.done }} of {{ course.total }} lessons · {{ formatMinutes(course.estimatedMinutes) }}</span>
+              <strong>{{ course.percent }}%</strong>
+            </div>
+          </div>
+
+          <div class="hero-actions">
+            <a class="hero-primary" [routerLink]="courseLink(course)" [queryParams]="course.nextLessonId ? { lesson: course.nextLessonId } : null" (click)="markRecent(course.id)">
+              <mat-icon aria-hidden="true">play_arrow</mat-icon>
+              {{ cta(course) }}
+            </a>
+            <span class="hero-note">
+              <mat-icon aria-hidden="true">{{ course.certified ? 'verified' : 'bookmark_border' }}</mat-icon>
+              {{ course.certified ? 'Certificate earned' : course.percent > 0 ? 'Your next lesson is saved' : 'Start at your own pace' }}
+            </span>
+          </div>
+        </div>
+
+        <div class="hero-art" [class.is-fallback]="!course.coverUrl">
+          <mat-icon class="hero-art-icon" aria-hidden="true">play_circle</mat-icon>
+          @if (course.coverUrl) {
+            <img [src]="course.coverUrl" alt="" loading="lazy" (error)="hideCover($event)" />
+          }
+          <span class="hero-track">{{ trackLabel(course) }}</span>
+        </div>
+
+        <dl class="hero-stats">
+          <div><dt>Courses</dt><dd>{{ courses().length }}</dd></div>
+          <div><dt>Lessons complete</dt><dd>{{ completedLessons() }}/{{ totalLessons() }}</dd></div>
+          <div><dt>Certificates</dt><dd>{{ certifiedCount() }}</dd></div>
+          <div><dt>Library progress</dt><dd>{{ overallPercent() }}%</dd></div>
+        </dl>
+      </section>
+    }
+
+    <div class="catalogue-shell">
+      <aside class="filter-rail" aria-label="Filter courses">
+        <header class="rail-head">
+          <div>
+            <span class="eyebrow">Filter library</span>
+            <h2>Find your next course</h2>
+          </div>
+          @if (hasActiveFilters()) {
+            <button type="button" class="clear-btn" (click)="clearFilters()">Clear</button>
+          }
+        </header>
+
+        <section class="rail-section" aria-labelledby="progress-filter-title">
+          <h3 id="progress-filter-title">My learning</h3>
+          @for (key of progressFilters; track key) {
+            <button type="button" class="rail-filter" [class.is-active]="filter() === key" (click)="setFilter(key)" [attr.aria-pressed]="filter() === key">
+              <mat-icon aria-hidden="true">{{ filterIcon(key) }}</mat-icon>
+              <span>{{ filterLabelFor(key) }}</span>
+              <strong>{{ countFor(key) }}</strong>
             </button>
-            @if (course.certified) {
-              <span class="cert-chip"><mat-icon>verified</mat-icon> Certified</span>
+          }
+        </section>
+
+        <section class="rail-section" aria-labelledby="track-filter-title">
+          <h3 id="track-filter-title">Tracks</h3>
+          @for (key of trackFilters; track key) {
+            <button type="button" class="rail-filter" [class.is-active]="filter() === key" (click)="setFilter(key)" [attr.aria-pressed]="filter() === key">
+              <mat-icon aria-hidden="true">{{ filterIcon(key) }}</mat-icon>
+              <span>{{ filterLabelFor(key) }}</span>
+              <strong>{{ countFor(key) }}</strong>
+            </button>
+          }
+        </section>
+
+        <section class="rail-section" aria-labelledby="saved-filter-title">
+          <h3 id="saved-filter-title">Saved</h3>
+          @for (key of savedFilters; track key) {
+            <button type="button" class="rail-filter" [class.is-active]="filter() === key" (click)="setFilter(key)" [attr.aria-pressed]="filter() === key">
+              <mat-icon aria-hidden="true">{{ filterIcon(key) }}</mat-icon>
+              <span>{{ filterLabelFor(key) }}</span>
+              <strong>{{ countFor(key) }}</strong>
+            </button>
+          }
+        </section>
+
+        <section class="rail-card">
+          <span class="rail-card-icon" aria-hidden="true"><mat-icon>workspace_premium</mat-icon></span>
+          <strong>{{ certifiedCount() }} certificate{{ certifiedCount() === 1 ? '' : 's' }} earned</strong>
+          <p>Finish a course to unlock its printable certificate and record its milestone.</p>
+          <a routerLink="/dashboard/training">
+            View academy
+            <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+          </a>
+        </section>
+      </aside>
+
+      <div class="catalogue-main">
+        <div class="library-toolbar">
+          <label class="search-shell">
+            <mat-icon aria-hidden="true">search</mat-icon>
+            <input
+              type="search"
+              [value]="query()"
+              (input)="query.set($any($event.target).value)"
+              maxlength="80"
+              placeholder="Search courses, tracks or keywords"
+              aria-label="Search courses" />
+            @if (query()) {
+              <button type="button" class="clear-search" (click)="query.set('')" aria-label="Clear search">
+                <mat-icon aria-hidden="true">close</mat-icon>
+              </button>
             }
-            @if (course.percent > 0 && !course.certified) {
-              <span class="progress-chip">{{ course.percent }}%</span>
+          </label>
+
+          <div class="toolbar-controls">
+            <label class="mobile-filter">
+              <mat-icon aria-hidden="true">tune</mat-icon>
+              <select [value]="filter()" (change)="setFilterValue($any($event.target).value)" aria-label="Filter courses">
+                @for (item of filters; track item.key) {
+                  <option [value]="item.key" [selected]="item.key === filter()">{{ item.label }} ({{ countFor(item.key) }})</option>
+                }
+              </select>
+            </label>
+
+            <label class="sort-control">
+              <span>Sort</span>
+              <select [value]="sort()" (change)="setSort($any($event.target).value)" aria-label="Sort courses">
+                @for (option of sorts; track option.key) {
+                  <option [value]="option.key" [selected]="option.key === sort()">{{ option.label }}</option>
+                }
+              </select>
+              <mat-icon aria-hidden="true">expand_more</mat-icon>
+            </label>
+
+            <div class="view-toggle" role="group" aria-label="Course layout">
+              <button type="button" [class.is-active]="view() === 'grid'" [attr.aria-pressed]="view() === 'grid'" (click)="setView('grid')" aria-label="Grid view">
+                <mat-icon aria-hidden="true">grid_view</mat-icon>
+              </button>
+              <button type="button" [class.is-active]="view() === 'list'" [attr.aria-pressed]="view() === 'list'" (click)="setView('list')" aria-label="List view">
+                <mat-icon aria-hidden="true">view_agenda</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="results-line">
+          <span><strong>{{ sorted().length }}</strong> of {{ courses().length }} courses</span>
+          <span class="result-filter">{{ filterLabel() }}</span>
+        </div>
+
+        @if (sorted().length === 0) {
+          <div class="state-card state-card--empty">
+            <span class="state-icon" aria-hidden="true">
+              <mat-icon>{{ filter() === 'bookmarks' ? 'bookmark_border' : filter() === 'recent' ? 'history' : 'auto_stories' }}</mat-icon>
+            </span>
+            <h2>{{ emptyTitle() }}</h2>
+            <p>{{ emptyMessage() }}</p>
+            <button type="button" class="secondary-btn" (click)="clearFilters()">Show all courses</button>
+          </div>
+        } @else {
+          <div class="course-grid" [class.is-list]="view() === 'list'">
+            @for (course of sorted(); track course.id) {
+              <article class="course-card">
+                <div class="course-cover" [class.is-fallback]="!course.coverUrl">
+                  <a class="cover-link" [routerLink]="courseLink(course)" [queryParams]="course.nextLessonId ? { lesson: course.nextLessonId } : null" (click)="markRecent(course.id)" [attr.aria-label]="'Open ' + course.title">
+                    <mat-icon class="cover-icon" aria-hidden="true">play_circle</mat-icon>
+                    @if (course.coverUrl) {
+                      <img [src]="course.coverUrl" [alt]="course.title" loading="lazy" (error)="hideCover($event)" />
+                    }
+                  </a>
+                  <span class="track-chip">{{ trackLabel(course) }}</span>
+                  <button
+                    type="button"
+                    class="bookmark"
+                    [class.is-active]="isBookmarked(course.id)"
+                    [attr.aria-pressed]="isBookmarked(course.id)"
+                    (click)="toggleBookmark(course.id)"
+                    [attr.aria-label]="isBookmarked(course.id) ? 'Remove bookmark for ' + course.title : 'Bookmark ' + course.title">
+                    <mat-icon aria-hidden="true">{{ isBookmarked(course.id) ? 'bookmark' : 'bookmark_border' }}</mat-icon>
+                  </button>
+                  @if (course.certified) {
+                    <span class="cert-chip"><mat-icon aria-hidden="true">verified</mat-icon> Certified</span>
+                  } @else if (course.percent > 0) {
+                    <span class="progress-chip">{{ course.percent }}%</span>
+                  }
+                </div>
+
+                <div class="course-body">
+                  <h2><a [routerLink]="courseLink(course)" [queryParams]="course.nextLessonId ? { lesson: course.nextLessonId } : null" (click)="markRecent(course.id)">{{ course.title }}</a></h2>
+                  <p>{{ course.tagline || 'A focused course for your next step.' }}</p>
+
+                  <div class="meta-row">
+                    <span><mat-icon aria-hidden="true">menu_book</mat-icon>{{ course.lessons }} lessons</span>
+                    <span><mat-icon aria-hidden="true">schedule</mat-icon>{{ formatMinutes(course.estimatedMinutes) }}</span>
+                    <span><mat-icon aria-hidden="true">layers</mat-icon>{{ trackLabel(course) }}</span>
+                  </div>
+
+                  <div class="progress-row">
+                    <div class="progress-bar" aria-hidden="true"><span [style.width.%]="course.percent"></span></div>
+                    <span>{{ course.done }}/{{ course.total }}</span>
+                  </div>
+
+                  <div class="card-foot">
+                    <span class="status" [class.is-certified]="course.certified">{{ statusLabel(course) }}</span>
+                    <a class="card-cta" [routerLink]="courseLink(course)" [queryParams]="course.nextLessonId ? { lesson: course.nextLessonId } : null" (click)="markRecent(course.id)">
+                      {{ cta(course) }}
+                      <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+                    </a>
+                  </div>
+                </div>
+              </article>
             }
           </div>
-          <div class="course-body">
-            <h2>{{ course.title }}</h2>
-            <p>{{ course.tagline || 'A focused course for your next step.' }}</p>
-            <div class="meta-row">
-              <span><mat-icon>menu_book</mat-icon>{{ course.lessons }} lessons</span>
-              <span><mat-icon>schedule</mat-icon>{{ formatMinutes(course.estimatedMinutes) }}</span>
-            </div>
-            <div class="progress-row">
-              <mat-progress-bar mode="determinate" [value]="course.percent" />
-              <span>{{ course.done }}/{{ course.total }}</span>
-            </div>
-            <div class="card-foot">
-              <span class="status">{{ course.certified ? 'Completed' : course.percent > 0 ? 'In progress' : 'Not started' }}</span>
-              <a mat-flat-button color="primary" [routerLink]="courseLink(course)" [queryParams]="course.nextLessonId ? { lesson: course.nextLessonId } : {}" (click)="markRecent(course.id)">
-                {{ cta(course) }}
-                <mat-icon>arrow_forward</mat-icon>
-              </a>
-            </div>
-          </div>
-        </article>
-      }
+        }
+      </div>
     </div>
   }
 </section>
