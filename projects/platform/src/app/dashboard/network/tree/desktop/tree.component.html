@@ -1,0 +1,539 @@
+<section class="tree-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/dashboard">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a routerLink="/dashboard/network/tree">Network</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Tree</span>
+  </nav>
+
+  <header class="tree-hero">
+    <div class="hero-copy">
+      <span class="eyebrow">Network · Team map</span>
+      <h1>{{ isSelf() ? 'Your network, mapped.' : 'Network tree' }}</h1>
+      <p>{{ chainSubtitle() }}</p>
+      <div class="hero-actions">
+        <a class="primary-action" routerLink="/dashboard/prospects/pipeline">
+          <mat-icon aria-hidden="true">person_add</mat-icon>
+          Invite partner
+        </a>
+        <a class="ghost-action" routerLink="/dashboard/network/org">
+          <mat-icon aria-hidden="true">account_tree</mat-icon>
+          Org chart
+        </a>
+        <a class="ghost-action" routerLink="/dashboard/mentorship/partners/my-partners">
+          <mat-icon aria-hidden="true">groups</mat-icon>
+          Partners
+        </a>
+        <button type="button" class="icon-btn" (click)="reload()" [disabled]="loading()" aria-label="Refresh network tree">
+          <mat-icon [class.spin]="loading()" aria-hidden="true">refresh</mat-icon>
+        </button>
+      </div>
+    </div>
+    <div class="hero-stats" aria-label="Network summary">
+      <div><strong>{{ meta()?.total ?? 0 }}</strong><span>Partners</span></div>
+      <div><strong>{{ generations() }}</strong><span>Generations</span></div>
+      <div class="is-ok"><strong>{{ summary().earning }}</strong><span>Earning in view</span></div>
+      <div class="is-warn"><strong>{{ summary().locked }}</strong><span>Locked</span></div>
+      <div><strong>{{ summary().viewOnly }}</strong><span>View only</span></div>
+    </div>
+  </header>
+
+  @if (loading() && !tree()) {
+    <async-page-skeleton layout="network" [rows]="5" label="network tree" [showHeader]="false" />
+  } @else if (error() && !tree()) {
+    <div class="error-panel" role="alert">
+      <span class="error-icon" aria-hidden="true"><mat-icon>cloud_off</mat-icon></span>
+      <div>
+        <strong>Network tree unavailable</strong>
+        <p>{{ error() }}</p>
+      </div>
+      <button type="button" class="secondary-btn" (click)="reload()">Try again</button>
+    </div>
+  } @else if (tree(); as root) {
+    @if (error(); as message) {
+      <div class="sync-error" role="alert">
+        <mat-icon aria-hidden="true">cloud_off</mat-icon>
+        <span>{{ message }}</span>
+        <button type="button" (click)="reload()">Retry</button>
+      </div>
+    }
+
+    <section class="position-strip" aria-label="Commission position">
+      <div class="position-main">
+        <header class="position-head">
+          <div>
+            <span class="eyebrow">{{ isSelf() ? 'Your commission position' : 'Viewing member position' }}</span>
+            <strong>{{ rootRank() }} · earns {{ depthLabel(rootDepth()) }}</strong>
+            <span>{{ isSelf()
+              ? 'Your rank depth sets the commission levels on every branch.'
+              : rootName() + '’s rank depth sets their commission levels.' }}</span>
+          </div>
+          <div class="position-next">
+            @if (nextRank(); as next) {
+              <span>Next rank</span>
+              <strong>{{ next.rank }}</strong>
+              <small>Unlocks {{ levelRange(rootDepth() + 1, next.depth) }}</small>
+            } @else {
+              <span>Top rank</span>
+              <strong>Ambassador</strong>
+              <small>All 5 levels active</small>
+            }
+          </div>
+        </header>
+
+        <div class="ladder" role="list" aria-label="Commission ladder">
+          @for (step of ladder(); track step.level) {
+            <span
+              class="ladder-step"
+              [class.is-earning]="step.state === 'earning'"
+              [class.is-locked]="step.state === 'locked'"
+              role="listitem"
+              [attr.aria-label]="'Level ' + step.level + ', ' + step.percent + '%, ' + (step.state === 'earning' ? 'earning' : 'locked until ' + step.unlock)"
+            >
+              <strong>L{{ step.level }}</strong>
+              <span>{{ step.percent }}%</span>
+              @if (step.state === 'locked') {
+                <mat-icon aria-hidden="true">lock</mat-icon>
+              }
+            </span>
+          }
+        </div>
+        <p class="position-hint">
+          Rank depth controls commission levels. Earnings stop at Level 5.
+        </p>
+      </div>
+
+      <div class="upline-side">
+        @if (immediateUpline(); as up) {
+          <article class="upline-mini" role="note">
+            <async-avatar [photo]="avatarUrl(up.profileImage)" [name]="names(up)" size="sm" [presence]="presenceOf(up.id)" />
+            <div class="upline-copy">
+              <span class="eyebrow">{{ isSelf() ? 'Your upline' : 'Member upline' }}</span>
+              <strong>{{ names(up) }}</strong>
+              <span>&#64;{{ up.username }} · {{ up.commissionRank }} · {{ relationLabel(up) }}</span>
+            </div>
+            <div class="upline-actions">
+              <a class="icon-btn" [routerLink]="['/dashboard/network/view', up.id]" aria-label="Open upline 360 view">
+                <mat-icon aria-hidden="true">person_search</mat-icon>
+              </a>
+              <a
+                class="icon-btn"
+                [routerLink]="['/dashboard/messages']"
+                [queryParams]="{ chat: up.id, chatName: names(up) }"
+                aria-label="Chat with upline"
+              >
+                <mat-icon aria-hidden="true">chat</mat-icon>
+              </a>
+            </div>
+          </article>
+        } @else if (uplineReady()) {
+          <article class="upline-mini upline-mini--empty" role="note">
+            <span class="upline-mark" aria-hidden="true">?</span>
+            <div class="upline-copy">
+              <strong>{{ isSelf() ? 'No upline yet' : 'No upline on record' }}</strong>
+              <span>{{ isSelf()
+                ? 'You joined without a sponsor. Fair allocation places you with a campaign mentor after activation.'
+                : 'This member sits at the top of the visible network.' }}</span>
+            </div>
+          </article>
+        }
+
+        @if (upline().length > 0) {
+          <nav class="upline-trail" aria-label="Upline">
+            <span class="upline-label">Upline</span>
+            <mat-icon aria-hidden="true">arrow_upward</mat-icon>
+            @for (ancestor of upline(); track ancestor.id; let last = $last) {
+              <button type="button" (click)="focus(ancestor.id)">{{ names(ancestor) }}</button>
+              @if (!last) { <span class="sep">›</span> }
+            }
+            <span class="sep">›</span>
+            <strong>{{ names(rootLabel()) }}</strong>
+          </nav>
+        }
+
+        @if (!isSelf()) {
+          <div class="view-actions">
+            <button type="button" class="secondary-btn" (click)="back()">
+              <mat-icon aria-hidden="true">arrow_upward</mat-icon>
+              Up one level
+            </button>
+            <button type="button" class="secondary-btn" (click)="backToMyTree()">
+              <mat-icon aria-hidden="true">home</mat-icon>
+              My tree
+            </button>
+          </div>
+        }
+      </div>
+    </section>
+
+    <div class="workspace">
+      <section class="canvas-panel" aria-labelledby="tree-canvas-title">
+        <header class="canvas-head">
+          <div>
+            <span class="eyebrow">Team map</span>
+            <h2 id="tree-canvas-title">{{ isSelf() ? 'Your branches' : rootName() + '’s branches' }}</h2>
+            <span>{{ visibleMembers() }} of {{ meta()?.total ?? 0 }} partners visible · {{ generations() }} generations</span>
+          </div>
+          <div class="canvas-head-actions">
+            <button type="button" class="chip-btn" (click)="expandAll()">
+              <mat-icon aria-hidden="true">unfold_more</mat-icon>
+              Expand all
+            </button>
+            <button type="button" class="chip-btn" (click)="collapseAll()">
+              <mat-icon aria-hidden="true">unfold_less</mat-icon>
+              Collapse
+            </button>
+          </div>
+        </header>
+
+        <div class="canvas-toolbar">
+          <div class="search-shell">
+            <mat-icon aria-hidden="true">search</mat-icon>
+            <input
+              type="search"
+              placeholder="Search name or @username"
+              [value]="search()"
+              (input)="onSearch($any($event.target).value)"
+              maxlength="80"
+              aria-label="Search network"
+            />
+            @if (search()) {
+              <button type="button" class="clear-search" (click)="onSearch('')" aria-label="Clear search">
+                <mat-icon aria-hidden="true">close</mat-icon>
+              </button>
+            }
+          </div>
+
+          @if (searching()) {
+            <div class="match-nav" role="group" aria-label="Search results">
+              <span class="match-chip">{{ matches().length }} found</span>
+              <button type="button" (click)="stepMatch(-1)" [disabled]="matches().length === 0" aria-label="Previous match">
+                <mat-icon aria-hidden="true">chevron_left</mat-icon>
+              </button>
+              <button type="button" (click)="stepMatch(1)" [disabled]="matches().length === 0" aria-label="Next match">
+                <mat-icon aria-hidden="true">chevron_right</mat-icon>
+              </button>
+            </div>
+          }
+
+          <label class="depth-control">
+            <mat-icon aria-hidden="true">account_tree</mat-icon>
+            <select (change)="depth.set(+$any($event.target).value); reload()" aria-label="Generations to show">
+              @for (d of depthOptions; track d) {
+                <option [value]="d" [selected]="d === depth()">{{ d }} generations</option>
+              }
+            </select>
+            <mat-icon class="select-chevron" aria-hidden="true">expand_more</mat-icon>
+          </label>
+
+          <div class="zoom-control" role="group" aria-label="Zoom and layout">
+            <button type="button" (click)="zoomOut()" [disabled]="zoom() <= ZOOM_MIN" aria-label="Zoom out">
+              <mat-icon aria-hidden="true">remove</mat-icon>
+            </button>
+            <span>{{ zoomLabel() }}</span>
+            <button type="button" (click)="zoomIn()" [disabled]="zoom() >= ZOOM_MAX" aria-label="Zoom in">
+              <mat-icon aria-hidden="true">add</mat-icon>
+            </button>
+            <button type="button" (click)="fit()" aria-label="Fit whole tree to width">
+              <mat-icon aria-hidden="true">fit_screen</mat-icon>
+            </button>
+            <button type="button" (click)="resetView()" aria-label="Reset view">
+              <mat-icon aria-hidden="true">restart_alt</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <div class="canvas-stats" aria-label="Tree summary">
+          <span class="stat-chip"><strong>{{ meta()?.total ?? 0 }}</strong> partners</span>
+          <span class="stat-chip"><strong>{{ generations() }}</strong> generations</span>
+          <span class="stat-chip is-ok"><strong>{{ summary().earning }}</strong> earning in view</span>
+          <span class="stat-chip is-warn"><strong>{{ summary().locked }}</strong> locked</span>
+          <span class="stat-chip"><strong>{{ summary().viewOnly }}</strong> view only</span>
+          @if (meta()?.truncated) {
+            <span class="stat-chip is-warn">Partial tree — raise depth or focus a subtree</span>
+          }
+        </div>
+
+        @if (layout(); as layout) {
+          <div
+            class="canvas-wrap"
+            #canvasWrap
+            tabindex="0"
+            (keydown)="onCanvasKey($event)"
+            aria-label="Tree canvas. Plus and minus zoom, zero resets."
+          >
+            <svg
+              [attr.viewBox]="'0 0 ' + layout.width + ' ' + layout.height"
+              [attr.width]="layout.width * zoom()"
+              [attr.height]="layout.height * zoom()"
+              role="img"
+              aria-label="Downline network tree"
+            >
+              <defs>
+                <clipPath id="tree-avatar-clip">
+                  <circle cx="0" cy="0" r="16" />
+                </clipPath>
+              </defs>
+              <g [attr.transform]="'translate(' + panX() + ' ' + panY() + ') scale(' + zoom() + ')'">
+                <g class="bands" aria-hidden="true">
+                  @for (band of bands(); track band.level) {
+                    <rect
+                      [attr.x]="0"
+                      [attr.y]="band.y"
+                      [attr.width]="layout.width"
+                      [attr.height]="band.height"
+                      [class.band-alt]="band.level % 2 === 0"
+                      [class.band-root]="band.level === 0"
+                      [class.band-locked]="band.state === 'locked'"
+                    />
+                    <text
+                      class="band-title"
+                      [class.band-title-locked]="band.state === 'locked'"
+                      [attr.x]="12"
+                      [attr.y]="band.labelY"
+                    >{{ band.title }}</text>
+                    @if (band.subtitle) {
+                      <text class="band-sub" [attr.x]="12" [attr.y]="band.labelY + 16">{{ band.subtitle }}</text>
+                    }
+                    <line
+                      class="band-rule"
+                      [attr.x1]="LABEL_GUTTER - 16"
+                      [attr.x2]="LABEL_GUTTER - 16"
+                      [attr.y1]="band.y"
+                      [attr.y2]="band.y + band.height"
+                    />
+                  }
+                  @if (viewOnlyBand(); as vb) {
+                    <rect [attr.x]="0" [attr.y]="vb.y" [attr.width]="layout.width" [attr.height]="vb.height" class="band-view" />
+                    <text class="band-title band-title-view" [attr.x]="12" [attr.y]="vb.labelY">Generations 6–{{ depth() }}</text>
+                    <text class="band-sub" [attr.x]="12" [attr.y]="vb.labelY + 16">View only — no commission</text>
+                    <line
+                      class="band-rule"
+                      [attr.x1]="LABEL_GUTTER - 16"
+                      [attr.x2]="LABEL_GUTTER - 16"
+                      [attr.y1]="vb.y"
+                      [attr.y2]="vb.y + vb.height"
+                    />
+                  }
+                </g>
+
+                @for (edge of layout.edges; track $index) {
+                  <path
+                    [attr.d]="edge.d"
+                    class="edge"
+                    [class.edge-placement]="edge.relationType === 'placement'"
+                    [class.edge-referral]="edge.relationType === 'referral'"
+                  />
+                }
+
+                @for (node of layout.nodes; track node.id) {
+                  <g
+                    class="node"
+                    [class.selected]="selectedId() === node.id"
+                    [class.match]="isMatch(node)"
+                    (click)="select(node)"
+                    (keydown.enter)="select(node)"
+                    (keydown.space)="select(node); $event.preventDefault()"
+                    tabindex="0"
+                    role="button"
+                    [attr.aria-label]="nodeLabel(node)"
+                  >
+                    <rect
+                      [attr.x]="node.x"
+                      [attr.y]="node.y"
+                      [attr.width]="nodeWidth"
+                      [attr.height]="nodeHeight"
+                      rx="12"
+                      [attr.fill]="fill(node)"
+                    />
+                    <g [attr.transform]="'translate(' + (node.x + 28) + ' ' + (node.y + 33) + ')'">
+                      @if (avatarUrl(node.profileImage); as photo) {
+                        <image
+                          x="-16"
+                          y="-16"
+                          width="32"
+                          height="32"
+                          preserveAspectRatio="xMidYMid slice"
+                          clip-path="url(#tree-avatar-clip)"
+                          [attr.href]="photo"
+                        />
+                      } @else {
+                        <circle r="16" class="avatar-fallback" />
+                        <text text-anchor="middle" dominant-baseline="central" class="avatar-initial">{{ avatarInitial(node) }}</text>
+                      }
+                      @if (presenceOf(node.id); as presence) {
+                        <circle cx="11" cy="11" r="5.5" class="presence-dot" [attr.fill]="presenceFill(presence)" />
+                      }
+                    </g>
+                    <text [attr.x]="node.x + 54" [attr.y]="node.y + 28" text-anchor="start" class="t-name">
+                      {{ shortName(node) }}
+                    </text>
+                    <text [attr.x]="node.x + 54" [attr.y]="node.y + 44" text-anchor="start" class="t-sub">
+                      {{ shortSub(node) }}
+                    </text>
+                    <text [attr.x]="node.x + 54" [attr.y]="node.y + 60" text-anchor="start" class="t-rank">
+                      {{ node.commissionRank }} · L1–{{ node.commissionDepth }}
+                    </text>
+                    @if (node.children.length > 0) {
+                      <g class="node-toggle" (click)="toggle(node); $event.stopPropagation()" aria-hidden="true">
+                        <circle
+                          [attr.cx]="node.x + nodeWidth / 2"
+                          [attr.cy]="node.y + nodeHeight"
+                          r="10"
+                          class="toggle"
+                        />
+                        <text
+                          [attr.x]="node.x + nodeWidth / 2"
+                          [attr.y]="node.y + nodeHeight + 4"
+                          text-anchor="middle"
+                          class="t-toggle"
+                        >{{ isCollapsed(node.id) ? '+' : '−' }}</text>
+                      </g>
+                    }
+                  </g>
+                }
+              </g>
+            </svg>
+          </div>
+        } @else if (!loading() && !error()) {
+          <div class="canvas-empty-state">
+            <span class="empty-icon" aria-hidden="true"><mat-icon>account_tree</mat-icon></span>
+            <h3>No team yet</h3>
+            <p>{{ emptyLabel() }}</p>
+            <a class="primary-action light" routerLink="/dashboard/prospects/pipeline">
+              <mat-icon aria-hidden="true">person_add</mat-icon>
+              Get my referral link
+            </a>
+          </div>
+        }
+
+        <footer class="canvas-foot">
+          <div class="rank-legend" aria-label="Commission rank legend">
+            @for (item of rankLegend; track item.rank) {
+              <span class="legend-item">
+                <i [style.background]="rankColor(item.rank)"></i>
+                {{ item.rank }} <small>earns {{ depthLabel(item.depth) }}</small>
+              </span>
+            }
+          </div>
+          <div class="edge-legend" aria-label="Connection legend">
+            <span><i class="edge-swatch referral"></i>Referral</span>
+            <span><i class="edge-swatch placement"></i>Campaign placement</span>
+          </div>
+          <span class="canvas-tip">Click a node to select · use the +/− circles to expand · + / − / 0 to zoom</span>
+        </footer>
+      </section>
+
+      <aside class="inspector" aria-label="Member inspector">
+        @if (selected(); as detail) {
+          <header class="inspector-head">
+            <div class="inspector-identity">
+              <async-avatar
+                [photo]="avatarUrl(detail.profileImage)"
+                [name]="names(detail)"
+                size="md"
+                [presence]="presenceOf(detail.id)"
+              />
+              <div>
+                <strong>{{ names(detail) }}</strong>
+                <span>&#64;{{ detail.username }} · {{ detail.childCount }} direct partner{{ detail.childCount === 1 ? '' : 's' }}</span>
+              </div>
+            </div>
+            <button type="button" class="icon-btn" (click)="clearSelection()" aria-label="Close member details">
+              <mat-icon aria-hidden="true">close</mat-icon>
+            </button>
+          </header>
+
+          <div class="inspector-chips">
+            <span class="rank-pill">{{ detail.commissionRank }} · earns {{ depthLabel(detail.commissionDepth) }}</span>
+            <span class="relation-pill" [class.is-placement]="detail.relationType === 'placement'">{{ relationLabel(detail) }}</span>
+          </div>
+
+          <p class="inspector-note" [class.is-locked]="isNodeLocked(detail)">{{ earningNote(detail) }}</p>
+
+          <dl class="inspector-facts">
+            <div><dt>Commission rank</dt><dd>{{ detail.commissionRank }}</dd></div>
+            <div><dt>Earns</dt><dd>{{ depthLabel(detail.commissionDepth) }}</dd></div>
+            <div><dt>Relationship</dt><dd>{{ relationLabel(detail) }}</dd></div>
+            <div><dt>Joined</dt><dd>@if (detail.joinedAt) { {{ detail.joinedAt | date:'mediumDate' }} } @else { — }</dd></div>
+          </dl>
+
+          @if (detail.children.length > 0) {
+            <section class="direct-list">
+              <span class="inspector-label">Direct partners</span>
+              <ul>
+                @for (child of detail.children.slice(0, 5); track child.id) {
+                  <li>
+                    <button type="button" (click)="focus(child.id)">
+                      <async-avatar [photo]="avatarUrl(child.profileImage)" [name]="names(child)" size="xs" [presence]="presenceOf(child.id)" />
+                      <span>{{ names(child) }}</span>
+                      <small>{{ child.commissionRank }}</small>
+                      <mat-icon aria-hidden="true">chevron_right</mat-icon>
+                    </button>
+                  </li>
+                }
+              </ul>
+              @if (detail.children.length > 5) {
+                <span class="more-note">+{{ detail.children.length - 5 }} more in the tree</span>
+              }
+            </section>
+          }
+
+          <div class="inspector-actions">
+            <a class="primary-action light" [routerLink]="['/dashboard/network/view', detail.id]">Member 360</a>
+            @if (detail.depth > 0 || !isSelf()) {
+              <a
+                class="ghost-action light"
+                [routerLink]="['/dashboard/messages']"
+                [queryParams]="{ chat: detail.id, chatName: names(detail) }"
+              >Chat</a>
+            }
+            @if (detail.depth > 0) {
+              <button type="button" class="focus-btn" (click)="focus(detail.id)">
+                <mat-icon aria-hidden="true">center_focus_strong</mat-icon>
+                Focus subtree
+              </button>
+            }
+          </div>
+        } @else {
+          <div class="inspector-empty">
+            <span class="empty-mark" aria-hidden="true"><mat-icon>ads_click</mat-icon></span>
+            <h2>Select a partner</h2>
+            <p>Click any node to see their rank, commission level, relationship and direct team. Use Focus to make them the root of the map.</p>
+          </div>
+
+          <section class="inspector-guide">
+            <span class="inspector-label">How to read this map</span>
+            <ul>
+              <li><i class="dot is-earning"></i><span><strong>Earning</strong> — within {{ rootRank() }}’s {{ depthLabel(rootDepth()) }}.</span></li>
+              <li><i class="dot is-locked"></i><span><strong>Locked</strong> — needs a higher rank.</span></li>
+              <li><i class="dot is-view"></i><span><strong>View only</strong> — beyond Level 5, no commission.</span></li>
+            </ul>
+          </section>
+
+          <section class="inspector-legend">
+            <span class="inspector-label">Rank colours</span>
+            <div class="rank-legend">
+              @for (item of rankLegend; track item.rank) {
+                <span class="legend-item"><i [style.background]="rankColor(item.rank)"></i>{{ item.rank }}</span>
+              }
+            </div>
+            <span class="inspector-label">Connections</span>
+            <div class="edge-legend">
+              <span><i class="edge-swatch referral"></i>Referral</span>
+              <span><i class="edge-swatch placement"></i>Campaign placement</span>
+            </div>
+          </section>
+
+          @if (!isSelf()) {
+            <button type="button" class="my-tree-btn" (click)="backToMyTree()">
+              <mat-icon aria-hidden="true">home</mat-icon>
+              Back to my tree
+            </button>
+          }
+        }
+      </aside>
+    </div>
+  }
+</section>
