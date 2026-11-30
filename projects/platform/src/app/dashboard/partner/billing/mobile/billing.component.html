@@ -1,8 +1,8 @@
 <async-mobile-page-shell
   eyebrow="Wallet"
   title="Billing"
-  backLink="/dashboard/wallet"
-  backLabel="Back to wallet"
+  backLabel="Back"
+  fallbackLink="/dashboard/wallet"
 >
   <button
     mobileActions
@@ -177,7 +177,7 @@
           <h2 id="mobile-activity-title">Transactions</h2>
         </div>
         <a routerLink="/dashboard/wallet/history">
-          Wallet
+          History
           <mat-icon aria-hidden="true">chevron_right</mat-icon>
         </a>
       </header>
