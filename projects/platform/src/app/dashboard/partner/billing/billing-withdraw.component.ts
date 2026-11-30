@@ -137,11 +137,14 @@ export interface WithdrawDialogData {
 
               @if (!selectedSavedId()) {
                 <div class="account-form">
-                  <label class="wfield" [class.has-error]="bankTouched() && !selectedBank()">
-                    <span class="wfield-top"><span class="wfield-label">Bank</span><span class="wfield-hint">Search and select</span></span>
+                  <!-- Keep this field outside a <label>: Material inserts the autocomplete popover inline,
+                       and label activation would re-click the input and reopen the panel after selection. -->
+                  <div class="wfield" [class.has-error]="bankTouched() && !selectedBank()">
+                    <span class="wfield-top"><label class="wfield-label" for="withdraw-bank">Bank</label><span class="wfield-hint">Search and select</span></span>
                     <span class="winput-shell">
                       <mat-icon aria-hidden="true">account_balance</mat-icon>
                       <input
+                        id="withdraw-bank"
                         [value]="bankQuery()"
                         (input)="onBankQuery($any($event.target).value)"
                         [matAutocomplete]="bankAuto"
@@ -159,7 +162,7 @@ export interface WithdrawDialogData {
                     @if (bankTouched() && !selectedBank()) {
                       <span class="wfield-error">Choose the bank that holds the account.</span>
                     }
-                  </label>
+                  </div>
 
                   <label class="wfield" [class.has-error]="form.controls['accountNumber'].touched && form.controls['accountNumber'].invalid">
                     <span class="wfield-top"><span class="wfield-label">Account number</span><span class="wfield-hint">10 digits</span></span>
