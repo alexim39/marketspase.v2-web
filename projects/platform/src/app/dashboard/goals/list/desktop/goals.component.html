@@ -1,0 +1,336 @@
+<section class="goals-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/dashboard">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">My goals</span>
+  </nav>
+
+  @if (facade.loading()) {
+    <async-page-skeleton layout="dashboard" [rows]="4" label="your goals" [showHeader]="false" />
+  } @else if (facade.error() && facade.goals().length === 0) {
+    <div class="state-card" role="alert">
+      <span class="state-icon is-error"><mat-icon aria-hidden="true">cloud_off</mat-icon></span>
+      <h1>We could not load your goals</h1>
+      <p>{{ facade.error() }}</p>
+      <div class="state-actions">
+        <button type="button" class="primary-btn" (click)="facade.reload()">
+          <mat-icon aria-hidden="true">refresh</mat-icon>
+          Try again
+        </button>
+        <a class="secondary-btn" routerLink="/dashboard">Back to dashboard</a>
+      </div>
+    </div>
+  } @else {
+    <header class="goals-hero">
+      <div class="hero-main">
+        <span class="hero-kicker"><span class="hero-dot" aria-hidden="true"></span>Goal cockpit</span>
+        <h1>Turn ambition into a number.</h1>
+        <p>Set a measurable target, choose the window, and let your real activity update the rest. One clear number is easier to act on than a long wish list.</p>
+        <div class="hero-chips">
+          <span>{{ facade.counts().active }} active</span>
+          <span>{{ facade.counts().onTrack }} on track</span>
+          @if (facade.counts().behind > 0) {
+            <span class="is-warm">{{ facade.counts().behind }} behind pace</span>
+          }
+          <span>{{ facade.counts().complete }} complete</span>
+        </div>
+        <div class="hero-actions">
+          <button type="button" class="hero-btn hero-btn--light" (click)="openComposer()">
+            <mat-icon aria-hidden="true">add</mat-icon>
+            New goal
+          </button>
+          <button type="button" class="hero-btn hero-btn--ghost" (click)="scrollToTrends()">
+            <mat-icon aria-hidden="true">show_chart</mat-icon>
+            View momentum
+          </button>
+        </div>
+      </div>
+
+      <div class="portfolio-panel">
+        <div class="portfolio-head">
+          <span>Portfolio progress</span>
+          <strong>{{ facade.portfolioProgress() }}%</strong>
+        </div>
+        <div class="portfolio-track" role="progressbar" [attr.aria-valuenow]="facade.portfolioProgress()" aria-valuemin="0" aria-valuemax="100" aria-label="Portfolio goal progress">
+          <span [style.width.%]="facade.portfolioProgress()"></span>
+        </div>
+        <div class="portfolio-stats">
+          <div><strong>{{ facade.counts().active }}</strong><span>Active</span></div>
+          <div><strong class="is-in">{{ facade.counts().onTrack }}</strong><span>On track</span></div>
+          <div><strong class="is-warm">{{ facade.counts().behind }}</strong><span>Behind</span></div>
+          <div><strong class="is-ok">{{ facade.counts().complete }}</strong><span>Complete</span></div>
+        </div>
+        <div class="portfolio-foot">
+          <mat-icon aria-hidden="true">event</mat-icon>
+          <span>{{ facade.deadlineLabel() }}</span>
+          <span aria-hidden="true">·</span>
+          <span>{{ facade.completionRate() }}% completion rate</span>
+        </div>
+      </div>
+    </header>
+
+    @if (facade.notice(); as note) {
+      <div class="inline-success" role="status">
+        <mat-icon aria-hidden="true">celebration</mat-icon>
+        <span>{{ note }}</span>
+        <button type="button" (click)="facade.clearNotice()" aria-label="Dismiss message">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      </div>
+    }
+
+    @if (facade.error()) {
+      <div class="inline-alert" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <span>{{ facade.error() }}</span>
+        <button type="button" (click)="facade.clearError()">Dismiss</button>
+      </div>
+    }
+
+    @if (facade.composerOpen()) {
+      <section class="surface-card composer-card" id="goal-composer" aria-labelledby="composer-title">
+        <header class="card-head">
+          <div>
+            <p class="eyebrow">Goal studio</p>
+            <h2 id="composer-title">{{ facade.editingId() ? 'Edit your target' : 'Create a measurable goal' }}</h2>
+            <p>Pick a metric, set the target and choose a clear window. Progress is calculated live from your actual activity.</p>
+          </div>
+          <button type="button" class="icon-btn" (click)="facade.closeComposer()" aria-label="Close goal composer">
+            <mat-icon aria-hidden="true">close</mat-icon>
+          </button>
+        </header>
+        <async-goal-composer-form />
+      </section>
+    }
+
+    <div class="goals-layout">
+      <main class="goals-main">
+        <div class="filter-bar">
+          <nav class="filter-tabs" aria-label="Filter goals">
+            @for (item of filters(); track item.id) {
+              <button
+                type="button"
+                [class.active]="facade.filter() === item.id"
+                [attr.aria-pressed]="facade.filter() === item.id"
+                (click)="facade.setFilter(item.id)">
+                {{ item.label }}
+                <span>{{ item.count }}</span>
+              </button>
+            }
+          </nav>
+          <span class="result-count">{{ facade.filtered().length }} of {{ facade.goals().length }}</span>
+        </div>
+
+        @if (facade.goals().length === 0) {
+          <section class="empty-card">
+            <span class="empty-icon"><mat-icon aria-hidden="true">flag</mat-icon></span>
+            <h2>No goals yet</h2>
+            <p>Goals turn ambition into a measurable target. Start with sales, recruitment, pipeline or training — progress updates automatically.</p>
+            <div class="empty-actions">
+              <button type="button" class="primary-btn" (click)="openComposer()">
+                <mat-icon aria-hidden="true">add</mat-icon>
+                Create your first goal
+              </button>
+            </div>
+            <div class="template-row">
+              @for (template of facade.templates; track template.kind) {
+                <button type="button" class="template-chip" (click)="openComposer(template.kind)">
+                  <mat-icon aria-hidden="true">{{ template.icon }}</mat-icon>
+                  {{ template.label }}
+                </button>
+              }
+            </div>
+          </section>
+        } @else if (facade.filtered().length === 0) {
+          <section class="empty-card">
+            <span class="empty-icon"><mat-icon aria-hidden="true">filter_alt_off</mat-icon></span>
+            <h2>No goals in this view</h2>
+            <p>Try another status to see the rest of your targets.</p>
+            <button type="button" class="secondary-btn" (click)="facade.setFilter('all')">Show all goals</button>
+          </section>
+        } @else {
+          <ul class="goal-list">
+            @for (goal of facade.filtered(); track goal.id) {
+              <li class="goal-card" [class.is-complete]="goal.progress.complete" [class.is-closed]="goal.status === 'closed'">
+                <header class="goal-head">
+                  <span class="goal-icon"><mat-icon aria-hidden="true">{{ facade.kindIcon(goal.kind) }}</mat-icon></span>
+                  <div class="goal-title">
+                    <h3>{{ facade.displayTitle(goal) }}</h3>
+                    <p>{{ facade.kindLabel(goal.kind) }} · {{ facade.dateRange(goal) }}</p>
+                  </div>
+                  <span class="status-pill is-{{ facade.status(goal).tone }}">{{ facade.status(goal).label }}</span>
+                  <span class="goal-percent">{{ goal.progress.percent }}<small>%</small></span>
+                  <button
+                    type="button"
+                    class="icon-btn goal-more"
+                    [matMenuTriggerFor]="goalMenu"
+                    [attr.aria-label]="'Actions for ' + facade.displayTitle(goal)">
+                    <mat-icon aria-hidden="true">more_horiz</mat-icon>
+                  </button>
+                </header>
+
+                <mat-menu #goalMenu="matMenu">
+                  @if (goal.status !== 'closed' && !goal.progress.complete) {
+                    <button mat-menu-item type="button" (click)="editGoal(goal)" [disabled]="facade.actingId() === goal.id">
+                      <mat-icon>edit</mat-icon>Edit goal
+                    </button>
+                    <button mat-menu-item type="button" (click)="facade.duplicate(goal)" [disabled]="facade.actingId() === goal.id">
+                      <mat-icon>content_copy</mat-icon>Duplicate into next period
+                    </button>
+                    <button mat-menu-item type="button" (click)="facade.closeGoal(goal)" [disabled]="facade.actingId() === goal.id">
+                      <mat-icon>task_alt</mat-icon>Mark done
+                    </button>
+                  }
+                  @if (goal.status === 'closed') {
+                    <button mat-menu-item type="button" (click)="facade.reopen(goal)" [disabled]="facade.actingId() === goal.id">
+                      <mat-icon>restart_alt</mat-icon>Reopen goal
+                    </button>
+                  }
+                  <button mat-menu-item type="button" class="menu-danger" (click)="facade.requestDelete(goal)">
+                    <mat-icon>delete</mat-icon>Delete goal
+                  </button>
+                </mat-menu>
+
+                <div class="goal-progress">
+                  <div class="progress-meta">
+                    <span><strong>{{ facade.valueLabel(goal.kind, goal.progress.current) }}</strong> of {{ facade.valueLabel(goal.kind, goal.target) }} {{ facade.unit(goal.kind) }}</span>
+                    <span>{{ facade.daysLabel(goal) }}</span>
+                  </div>
+                  <div class="progress-track is-{{ facade.status(goal).tone }}">
+                    <span [style.width.%]="goal.progress.percent"></span>
+                  </div>
+                </div>
+
+                <div class="goal-meta">
+                  <span class="meta-item"><mat-icon aria-hidden="true">calendar_today</mat-icon>{{ facade.dateRange(goal) }}</span>
+                  @if (facade.forecast(goal); as forecast) {
+                    <span class="forecast is-{{ forecast.tone }}"><mat-icon aria-hidden="true">insights</mat-icon>{{ forecast.label }}</span>
+                  }
+                  @if (goal.status === 'closed') {
+                    <span class="meta-item"><mat-icon aria-hidden="true">archive</mat-icon>Closed — reopen to track again</span>
+                  }
+                </div>
+
+                <footer class="goal-actions">
+                  <a class="secondary-btn" [routerLink]="facade.nextMove(goal).link">
+                    {{ facade.nextMove(goal).label }}
+                    <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+                  </a>
+                  <span class="spacer"></span>
+                  @if (goal.status === 'closed') {
+                    <button type="button" class="secondary-btn" (click)="facade.reopen(goal)" [disabled]="facade.actingId() === goal.id">Reopen goal</button>
+                  } @else if (goal.progress.complete) {
+                    <button type="button" class="primary-btn celebrate-btn" (click)="facade.celebrate(goal)" [disabled]="facade.actingId() === goal.id">
+                      <mat-icon aria-hidden="true">celebration</mat-icon>
+                      {{ facade.actingId() === goal.id ? 'Sharing…' : 'Celebrate' }}
+                    </button>
+                  } @else {
+                    <button type="button" class="text-btn" (click)="editGoal(goal)" [disabled]="facade.saving() || facade.actingId() === goal.id">Edit</button>
+                  }
+                </footer>
+
+                @if (facade.confirmDeleteId() === goal.id) {
+                  <div class="delete-confirm" role="alertdialog" aria-label="Confirm goal deletion">
+                    <mat-icon aria-hidden="true">warning</mat-icon>
+                    <span>Delete this goal? This cannot be undone.</span>
+                    <div>
+                      <button type="button" class="text-btn" (click)="facade.cancelDelete()">Keep</button>
+                      <button type="button" class="delete-btn" (click)="facade.remove(goal)" [disabled]="facade.deletingId() === goal.id">
+                        {{ facade.deletingId() === goal.id ? 'Deleting…' : 'Yes, delete' }}
+                      </button>
+                    </div>
+                  </div>
+                }
+              </li>
+            }
+          </ul>
+        }
+      </main>
+
+      <aside class="goals-side">
+        <section class="surface-card focus-card" aria-labelledby="focus-title">
+          <header class="card-head">
+            <div>
+              <p class="eyebrow">This week’s focus</p>
+              <h2 id="focus-title">{{ facade.focusTitle() }}</h2>
+            </div>
+          </header>
+          @if (facade.focusGoal(); as focus) {
+            <div class="focus-progress">
+              <div class="progress-meta">
+                <span>{{ facade.valueLabel(focus.kind, focus.progress.current) }} / {{ facade.valueLabel(focus.kind, focus.target) }}</span>
+                <strong>{{ focus.progress.percent }}%</strong>
+              </div>
+              <div class="progress-track is-{{ facade.status(focus).tone }}">
+                <span [style.width.%]="focus.progress.percent"></span>
+              </div>
+            </div>
+            <p class="focus-note">{{ facade.daysLabel(focus) }} · {{ facade.kindLabel(focus.kind) }}</p>
+            <a class="secondary-btn" [routerLink]="facade.nextMove(focus).link">
+              {{ facade.nextMove(focus).label }}
+              <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+            </a>
+          } @else {
+            <p class="focus-note">No active goal right now. Pick one number worth moving this week.</p>
+            <button type="button" class="primary-btn" (click)="openComposer()">
+              <mat-icon aria-hidden="true">add</mat-icon>
+              New goal
+            </button>
+          }
+        </section>
+
+        <section id="goals-trends" class="surface-card momentum-card" aria-labelledby="momentum-title">
+          <header class="card-head">
+            <div>
+              <p class="eyebrow">Momentum</p>
+              <h2 id="momentum-title">Sales trend</h2>
+              <p>Monthly personal sales volume.</p>
+            </div>
+            <span class="trend-pill"><mat-icon aria-hidden="true">show_chart</mat-icon>{{ facade.trends().length }} mo</span>
+          </header>
+          @if (trendsChart(); as chart) {
+            <div class="trend-stats">
+              <div><span>Total</span><strong>{{ facade.valueLabel('sales', facade.trendTotal()) }}</strong></div>
+              <div><span>Best month</span><strong>{{ facade.trendBest()?.label }}</strong></div>
+            </div>
+            <div
+              echarts
+              [options]="chart"
+              class="chart"
+              role="img"
+              aria-label="Monthly personal sales volume chart"></div>
+          } @else {
+            <p class="empty-note">Your monthly sales trend will appear after your first orders.</p>
+          }
+        </section>
+
+        <section class="surface-card playbook-card" aria-labelledby="playbook-title">
+          <header class="card-head">
+            <div>
+              <p class="eyebrow">Goal playbook</p>
+              <h2 id="playbook-title">Make it specific and finishable</h2>
+            </div>
+          </header>
+          <ol class="playbook-list">
+            <li><span>1</span><div><strong>Choose one metric</strong><small>Every goal tracks a number your activity can move.</small></div></li>
+            <li><span>2</span><div><strong>Set a short window</strong><small>A reviewable period beats a vague annual promise.</small></div></li>
+            <li><span>3</span><div><strong>Take the next move</strong><small>Each goal links to the workspace where the work happens.</small></div></li>
+          </ol>
+          <div class="template-row">
+            @for (template of facade.templates; track template.kind) {
+              <button type="button" class="template-chip" (click)="openComposer(template.kind)">
+                <mat-icon aria-hidden="true">{{ template.icon }}</mat-icon>
+                {{ template.label }}
+              </button>
+            }
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <footer class="goals-foot">
+      <span>Progress is calculated from orders, team activity, pipeline and training — never updated by hand.</span>
+      <span>Targets are private to your account.</span>
+    </footer>
+  }
+</section>

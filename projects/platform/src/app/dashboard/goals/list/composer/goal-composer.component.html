@@ -1,0 +1,69 @@
+<form class="goal-form" [formGroup]="facade.form" (ngSubmit)="facade.save()">
+  <div class="form-grid">
+    <label class="field field--wide">
+      <span class="field-label">Goal title <small>optional</small></span>
+      <input
+        type="text"
+        formControlName="title"
+        maxlength="120"
+        autocomplete="off"
+        placeholder="e.g. Close ₦250,000 this month" />
+    </label>
+
+    <label class="field">
+      <span class="field-label">Goal type</span>
+      <span class="select-wrap">
+        <select formControlName="kind">
+          @for (group of facade.kindGroups; track group.label) {
+            <optgroup [label]="group.label">
+              @for (kind of group.kinds; track kind) {
+                <option [value]="kind">{{ facade.kindLabel(kind) }}</option>
+              }
+            </optgroup>
+          }
+        </select>
+        <mat-icon aria-hidden="true">expand_more</mat-icon>
+      </span>
+    </label>
+
+    <label class="field">
+      <span class="field-label">Target</span>
+      <span class="input-wrap">
+        <input type="number" min="1" formControlName="target" inputmode="numeric" />
+        <em>{{ facade.unit(facade.form.controls.kind.value) }}</em>
+      </span>
+    </label>
+
+    <label class="field">
+      <span class="field-label">Start date</span>
+      <input type="date" formControlName="startDate" />
+    </label>
+
+    <label class="field">
+      <span class="field-label">End date</span>
+      <input type="date" formControlName="endDate" [min]="facade.form.controls.startDate.value" />
+    </label>
+  </div>
+
+  <p class="form-hint">
+    <mat-icon aria-hidden="true">straighten</mat-icon>
+    <span>Tracking <strong>{{ facade.unit(facade.form.controls.kind.value) }}</strong> — {{ facade.kindHint(facade.form.controls.kind.value) }}</span>
+  </p>
+
+  @if (facade.formError(); as error) {
+    <p class="form-error" role="alert">{{ error }}</p>
+  }
+
+  <div class="form-actions">
+    <button type="button" class="secondary-btn" (click)="facade.closeComposer()" [disabled]="facade.saving()">Cancel</button>
+    <button type="submit" class="primary-btn" [disabled]="facade.form.invalid || facade.saving()">
+      @if (facade.saving()) {
+        <mat-icon class="spin" aria-hidden="true">sync</mat-icon>
+        Saving…
+      } @else {
+        <mat-icon aria-hidden="true">{{ facade.editingId() ? 'save' : 'add' }}</mat-icon>
+        {{ facade.editingId() ? 'Save changes' : 'Create goal' }}
+      }
+    </button>
+  </div>
+</form>

@@ -21,8 +21,13 @@ place; each route gets a dedicated mobile entry below 960px.
   center, funnel and team-health panels below.
 - Notification preferences keep their per-category channel controls in
   full-width cards.
-- Goals, My Business, Reports and Progress reuse their responsive content
-  inside dedicated mobile entry points.
+- Goals becomes a native personal goal-setting workspace: a goal cockpit with
+  portfolio progress and next deadline, status filters, forecast-aware goal
+  cards, quick templates and a bottom-sheet goal composer. Desktop mirrors it
+  with a cinematic goal hero, portfolio pulse, inline goal studio, filterable
+  cards, focus/momentum/playbook sidebar and live sales trend.
+- My Business, Reports and Progress reuse their responsive content inside
+  dedicated mobile entry points.
 - Each mobile shell clips horizontal overflow so charts and wide rows cannot
   widen the document.
 

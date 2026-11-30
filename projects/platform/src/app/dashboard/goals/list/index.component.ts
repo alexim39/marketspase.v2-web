@@ -1,17 +1,19 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { DeviceService } from '@marketspase/shared/core/ui/device.service';
-import { GoalsComponent } from './goals.component';
+import { GoalsDesktopComponent } from './desktop/goals.component';
 import { GoalsMobileComponent } from './mobile/goals.component';
+import { GoalsFacade } from './state/goals.facade';
 
 @Component({
   selector: 'async-goals-index',
-  changeDetection: ChangeDetectionStrategy.Default,
-  imports: [GoalsComponent, GoalsMobileComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [GoalsDesktopComponent, GoalsMobileComponent],
+  providers: [GoalsFacade],
   template: `
     @if (device.isMobileView()) {
       <async-goals-mobile />
     } @else {
-      <async-goals />
+      <async-goals-desktop />
     }
   `,
 })
