@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { FormGroup } from '@angular/forms';
 import { ApiService } from '../../../../_common/services/api.service';
 
 export interface TicketInterface {  
@@ -19,8 +18,8 @@ export class TicketService {
    constructor(private apiService: ApiService) {}
 
 // submit ticket
-submitTicket(formObject: FormGroup): Observable<any> {
-  return this.apiService.post<TicketInterface>(`v1/tickets/submit`, formObject, undefined, true);
+submitTicket(ticket: TicketInterface): Observable<any> {
+  return this.apiService.post<TicketInterface>(`v1/tickets/submit`, ticket, undefined, true);
 }
 
 
