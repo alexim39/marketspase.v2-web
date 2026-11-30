@@ -197,6 +197,7 @@
     </div>
   </async-mobile-page-shell>
 
+  @if (device.isMobileView()) {
   @if (showCompose()) {
     <div class="sheet-backdrop" (click)="toggleCompose()"></div>
     <section class="composer-sheet" role="dialog" aria-modal="true" aria-label="Write a community post">
@@ -454,6 +455,7 @@
       </div>
     </section>
   }
+  }
 } @else {
 
     <section class="breadcrumb-wrapper">
@@ -463,17 +465,30 @@
       </div>
     </section>
 
-    <section class="community-page">
-      <header class="page-head">
-        <div>
-          <p class="eyebrow">Community · Team feed</p>
-          <h1>Community</h1>
+    <section class="community-desk">
+      <header class="desk-hero">
+        <div class="desk-hero-copy">
+          <p class="eyebrow">Community workspace · Team feed</p>
+          <h1>Team feed</h1>
           <p class="subtitle">Recognition, announcements and the conversations that move your team forward. Share a win, ask a question or celebrate someone.</p>
+          <div class="hero-pulse" role="status">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span><strong>{{ posts().length }}</strong> posts in this feed</span>
+            <span class="pulse-sep" aria-hidden="true">·</span>
+            <span><strong>{{ totalLikes() }}</strong> reactions</span>
+            <span class="pulse-sep" aria-hidden="true">·</span>
+            <span><strong>{{ totalComments() }}</strong> conversations</span>
+          </div>
         </div>
-        <button mat-flat-button color="primary" type="button" (click)="toggleCompose()">
-          <mat-icon>{{ showCompose() ? 'close' : 'edit' }}</mat-icon>
-          {{ showCompose() ? 'Close composer' : 'Write post' }}
-        </button>
+        <div class="desk-hero-actions">
+          <button type="button" class="desk-refresh" (click)="reload()" [disabled]="loading()" aria-label="Refresh feed">
+            <mat-icon [class.spin]="loading()" aria-hidden="true">refresh</mat-icon>
+          </button>
+          <button type="button" class="desk-write" (click)="openComposer()">
+            <mat-icon aria-hidden="true">edit_square</mat-icon>
+            Write a post
+          </button>
+        </div>
       </header>
 
       @if (loading() && posts().length === 0) {
@@ -482,35 +497,68 @@
 
       @if (error(); as err) {
         <div class="alert" role="alert">
-          <mat-icon>error_outline</mat-icon>
+          <mat-icon aria-hidden="true">error_outline</mat-icon>
           <p>{{ err }}</p>
           <button mat-stroked-button type="button" (click)="reload()">Retry</button>
         </div>
       }
 
-      @if (posts().length > 0) {
-        <section class="summary-strip" role="status" aria-label="Community summary">
-          <div class="summary-item">
-            <span class="summary-icon"><mat-icon>dynamic_feed</mat-icon></span>
-            <div><strong>{{ posts().length }}</strong><span>Posts in feed</span></div>
-          </div>
-          <div class="summary-item">
-            <span class="summary-icon summary-icon--ok"><mat-icon>favorite</mat-icon></span>
-            <div><strong>{{ totalLikes() }}</strong><span>Reactions</span></div>
-          </div>
-          <div class="summary-item">
-            <span class="summary-icon summary-icon--info"><mat-icon>forum</mat-icon></span>
-            <div><strong>{{ totalComments() }}</strong><span>Conversations</span></div>
-          </div>
-          <div class="summary-item">
-            <span class="summary-icon summary-icon--warn"><mat-icon>push_pin</mat-icon></span>
-            <div><strong>{{ pinnedCount() }}</strong><span>Pinned updates</span></div>
-          </div>
-        </section>
-      }
+      <div class="desk-grid">
+        <aside class="desk-left" aria-label="Community shortcuts">
+          <section class="profile-card">
+            <async-avatar [photo]="me()?.profileImage" [name]="meName()" size="md" />
+            <div class="profile-copy">
+              <strong>{{ meName() }}</strong>
+              <span>{{ me()?.username ? '@' + me()?.username : 'Community member' }}</span>
+            </div>
+            <button type="button" class="profile-write" (click)="openComposer()">
+              <mat-icon aria-hidden="true">add</mat-icon>
+              Share something
+            </button>
+            <div class="profile-mini">
+              <span><strong>{{ savedCount() }}</strong> saved</span>
+              <span><strong>{{ posts().length }}</strong> posts</span>
+            </div>
+          </section>
 
-      <div class="feed-layout">
+          <nav class="desk-nav" aria-label="Feed filters">
+            <span class="desk-label">Spaces</span>
+            @for (filter of mobileFilters; track filter.key) {
+              <button
+                type="button"
+                class="desk-nav-row"
+                [class.is-active]="mobileFilter() === filter.key"
+                [attr.aria-pressed]="mobileFilter() === filter.key"
+                (click)="setMobileFilter(filter.key)">
+                <mat-icon aria-hidden="true">{{ desktopFilterIcon(filter.key) }}</mat-icon>
+                <span>{{ filter.label }}</span>
+                <strong>{{ desktopCount(filter.key) }}</strong>
+              </button>
+            }
+          </nav>
+
+          <nav class="desk-links" aria-label="Community links">
+            <a routerLink="/dashboard/community"><mat-icon aria-hidden="true">hub</mat-icon>Community hub</a>
+            <a routerLink="/dashboard/community/events"><mat-icon aria-hidden="true">event</mat-icon>Events &amp; meetups</a>
+            <a routerLink="/dashboard/network/tree"><mat-icon aria-hidden="true">account_tree</mat-icon>Team network</a>
+          </nav>
+
+          <p class="desk-left-foot"><mat-icon aria-hidden="true">lock</mat-icon>Your audience controls who sees each post.</p>
+        </aside>
+
         <div class="feed-main">
+          @if (!showCompose()) {
+            <div class="composer-prompt">
+              <async-avatar [photo]="me()?.profileImage" [name]="meName()" size="sm" />
+              <button type="button" class="prompt-main" (click)="openComposer()">Share a win, ask a question…</button>
+              <div class="prompt-actions">
+                <button type="button" (click)="openComposer('recognition')"><mat-icon aria-hidden="true">emoji_events</mat-icon>Recognition</button>
+                <button type="button" (click)="openComposer('announcement')"><mat-icon aria-hidden="true">campaign</mat-icon>Announce</button>
+                <button type="button" (click)="openComposer('event')"><mat-icon aria-hidden="true">event</mat-icon>Event</button>
+              </div>
+            </div>
+          }
+
           @if (showCompose()) {
             <form class="compose-card" [formGroup]="form" (ngSubmit)="publish()">
               <div class="compose-head">
@@ -622,7 +670,41 @@
             </form>
           }
 
-          @if (posts().length > 0) {
+          <div class="feed-toolbar">
+            <div class="feed-context">
+              <span class="eyebrow">{{ isFeedFiltered() ? 'Filtered feed' : 'Your feed' }}</span>
+              <div class="feed-context-line">
+                <h2>{{ desktopFilterLabel() }}</h2>
+                <span>{{ desktopPosts().length }} post{{ desktopPosts().length === 1 ? '' : 's' }}</span>
+              </div>
+            </div>
+            <label class="feed-search">
+              <mat-icon aria-hidden="true">search</mat-icon>
+              <input type="search" [value]="feedQuery()" (input)="feedQuery.set($any($event.target).value)" placeholder="Search the conversation" aria-label="Search posts" />
+              @if (feedQuery()) {
+                <button type="button" (click)="feedQuery.set('')" aria-label="Clear search"><mat-icon aria-hidden="true">close</mat-icon></button>
+              }
+            </label>
+            @if (isFeedFiltered()) {
+              <button type="button" class="feed-clear" (click)="clearFeedFilters()">Clear</button>
+            }
+            <div class="feed-filter-row" role="tablist" aria-label="Filter feed">
+              @for (filter of mobileFilters; track filter.key) {
+                <button
+                  type="button"
+                  role="tab"
+                  class="feed-filter-chip"
+                  [class.is-active]="mobileFilter() === filter.key"
+                  [attr.aria-selected]="mobileFilter() === filter.key"
+                  (click)="setMobileFilter(filter.key)">
+                  {{ filter.label }}
+                  <span>{{ desktopCount(filter.key) }}</span>
+                </button>
+              }
+            </div>
+          </div>
+
+          @if (desktopPosts().length > 0) {
             @if (pinError(); as perr) {
               <div class="alert alert--inline" role="alert">
                 <mat-icon>error_outline</mat-icon>
@@ -630,13 +712,13 @@
               </div>
             }
             <ol class="feed">
-              @for (post of posts(); track post.id) {
+              @for (post of desktopPosts(); track post.id) {
                 <li class="post" [class.post--recognition]="post.kind === 'recognition'" [class.post--pinned]="post.pinned">
                   <header class="post-head">
                     <async-avatar [photo]="post.author?.profileImage" [name]="post.author?.name ?? 'Teammate'" size="sm" [presence]="presenceOf(post.authorId)" />
                     <div class="post-author">
                       <strong>{{ post.author?.name ?? 'Teammate' }}</strong>
-                      <span>{{ post.createdAt | date:'medium' }} · {{ scopeLabel(post.scope) }}</span>
+                      <span><span class="post-time" [title]="post.createdAt | date:'medium'">{{ timeAgo(post.createdAt) }}</span> · {{ scopeLabel(post.scope) }}</span>
                     </div>
                     <span class="kind-chip kind-chip--{{ post.kind }}">{{ kindLabel(post.kind) }}</span>
                     @if (post.auto) {
@@ -738,26 +820,31 @@
                   }
 
                   <footer class="post-actions">
-                    <button mat-button type="button" class="action-btn" (click)="toggleLike(post)" [disabled]="actingId() === post.id" [color]="post.likedByMe ? 'primary' : undefined" [title]="post.likedByMe ? 'Unlike' : 'Like'">
+                    <button mat-button type="button" class="action-btn" [class.is-active]="post.likedByMe" (click)="toggleLike(post)" [disabled]="actingId() === post.id" [attr.aria-pressed]="post.likedByMe" [title]="post.likedByMe ? 'Unlike' : 'Like'">
                       <mat-icon>{{ post.likedByMe ? 'favorite' : 'favorite_border' }}</mat-icon>
-                      {{ post.likeCount ?? 0 }}
+                      <span>Like</span>
+                      <strong>{{ post.likeCount ?? 0 }}</strong>
                     </button>
-                    <button mat-button type="button" class="action-btn" (click)="toggleComments(post)" title="Comments">
-                      <mat-icon>comment</mat-icon>
-                      {{ post.commentCount ?? 0 }}
+                    <button mat-button type="button" class="action-btn" [class.is-active]="openThread() === post.id" (click)="toggleComments(post)" title="Comments">
+                      <mat-icon>chat_bubble_outline</mat-icon>
+                      <span>Comment</span>
+                      <strong>{{ post.commentCount ?? 0 }}</strong>
                     </button>
-                    <button mat-button type="button" class="action-btn" (click)="toggleSave(post)" [disabled]="actingId() === post.id" [title]="post.savedByMe ? 'Unsave' : 'Save'">
+                    <button mat-button type="button" class="action-btn" [class.is-active]="post.savedByMe" (click)="toggleSave(post)" [disabled]="actingId() === post.id" [attr.aria-pressed]="post.savedByMe" [title]="post.savedByMe ? 'Unsave' : 'Save'">
                       <mat-icon>{{ post.savedByMe ? 'bookmark' : 'bookmark_border' }}</mat-icon>
-                      {{ post.saveCount ?? 0 }}
+                      <span>Save</span>
+                      <strong>{{ post.saveCount ?? 0 }}</strong>
                     </button>
                     <span class="spacer"></span>
                     @if (!isMine(post) && canPin(post)) {
-                      <button mat-button type="button" class="action-btn" (click)="togglePin(post)" [disabled]="actingId() === post.id" [title]="post.pinned ? 'Unpin from top' : 'Pin to top'">
+                      <button mat-button type="button" class="action-btn action-btn--quiet" (click)="togglePin(post)" [disabled]="actingId() === post.id" [title]="post.pinned ? 'Unpin from top' : 'Pin to top'">
                         <mat-icon>{{ post.pinned ? 'push_pin' : 'pin_drop' }}</mat-icon>
                         {{ post.pinned ? 'Unpin' : 'Pin' }}
                       </button>
                     }
-                    <button mat-button type="button" class="action-btn action-btn--muted" (click)="report(post)" [disabled]="actingId() === post.id" title="Hide this post">Hide</button>
+                    <button mat-button type="button" class="action-btn action-btn--quiet" (click)="report(post)" [disabled]="actingId() === post.id" title="Hide this post" aria-label="Hide this post">
+                      <mat-icon>visibility_off</mat-icon>
+                    </button>
                   </footer>
 
                   @if (openThread() === post.id) {
@@ -825,55 +912,91 @@
             }
           } @else if (!loading() && !error()) {
             <div class="empty-card">
-              <span class="empty-icon"><mat-icon>forum</mat-icon></span>
-              <h2>Quiet here — be the first to post</h2>
-              <p>Share a win, an announcement or a question. Your team is waiting to hear from you.</p>
-              <button mat-flat-button color="primary" type="button" (click)="toggleCompose()">Write the first post</button>
+              <span class="empty-icon"><mat-icon>{{ isFeedFiltered() ? 'search_off' : 'forum' }}</mat-icon></span>
+              <h2>{{ isFeedFiltered() ? 'No posts match this view' : 'Quiet here — be the first to post' }}</h2>
+              <p>{{ isFeedFiltered() ? 'Try another space or clear your search to see the whole conversation.' : 'Share a win, an announcement or a question. Your team is waiting to hear from you.' }}</p>
+              @if (isFeedFiltered()) {
+                <button mat-flat-button color="primary" type="button" (click)="clearFeedFilters()">Clear filters</button>
+              } @else {
+                <button mat-flat-button color="primary" type="button" (click)="openComposer()">Write the first post</button>
+              }
             </div>
           }
         </div>
 
-        <aside class="feed-aside">
-          <section class="aside-card">
-            <div class="aside-head">
-              <span class="aside-icon"><mat-icon>volunteer_activism</mat-icon></span>
-              <div><h2>Community guidelines</h2><p>Keep the space useful for everyone.</p></div>
+        <aside class="desk-right" aria-label="Community pulse">
+          <section class="pulse-card">
+            <header class="right-head">
+              <div>
+                <span class="desk-label">Community pulse</span>
+                <h2>This feed, right now</h2>
+              </div>
+              <span class="live-chip"><span class="live-dot" aria-hidden="true"></span>Live</span>
+            </header>
+            <div class="pulse-metrics">
+              <div><strong>{{ totalLikes() }}</strong><span>Reactions</span></div>
+              <div><strong>{{ totalComments() }}</strong><span>Replies</span></div>
+              <div><strong>{{ pinnedCount() }}</strong><span>Pinned</span></div>
             </div>
-            <ul class="guidelines">
-              <li><strong>Celebrate generously.</strong> Recognition costs nothing and compounds.</li>
-              <li><strong>Be specific.</strong> Share what worked so others can repeat it.</li>
-              <li><strong>Protect privacy.</strong> Never post phone numbers, passwords or payment details.</li>
-              <li><strong>Stay on purpose.</strong> No spam, recruitment pressure or off-topic promotion.</li>
+            <p>Recognition travels. Posts with a win and a lesson get the most replies.</p>
+          </section>
+
+          <section class="voices-card">
+            <header class="right-head">
+              <div>
+                <span class="desk-label">People</span>
+                <h2>Top voices</h2>
+              </div>
+              <span class="right-count">{{ topVoices().length }} active</span>
+            </header>
+            <ul class="voice-list">
+              @for (voice of topVoices(); track voice.id) {
+                <li>
+                  <async-avatar [name]="voice.name" [photo]="voice.photo" size="sm" [presence]="presenceOf(voice.id)" />
+                  <span class="voice-copy">
+                    <strong>{{ voice.name }}</strong>
+                    <span>{{ voice.posts }} post{{ voice.posts === 1 ? '' : 's' }} · {{ voice.likes }} like{{ voice.likes === 1 ? '' : 's' }}</span>
+                  </span>
+                </li>
+              } @empty {
+                <li class="right-empty">No voices yet — the first post starts the conversation.</li>
+              }
             </ul>
           </section>
 
-          <section class="aside-card">
-            <div class="aside-head">
-              <span class="aside-icon"><mat-icon>explore</mat-icon></span>
-              <div><h2>Explore community</h2><p>More ways to connect with your team.</p></div>
-            </div>
-            <div class="quick-links">
-              <a mat-stroked-button routerLink="/dashboard/community">
-                <mat-icon>hub</mat-icon>
-                Community hub
-              </a>
-              <a mat-stroked-button routerLink="/dashboard/community/events">
-                <mat-icon>event</mat-icon>
-                Events &amp; meetups
-              </a>
-            </div>
+          <section class="events-card">
+            <header class="right-head">
+              <div>
+                <span class="desk-label">Calendar</span>
+                <h2>Upcoming</h2>
+              </div>
+              <a routerLink="/dashboard/community/events" class="right-link">All events</a>
+            </header>
+            @for (event of upcomingEvents(); track event.id) {
+              <article class="event-row">
+                <span class="event-icon" aria-hidden="true"><mat-icon>event</mat-icon></span>
+                <span class="event-copy">
+                  <strong>{{ event.title || 'Team event' }}</strong>
+                  <span>{{ event.createdAt | date:'MMM d' }} · {{ scopeLabel(event.scope) }}</span>
+                </span>
+              </article>
+            } @empty {
+              <p class="right-empty">No events posted yet. <a routerLink="/dashboard/community/events">Post the next meetup</a></p>
+            }
           </section>
 
-          <section class="aside-card aside-card--accent">
-            <div class="aside-head">
-              <span class="aside-icon aside-icon--accent"><mat-icon>tips_and_updates</mat-icon></span>
-              <div><h2>Posting tip</h2><p>Great posts get more engagement.</p></div>
-            </div>
-            <p class="aside-copy">Lead with the outcome, tag the people involved and add one clear next step. A photo or short video lifts replies further.</p>
-            <button mat-flat-button color="primary" type="button" (click)="toggleCompose()">
-              <mat-icon>edit</mat-icon>
-              Write a post
-            </button>
+          <section class="guidelines-card">
+            <header class="right-head">
+              <div>
+                <span class="desk-label">Shared space</span>
+                <h2>Community guidelines</h2>
+              </div>
+            </header>
+            <ul>
+              <li><mat-icon aria-hidden="true">volunteer_activism</mat-icon><span><strong>Celebrate generously.</strong> Recognition costs nothing and compounds.</span></li>
+              <li><mat-icon aria-hidden="true">lightbulb</mat-icon><span><strong>Be specific.</strong> Share what worked so others can repeat it.</span></li>
+              <li><mat-icon aria-hidden="true">shield</mat-icon><span><strong>Protect privacy.</strong> No numbers, passwords or payment details.</span></li>
+            </ul>
           </section>
         </aside>
       </div>
