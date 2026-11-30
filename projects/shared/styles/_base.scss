@@ -249,14 +249,22 @@ body {
 }
 
 /* Notification dropdown: MDC caps menu panels at 280px, which cut our
- * 300px+ panel and forced a horizontal scrollbar. Widen the panel and
- * lock horizontal overflow - content wraps instead of hiding. */
+ * 400px panel and forced a horizontal scrollbar. Give the panel a real
+ * desktop surface and let the component own all inner spacing. */
 .notif-menu-panel {
-  max-width: min(94vw, 400px) !important;
+  width: min(404px, calc(100vw - 24px)) !important;
+  max-width: min(404px, calc(100vw - 24px)) !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 1px solid var(--ms-line);
+  border-radius: 18px !important;
+  background: var(--ms-surface) !important;
+  box-shadow: var(--ms-shadow-lg);
 }
 .notif-menu-panel .mat-mdc-menu-content {
-  max-width: 100%;
-  overflow-x: hidden !important;
+  max-width: none;
+  max-height: none;
+  overflow: hidden !important;
   padding: 0 !important;
 }
 

@@ -56,6 +56,7 @@ import type { PresenceStatus } from '../../../core/presence/presence.service';
           type="button"
           class="icon-btn"
           [matMenuTriggerFor]="notifMenu"
+          (menuOpened)="stream.refresh()"
           [attr.aria-label]="stream.unreadCount() ? 'Notifications, ' + stream.unreadCount() + ' unread' : 'Notifications'"
         >
           <mat-icon
@@ -118,7 +119,15 @@ import type { PresenceStatus } from '../../../core/presence/presence.service';
       </button>
     </mat-menu>
 
-    <mat-menu #notifMenu="matMenu" panelClass="ms-mobile-notif-menu">
+    <mat-menu
+      #notifMenu="matMenu"
+      class="ms-mobile-notif-menu"
+      backdropClass="ms-mobile-notif-backdrop"
+      yPosition="below"
+      [overlapTrigger]="false"
+      [hasBackdrop]="true"
+      aria-label="Notifications"
+    >
       <async-notification-bell />
     </mat-menu>
   `,

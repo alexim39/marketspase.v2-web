@@ -31,10 +31,25 @@ place; each route gets a dedicated mobile entry below 960px.
 - Each mobile shell clips horizontal overflow so charts and wide rows cannot
   widen the document.
 
+## Notification menu
+
+- The mobile bell opens a native full-width inbox sheet below the app bar with
+  a soft scrim: live status, unread count, categorised rows, unread dots,
+  priority cues, refresh, mark-all-read and empty state.
+- The desktop bell opens a 404px anchored inbox panel with the same live data,
+  a scrollable latest list, relative times and direct actions into the
+  notification centre and preferences.
+- Both layouts read `NotificationStreamService`, refresh when opened and keep
+  the panel open for refresh/mark-all-read while row taps route into the app.
+- The panel uses the shared light/dark surface tokens and caps its height to
+  the viewport, so it stays usable on short screens.
+
 ## Verification
 
 - `npm run build:platform` passes.
 - Checked at `390×844` for all seven routes and at `1440×900` for Insights.
+- Checked the notification panel at `390×844` and `1400×900` in light and dark
+  themes, including the open, refreshed, marked-read and empty states.
 - No document-level horizontal scroll on the checked routes.
 - Desktop markup, route titles, guards and API calls are unchanged.
 
