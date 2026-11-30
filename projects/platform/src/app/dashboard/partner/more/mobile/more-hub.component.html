@@ -40,10 +40,11 @@
       </div>
 
       <div class="identity">
-        <async-avatar [photo]="facade.user()?.profileImage" [name]="facade.userName()" size="lg" presence="online" />
+        <async-avatar [photo]="facade.profileImage()" [name]="facade.userName()" size="lg" presence="online" />
         <div class="identity-copy">
           <h1>{{ facade.userName() }}</h1>
           <p>{{ facade.userHandle() }}{{ facade.contact() ? ' · ' + facade.contact() : '' }}</p>
+          <span class="online-pill"><span class="online-dot" aria-hidden="true"></span>Online now</span>
         </div>
       </div>
 

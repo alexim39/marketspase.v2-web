@@ -108,6 +108,20 @@ export class PartnerService {
 
   updatePartnerService(data: PartnerInterface) {
     this.partnerSubject.next(data);
+    // Keep the auth session cache in step with the latest shared identity:
+    // topbar, sidenav and other `currentUser()` readers prefer it.
+    this.auth.patchCurrentUser({
+      profileImage: data.profileImage ?? null,
+      name: data.name,
+      surname: data.surname,
+      username: data.username,
+      email: data.email,
+      phone: data.phone,
+      accountState: data.accountState,
+      kycStatus: data.kycStatus,
+      commissionRank: data.commissionRank,
+      activatedAt: data.activatedAt,
+    });
   }
 
 

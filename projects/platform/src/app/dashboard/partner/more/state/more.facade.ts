@@ -1,6 +1,8 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { environment } from '../../../../../environments/environment';
 import { AuthService } from '../../../../core/auth/auth.service';
+import { PartnerInterface, PartnerService } from '../../../../_common/services/partner.service';
 
 export interface MoreLink {
   label: string;
@@ -28,11 +30,20 @@ export interface ProfileCheck {
 @Injectable()
 export class MoreFacade {
   private readonly auth = inject(AuthService);
+  private readonly partners = inject(PartnerService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly query = signal('');
   readonly user = this.auth.currentUser;
+  readonly partner = signal<PartnerInterface | null>(null);
   readonly isAdmin = this.auth.isAdmin;
   readonly adminUrl = environment.adminUrl;
+
+  constructor() {
+    this.partners.getSharedPartnerData$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((partner) => this.partner.set(partner ?? null));
+  }
 
   readonly groups: MoreGroup[] = [
     {
@@ -81,17 +92,21 @@ export class MoreFacade {
     external: this.adminUrl,
   };
 
+  readonly profileImage = computed(() => this.partner()?.profileImage ?? this.user()?.profileImage ?? null);
   readonly userName = computed(() => {
+    const partner = this.partner();
     const user = this.user();
-    return [user?.name, user?.surname].filter(Boolean).join(' ').trim()
-      || String(user?.username ?? '').trim()
+    return [partner?.name ?? user?.name, partner?.surname ?? user?.surname].filter(Boolean).join(' ').trim()
+      || String(partner?.username ?? user?.username ?? '').trim()
       || 'MarketSpase member';
   });
   readonly userHandle = computed(() => {
-    const username = String(this.user()?.username ?? '').trim();
+    const username = String(this.partner()?.username ?? this.user()?.username ?? '').trim();
     return username ? `@${username}` : '';
   });
-  readonly contact = computed(() => String(this.user()?.email ?? this.user()?.phone ?? '').trim());
+  readonly contact = computed(() => String(
+    this.partner()?.email ?? this.user()?.email ?? this.partner()?.phone ?? this.user()?.phone ?? '',
+  ).trim());
   readonly initials = computed(() => {
     const user = this.user();
     return `${user?.name?.[0] ?? ''}${user?.surname?.[0] ?? ''}`.toUpperCase() || 'MS';

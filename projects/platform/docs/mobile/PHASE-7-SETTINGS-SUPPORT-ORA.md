@@ -28,12 +28,26 @@ mobile entry below 960px.
 - Each page host clips horizontal overflow so wide forms or preview strips
   cannot widen the document.
 
+## Profile workspace
+
+- Mobile is a native two-level setup: identity hero with the real photo and
+  presence pulse, completion checklist, section rows, public lead page and
+  security links. Each editor saves in place and returns to the overview.
+- Desktop is a single settings workspace: breadcrumb, identity hero,
+  completion meter, sticky section navigation, focused editor pane and a
+  photo / facts / public-page rail. The old duplicate page header is gone.
+- Photo and profile updates flow through `PartnerService` into the shared
+  auth session, so the shell topbar, sidenav and `/dashboard/more` all show
+  the same latest photo and online state.
+- Required-field validation blocks save requests on both layouts; mentor
+  consent, public-link copy, photo upload and delete confirmation are kept.
+
 ## Verification
 
-- `npm run build:platform` passes.
+- `npm run build:platform` passes (development and production).
 - Checked all eleven routes at `390×844`; settings profile also checked at
-  `1440×900`.
+  `1000×900` and `1400×900`.
 - No document-level horizontal scroll.
-- Desktop markup, route titles, guards and API calls are unchanged.
+- Route titles, guards and API payloads are unchanged.
 
 Admin remains out of scope.

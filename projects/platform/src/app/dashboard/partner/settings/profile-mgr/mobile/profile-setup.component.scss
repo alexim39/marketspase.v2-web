@@ -100,15 +100,23 @@ h1:focus {
 
 /* ── Identity hero ─────────────────────────────────────────────────────── */
 .id-card {
+  position: relative;
   display: flex;
+  overflow: hidden;
   flex-direction: column;
   gap: 12px;
   padding: 16px;
-  border-radius: 20px;
-  background: linear-gradient(135deg, #121024 0%, #24204b 56%, #3f4bb8 100%);
-  box-shadow: var(--ms-shadow-md);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 98% 0%, rgba(45, 212, 191, 0.3), transparent 46%),
+    radial-gradient(circle at 0% 108%, rgba(129, 140, 248, 0.2), transparent 54%),
+    linear-gradient(145deg, #0c0b17 0%, #18243a 56%, #115e59 100%);
+  box-shadow: 0 20px 38px rgba(14, 12, 30, 0.26);
   color: #fff;
 }
+.id-card::after { position: absolute; inset: 0; background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px); background-size: 20px 20px; mask-image: linear-gradient(125deg, transparent 12%, #000 100%); content: ''; pointer-events: none; }
+.id-card > * { position: relative; z-index: 1; }
 
 .id-row {
   display: flex;
@@ -118,9 +126,11 @@ h1:focus {
 
 .avatar-btn {
   position: relative;
-  width: 78px;
-  height: 78px;
+  display: grid;
+  width: 68px;
+  height: 68px;
   flex: none;
+  place-items: center;
   padding: 0;
   border: 2px solid rgba(255, 255, 255, 0.3);
   border-radius: 50%;
@@ -129,31 +139,15 @@ h1:focus {
   cursor: pointer;
 }
 
-.avatar-img,
-.avatar-initial {
-  display: grid;
-  width: 100%;
-  height: 100%;
-  place-items: center;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.avatar-initial {
-  font-family: var(--ms-font-display);
-  font-size: 2rem;
-  font-weight: 700;
-}
-
 .camera-badge {
   position: absolute;
-  right: -3px;
   bottom: -3px;
+  left: -3px;
   display: grid;
   width: 26px;
   height: 26px;
   place-items: center;
-  border: 2px solid #24204b;
+  border: 2px solid #115e59;
   border-radius: 50%;
   background: var(--ms-primary);
   color: #fff;
@@ -192,13 +186,19 @@ h1:focus {
   white-space: nowrap;
 }
 
+.online-pill { display: inline-flex; align-items: center; gap: 4px; color: #a7f3d0; font-size: 0.48rem; font-weight: 700; }
+.online-dot { width: 5px; height: 5px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.2); animation: presence-pulse 1.8s ease-out infinite; }
+.id-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  margin-top: 3px;
+  padding: 2px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
   color: rgba(255, 255, 255, 0.78);
-  font-size: 0.55rem;
+  font-size: 0.45rem;
   font-weight: 700;
 }
 
@@ -729,9 +729,13 @@ mat-form-field {
   to { transform: rotate(360deg); }
 }
 
+@keyframes presence-pulse { 0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.45); } 70% { box-shadow: 0 0 0 6px rgba(74, 222, 128, 0); } 100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); } }
+
 @media (prefers-reduced-motion: reduce) {
   .setup-screen,
-  .spin {
+  .spin,
+  .online-dot {
     animation: none;
   }
+  .id-card::after { display: none; }
 }
