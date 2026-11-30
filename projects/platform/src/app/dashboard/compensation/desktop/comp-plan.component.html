@@ -1,0 +1,72 @@
+<section class="plan-page">
+  @if (facade.data(); as me) {
+    <header class="section-head">
+      <p class="eyebrow">Plan & simulator</p>
+      <h2>How your rank turns margin into money</h2>
+      <p>Commissions are a share of product gross margin, never the full sale price.</p>
+    </header>
+
+    <div class="plan-grid">
+      <section class="surface-card simulator-card" aria-labelledby="sim-title">
+        <header class="card-head">
+          <div><p class="eyebrow">Plan simulator</p><h2 id="sim-title">What could my team margin pay?</h2><p>Enter a monthly product gross-margin figure for an illustrative estimate at your current depth.</p></div>
+          <span class="sim-icon" aria-hidden="true"><mat-icon>calculate</mat-icon></span>
+        </header>
+
+        <label for="desktop-margin">Monthly team gross margin (₦)</label>
+        <div class="sim-input"><span>₦</span><input id="desktop-margin" type="number" min="0" step="1000" [value]="facade.simulatedMargin()" (input)="facade.setSimulatedMargin($any($event.target).valueAsNumber)" /></div>
+
+        <div class="sim-result">
+          <span>Estimated commission at {{ me.partner.commissionRank }} depth · Levels 1–{{ me.partner.depth }}</span>
+          <strong>{{ facade.money(facade.simulatedCommission()) }}</strong>
+        </div>
+
+        <div class="sim-bars" aria-hidden="true">
+          @for (rate of facade.payableRates(); track rate.level) {
+            <div><span>L{{ rate.level }} · {{ rate.percent }}%</span><i [style.width.%]="rate.percent / 9 * 100"></i></div>
+          }
+        </div>
+        <p class="sim-note">Assumes margin is spread evenly across your payable levels. Excludes mentor bonus, store margin and rank changes. This is not a promise.</p>
+      </section>
+
+      <section class="surface-card rates-card" aria-labelledby="rates-title">
+        <header class="card-head">
+          <div><p class="eyebrow">Your payable levels</p><h2 id="rates-title">Levels 1–{{ me.partner.depth }}</h2><p>Each level earns a percentage of the product gross margin at that depth.</p></div>
+          <span class="plan-pill">{{ facade.money(me.plan.mentorBonus.amount) }} mentor bonus</span>
+        </header>
+        <div class="rate-ladder">
+          @for (rate of me.plan.rates; track rate.level) {
+            <div class="rate" [class.is-earned]="rate.level <= me.partner.depth"><span>L{{ rate.level }}</span><strong>{{ rate.percent }}%</strong>@if (rate.level <= me.partner.depth) { <small>Earning</small> }</div>
+          }
+        </div>
+        <div class="rank-list">
+          @for (rank of me.plan.ranks; track rank.rank) {
+            <div [class.current]="rank.rank === me.partner.commissionRank">
+              <span class="rank-name">{{ rank.rank }}</span><span class="rank-depth">Levels 1–{{ rank.depth }}</span>
+              @if (rank.rank === me.partner.commissionRank) { <span class="status-pill status-pill--ontrack">Current</span> }
+            </div>
+          }
+        </div>
+        <p class="rule-note"><mat-icon aria-hidden="true">info</mat-icon>Commission is calculated on product gross margin, never the full product price and never campaign spend.</p>
+      </section>
+    </div>
+
+    @if (facade.journey(); as journey) {
+      <section class="surface-card journey-card" aria-labelledby="journey-title">
+        <header class="card-head">
+          <div><p class="eyebrow">Rank journey</p><h2 id="journey-title">{{ journey.levelLabel }} · {{ journey.percent }}% to {{ journey.nextLabel || 'top rank' }}</h2><p>Rank and training are related, not identical. These are the current requirements.</p></div>
+          <a class="text-btn" routerLink="/dashboard/learn">Open training</a>
+        </header>
+        <div class="journey-track" aria-hidden="true"><span [style.width.%]="journey.percent"></span></div>
+        <div class="journey-grid">
+          @for (item of journey.missing; track item.key) {
+            <span><mat-icon aria-hidden="true">radio_button_unchecked</mat-icon><span><strong>{{ item.label }}</strong><small>{{ item.action }}</small></span></span>
+          }
+        </div>
+        @if (journey.missing.length === 0) {
+          <p class="journey-done"><mat-icon aria-hidden="true">task_alt</mat-icon>All current rank requirements are complete.</p>
+        }
+      </section>
+    }
+  }
+</section>

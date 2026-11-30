@@ -1,0 +1,58 @@
+@use '../../partner/team/team-shared' as *;
+
+:host { display: block; }
+
+.map-card { gap: 12px; padding: 16px; background: radial-gradient(420px 220px at 0% 0%, color-mix(in srgb, var(--ms-primary-soft) 62%, transparent), transparent 72%), var(--ms-surface); }
+.map-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.head-copy { min-width: 0; }
+.map-head h2 { margin: 2px 0 0; font-size: 0.98rem; letter-spacing: -0.02em; }
+.map-head p:not(.eyebrow) { margin: 3px 0 0; max-width: 52ch; color: var(--ms-text-muted); font-size: 0.65rem; line-height: 1.45; }
+.map-head .text-btn { display: inline-flex; min-height: 34px; align-items: center; gap: 3px; }
+.map-head .text-btn mat-icon { width: 14px; height: 14px; font-size: 14px; }
+
+.map-body { display: grid; grid-template-columns: 195px minmax(0, 1fr); gap: 20px; align-items: center; }
+.chart-side { display: flex; flex-direction: column; align-items: center; gap: 9px; }
+.donut-wrap { position: relative; width: 166px; height: 166px; }
+.donut-wrap svg { display: block; width: 100%; height: 100%; }
+.donut-track { fill: none; stroke: var(--ms-line); stroke-width: 18; opacity: 0.55; }
+.donut-segment { fill: none; stroke-width: 18; stroke-linecap: butt; transition: stroke-dasharray 240ms ease; }
+.donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 28px; text-align: center; }
+.donut-center span { color: var(--ms-text-muted); font-size: 0.48rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+.donut-center strong { font-family: var(--ms-font-display); font-size: 0.92rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.donut-center small { color: var(--ms-text-muted); font-size: 0.49rem; line-height: 1.35; }
+.top-note { display: flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: wrap; margin: 0; color: var(--ms-text-muted); font-size: 0.55rem; line-height: 1.4; text-align: center; }
+.top-note strong { color: var(--ms-text); }
+.dot { display: inline-block; width: 8px; height: 8px; flex: none; border-radius: 50%; }
+
+.legend { display: flex; min-width: 0; flex-direction: column; }
+.legend-row { display: grid; grid-template-columns: 9px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--ms-line); }
+.legend-row:first-child { border-top: 0; }
+.legend-copy { display: flex; min-width: 0; flex-direction: column; gap: 1px; }
+.legend-copy strong { overflow: hidden; font-size: 0.63rem; text-overflow: ellipsis; white-space: nowrap; }
+.legend-copy small { color: var(--ms-text-muted); font-size: 0.52rem; }
+.legend-value { display: flex; flex-direction: column; gap: 1px; text-align: right; }
+.legend-value strong { font-size: 0.64rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.legend-value small { color: var(--ms-text-muted); font-size: 0.5rem; }
+
+.map-foot { display: flex; gap: 5px 14px; flex-wrap: wrap; padding-top: 9px; border-top: 1px solid var(--ms-line); color: var(--ms-text-muted); font-size: 0.53rem; line-height: 1.4; }
+.map-foot strong { color: var(--ms-text); }
+
+.map-empty { display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px dashed var(--ms-line); border-radius: 12px; background: var(--ms-canvas); flex-wrap: wrap; }
+.empty-icon { display: grid; width: 40px; height: 40px; flex: none; place-items: center; border-radius: 11px; background: var(--ms-primary-soft); color: var(--ms-primary-strong); }
+.empty-icon mat-icon { width: 20px; height: 20px; font-size: 20px; }
+.map-empty > div { min-width: 180px; flex: 1; }
+.map-empty h3 { margin: 0 0 2px; font-size: 0.72rem; }
+.map-empty p { margin: 0; color: var(--ms-text-muted); font-size: 0.6rem; line-height: 1.4; }
+.map-empty .primary-btn { min-height: 36px; font-size: 0.6rem; text-decoration: none; }
+
+@media (max-width: 760px) {
+  .map-card { padding: 13px; gap: 10px; }
+  .map-head { flex-direction: column; gap: 7px; }
+  .map-head .text-btn { min-height: 36px; }
+  .map-body { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .chart-side { flex-direction: column; gap: 4px; }
+  .donut-wrap { width: 144px; height: 144px; }
+  .donut-center strong { font-size: 0.82rem; }
+  .legend { width: 100%; }
+  .map-foot { font-size: 0.51rem; }
+}

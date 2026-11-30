@@ -1,0 +1,64 @@
+<section class="section-stack">
+  @if (facade.data(); as me) {
+    <header class="section-head">
+      <p class="eyebrow">Mentor bonus</p>
+      <h2>Paid for the people you help start</h2>
+      <p>Bonuses are paid when a partner you referred and supported activates, subject to the plan rules.</p>
+    </header>
+
+    <div class="bonus-summary">
+      <div><span>Paid</span><strong>{{ facade.money(facade.bonusPaid()) }}</strong></div>
+      <div><span>Scheduled</span><strong>{{ facade.money(facade.bonusScheduled()) }}</strong></div>
+      <div><span>Total</span><strong>{{ me.mentorBonuses.length }}</strong></div>
+    </div>
+
+    @if (me.mentorBonuses.length > 0) {
+      <div class="bonus-list">
+        @for (bonus of me.mentorBonuses; track bonus.id) {
+          <article class="surface-card bonus-card">
+            <header class="bonus-top">
+              <span class="bonus-icon" aria-hidden="true"><mat-icon>volunteer_activism</mat-icon></span>
+              <span class="bonus-copy">
+                <strong>{{ bonus.activationPartner?.name || 'Placed partner' }}</strong>
+                <small>{{ bonus.activationPartner?.username ? '@' + bonus.activationPartner.username : 'Your referral' }} · due {{ bonus.dueAt | date:'mediumDate' }}</small>
+              </span>
+              <strong class="bonus-amount">{{ facade.money(bonus.amount) }}</strong>
+            </header>
+            <footer class="bonus-foot">
+              <span
+                class="status-pill"
+                [class.status-pill--ontrack]="bonus.status === 'paid'"
+                [class.status-pill--training]="bonus.status === 'scheduled'"
+                [class.status-pill--action]="bonus.status === 'forfeited' || bonus.status === 'cancelled' || bonus.status === 'clawed_back'">
+                {{ facade.bonusLabel(bonus) }}
+              </span>
+              @if (bonus.paidAt) {
+                <span class="paid-at">Paid {{ bonus.paidAt | date:'mediumDate' }}</span>
+              }
+            </footer>
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="empty-card">
+        <span class="empty-icon" aria-hidden="true"><mat-icon>volunteer_activism</mat-icon></span>
+        <h3>No mentor bonus yet</h3>
+        <p>When a partner you referred activates, your bonus appears here with its payment status.</p>
+        <a class="primary-btn" routerLink="/dashboard/team"><mat-icon aria-hidden="true">groups</mat-icon>Open team hub</a>
+      </div>
+    }
+
+    <section class="surface-card rules-card" aria-labelledby="rules-title">
+      <header class="card-head">
+        <div><p class="eyebrow">How it works</p><h2 id="rules-title">The plan details in plain English</h2></div>
+        <span class="rules-pill">{{ facade.money(me.plan.mentorBonus.amount) }}</span>
+      </header>
+      <div class="rules-list">
+        <div><mat-icon aria-hidden="true">check</mat-icon><span><strong>Paid on activation</strong><small>The bonus is tied to a partner you supported reaching activation.</small></span></div>
+        <div><mat-icon aria-hidden="true">check</mat-icon><span><strong>{{ me.plan.mentorBonus.daysAfterActivation }} day window</strong><small>Timing and eligibility follow the current compensation plan.</small></span></div>
+        <div><mat-icon aria-hidden="true">check</mat-icon><span><strong>Status is explicit</strong><small>Scheduled, paid, cancelled, forfeited and clawed-back bonuses are all shown.</small></span></div>
+      </div>
+      <a class="secondary-btn full-btn" routerLink="/dashboard/team"><mat-icon aria-hidden="true">groups</mat-icon>Open team hub</a>
+    </section>
+  }
+</section>
