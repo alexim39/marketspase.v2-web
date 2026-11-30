@@ -1,0 +1,299 @@
+<async-mobile-page-shell
+  eyebrow="Academy"
+  title="Learn"
+  backLabel="Back"
+  fallbackLink="/dashboard"
+>
+  <button
+    mobileActions
+    type="button"
+    class="app-action"
+    (click)="refresh()"
+    [disabled]="facade.refreshing()"
+    aria-label="Refresh learning hub"
+  >
+    <mat-icon [class.spin]="facade.refreshing()" aria-hidden="true">refresh</mat-icon>
+  </button>
+  <button
+    mobileActions
+    type="button"
+    class="app-action"
+    (click)="showHelp()"
+    aria-label="How the Learn hub works"
+  >
+    <mat-icon aria-hidden="true">help_outline</mat-icon>
+  </button>
+
+  <div class="learn-mobile">
+    @if (facade.initialLoading()) {
+      <async-page-skeleton layout="cards" [rows]="4" label="your learning workspace" [showHeader]="false" />
+    } @else if (facade.error() && !facade.hasData()) {
+      <div class="state-card">
+        <async-error-state [message]="facade.error() ?? ''" context="your learning workspace">
+          <button type="button" class="secondary-btn" (click)="refresh()">Try again</button>
+          <a class="cancel-link" routerLink="/dashboard">Back to dashboard</a>
+        </async-error-state>
+      </div>
+    } @else {
+      @if (facade.error(); as message) {
+        <div class="sync-error" role="alert">
+          <mat-icon aria-hidden="true">cloud_off</mat-icon>
+          <span>{{ message }}</span>
+          <button type="button" (click)="refresh()">Retry</button>
+        </div>
+      }
+
+      <section class="momentum-card" aria-labelledby="mobile-rank-title">
+        <header class="momentum-head">
+          <span class="hero-eyebrow">Your learning path</span>
+          @if (facade.weeklyStreak() > 0) {
+            <span class="streak-chip">
+              <mat-icon aria-hidden="true">local_fire_department</mat-icon>
+              {{ facade.weeklyStreak() }}-week streak
+            </span>
+          }
+        </header>
+
+        <div class="rank-main">
+          <div>
+            <span class="rank-label">Current rank</span>
+            <h2 id="mobile-rank-title">{{ facade.currentRank() }}</h2>
+            <span class="rank-next">Next: {{ facade.nextRank()?.label ?? 'Top rank' }}</span>
+          </div>
+          <div class="rank-percent">
+            <strong>{{ facade.rankPercent() }}%</strong>
+            <span>to next</span>
+          </div>
+        </div>
+
+        <div class="rank-bar" role="progressbar" [attr.aria-valuenow]="facade.rankPercent()" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="'Rank progress: ' + facade.rankPercent() + '%'">
+          <span [style.width.%]="facade.rankPercent()"></span>
+        </div>
+        <div class="rank-meta">
+          <span>{{ facade.nextSteps().length }} step{{ facade.nextSteps().length === 1 ? '' : 's' }} left</span>
+          <span>{{ facade.coreTrainingCount() }}/4 core trainings</span>
+        </div>
+
+        <a class="hero-primary" [routerLink]="nextCourseLink()">
+          <mat-icon aria-hidden="true">play_arrow</mat-icon>
+          @if (facade.nextCourse(); as course) {
+            <span>{{ course.percent > 0 ? 'Continue' : 'Start' }}: {{ course.title }}</span>
+          } @else {
+            <span>Browse courses</span>
+          }
+        </a>
+        <a class="hero-secondary" routerLink="/dashboard/progress">
+          <mat-icon aria-hidden="true">trending_up</mat-icon>
+          See rank journey
+        </a>
+      </section>
+
+      @if (facade.weeklyVideo(); as weekly) {
+        @if (weekly.video; as video) {
+          <async-weekly-video-card [weekly]="weekly" [video]="video" />
+        }
+      }
+
+      <section class="courses" aria-label="Continue learning">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Academy</span>
+            <h2>Continue learning</h2>
+          </div>
+          <a routerLink="/dashboard/training/courses">
+            All courses
+            <mat-icon aria-hidden="true">chevron_right</mat-icon>
+          </a>
+        </div>
+
+        @if (facade.continueCourses().length === 0) {
+          <div class="empty-card">
+            <span class="empty-icon" aria-hidden="true"><mat-icon>school</mat-icon></span>
+            <strong>No courses yet</strong>
+            <p>Start with the fundamentals and unlock your next rank.</p>
+            <a class="empty-cta" routerLink="/dashboard/training/courses">Browse courses</a>
+          </div>
+        } @else {
+          <div class="course-list">
+            @for (course of facade.continueCourses(); track course.id) {
+              <async-learn-course-card [course]="course" />
+            }
+          </div>
+        }
+      </section>
+
+      <section class="pulse" aria-label="Learning pulse">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">At a glance</span>
+            <h2>Learning pulse</h2>
+          </div>
+        </div>
+
+        <div class="pulse-grid">
+          <a class="pulse-tile" routerLink="/dashboard/training">
+            <span class="pulse-icon" aria-hidden="true"><mat-icon>verified</mat-icon></span>
+            <strong>{{ facade.coreTrainingCount() }}/4</strong>
+            <span>Core trainings</span>
+            <span class="pulse-dots" aria-hidden="true">
+              @for (n of [1, 2, 3, 4]; track n) {
+                <span class="pulse-dot" [class.is-on]="n <= facade.coreTrainingCount()"></span>
+              }
+            </span>
+            <span class="pulse-action">Open academy <mat-icon aria-hidden="true">arrow_forward</mat-icon></span>
+          </a>
+
+          <a class="pulse-tile" routerLink="/dashboard/training/courses">
+            <span class="pulse-icon pulse-icon--info" aria-hidden="true"><mat-icon>menu_book</mat-icon></span>
+            <strong>{{ facade.coursesInProgress() }}</strong>
+            <span>Courses in progress</span>
+            <span class="pulse-note">{{ facade.certifiedCourses() }} certified</span>
+            <span class="pulse-action">Continue <mat-icon aria-hidden="true">arrow_forward</mat-icon></span>
+          </a>
+
+          <a class="pulse-tile" routerLink="/dashboard/goals">
+            <span class="pulse-icon pulse-icon--ok" aria-hidden="true"><mat-icon>flag</mat-icon></span>
+            <strong>{{ facade.activeGoals().length === 0 ? '—' : facade.goalsOnTrack() + '/' + facade.activeGoals().length }}</strong>
+            <span>Goals on track</span>
+            <span class="pulse-note">{{ facade.activeGoals().length === 0 ? 'No active goals' : facade.activeGoals().length + ' in flight' }}</span>
+            <span class="pulse-action">Manage goals <mat-icon aria-hidden="true">arrow_forward</mat-icon></span>
+          </a>
+
+          <a class="pulse-tile" routerLink="/dashboard/learn/video-of-the-week">
+            <span class="pulse-icon pulse-icon--warn" aria-hidden="true"><mat-icon>local_fire_department</mat-icon></span>
+            <strong>{{ facade.weeklyStreak() }}</strong>
+            <span>Week streak</span>
+            <span class="pulse-note">{{ facade.weeklyBestStreak() }} best · {{ facade.weeklyCompletionRate() }}% complete</span>
+            <span class="pulse-action">Weekly briefing <mat-icon aria-hidden="true">arrow_forward</mat-icon></span>
+          </a>
+        </div>
+      </section>
+
+      <section class="journey-card" aria-label="Rank journey">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Rank journey</span>
+            <h2>{{ facade.currentRank() }} <span>→ {{ facade.nextRank()?.label ?? 'Top rank' }}</span></h2>
+          </div>
+          <a routerLink="/dashboard/progress">
+            Full progress
+            <mat-icon aria-hidden="true">chevron_right</mat-icon>
+          </a>
+        </div>
+
+        <div class="rank-track" role="list" aria-label="Rank path">
+          @for (rank of facade.ranks; track rank.rank; let i = $index) {
+            <span class="rank-step" role="listitem" [class.is-done]="i < facade.currentRankIndex()" [class.is-current]="i === facade.currentRankIndex()">
+              <span class="rank-node">
+                @if (i < facade.currentRankIndex()) { <mat-icon>check</mat-icon> } @else { {{ i + 1 }} }
+              </span>
+              <span class="rank-name">{{ rank.label }}</span>
+            </span>
+          }
+        </div>
+
+        @if (facade.nextRank(); as next) {
+          <div class="next-steps">
+            <div class="next-steps-head">
+              <span>What’s left for {{ next.label }}</span>
+              <strong>{{ facade.nextSteps().length }} step{{ facade.nextSteps().length === 1 ? '' : 's' }}</strong>
+            </div>
+            <ul>
+              @for (step of facade.nextSteps(); track step) {
+                <li><mat-icon aria-hidden="true">radio_button_unchecked</mat-icon><span>{{ step }}</span></li>
+              } @empty {
+                <li class="ready"><mat-icon aria-hidden="true">check_circle</mat-icon><span>You’re on track for this rank.</span></li>
+              }
+            </ul>
+          </div>
+        } @else {
+          <p class="top-rank"><mat-icon aria-hidden="true">workspace_premium</mat-icon> You are at the top rank — keep leading.</p>
+        }
+      </section>
+
+      <section class="goals" aria-label="Goals in flight">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Targets</span>
+            <h2>Goals in flight</h2>
+          </div>
+          <a routerLink="/dashboard/goals">
+            Manage
+            <mat-icon aria-hidden="true">chevron_right</mat-icon>
+          </a>
+        </div>
+
+        @if (facade.activeGoals().length === 0) {
+          <div class="empty-card">
+            <span class="empty-icon" aria-hidden="true"><mat-icon>flag</mat-icon></span>
+            <strong>No active goals</strong>
+            <p>Set one target and give your week a finish line.</p>
+            <a class="empty-cta" routerLink="/dashboard/goals">Set a goal</a>
+          </div>
+        } @else {
+          <div class="goal-list">
+            @for (goal of facade.activeGoals(); track goal.id) {
+              <async-learn-goal-card [goal]="goal" />
+            }
+          </div>
+          <p class="goal-foot">{{ facade.goalsOnTrack() }} of {{ facade.activeGoals().length }} active goals on track.</p>
+        }
+      </section>
+
+      <section class="certificates" aria-label="Certificates">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Achievements</span>
+            <h2>Certificates</h2>
+          </div>
+          <a routerLink="/dashboard/training">
+            Academy
+            <mat-icon aria-hidden="true">chevron_right</mat-icon>
+          </a>
+        </div>
+
+        @if (facade.recentCertificates().length > 0) {
+          <div class="cert-rail">
+            @for (cert of facade.recentCertificates(); track cert.courseId + cert.at) {
+              <article class="cert-card">
+                <span class="cert-seal" aria-hidden="true"><mat-icon>workspace_premium</mat-icon></span>
+                <div class="cert-copy">
+                  <strong>{{ cert.title }}</strong>
+                  <span>Issued {{ cert.at | date:'MMM d, y' }}</span>
+                </div>
+                <button type="button" class="cert-download" (click)="downloadCertificate(cert)" [attr.aria-label]="'Download certificate for ' + cert.title">
+                  <mat-icon aria-hidden="true">download</mat-icon>
+                </button>
+              </article>
+            }
+          </div>
+        } @else {
+          <div class="empty-card">
+            <span class="empty-icon" aria-hidden="true"><mat-icon>workspace_premium</mat-icon></span>
+            <strong>Your first certificate is waiting</strong>
+            <p>Complete a course to earn a printable certificate.</p>
+            <a class="empty-cta" routerLink="/dashboard/training/courses">Start a course</a>
+          </div>
+        }
+      </section>
+
+      <section class="shortcuts" aria-label="Quick links">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Shortcuts</span>
+            <h2>More ways to learn</h2>
+          </div>
+        </div>
+        <div class="shortcut-grid">
+          @for (shortcut of shortcuts; track shortcut.link) {
+            <a class="shortcut" [routerLink]="shortcut.link">
+              <span class="shortcut-icon" aria-hidden="true"><mat-icon>{{ shortcut.icon }}</mat-icon></span>
+              <span>{{ shortcut.label }}</span>
+              <mat-icon class="shortcut-arrow" aria-hidden="true">arrow_forward</mat-icon>
+            </a>
+          }
+        </div>
+      </section>
+    }
+  </div>
+</async-mobile-page-shell>

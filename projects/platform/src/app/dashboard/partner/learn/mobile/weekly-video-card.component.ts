@@ -49,7 +49,7 @@ import { CurrentWeeklyVideo, WeeklyVideoPublic } from '../../../../core/weekly-v
     :host { display: block; min-width: 0; }
     .weekly-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid color-mix(in srgb, var(--ms-primary) 24%, var(--ms-line)); border-radius: 18px; background: var(--ms-surface); color: var(--ms-text); text-decoration: none; box-shadow: 0 8px 24px rgba(20, 18, 43, 0.08); }
     .weekly-card:active { transform: scale(0.995); }
-    .video-art { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; max-height: 230px; overflow: hidden; background: linear-gradient(135deg, var(--ms-primary-soft), var(--ms-secondary-soft)); }
+    .video-art { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; max-height: 230px; overflow: hidden; background: radial-gradient(circle at 82% 6%, rgba(45, 212, 191, 0.22), transparent 42%), radial-gradient(circle at 8% 100%, rgba(129, 140, 248, 0.34), transparent 48%), linear-gradient(135deg, #121024, #2b2763); }
     .video-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .video-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0.04) 20%, rgba(0, 0, 0, 0.62) 100%); }
     .play-badge { position: absolute; inset: 0; width: 54px; height: 54px; margin: auto; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, 0.94); color: #101018; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); }

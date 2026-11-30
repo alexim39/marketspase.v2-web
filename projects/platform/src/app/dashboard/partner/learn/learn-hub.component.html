@@ -1,0 +1,439 @@
+<section class="learn-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/dashboard">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Learn</span>
+  </nav>
+
+  <header class="page-intro">
+    <div class="intro-copy">
+      <span class="eyebrow">Academy · Learning</span>
+      <h1>Keep moving up.</h1>
+      <p>Your rank path, weekly briefing, courses and goals in one learning workspace.</p>
+    </div>
+    <div class="intro-actions">
+      <span class="sync-note" role="status">
+        @if (facade.refreshing()) {
+          <mat-icon class="spin" aria-hidden="true">sync</mat-icon>
+          Syncing…
+        } @else if (facade.lastUpdated(); as updated) {
+          <mat-icon aria-hidden="true">schedule</mat-icon>
+          Updated {{ updated | date:'shortTime' }}
+        } @else {
+          <mat-icon aria-hidden="true">schedule</mat-icon>
+          Not synced yet
+        }
+      </span>
+      <a class="primary-action" routerLink="/dashboard/training">
+        <mat-icon aria-hidden="true">school</mat-icon>
+        Open academy
+      </a>
+      <a class="secondary-action" routerLink="/dashboard/progress">
+        <mat-icon aria-hidden="true">trending_up</mat-icon>
+        Rank progress
+      </a>
+      <button type="button" class="icon-btn" (click)="refresh()" [disabled]="facade.refreshing()" aria-label="Refresh learning hub">
+        <mat-icon [class.spin]="facade.refreshing()" aria-hidden="true">refresh</mat-icon>
+      </button>
+      <button type="button" class="icon-btn" (click)="showHelp()" aria-label="How the Learn hub works">
+        <mat-icon aria-hidden="true">help_outline</mat-icon>
+      </button>
+    </div>
+  </header>
+
+  @if (facade.initialLoading()) {
+    <async-page-skeleton layout="dashboard" [rows]="4" label="your learning workspace" [showHeader]="false" />
+  } @else if (facade.error() && !facade.hasData()) {
+    <div class="state-card">
+      <async-error-state [message]="facade.error() ?? ''" context="your learning workspace">
+        <button type="button" class="secondary-btn" (click)="refresh()">Try again</button>
+        <a class="cancel-link" routerLink="/dashboard">Back to dashboard</a>
+      </async-error-state>
+    </div>
+  } @else {
+    @if (facade.error(); as message) {
+      <div class="sync-error" role="alert">
+        <mat-icon aria-hidden="true">cloud_off</mat-icon>
+        <span>{{ message }}</span>
+        <button type="button" (click)="refresh()">Retry</button>
+      </div>
+    }
+
+    <div class="hero-grid">
+      <article class="momentum-card" aria-labelledby="momentum-title">
+        <header class="momentum-head">
+          <div>
+            <span class="hero-eyebrow">Your learning path</span>
+            <h2 id="momentum-title">{{ facade.currentRank() }}</h2>
+          </div>
+          @if (facade.weeklyStreak() > 0) {
+            <span class="streak-chip">
+              <mat-icon aria-hidden="true">local_fire_department</mat-icon>
+              {{ facade.weeklyStreak() }}-week streak
+            </span>
+          }
+        </header>
+
+        <div class="rank-line">
+          <div class="rank-copy">
+            <span class="rank-next">Next rank: {{ facade.nextRank()?.label ?? 'Top rank' }}</span>
+            <strong>{{ facade.rankPercent() }}% of the way</strong>
+          </div>
+          <div class="rank-ring" [style.background]="ringStyle(facade.rankPercent())" role="img" [attr.aria-label]="facade.rankPercent() + '% rank progress'">
+            <span>{{ facade.rankPercent() }}%</span>
+          </div>
+        </div>
+
+        <ol class="rank-track" aria-label="Rank path">
+          @for (rank of facade.ranks; track rank.rank; let i = $index) {
+            <li [class.is-done]="i < facade.currentRankIndex()" [class.is-current]="i === facade.currentRankIndex()">
+              <span class="rank-node" aria-hidden="true">
+                @if (i < facade.currentRankIndex()) { <mat-icon>check</mat-icon> } @else { {{ i + 1 }} }
+              </span>
+              <span class="rank-name">{{ rank.label }}</span>
+            </li>
+          }
+        </ol>
+
+        <div class="hero-stats" aria-label="Learning summary">
+          <div>
+            <span>Core training</span>
+            <strong>{{ facade.coreTrainingCount() }}/4</strong>
+          </div>
+          <div>
+            <span>Courses in progress</span>
+            <strong>{{ facade.coursesInProgress() }}</strong>
+          </div>
+          <div>
+            <span>Certificates</span>
+            <strong>{{ facade.certifiedCourses() }}</strong>
+          </div>
+          <div>
+            <span>Week streak</span>
+            <strong>{{ facade.weeklyStreak() }}</strong>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          @if (facade.nextCourse(); as course) {
+            <a class="hero-primary" [routerLink]="courseLink(course)" [queryParams]="course.nextLessonId ? { lesson: course.nextLessonId } : null">
+              <mat-icon aria-hidden="true">play_arrow</mat-icon>
+              <span>{{ course.percent > 0 ? 'Continue' : 'Start' }}: {{ course.title }}</span>
+            </a>
+          } @else {
+            <a class="hero-primary" routerLink="/dashboard/training/courses">
+              <mat-icon aria-hidden="true">menu_book</mat-icon>
+              <span>Browse courses</span>
+            </a>
+          }
+          <a class="hero-secondary" routerLink="/dashboard/training">Academy</a>
+        </div>
+
+        <footer class="momentum-foot">
+          <mat-icon aria-hidden="true">verified</mat-icon>
+          <span>{{ facade.forecastLabel() || 'Core training stamps are recorded automatically when a course is completed.' }}</span>
+        </footer>
+      </article>
+
+      <aside class="weekly-card" aria-labelledby="weekly-title">
+        <header class="weekly-head">
+          <div>
+            <span class="eyebrow">Video of the week</span>
+            <h2 id="weekly-title">This week’s briefing</h2>
+          </div>
+          @if (facade.weeklyStreak() > 0) {
+            <span class="streak-chip streak-chip--warm">
+              <mat-icon aria-hidden="true">local_fire_department</mat-icon>
+              {{ facade.weeklyStreak() }}
+            </span>
+          }
+        </header>
+
+        @if (facade.weeklyVideo()?.video; as video) {
+          @if (facade.weeklyVideo(); as weekly) {
+            <a class="weekly-media" routerLink="/dashboard/learn/video-of-the-week" [attr.aria-label]="'Watch ' + video.title">
+              @if (video.thumbnailUrl) {
+                <img [src]="video.thumbnailUrl" alt="" loading="lazy" decoding="async" (error)="hideImage($event)" />
+              }
+              <span class="weekly-scrim" aria-hidden="true"></span>
+              <span class="play-badge" aria-hidden="true"><mat-icon>play_arrow</mat-icon></span>
+              @if (weeklyDuration(video.durationSeconds)) {
+                <span class="video-duration">{{ weeklyDuration(video.durationSeconds) }}</span>
+              }
+              @if (weekly.progress && weekly.progress.percent > 0) {
+                <span class="video-progress" aria-hidden="true"><span [style.width.%]="weekly.progress.percent"></span></span>
+              }
+            </a>
+
+            <div class="weekly-copy">
+              <strong>{{ video.title }}</strong>
+              <span>{{ video.weekLabel }} · {{ facade.weeklyStatus() }}</span>
+            </div>
+
+            <dl class="weekly-stats">
+              <div><dt>Streak</dt><dd>{{ facade.weeklyStreak() }} wk</dd></div>
+              <div><dt>Best</dt><dd>{{ facade.weeklyBestStreak() }} wk</dd></div>
+              <div><dt>Completion</dt><dd>{{ facade.weeklyCompletionRate() }}%</dd></div>
+            </dl>
+
+            <footer class="weekly-foot">
+              <a class="weekly-cta" routerLink="/dashboard/learn/video-of-the-week">
+                {{ facade.weeklyCta() }}
+                <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+              </a>
+              <span class="weekly-note">{{ weekly.reflection ? 'Reflection shared' : 'Watch, then reflect' }}</span>
+            </footer>
+          }
+        } @else {
+          <div class="weekly-empty">
+            <span class="weekly-empty-icon" aria-hidden="true"><mat-icon>video_library</mat-icon></span>
+            <h3>No briefing published yet</h3>
+            <p>When this week’s video is ready it will appear here with your streak and reflection.</p>
+            <a class="weekly-cta" routerLink="/dashboard/learn/video-of-the-week">
+              Open weekly briefings
+              <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+            </a>
+          </div>
+        }
+      </aside>
+    </div>
+
+    <div class="workspace-grid">
+      <div class="main-column">
+        <section class="panel continue-card" aria-labelledby="courses-title">
+          <header class="panel-head">
+            <div>
+              <span class="eyebrow">Academy</span>
+              <h2 id="courses-title">Continue learning</h2>
+              <p>Pick up where you left off. Your next lesson is saved automatically.</p>
+            </div>
+            <a class="head-link" routerLink="/dashboard/training/courses">
+              All courses
+              <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+            </a>
+          </header>
+
+          @if (facade.continueCourses().length > 0) {
+            <ul class="course-list">
+              @for (course of facade.continueCourses(); track course.id) {
+                <li>
+                  <a
+                    class="course-row"
+                    [routerLink]="courseLink(course)"
+                    [queryParams]="course.nextLessonId ? { lesson: course.nextLessonId } : null"
+                    [attr.aria-label]="course.title + ', ' + course.percent + '% complete'">
+                    <span class="course-cover" aria-hidden="true">
+                      <mat-icon>menu_book</mat-icon>
+                      @if (course.coverUrl) {
+                        <img [src]="course.coverUrl" alt="" loading="lazy" decoding="async" (error)="hideImage($event)" />
+                      }
+                      @if (course.certified) {
+                        <span class="course-cert"><mat-icon>verified</mat-icon></span>
+                      }
+                    </span>
+
+                    <span class="course-main">
+                      <span class="course-top">
+                        <strong>{{ course.title }}</strong>
+                        <span class="track-pill">{{ facade.trackLabel(course) }}</span>
+                      </span>
+                      @if (course.tagline) {
+                        <span class="course-tagline">{{ course.tagline }}</span>
+                      }
+                      <span class="course-bar" aria-hidden="true"><span [style.width.%]="course.percent"></span></span>
+                      <span class="course-meta">
+                        {{ course.done }} of {{ course.total }} lessons · {{ course.percent }}%
+                        @if (course.estimatedMinutes > 0) { · {{ facade.formatMinutes(course.estimatedMinutes) }} }
+                      </span>
+                    </span>
+
+                    <span class="course-cta">{{ courseCta(course) }} <mat-icon aria-hidden="true">arrow_forward</mat-icon></span>
+                  </a>
+                </li>
+              }
+            </ul>
+          } @else {
+            <div class="empty-panel">
+              <span class="empty-icon" aria-hidden="true"><mat-icon>school</mat-icon></span>
+              <h3>No courses yet</h3>
+              <p>Start with the fundamentals and unlock your next rank.</p>
+              <a class="chip-btn" routerLink="/dashboard/training/courses">Browse courses</a>
+            </div>
+          }
+        </section>
+
+        <section class="panel goals-card" aria-labelledby="goals-title">
+          <header class="panel-head">
+            <div>
+              <span class="eyebrow">Targets</span>
+              <h2 id="goals-title">Goals in flight</h2>
+              <p>Small targets keep the week honest. The hub shows the goals closest to the finish line.</p>
+            </div>
+            <a class="head-link" routerLink="/dashboard/goals">
+              Manage goals
+              <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+            </a>
+          </header>
+
+          @if (facade.activeGoals().length > 0) {
+            <ul class="goal-list">
+              @for (goal of facade.activeGoals(); track goal.id) {
+                <li>
+                  <a class="goal-row" routerLink="/dashboard/goals">
+                    <span class="goal-icon" aria-hidden="true"><mat-icon>flag</mat-icon></span>
+                    <span class="goal-main">
+                      <span class="goal-top">
+                        <strong>{{ goal.title }}</strong>
+                        <span class="goal-state" [class.is-behind]="!goal.progress.onTrack">
+                          {{ goal.progress.onTrack ? 'On track' : 'Behind' }}
+                        </span>
+                      </span>
+                      <span class="goal-kind">{{ facade.kindLabel(goal) }}</span>
+                      <span class="goal-bar" aria-hidden="true">
+                        <span [class.is-behind]="!goal.progress.onTrack" [style.width.%]="goal.progress.percent"></span>
+                      </span>
+                      <span class="goal-meta">{{ goal.progress.current | number }} / {{ goal.target | number }} · {{ goalDays(goal) }}</span>
+                    </span>
+                    <mat-icon class="goal-chev" aria-hidden="true">chevron_right</mat-icon>
+                  </a>
+                </li>
+              }
+            </ul>
+            <p class="panel-foot">{{ facade.goalsOnTrack() }} of {{ facade.activeGoals().length }} active goals on track.</p>
+          } @else {
+            <div class="empty-panel">
+              <span class="empty-icon" aria-hidden="true"><mat-icon>flag</mat-icon></span>
+              <h3>No active goals</h3>
+              <p>Set one target and give your week a finish line.</p>
+              <a class="chip-btn" routerLink="/dashboard/goals">Set a goal</a>
+            </div>
+          }
+        </section>
+
+        <section class="panel certificates-card" aria-labelledby="certificates-title">
+          <header class="panel-head">
+            <div>
+              <span class="eyebrow">Achievements</span>
+              <h2 id="certificates-title">Certificates</h2>
+              <p>Proof of the work you have completed. Download or print any certificate.</p>
+            </div>
+            <a class="head-link" routerLink="/dashboard/training">
+              Academy
+              <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+            </a>
+          </header>
+
+          @if (facade.recentCertificates().length > 0) {
+            <ul class="cert-grid">
+              @for (cert of facade.recentCertificates(); track cert.courseId + cert.at) {
+                <li class="cert-card">
+                  <span class="cert-seal" aria-hidden="true"><mat-icon>workspace_premium</mat-icon></span>
+                  <div class="cert-copy">
+                    <strong>{{ cert.title }}</strong>
+                    <span>Issued {{ cert.at | date:'MMM d, y' }}</span>
+                  </div>
+                  <button type="button" class="cert-download" (click)="facade.downloadCertificate(cert)" [attr.aria-label]="'Download certificate for ' + cert.title">
+                    <mat-icon aria-hidden="true">download</mat-icon>
+                  </button>
+                </li>
+              }
+            </ul>
+          } @else {
+            <div class="empty-panel empty-panel--row">
+              <span class="empty-icon" aria-hidden="true"><mat-icon>workspace_premium</mat-icon></span>
+              <div>
+                <h3>Your first certificate is waiting</h3>
+                <p>Complete a course in the Academy to earn a printable certificate.</p>
+              </div>
+              <a class="chip-btn" routerLink="/dashboard/training/courses">Start a course</a>
+            </div>
+          }
+        </section>
+      </div>
+
+      <aside class="rail" aria-label="Learning guidance">
+        <section class="rail-card rank-path-card" aria-labelledby="rank-path-title">
+          <header class="rail-head">
+            <div>
+              <span class="eyebrow">Rank path</span>
+              <h2 id="rank-path-title">{{ facade.currentRank() }} → {{ facade.nextRank()?.label ?? 'Top rank' }}</h2>
+            </div>
+          </header>
+
+          <ol class="rank-path">
+            @for (rank of facade.ranks; track rank.rank; let i = $index) {
+              <li [class.is-done]="i < facade.currentRankIndex()" [class.is-current]="i === facade.currentRankIndex()">
+                <span class="path-node" aria-hidden="true">
+                  @if (i < facade.currentRankIndex()) { <mat-icon>check</mat-icon> } @else { {{ i + 1 }} }
+                </span>
+                <div>
+                  <strong>{{ rank.label }}</strong>
+                  <span>{{ rank.commission }}</span>
+                </div>
+              </li>
+            }
+          </ol>
+
+          @if (facade.nextRank(); as next) {
+            <div class="next-block">
+              <div class="next-head">
+                <span>To reach {{ next.label }}</span>
+                <strong>{{ facade.nextSteps().length }} left</strong>
+              </div>
+              <ul>
+                @for (step of facade.nextSteps(); track step) {
+                  <li><mat-icon aria-hidden="true">radio_button_unchecked</mat-icon><span>{{ step }}</span></li>
+                } @empty {
+                  <li class="is-ready"><mat-icon aria-hidden="true">check_circle</mat-icon><span>You’re on track for this rank.</span></li>
+                }
+              </ul>
+            </div>
+          } @else {
+            <p class="top-rank"><mat-icon aria-hidden="true">workspace_premium</mat-icon> You are at the top rank — keep leading.</p>
+          }
+
+          <a class="rail-link" routerLink="/dashboard/progress">See full progress <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+        </section>
+
+        <section class="rail-card snapshot-card" aria-labelledby="snapshot-title">
+          <header class="rail-head">
+            <div>
+              <span class="eyebrow">Learning pulse</span>
+              <h2 id="snapshot-title">At a glance</h2>
+            </div>
+          </header>
+
+          <div class="snapshot-grid">
+            <div><span>Course completion</span><strong>{{ facade.overallCoursePercent() }}%</strong></div>
+            <div><span>Lessons completed</span><strong>{{ facade.lessonsDone() }}</strong></div>
+            <div><span>Goals on track</span><strong>{{ facade.goalsOnTrack() }}/{{ facade.activeGoals().length }}</strong></div>
+            <div><span>Best week streak</span><strong>{{ facade.weeklyBestStreak() }}</strong></div>
+          </div>
+
+          <div class="overall-progress">
+            <div class="overall-head"><span>Overall course progress</span><strong>{{ facade.overallCoursePercent() }}%</strong></div>
+            <div class="overall-track" aria-hidden="true"><span [style.width.%]="facade.overallCoursePercent()"></span></div>
+          </div>
+        </section>
+
+        <section class="rail-card quick-card" aria-labelledby="quick-title">
+          <header class="rail-head">
+            <div>
+              <span class="eyebrow">Shortcuts</span>
+              <h2 id="quick-title">Explore the academy</h2>
+            </div>
+          </header>
+
+          <div class="quick-grid">
+            <a routerLink="/dashboard/training"><mat-icon aria-hidden="true">school</mat-icon><span>Academy</span></a>
+            <a routerLink="/dashboard/training/courses"><mat-icon aria-hidden="true">menu_book</mat-icon><span>Courses</span></a>
+            <a routerLink="/dashboard/training/tutorials"><mat-icon aria-hidden="true">smart_display</mat-icon><span>Tutorials</span></a>
+            <a routerLink="/dashboard/training/analytics"><mat-icon aria-hidden="true">insights</mat-icon><span>Analytics</span></a>
+            <a routerLink="/dashboard/goals"><mat-icon aria-hidden="true">flag</mat-icon><span>Goals</span></a>
+            <a routerLink="/dashboard/learn/video-of-the-week"><mat-icon aria-hidden="true">local_fire_department</mat-icon><span>Weekly video</span></a>
+          </div>
+        </section>
+      </aside>
+    </div>
+  }
+</section>

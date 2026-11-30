@@ -34,7 +34,7 @@ export const SettingsRoutes: Routes = [
         {
             path: 'billing',
             component: BillingContainerIndexComponent,
-            title: "Billing Settings - Manage your billing information",
+            title: "Billing & withdrawals - Bank account and payouts",
         },
         {
             path: 'trust',

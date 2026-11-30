@@ -123,6 +123,7 @@ export const NEW_NAV_PRIMARY: NavPrimary[] = [
     children: [
       { label: 'Compensation', link: '/dashboard/compensation', title: 'Commissions and mentor bonus' },
       { label: 'Transactions', link: '/dashboard/wallet/history', title: 'Ledger' },
+      { label: 'Billing & withdrawals', link: '/dashboard/settings/billing', title: 'Bank account, payouts and withdrawals' },
     ],
   },
   {
@@ -164,10 +165,9 @@ export const NEW_NAV_PRIMARY: NavPrimary[] = [
     title: 'Settings, insights, support',
     link: '/dashboard/more',
     children: [
-      { label: 'Settings', link: '/dashboard/settings/profiles', title: 'Profile, security and billing' },
+      { label: 'Settings', link: '/dashboard/settings/profiles', title: 'Profile, contact details and security' },
       { label: 'Appearance', link: '/dashboard/settings/appearance', title: 'Light, dark or system theme' },
       { label: 'Verification & KYC', link: '/dashboard/settings/verification', title: 'Identity status and verification' },
-      { label: 'Billing & withdrawals', link: '/dashboard/settings/billing', title: 'Bank account and withdrawals' },
       { label: 'Trust & compliance', link: '/dashboard/settings/trust', title: 'Identity, consent, statements and data controls' },
       { label: 'Personal page', link: '/dashboard/settings/landing-page', title: 'Set up your public lead page' },
       { label: 'Notifications', link: '/dashboard/notifications/center', title: 'Alerts and notification settings' },
