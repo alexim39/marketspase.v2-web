@@ -1,0 +1,170 @@
+<section class="deposit-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/dashboard">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a routerLink="/dashboard/wallet">Wallet</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Add money</span>
+  </nav>
+
+  <header class="deposit-hero">
+    <div class="hero-main">
+      <span class="hero-kicker"><span class="hero-dot" aria-hidden="true"></span>Wallet deposit</span>
+      <h1>Add money to your wallet.</h1>
+      <p class="hero-subtitle">Choose an amount and payment method, then continue to the provider’s secure checkout. Your wallet updates as soon as payment is confirmed.</p>
+      <div class="hero-chips">
+        <span><mat-icon aria-hidden="true">bolt</mat-icon>Instant credit</span>
+        <span><mat-icon aria-hidden="true">lock</mat-icon>Secure provider checkout</span>
+        <span><mat-icon aria-hidden="true">receipt_long</mat-icon>No platform fee</span>
+      </div>
+      <div class="hero-actions">
+        <a class="hero-btn hero-btn--light" routerLink="/dashboard/wallet/history"><mat-icon aria-hidden="true">receipt_long</mat-icon>Wallet history</a>
+        <a class="hero-btn hero-btn--ghost" routerLink="/dashboard/support/ticket"><mat-icon aria-hidden="true">support_agent</mat-icon>Deposit support</a>
+      </div>
+    </div>
+
+    <div class="balance-panel">
+      <div><span>Current balance</span><strong>₦{{ facade.currentBalance() | number }}</strong></div>
+      <div class="is-adding"><span>You are adding</span><strong>+ ₦{{ (facade.amountValue() || 0) | number }}</strong></div>
+      <div class="is-after"><span>Balance after</span><strong>₦{{ facade.balanceAfter() | number }}</strong></div>
+    </div>
+  </header>
+
+  @if (facade.error(); as error) {
+    <div class="inline-alert" role="alert">
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      <span>{{ error }}</span>
+      <button type="button" (click)="facade.start()" [disabled]="!facade.ready()">Retry checkout</button>
+    </div>
+  }
+
+  <div class="deposit-layout">
+    <section class="surface-card checkout-card">
+      <section class="step-block" aria-labelledby="amount-title">
+        <header class="step-head">
+          <span class="step-number">1</span>
+          <div><p class="eyebrow">Amount</p><h2 id="amount-title">How much are you adding?</h2><p>Choose a quick amount or enter exactly what you need.</p></div>
+          <span class="step-status" [class.is-ready]="facade.validAmount()">{{ facade.validAmount() ? 'Ready' : 'Set amount' }}</span>
+        </header>
+
+        <div class="presets" role="group" aria-label="Quick deposit amounts">
+          @for (preset of facade.presets; track preset) {
+            <button type="button" [class.active]="facade.amount() === preset" [attr.aria-pressed]="facade.amount() === preset" (click)="facade.setAmount(preset)">₦{{ preset | number }}</button>
+          }
+        </div>
+
+        <label class="amount-field" for="desktop-deposit-amount">
+          <span>Custom amount</span>
+          <span class="amount-input"><span aria-hidden="true">₦</span><input id="desktop-deposit-amount" type="number" inputmode="numeric" min="100" max="1000000" step="100" [value]="facade.amount()" (input)="facade.setAmount($any($event.target).valueAsNumber)" aria-describedby="desktop-deposit-hint" /></span>
+        </label>
+        <div class="field-meta">
+          <span id="desktop-deposit-hint">Between ₦{{ facade.min | number }} and ₦{{ facade.max | number }}</span>
+          @if (facade.formError(); as formError) {
+            <span class="field-error" role="alert">{{ formError }}</span>
+          }
+        </div>
+      </section>
+
+      <section class="step-block method-block" aria-labelledby="method-title">
+        <header class="step-head">
+          <span class="step-number">2</span>
+          <div><p class="eyebrow">Payment method</p><h2 id="method-title">How would you like to pay?</h2><p>All methods open a secure provider checkout.</p></div>
+          <span class="step-status" [class.is-ready]="!!facade.selectedMethod() && !facade.selectedDisabled()">
+            {{ facade.selectedDisabled() ? 'Unavailable' : facade.selectedMethod() ? 'Selected' : 'Choose' }}
+          </span>
+        </header>
+
+        @if (facade.loadingMethods()) {
+          <div class="method-grid method-loading" aria-label="Loading payment methods"><span></span><span></span></div>
+        } @else {
+          <div class="method-grid" role="group" aria-label="Deposit method">
+            @for (method of facade.methods(); track method.id) {
+              <button type="button" class="method-card" [class.active]="facade.method() === method.id" [attr.aria-pressed]="facade.method() === method.id" [disabled]="!method.enabled" (click)="facade.selectMethod(method.id)">
+                <span class="method-icon" aria-hidden="true"><mat-icon>{{ facade.methodIcon(method.id) }}</mat-icon></span>
+                <span class="method-copy"><strong>{{ method.label }}</strong><small>{{ method.detail || 'Secure checkout' }}</small></span>
+                @if (facade.method() === method.id) {
+                  <mat-icon class="method-check" aria-hidden="true">check_circle</mat-icon>
+                } @else if (!method.enabled) {
+                  <span class="status-pill status-pill--muted">Unavailable</span>
+                }
+              </button>
+            }
+          </div>
+        }
+
+        @if (facade.methodAccounts().length > 0) {
+          <div class="accounts" aria-label="Payment account details">
+            @for (account of facade.methodAccounts(); track account.bank + account.number) {
+              <div><span>{{ account.bank }}</span><strong>{{ account.number }}</strong><small>{{ account.name }}</small></div>
+            }
+          </div>
+        }
+
+        @if (facade.selectedDisabled()) {
+          <p class="field-error" role="alert">This payment method is unavailable right now — choose another.</p>
+        }
+      </section>
+    </section>
+
+    <aside class="surface-card summary-card" aria-labelledby="summary-title" aria-live="polite">
+      <header class="card-head">
+        <div><p class="eyebrow">Review</p><h2 id="summary-title">Deposit summary</h2></div>
+        <span class="summary-badge" [class.is-ready]="facade.ready()">{{ facade.ready() ? 'Ready' : 'Check details' }}</span>
+      </header>
+
+      <div class="summary-amount">₦{{ (facade.amountValue() || 0) | number }}</div>
+      <div class="summary-rows">
+        <div><span>Payment method</span><strong>{{ facade.methodLabel() }}</strong></div>
+        <div><span>Platform fee</span><strong>₦0</strong></div>
+        <div><span>Wallet credit</span><strong>₦{{ (facade.amountValue() || 0) | number }}</strong></div>
+        <div><span>Current balance</span><strong>₦{{ facade.currentBalance() | number }}</strong></div>
+        <div class="total"><span>Balance after deposit</span><strong>₦{{ facade.balanceAfter() | number }}</strong></div>
+      </div>
+
+      @if (facade.starting()) {
+        <div class="pay-progress" role="progressbar" aria-label="Opening secure checkout"><span></span></div>
+      }
+      <button type="button" class="primary-btn pay-btn" (click)="facade.start()" [disabled]="!facade.ready()">
+        @if (facade.starting()) {
+          <mat-icon class="spin" aria-hidden="true">sync</mat-icon>
+          Opening checkout…
+        } @else {
+          <mat-icon aria-hidden="true">lock</mat-icon>
+          Continue to {{ facade.methodLabel() }}
+        }
+      </button>
+      <p class="summary-note"><mat-icon aria-hidden="true">info</mat-icon>You’ll leave MarketSpase for the provider’s secure checkout and return automatically after paying.</p>
+      <div class="secure-strip"><mat-icon aria-hidden="true">verified_user</mat-icon><span>{{ facade.enabledMethodCount() }} secure method{{ facade.enabledMethodCount() === 1 ? '' : 's' }} available</span></div>
+    </aside>
+  </div>
+
+  <div class="bottom-grid">
+    <section class="surface-card steps-card" aria-labelledby="steps-title">
+      <header class="card-head">
+        <div><p class="eyebrow">How it works</p><h2 id="steps-title">From checkout to wallet credit</h2></div>
+      </header>
+      <ol class="flow">
+        <li><span aria-hidden="true">1</span><div><strong>Choose amount and method</strong><p>Set a valid amount and select an available provider.</p></div></li>
+        <li><span aria-hidden="true">2</span><div><strong>Pay on the secure checkout</strong><p>You leave MarketSpase briefly. The provider handles payment.</p></div></li>
+        <li><span aria-hidden="true">3</span><div><strong>Return with a receipt</strong><p>The wallet updates after confirmation. Your deposit appears in Wallet history.</p></div></li>
+      </ol>
+    </section>
+
+    <section class="surface-card good-card" aria-labelledby="good-title">
+      <header class="card-head">
+        <div><p class="eyebrow">Good to know</p><h2 id="good-title">A simple, safe top-up</h2></div>
+      </header>
+      <div class="good-list">
+        <div><span><mat-icon aria-hidden="true">bolt</mat-icon></span><span><strong>Instant wallet credit</strong><small>Credit lands after the provider confirms payment, not before.</small></span></div>
+        <div><span><mat-icon aria-hidden="true">receipt_long</mat-icon></span><span><strong>Receipt in your ledger</strong><small>Every deposit is recorded with its reference in Wallet history.</small></span></div>
+        <div><span><mat-icon aria-hidden="true">support_agent</mat-icon></span><span><strong>Deposit did not arrive?</strong><small>Contact support with the reference and amount paid.</small></span></div>
+      </div>
+      <a class="secondary-btn" routerLink="/dashboard/support/ticket"><mat-icon aria-hidden="true">support_agent</mat-icon>Contact deposit support</a>
+    </section>
+  </div>
+
+  <footer class="deposit-foot">
+    <span>Deposit limits: ₦{{ facade.min | number }} – ₦{{ facade.max | number }} · No platform fee.</span>
+    <span>Payments are handled by the selected provider, not stored by MarketSpase.</span>
+  </footer>
+</section>
