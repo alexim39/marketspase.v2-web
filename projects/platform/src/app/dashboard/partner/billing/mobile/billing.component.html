@@ -1,0 +1,217 @@
+<async-mobile-page-shell
+  eyebrow="Wallet"
+  title="Billing"
+  backLink="/dashboard/wallet"
+  backLabel="Back to wallet"
+>
+  <button
+    mobileActions
+    type="button"
+    class="app-action"
+    (click)="refresh.emit()"
+    aria-label="Refresh billing and balance"
+  >
+    <mat-icon aria-hidden="true">refresh</mat-icon>
+  </button>
+  <button
+    mobileActions
+    type="button"
+    class="app-action"
+    (click)="help.emit()"
+    aria-label="How billing and withdrawals work"
+  >
+    <mat-icon aria-hidden="true">help_outline</mat-icon>
+  </button>
+
+  <div class="billing-mobile">
+    @if (syncError(); as message) {
+      <div class="sync-error" role="alert">
+        <mat-icon aria-hidden="true">cloud_off</mat-icon>
+        <span>{{ message }}</span>
+        <button type="button" (click)="refresh.emit()">Retry</button>
+      </div>
+    }
+
+    <section class="balance-card" aria-labelledby="mobile-balance-title">
+      <header class="balance-head">
+        <div class="holder">
+          <span class="holder-avatar" aria-hidden="true">{{ initials() }}</span>
+          <div>
+            <strong>{{ fullName() }}</strong>
+            <span>{{ rankLabel() }} · Partner wallet</span>
+          </div>
+        </div>
+        <span class="payout-badge" [class.is-pending]="!hasAccounts()">
+          <i aria-hidden="true"></i>
+          {{ hasAccounts() ? 'Payout ready' : 'Set up payout' }}
+        </span>
+      </header>
+
+      <div class="balance-main">
+        <span class="balance-label" id="mobile-balance-title">Available to withdraw</span>
+        <strong class="balance-value">{{ money(balance()) }}</strong>
+        <span class="balance-status" [class.is-low]="!canWithdraw()">
+          <i aria-hidden="true"></i>
+          {{ canWithdraw() ? 'Ready to cash out' : 'Minimum ' + money(minWithdrawal, 0) + ' to withdraw' }}
+        </span>
+      </div>
+
+      <div class="balance-split">
+        <div>
+          <span>Wallet total</span>
+          <strong>{{ money(walletTotal()) }}</strong>
+        </div>
+        <div>
+          <span>Platform bonus</span>
+          <strong>{{ money(bonusBalance()) }}</strong>
+          <small>Not withdrawable</small>
+        </div>
+      </div>
+
+      <button type="button" class="withdraw-cta" (click)="withdrawTo()">
+        <mat-icon aria-hidden="true">paid</mat-icon>
+        Withdraw to bank
+      </button>
+
+      <footer class="balance-foot">
+        <span><mat-icon aria-hidden="true">lock</mat-icon> Password protected</span>
+        <span><mat-icon aria-hidden="true">verified_user</mat-icon> Paystack verified</span>
+        <span><mat-icon aria-hidden="true">bolt</mat-icon> ₦0 fee</span>
+      </footer>
+    </section>
+
+    <nav class="quick-actions" aria-label="Billing shortcuts">
+      <button type="button" (click)="withdrawTo()">
+        <span class="quick-icon is-brand" aria-hidden="true"><mat-icon>account_balance</mat-icon></span>
+        <span>Withdraw</span>
+      </button>
+      <button type="button" (click)="addAnother()">
+        <span class="quick-icon is-success" aria-hidden="true"><mat-icon>add_card</mat-icon></span>
+        <span>Add account</span>
+      </button>
+      <a routerLink="/dashboard/wallet">
+        <span class="quick-icon is-warning" aria-hidden="true"><mat-icon>account_balance_wallet</mat-icon></span>
+        <span>Wallet</span>
+      </a>
+      <a routerLink="/dashboard/support">
+        <span class="quick-icon is-info" aria-hidden="true"><mat-icon>support_agent</mat-icon></span>
+        <span>Support</span>
+      </a>
+    </nav>
+
+    @if (!hasAccounts()) {
+      <button type="button" class="setup-banner" (click)="addAnother()">
+        <span class="setup-icon" aria-hidden="true"><mat-icon>add_card</mat-icon></span>
+        <span class="setup-copy">
+          <strong>Add a payout account</strong>
+          <small>Required before your first withdrawal</small>
+        </span>
+        <mat-icon class="setup-chev" aria-hidden="true">chevron_right</mat-icon>
+      </button>
+    }
+
+    <section class="accounts-card" aria-labelledby="mobile-accounts-title">
+      <header class="section-head">
+        <div>
+          <span class="eyebrow">Payout accounts</span>
+          <h2 id="mobile-accounts-title">Your bank accounts</h2>
+        </div>
+        <span class="count-pill">{{ accountCount() }}/{{ accountsMax() }}</span>
+      </header>
+
+      @if (hasAccounts()) {
+        <ul class="account-list">
+          @for (account of savedAccounts(); track account.id) {
+            <li class="account-item">
+              <button
+                type="button"
+                class="account-main"
+                (click)="withdrawTo(account)"
+                [attr.aria-label]="accountAria(account)">
+                <span class="bank-avatar" aria-hidden="true">{{ bankMark(account) }}</span>
+                <span class="account-copy">
+                  <strong>{{ account.accountName }}</strong>
+                  <span>{{ account.bankName }} · •••• {{ account.accountLast4 }}</span>
+                  <span class="verified-line"><mat-icon aria-hidden="true">verified</mat-icon> Name verified</span>
+                </span>
+                <mat-icon class="account-chev" aria-hidden="true">chevron_right</mat-icon>
+              </button>
+              <button
+                type="button"
+                class="account-remove"
+                (click)="remove(account)"
+                [disabled]="removingAccountId() === account.id"
+                [attr.aria-label]="'Remove ' + account.bankName + ' account ending ' + account.accountLast4">
+                <mat-icon aria-hidden="true">{{ removingAccountId() === account.id ? 'hourglass_top' : 'delete_outline' }}</mat-icon>
+              </button>
+            </li>
+          }
+        </ul>
+
+        <button type="button" class="add-account" (click)="addAnother()">
+          <mat-icon aria-hidden="true">add</mat-icon>
+          Add another account
+        </button>
+      } @else {
+        <div class="accounts-empty">
+          <span class="empty-icon" aria-hidden="true"><mat-icon>account_balance</mat-icon></span>
+          <h3>No saved bank account</h3>
+          <p>Add your account during your first withdrawal. It will appear here for next time.</p>
+          <button type="button" class="empty-cta" (click)="addAnother()">
+            <mat-icon aria-hidden="true">add</mat-icon>
+            Add payout account
+          </button>
+        </div>
+      }
+
+      <p class="section-note">
+        <mat-icon aria-hidden="true">info</mat-icon>
+        Up to {{ accountsMax() }} accounts. Names are verified with Paystack before payout.
+      </p>
+    </section>
+
+    <section class="activity-card" aria-labelledby="mobile-activity-title">
+      <header class="section-head">
+        <div>
+          <span class="eyebrow">Activity</span>
+          <h2 id="mobile-activity-title">Transactions</h2>
+        </div>
+        <a routerLink="/dashboard/wallet/history">
+          Wallet
+          <mat-icon aria-hidden="true">chevron_right</mat-icon>
+        </a>
+      </header>
+
+      @if (activity().count > 0) {
+        <div class="activity-summary" aria-label="Wallet activity summary">
+          <span class="summary-chip is-in">+{{ money(activity().moneyIn) }} in</span>
+          <span class="summary-chip is-out">−{{ money(activity().moneyOut) }} out</span>
+          @if (activity().pending > 0) {
+            <span class="summary-chip is-pending">{{ activity().pending }} pending</span>
+          }
+        </div>
+      }
+
+      <async-transactions [transactions]="transactions()" />
+    </section>
+
+    <section class="trust-card">
+      <span class="trust-icon" aria-hidden="true"><mat-icon>shield</mat-icon></span>
+      <div class="trust-copy">
+        <span class="eyebrow">Safe payouts</span>
+        <h2>Protected end to end.</h2>
+        <p>Every withdrawal is password-confirmed and re-checked with Paystack. If a payout fails, the full amount returns to your wallet.</p>
+      </div>
+      <button type="button" class="trust-link" (click)="help.emit()">
+        How payouts work
+        <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+      </button>
+    </section>
+
+    <div class="support-row">
+      <mat-icon aria-hidden="true">support_agent</mat-icon>
+      <span>Payout delayed?</span>
+      <a routerLink="/dashboard/support">Contact support</a>
+    </div>
+  </div>
+</async-mobile-page-shell>

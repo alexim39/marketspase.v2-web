@@ -1,0 +1,266 @@
+<section class="billing-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/dashboard">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a routerLink="/dashboard/settings/profiles">Settings</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Billing &amp; withdrawals</span>
+  </nav>
+
+  <header class="page-intro">
+    <div class="intro-copy">
+      <span class="eyebrow">Wallet · Payouts</span>
+      <h1>Cash out with confidence.</h1>
+      <p>Move your available balance to a verified Nigerian bank account, manage payout destinations and follow every withdrawal from request to settlement.</p>
+    </div>
+    <div class="intro-actions">
+      <span class="trust-chip"><mat-icon aria-hidden="true">verified_user</mat-icon> Paystack secured</span>
+      <button type="button" class="icon-btn" (click)="refresh.emit()" aria-label="Refresh billing and balance">
+        <mat-icon aria-hidden="true">refresh</mat-icon>
+      </button>
+      <button type="button" class="icon-btn" (click)="help.emit()" aria-label="How billing and withdrawals work">
+        <mat-icon aria-hidden="true">help_outline</mat-icon>
+      </button>
+    </div>
+  </header>
+
+  @if (syncError(); as message) {
+    <div class="sync-error" role="alert">
+      <mat-icon aria-hidden="true">cloud_off</mat-icon>
+      <span>{{ message }}</span>
+      <button type="button" (click)="refresh.emit()">Retry</button>
+    </div>
+  }
+
+  <div class="hero-grid">
+    <article class="balance-card" aria-labelledby="balance-title">
+      <header class="balance-head">
+        <div class="holder">
+          <span class="holder-avatar" aria-hidden="true">{{ initials() }}</span>
+          <div>
+            <strong>{{ fullName() }}</strong>
+            <span>{{ rankLabel() }} · Partner wallet</span>
+          </div>
+        </div>
+        <span class="payout-badge" [class.is-pending]="!hasAccounts()">
+          <i aria-hidden="true"></i>
+          {{ hasAccounts() ? 'Payout method ready' : 'Add a payout method' }}
+        </span>
+      </header>
+
+      <div class="balance-main">
+        <span class="balance-label" id="balance-title">Available to withdraw</span>
+        <strong class="balance-value">{{ money(balance()) }}</strong>
+        <div class="balance-meta">
+          <span><mat-icon aria-hidden="true">account_balance_wallet</mat-icon> Wallet total {{ money(walletTotal()) }}</span>
+          @if (bonusBalance() > 0) {
+            <span class="bonus-chip">{{ money(bonusBalance()) }} bonus · not withdrawable</span>
+          }
+        </div>
+      </div>
+
+      <div class="balance-actions">
+        <button type="button" class="primary-action" (click)="withdrawTo()">
+          <mat-icon aria-hidden="true">paid</mat-icon>
+          Withdraw to bank
+        </button>
+        <a class="secondary-action" routerLink="/dashboard/wallet">
+          <mat-icon aria-hidden="true">account_balance_wallet</mat-icon>
+          Open wallet
+        </a>
+        <button type="button" class="text-action" (click)="refresh.emit()">
+          <mat-icon aria-hidden="true">refresh</mat-icon>
+          Refresh balance
+        </button>
+      </div>
+
+      <footer class="balance-foot">
+        <span><mat-icon aria-hidden="true">person_check</mat-icon> Name-matched payouts</span>
+        <span><mat-icon aria-hidden="true">bolt</mat-icon> Automatic payout</span>
+        <span><mat-icon aria-hidden="true">undo</mat-icon> Refunded if payout fails</span>
+      </footer>
+    </article>
+
+    <aside class="readiness-card" aria-labelledby="readiness-title">
+      <header class="readiness-head">
+        <div>
+          <span class="eyebrow">Payout readiness</span>
+          <h2 id="readiness-title">Ready when you are</h2>
+        </div>
+        <span class="readiness-score">{{ readyCount() }}/3</span>
+      </header>
+
+      <div class="readiness-progress" aria-hidden="true">
+        <span [style.width.%]="readinessPercent()"></span>
+      </div>
+
+      <ul class="readiness-list">
+        @for (step of readiness(); track step.key) {
+          <li [class.is-done]="step.done">
+            <span class="step-icon" aria-hidden="true"><mat-icon>{{ step.icon }}</mat-icon></span>
+            <div>
+              <strong>{{ step.label }}</strong>
+              <span>{{ step.detail }}</span>
+            </div>
+            <mat-icon class="step-state" aria-hidden="true">{{ step.done ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+          </li>
+        }
+      </ul>
+
+      <button type="button" class="readiness-cta" (click)="hasAccounts() ? withdrawTo() : addAnother()">
+        <mat-icon aria-hidden="true">{{ hasAccounts() ? 'paid' : 'add' }}</mat-icon>
+        {{ readinessCta() }}
+      </button>
+      <p class="readiness-note">Minimum withdrawal {{ money(minWithdrawal, 0) }} · No withdrawal fee</p>
+    </aside>
+  </div>
+
+  <div class="workspace-grid">
+    <div class="main-column">
+      <section class="accounts-card" aria-labelledby="accounts-title">
+        <header class="card-head">
+          <div>
+            <span class="eyebrow">Destinations</span>
+            <h2 id="accounts-title">Saved payout accounts</h2>
+            <p>Choose a verified bank account next time you withdraw. Names are checked with Paystack before any money moves.</p>
+          </div>
+          <div class="head-actions">
+            <span class="count-pill">{{ accountCount() }}/{{ accountsMax() }}</span>
+            <button type="button" class="chip-btn" (click)="addAnother()">
+              <mat-icon aria-hidden="true">add</mat-icon>
+              Add account
+            </button>
+          </div>
+        </header>
+
+        @if (hasAccounts()) {
+          <ul class="account-grid">
+            @for (account of savedAccounts(); track account.id) {
+              <li class="account-card">
+                <span class="bank-avatar" aria-hidden="true">{{ bankMark(account) }}</span>
+                <div class="account-copy">
+                  <strong>{{ account.accountName }}</strong>
+                  <span>{{ account.bankName }} · •••• {{ account.accountLast4 }}</span>
+                  <span class="verified-line"><mat-icon aria-hidden="true">verified</mat-icon> Name verified</span>
+                </div>
+                <div class="account-actions">
+                  <button
+                    type="button"
+                    class="account-withdraw"
+                    (click)="withdrawTo(account)"
+                    [attr.aria-label]="accountAria(account)">
+                    Withdraw
+                    <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+                  </button>
+                  <button
+                    type="button"
+                    class="account-remove"
+                    (click)="remove(account)"
+                    [disabled]="removingAccountId() === account.id"
+                    [attr.aria-label]="'Remove ' + account.bankName + ' account ending ' + account.accountLast4">
+                    <mat-icon aria-hidden="true">{{ removingAccountId() === account.id ? 'hourglass_top' : 'delete_outline' }}</mat-icon>
+                  </button>
+                </div>
+              </li>
+            }
+          </ul>
+        } @else {
+          <div class="accounts-empty">
+            <span class="empty-icon" aria-hidden="true"><mat-icon>account_balance</mat-icon></span>
+            <div>
+              <h3>No payout destination yet</h3>
+              <p>Add your bank account during your first withdrawal. It will be saved here for next time.</p>
+            </div>
+            <button type="button" class="chip-btn" (click)="addAnother()">
+              <mat-icon aria-hidden="true">add</mat-icon>
+              Add bank account
+            </button>
+          </div>
+        }
+
+        <footer class="accounts-foot">
+          <mat-icon aria-hidden="true">info</mat-icon>
+          <span>Up to {{ accountsMax() }} accounts. Removing one only affects future withdrawals — your wallet balance stays the same.</span>
+        </footer>
+      </section>
+
+      <section class="activity-card" aria-labelledby="activity-title">
+        <header class="card-head">
+          <div>
+            <span class="eyebrow">Activity</span>
+            <h2 id="activity-title">Wallet &amp; withdrawal history</h2>
+            <p>Deposits, withdrawals, commissions and campaign charges in one ledger.</p>
+          </div>
+          @if (activity().count > 0) {
+            <div class="activity-summary" aria-label="Wallet activity summary">
+              <span class="summary-chip is-in">+{{ money(activity().moneyIn) }} in</span>
+              <span class="summary-chip is-out">−{{ money(activity().moneyOut) }} out</span>
+              @if (activity().pending > 0) {
+                <span class="summary-chip is-pending">{{ activity().pending }} pending</span>
+              }
+            </div>
+          }
+        </header>
+
+        <async-transactions [transactions]="transactions()" />
+      </section>
+    </div>
+
+    <aside class="rail" aria-label="Payout guidance">
+      <section class="rail-card">
+        <span class="eyebrow">How it works</span>
+        <h2>Three steps to cash out</h2>
+        <ol class="steps">
+          <li>
+            <span class="step-number" aria-hidden="true">1</span>
+            <div>
+              <strong>Pick a destination</strong>
+              <p>Use a saved account or add a new Nigerian bank account.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-number" aria-hidden="true">2</span>
+            <div>
+              <strong>Set the amount</strong>
+              <p>Withdraw from {{ money(minWithdrawal, 0) }} with no withdrawal fee.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-number" aria-hidden="true">3</span>
+            <div>
+              <strong>Confirm and get paid</strong>
+              <p>Review the destination, enter your password and let the payout run.</p>
+            </div>
+          </li>
+        </ol>
+        <div class="rail-note">
+          <mat-icon aria-hidden="true">lock</mat-icon>
+          <span>Every payout is password-confirmed and re-verified by Paystack before the wallet is debited.</span>
+        </div>
+      </section>
+
+      <section class="rail-card facts-card" aria-labelledby="facts-title">
+        <span class="eyebrow">Payout facts</span>
+        <h2 id="facts-title">Good to know</h2>
+        <dl class="facts-list">
+          <div><dt>Minimum</dt><dd>{{ money(minWithdrawal, 0) }}</dd></div>
+          <div><dt>Withdrawal fee</dt><dd class="is-positive">₦0</dd></div>
+          <div><dt>Payout speed</dt><dd>Automatic</dd></div>
+          <div><dt>Failed payout</dt><dd>Full refund</dd></div>
+        </dl>
+      </section>
+
+      <section class="support-card">
+        <span class="support-icon" aria-hidden="true"><mat-icon>support_agent</mat-icon></span>
+        <div>
+          <h2>Need a hand?</h2>
+          <p>Payout delayed or an account not verifying? Our team can trace the reference.</p>
+        </div>
+        <a routerLink="/dashboard/support" class="support-link">
+          Contact support
+          <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+        </a>
+      </section>
+    </aside>
+  </div>
+</section>
