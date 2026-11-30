@@ -76,7 +76,21 @@ const TYPING_CLEAR_MS = 3500;
                 <strong>{{ openThreadName()?.name ?? 'Teammate' }}</strong>
                 <small>@if (typingFrom()[peerId]) { typing… } @else { {{ peerStatus(peerId) }} }</small>
               </span>
+              <button type="button" class="mob-icon-btn" (click)="toggleFind()" [attr.aria-label]="findOpen() ? 'Close find' : 'Find in conversation'">
+                <mat-icon aria-hidden="true">search</mat-icon>
+              </button>
             </header>
+
+            @if (findOpen()) {
+              <div class="mob-find-bar" role="search">
+                <mat-icon aria-hidden="true">search</mat-icon>
+                <input [value]="findQuery()" (input)="onFindInput($any($event.target).value)" (keydown.enter)="jumpFind(1)" (keydown.escape)="closeFind()" placeholder="Find in conversation…" aria-label="Find in conversation" />
+                <span>{{ findPosition() }}</span>
+                <button type="button" (click)="jumpFind(-1)" [disabled]="findMatches().length === 0" aria-label="Previous match"><mat-icon>arrow_upward</mat-icon></button>
+                <button type="button" (click)="jumpFind(1)" [disabled]="findMatches().length === 0" aria-label="Next match"><mat-icon>arrow_downward</mat-icon></button>
+                <button type="button" (click)="closeFind()" aria-label="Close find"><mat-icon>close</mat-icon></button>
+              </div>
+            }
 
             <div class="mob-thread-scroll" #threadScroll>
               @if (threadDays().length > 0) {
@@ -98,7 +112,7 @@ const TYPING_CLEAR_MS = 3500;
                   <div class="mob-day" aria-hidden="true"><span>{{ day.label }}</span></div>
                 }
                 @for (m of day.msgs; track m.clientId ?? m.id) {
-                  <div class="mob-message" [class.is-mine]="m.senderId === myId()">
+                  <div class="mob-message" [attr.data-mid]="m.clientId ?? m.id" [class.is-mine]="m.senderId === myId()">
                     <div class="mob-bubble" [class.is-mine]="m.senderId === myId()" [class.is-pending]="m.pending" [class.is-failed]="m.failed">
                       <p>{{ m.body }}</p>
                       <span class="mob-bubble-meta">
@@ -167,6 +181,9 @@ const TYPING_CLEAR_MS = 3500;
                 <button type="button" class="mob-icon-btn" (click)="toggleMuteGroup()" [attr.aria-label]="grp.muted ? 'Unmute group' : 'Mute group'">
                   <mat-icon aria-hidden="true">{{ grp.muted ? 'notifications_off' : 'notifications' }}</mat-icon>
                 </button>
+                <button type="button" class="mob-icon-btn" (click)="toggleFind()" [attr.aria-label]="findOpen() ? 'Close find' : 'Find in conversation'">
+                  <mat-icon aria-hidden="true">search</mat-icon>
+                </button>
                 <button type="button" class="mob-icon-btn" (click)="toggleGroupPanel(true)" aria-label="Group info">
                   <mat-icon aria-hidden="true">info</mat-icon>
                 </button>
@@ -174,6 +191,17 @@ const TYPING_CLEAR_MS = 3500;
                 <span class="mob-peer-copy"><strong>Group</strong><small>Loading…</small></span>
               }
             </header>
+
+            @if (findOpen()) {
+              <div class="mob-find-bar" role="search">
+                <mat-icon aria-hidden="true">search</mat-icon>
+                <input [value]="findQuery()" (input)="onFindInput($any($event.target).value)" (keydown.enter)="jumpFind(1)" (keydown.escape)="closeFind()" placeholder="Find in conversation…" aria-label="Find in conversation" />
+                <span>{{ findPosition() }}</span>
+                <button type="button" (click)="jumpFind(-1)" [disabled]="findMatches().length === 0" aria-label="Previous match"><mat-icon>arrow_upward</mat-icon></button>
+                <button type="button" (click)="jumpFind(1)" [disabled]="findMatches().length === 0" aria-label="Next match"><mat-icon>arrow_downward</mat-icon></button>
+                <button type="button" (click)="closeFind()" aria-label="Close find"><mat-icon>close</mat-icon></button>
+              </div>
+            }
 
             @if (groupError(); as err) {
               <p class="mob-error" role="alert">{{ err }} <button type="button" (click)="openGroupChat(openGroupId()!)">Retry</button></p>
@@ -207,7 +235,7 @@ const TYPING_CLEAR_MS = 3500;
                     <div class="mob-day" aria-hidden="true"><span>{{ day.label }}</span></div>
                   }
                   @for (m of day.msgs; track m.clientId ?? m.id) {
-                    <div class="mob-message" [class.is-mine]="m.senderId === myId()">
+                    <div class="mob-message" [attr.data-mid]="m.clientId ?? m.id" [class.is-mine]="m.senderId === myId()">
                       <div class="mob-bubble" [class.is-mine]="m.senderId === myId()" [class.is-pending]="m.pending" [class.is-failed]="m.failed">
                         @if (m.senderId !== myId()) {
                           <span class="mob-bubble-sender">
@@ -314,7 +342,7 @@ const TYPING_CLEAR_MS = 3500;
                 <h1>Messages</h1>
               </div>
               <div class="mob-head-actions">
-                <button type="button" class="mob-icon-btn" (click)="startingChat.set(true)" aria-label="Start a new chat"><mat-icon aria-hidden="true">edit_square</mat-icon></button>
+                <button type="button" class="mob-icon-btn" (click)="openNewChat()" aria-label="Start a new chat"><mat-icon aria-hidden="true">edit_square</mat-icon></button>
                 <a class="mob-icon-btn" routerLink="/dashboard/messages/sms" aria-label="SMS center"><mat-icon aria-hidden="true">sms</mat-icon></a>
                 <button type="button" class="mob-icon-btn" [class.is-busy]="loading()" [disabled]="loading()" (click)="reload()" aria-label="Refresh messages"><mat-icon aria-hidden="true">refresh</mat-icon></button>
               </div>
@@ -376,7 +404,7 @@ const TYPING_CLEAR_MS = 3500;
                   <span class="mob-empty-icon"><mat-icon aria-hidden="true">forum</mat-icon></span>
                   <strong>{{ searchQuery() ? 'No matching chats' : 'No conversations yet' }}</strong>
                   <p>{{ searchQuery() ? 'Try a different name or clear the search.' : 'Start a chat with a teammate or your upline.' }}</p>
-                  <button type="button" class="mob-primary-btn" (click)="startingChat.set(true)">Start a chat</button>
+                  <button type="button" class="mob-primary-btn" (click)="openNewChat()">Start a chat</button>
                 </div>
               } @else {
                 <div class="mob-list" role="list">
@@ -805,10 +833,16 @@ const TYPING_CLEAR_MS = 3500;
           </p>
         </div>
         <div class="head-actions">
-          <button mat-button [class.active-tab]="view() === 'chats'" (click)="switchView('chats')">Chats</button>
-          <button mat-button [class.active-tab]="view() === 'groups'" (click)="switchView('groups')">Groups</button>
-          <button mat-button [class.active-tab]="view() === 'channels'" (click)="switchView('channels')">Channels</button>
-          <a mat-stroked-button routerLink="/dashboard/messages/sms"><mat-icon aria-hidden="true">sms</mat-icon> SMS</a>
+          <button type="button" class="primary-action" (click)="openNewChat()">
+            <mat-icon aria-hidden="true">edit_square</mat-icon>
+            New chat
+          </button>
+          <div class="view-tabs" role="group" aria-label="Message sections">
+            <button type="button" [class.active-tab]="view() === 'chats'" (click)="switchView('chats')">Chats</button>
+            <button type="button" [class.active-tab]="view() === 'groups'" (click)="switchView('groups')">Groups</button>
+            <button type="button" [class.active-tab]="view() === 'channels'" (click)="switchView('channels')">Channels</button>
+          </div>
+          <a class="secondary-action" routerLink="/dashboard/messages/sms"><mat-icon aria-hidden="true">sms</mat-icon> SMS</a>
         </div>
       </div>
 
@@ -823,50 +857,89 @@ const TYPING_CLEAR_MS = 3500;
       }
 
       @if (view() === 'chats') {
-        <div class="chat-shell" [class.thread-open]="!!openThreadId()">
+        <div class="chat-shell" [class.thread-open]="!!openThreadId()" [class.info-open]="showChatInfo() && !!openThreadId()">
           <aside class="chat-side" aria-label="Conversations">
             <div class="side-tools">
-              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="side-search">
-                <mat-label>Search chats</mat-label>
-                <input matInput type="search" [value]="searchQuery()" (input)="searchQuery.set($any($event.target).value)" />
-                <mat-icon matSuffix>search</mat-icon>
-              </mat-form-field>
               @if (startingChat()) {
-                  <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                    <mat-label>Message…</mat-label>
-                    <mat-select [value]="''" (selectionChange)="startChat($event.value); startingChat.set(false)">
-                      @for (c of contacts(); track c.id) {
-                        <mat-option [value]="c.id">{{ c.name }} · {{ c.relation }}</mat-option>
-                      }
-                    </mat-select>
-                  </mat-form-field>
-                  <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                    <mat-label>Find anyone…</mat-label>
-                    <input matInput [value]="peopleQuery()" (input)="onPeopleSearch($any($event.target).value)" placeholder="Name or username, min 2 letters" />
-                    <mat-icon matSuffix>person_search</mat-icon>
-                  </mat-form-field>
+                <div class="new-chat-panel">
+                  <header class="new-chat-head">
+                    <div>
+                      <span class="eyebrow">New conversation</span>
+                      <h3>Start a chat</h3>
+                    </div>
+                    <button type="button" class="icon-btn" (click)="startingChat.set(false); peopleQuery.set(''); people.set([])" aria-label="Close new chat">
+                      <mat-icon aria-hidden="true">close</mat-icon>
+                    </button>
+                  </header>
+
+                  <label class="side-search side-search--custom">
+                    <mat-icon aria-hidden="true">search</mat-icon>
+                    <input
+                      type="search"
+                      [value]="peopleQuery()"
+                      (input)="onPeopleSearch($any($event.target).value)"
+                      placeholder="Search anyone by name or username"
+                      aria-label="Search people" />
+                  </label>
                   @if (peopleLoading()) {
-                    <mat-progress-bar mode="indeterminate" aria-label="Loading" />
+                    <div class="side-loading" role="status" aria-label="Finding people"><span></span><span></span><span></span></div>
                   }
                   @if (people().length > 0) {
-                    <ul class="people-list">
+                    <div class="people-results">
                       @for (p of people(); track p.id) {
-                        <li>
-                          <async-avatar [name]="p.name" size="xs" [photo]="p.photo ?? null" />
-                          <span class="people-name"><strong>{{ p.name }}</strong><span class="muted">@{{ p.username }}</span></span>
-                          <button mat-button (click)="startChat(p.id); startingChat.set(false)">Chat</button>
-                        </li>
+                        <button type="button" class="person-row" (click)="startChat(p.id)">
+                          <async-avatar [name]="p.name" size="sm" [photo]="p.photo ?? null" [presence]="avatarPresence(p.id)" />
+                          <span class="person-copy"><strong>{{ p.name }}</strong><span>{{ '@' + p.username }}</span></span>
+                          <mat-icon aria-hidden="true">chat_bubble</mat-icon>
+                        </button>
                       }
-                    </ul>
+                    </div>
                   }
-                } @else {
-                  <button mat-stroked-button (click)="startingChat.set(true)">
-                    <mat-icon>edit</mat-icon> New chat
+
+                  <span class="side-label">Your contacts</span>
+                  <div class="people-results">
+                    @for (c of contacts(); track c.id) {
+                      <button type="button" class="person-row" (click)="startChat(c.id)">
+                        <async-avatar [name]="c.name" size="sm" [photo]="c.photo" [presence]="avatarPresence(c.id)" />
+                        <span class="person-copy"><strong>{{ c.name }}</strong><span>{{ '@' + c.username }} · {{ c.relation }}</span></span>
+                        <mat-icon aria-hidden="true">chat_bubble</mat-icon>
+                      </button>
+                    } @empty {
+                      <p class="side-empty-note">No contacts yet. Search above to find a teammate.</p>
+                    }
+                  </div>
+                </div>
+              } @else {
+                <header class="side-title-row">
+                  <div>
+                    <span class="eyebrow">Inbox</span>
+                    <h2>Chats <span class="side-count">{{ conversations().length }}</span></h2>
+                  </div>
+                  <button type="button" class="icon-btn" (click)="openNewChat()" aria-label="Start a new chat">
+                    <mat-icon aria-hidden="true">edit_square</mat-icon>
                   </button>
-                }
+                </header>
+
+                <label class="side-search side-search--custom">
+                  <mat-icon aria-hidden="true">search</mat-icon>
+                  <input type="search" [value]="searchQuery()" (input)="searchQuery.set($any($event.target).value)" placeholder="Search chats" aria-label="Search chats" />
+                  @if (searchQuery()) {
+                    <button type="button" class="clear-search" (click)="searchQuery.set('')" aria-label="Clear search">
+                      <mat-icon aria-hidden="true">close</mat-icon>
+                    </button>
+                  }
+                </label>
+
+                <div class="side-filter" role="group" aria-label="Filter chats">
+                  <button type="button" [class.is-active]="!unreadOnly()" (click)="unreadOnly.set(false)">All</button>
+                  <button type="button" [class.is-active]="unreadOnly()" (click)="unreadOnly.set(true)">
+                    Unread <span>{{ unreadConversationCount() }}</span>
+                  </button>
+                </div>
+              }
             </div>
             <ul class="convo-list">
-              @for (c of conversations(); track c.id) {
+              @for (c of visibleConversations(); track c.id) {
                 <li>
                   <button
                     type="button"
@@ -898,8 +971,15 @@ const TYPING_CLEAR_MS = 3500;
                 </li>
               }
             </ul>
-            @if (conversations().length === 0 && !loading()) {
-              <p class="empty side-empty">No chats yet — start one with your upline or downline.</p>
+            @if (visibleConversations().length === 0 && !loading()) {
+              <div class="side-empty-state">
+                <mat-icon aria-hidden="true">{{ unreadOnly() ? 'mark_email_read' : searchQuery() ? 'search_off' : 'forum' }}</mat-icon>
+                <strong>{{ unreadOnly() ? 'All caught up' : searchQuery() ? 'No matching chats' : 'No chats yet' }}</strong>
+                <p>{{ unreadOnly() ? 'No unread conversations right now.' : searchQuery() ? 'Try another name or clear the search.' : 'Start a chat with your upline, downline or team.' }}</p>
+                @if (!unreadOnly() && !searchQuery()) {
+                  <button type="button" class="secondary-btn" (click)="openNewChat()">Start a chat</button>
+                }
+              </div>
             }
           </aside>
 
@@ -909,7 +989,7 @@ const TYPING_CLEAR_MS = 3500;
                 <button mat-icon-button class="back-btn" (click)="openThreadId.set(null)" aria-label="Back to chats">
                   <mat-icon>arrow_back</mat-icon>
                 </button>
-                <async-avatar [name]="peer.name" size="sm" [photo]="photoOf(peer.id)" [presence]="avatarPresence(peer.id)" />
+                <async-avatar [name]="peer.name" size="md" [photo]="photoOf(peer.id)" [presence]="avatarPresence(peer.id)" />
                 <span class="chat-peer">
                   <strong>{{ peer.name }}</strong>
                   <span class="muted">{{ peerStatus(peer.id) }}</span>
@@ -917,6 +997,9 @@ const TYPING_CLEAR_MS = 3500;
                 <span class="spacer"></span>
                     <button mat-icon-button (click)="toggleFind()" [title]="findOpen() ? 'Close find' : 'Find in conversation'" aria-label="Find in conversation">
                       <mat-icon>search</mat-icon>
+                    </button>
+                    <button mat-icon-button class="info-btn" (click)="showChatInfo.set(!showChatInfo())" [title]="showChatInfo() ? 'Hide conversation details' : 'Conversation details'" [attr.aria-label]="showChatInfo() ? 'Hide conversation details' : 'Conversation details'">
+                      <mat-icon>{{ showChatInfo() ? 'info' : 'info_outline' }}</mat-icon>
                     </button>
               </header>
 
@@ -938,6 +1021,9 @@ const TYPING_CLEAR_MS = 3500;
               }
 
               <div class="thread-scroll" #threadScroll>
+                @if (threadDays().length > 0) {
+                  <span class="thread-fill" aria-hidden="true"></span>
+                }
                 @if (threadLoadingMore()) {
                   <mat-progress-bar mode="indeterminate" aria-label="Loading" />
                 } @else if (threadHasMore() && !threadLoading()) {
@@ -983,97 +1069,168 @@ const TYPING_CLEAR_MS = 3500;
                 }
               </div>
 
-              <div class="composer">
-                <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                  <mat-label>Message {{ peer.name }}…</mat-label>
-                  <textarea
-                    matInput rows="2"
-                    [value]="replyDraft()"
-                    (input)="onDraftInput($any($event.target).value)"
-                    (keydown.enter)="onComposerKey($any($event))"
-                    (blur)="typingStop()"
-                    maxlength="2000"
-                  ></textarea>
-                </mat-form-field>
-                <button mat-fab color="primary" class="send-btn" (click)="sendThreadReply()" [disabled]="!replyDraft().trim() || threadSending()" aria-label="Send message">
-                  <mat-icon>{{ threadSending() ? 'more_horiz' : 'send' }}</mat-icon>
+              <div class="composer composer--direct">
+                <textarea
+                  class="composer-input"
+                  rows="1"
+                  [value]="replyDraft()"
+                  (input)="onDraftInput($any($event.target).value)"
+                  (keydown.enter)="onComposerKey($any($event))"
+                  (blur)="typingStop()"
+                  maxlength="2000"
+                  [attr.aria-label]="'Message ' + peer.name"
+                  placeholder="Write a message…"
+                ></textarea>
+                <button type="button" class="send-btn" (click)="sendThreadReply()" [disabled]="!replyDraft().trim() || threadSending()" aria-label="Send message">
+                  <mat-icon aria-hidden="true">{{ threadSending() ? 'more_horiz' : 'send' }}</mat-icon>
                 </button>
               </div>
             } @else {
               <div class="chat-empty">
-                <mat-icon>forum</mat-icon>
+                <span class="chat-empty-icon" aria-hidden="true"><mat-icon>forum</mat-icon></span>
+                <strong>Your conversations live here</strong>
                 <p>Pick a conversation — or start one. Messages arrive live when you're online.</p>
+                <button type="button" class="primary-btn" (click)="openNewChat()">
+                  <mat-icon aria-hidden="true">edit_square</mat-icon>
+                  Start a chat
+                </button>
               </div>
             }
           </div>
+
+          @if (showChatInfo() && openThreadId() && openThreadName(); as peer) {
+            <aside class="chat-details" aria-label="Conversation details">
+              <header class="details-head">
+                <div>
+                  <span class="eyebrow">Conversation</span>
+                  <strong>{{ peer.name }}</strong>
+                </div>
+                <button type="button" class="icon-btn" (click)="showChatInfo.set(false)" aria-label="Close conversation details">
+                  <mat-icon aria-hidden="true">close</mat-icon>
+                </button>
+              </header>
+
+              <div class="details-profile">
+                <async-avatar [name]="peer.name" [photo]="photoOf(peer.id)" size="lg" [presence]="avatarPresence(peer.id)" />
+                <h2>{{ peer.name }}</h2>
+                <span class="details-status" [class.is-online]="avatarPresence(peer.id) === 'online'">
+                  <i aria-hidden="true"></i>
+                  {{ peerStatus(peer.id) }}
+                </span>
+                <span class="details-relationship">{{ relationOf(peer.id) }}</span>
+              </div>
+
+              <dl class="details-facts">
+                <div><dt>Conversation</dt><dd>Direct message</dd></div>
+                <div><dt>Messages</dt><dd>{{ threadMsgs().length }}</dd></div>
+                <div><dt>Audience</dt><dd>Private</dd></div>
+              </dl>
+
+              <div class="details-actions">
+                <button type="button" (click)="toggleFind()">
+                  <mat-icon aria-hidden="true">search</mat-icon>
+                  Find in conversation
+                </button>
+                <button type="button" (click)="openNewChat()">
+                  <mat-icon aria-hidden="true">edit_square</mat-icon>
+                  New conversation
+                </button>
+                <a routerLink="/dashboard/network/tree">
+                  <mat-icon aria-hidden="true">account_tree</mat-icon>
+                  View network
+                </a>
+              </div>
+
+              <p class="details-note">
+                <mat-icon aria-hidden="true">lock</mat-icon>
+                Messages are private between you and {{ peer.name }}.
+              </p>
+            </aside>
+          }
         </div>
       } @else if (view() === 'groups') {
         <div class="chat-shell group-shell" [class.thread-open]="!!openGroupId()" [class.panel-open]="showGroupPanel() && !!openGroup()">
           <aside class="chat-side" aria-label="Groups">
-            <div class="side-tools">
+            <div class="side-tools group-tools">
               @if (creatingGroup()) {
-                <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                  <mat-label>Group name</mat-label>
-                  <input matInput [value]="groupName()" (input)="groupName.set($any($event.target).value)" maxlength="80" placeholder="e.g. Lagos hustlers" />
-                </mat-form-field>
-                <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                  <mat-label>What is it about? (optional)</mat-label>
-                  <input matInput [value]="groupDescription()" (input)="groupDescription.set($any($event.target).value)" maxlength="500" />
-                </mat-form-field>
-                <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                  <mat-label>Who can join</mat-label>
-                  <mat-select [value]="groupPolicy()" (selectionChange)="groupPolicy.set($event.value)">
-                    <mat-option value="approval">Approval — admins admit members</mat-option>
-                    <mat-option value="open">Open — anyone can join instantly</mat-option>
-                  </mat-select>
-                </mat-form-field>
-                @if (groupFormError(); as err) {
-                  <p class="error" role="alert">{{ err }}</p>
-                }
-                <div class="row-actions">
-                  <button mat-flat-button color="primary" (click)="createGroup()" [disabled]="groupCreating() || groupName().trim().length < 2">
-                    {{ groupCreating() ? 'Creating…' : 'Create group' }}
-                  </button>
-                  <button mat-button (click)="creatingGroup.set(false)">Cancel</button>
+                <div class="new-chat-panel">
+                  <header class="new-chat-head">
+                    <div>
+                      <span class="eyebrow">New group</span>
+                      <h3>Create a group</h3>
+                    </div>
+                    <button type="button" class="icon-btn" (click)="creatingGroup.set(false)" aria-label="Cancel new group">
+                      <mat-icon aria-hidden="true">close</mat-icon>
+                    </button>
+                  </header>
+                  <label class="side-field">
+                    <span>Group name</span>
+                    <input [value]="groupName()" (input)="groupName.set($any($event.target).value)" maxlength="80" placeholder="e.g. Lagos hustlers" aria-label="Group name" />
+                  </label>
+                  <label class="side-field">
+                    <span>What is it about? <em>optional</em></span>
+                    <input [value]="groupDescription()" (input)="groupDescription.set($any($event.target).value)" maxlength="500" aria-label="Group description" />
+                  </label>
+                  <label class="side-field">
+                    <span>Who can join</span>
+                    <select [value]="groupPolicy()" (change)="groupPolicy.set($any($event.target).value)" aria-label="Join policy">
+                      <option value="approval">Approval — admins admit members</option>
+                      <option value="open">Open — anyone can join instantly</option>
+                    </select>
+                  </label>
+                  @if (groupFormError(); as err) {
+                    <p class="error" role="alert">{{ err }}</p>
+                  }
+                  <div class="side-form-actions">
+                    <button type="button" class="primary-action" (click)="createGroup()" [disabled]="groupCreating() || groupName().trim().length < 2">
+                      {{ groupCreating() ? 'Creating…' : 'Create group' }}
+                    </button>
+                    <button type="button" class="secondary-btn" (click)="creatingGroup.set(false)">Cancel</button>
+                  </div>
                 </div>
               } @else {
-                <button mat-stroked-button (click)="creatingGroup.set(true)">
-                  <mat-icon>group_add</mat-icon> New group
-                </button>
-              }
-              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="side-search">
-                <mat-label>Discover groups</mat-label>
-                <input matInput type="search" [value]="groupSearch()" (input)="onGroupSearch($any($event.target).value)" placeholder="Name, min 2 letters" />
-                <mat-icon matSuffix>travel_explore</mat-icon>
-              </mat-form-field>
-              @if (groupSearching()) {
-                <mat-progress-bar mode="indeterminate" aria-label="Loading" />
-              }
-              @if (groupHits().length > 0) {
-                <ul class="people-list group-hits">
-                  @for (h of groupHits(); track h.id) {
-                    <li>
-                      <async-avatar [name]="h.name" size="xs" [photo]="h.photo ?? null" />
-                      <span class="people-name">
-                        <strong>{{ h.name }}</strong>
-                        <span class="muted">{{ h.memberCount ?? 0 }} members · {{ h.joinPolicy === 'open' ? 'Open' : 'Approval' }}</span>
-                      </span>
-                      <button mat-button (click)="joinGroup(h.id)" [disabled]="groupActionBusy() === h.id">
-                        {{ groupActionBusy() === h.id ? '…' : 'Join' }}
-                      </button>
-                    </li>
+                <header class="side-title-row">
+                  <div>
+                    <span class="eyebrow">Community</span>
+                    <h2>Groups <span class="side-count">{{ groups().length }}</span></h2>
+                  </div>
+                  <button type="button" class="icon-btn" (click)="creatingGroup.set(true)" aria-label="Create a group">
+                    <mat-icon aria-hidden="true">group_add</mat-icon>
+                  </button>
+                </header>
+
+                <label class="side-search side-search--custom">
+                  <mat-icon aria-hidden="true">travel_explore</mat-icon>
+                  <input type="search" [value]="groupSearch()" (input)="onGroupSearch($any($event.target).value)" placeholder="Discover groups" aria-label="Discover groups" />
+                  @if (groupSearching()) {
+                    <span class="search-pulse" role="status" aria-label="Searching groups"></span>
                   }
-                </ul>
+                </label>
+                @if (groupHits().length > 0) {
+                  <ul class="group-hits">
+                    @for (h of groupHits(); track h.id) {
+                      <li>
+                        <async-avatar [name]="h.name" size="sm" [photo]="h.photo ?? null" />
+                        <span class="person-copy">
+                          <strong>{{ h.name }}</strong>
+                          <span>{{ h.memberCount ?? 0 }} members · {{ h.joinPolicy === 'open' ? 'Open' : 'Approval' }}</span>
+                        </span>
+                        <button type="button" class="group-join" (click)="joinGroup(h.id)" [disabled]="groupActionBusy() === h.id">
+                          {{ groupActionBusy() === h.id ? '…' : 'Join' }}
+                        </button>
+                      </li>
+                    }
+                  </ul>
+                }
+                <label class="side-search side-search--custom">
+                  <mat-icon aria-hidden="true">filter_list</mat-icon>
+                  <input type="search" [value]="groupFilter()" (input)="groupFilter.set($any($event.target).value)" placeholder="Filter my groups" aria-label="Filter my groups" />
+                </label>
               }
             </div>
             @if (groupsLoading()) {
-              <mat-progress-bar mode="indeterminate" aria-label="Loading" />
+              <mat-progress-bar mode="indeterminate" aria-label="Loading groups" />
             }
-            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="side-search">
-              <mat-label>Filter my groups</mat-label>
-              <input matInput type="search" [value]="groupFilter()" (input)="groupFilter.set($any($event.target).value)" placeholder="Group name" />
-              <mat-icon matSuffix>filter_list</mat-icon>
-            </mat-form-field>
             <ul class="convo-list">
               @for (g of filteredGroups(); track g.id) {
                 <li>
@@ -1174,6 +1331,9 @@ const TYPING_CLEAR_MS = 3500;
               }
 
               <div class="thread-scroll" #groupScroll>
+                @if (groupDays().length > 0) {
+                  <span class="thread-fill" aria-hidden="true"></span>
+                }
                 @if (groupLoadingMore()) {
                   <mat-progress-bar mode="indeterminate" aria-label="Loading" />
                 } @else if (groupHasMore() && !groupLoading()) {
@@ -1311,22 +1471,22 @@ const TYPING_CLEAR_MS = 3500;
                   (change)="onGroupFilesSelected($any($event.target).files); $any($event.target).value = ''"
                   aria-label="Attach photos or videos"
                 />
-                <button mat-icon-button (click)="groupFileInput.click()" [disabled]="groupFiles().length >= 4 || groupUploading()" title="Attach photos or videos" aria-label="Attach photos or videos">
+                <button type="button" class="composer-attach" (click)="groupFileInput.click()" [disabled]="groupFiles().length >= 4 || groupUploading()" title="Attach photos or videos" aria-label="Attach photos or videos">
                   <mat-icon>attach_file</mat-icon>
                 </button>
-                <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                  <mat-label>Message {{ grp.name }}…</mat-label>
-                  <textarea
-                    matInput rows="2"
-                    [value]="groupDraft()"
-                    (input)="onGroupDraftInput($any($event.target).value)"
-                    (keydown.enter)="onGroupComposerKey($any($event))"
-                    (blur)="groupTypingStop()"
-                    maxlength="2000"
-                  ></textarea>
-                </mat-form-field>
-                <button mat-fab color="primary" class="send-btn" (click)="sendGroupReply()" [disabled]="(!groupDraft().trim() && groupFiles().length === 0) || groupSending() || groupUploading()" aria-label="Send message">
-                  <mat-icon>{{ groupSending() ? 'more_horiz' : 'send' }}</mat-icon>
+                <textarea
+                  class="composer-input"
+                  rows="1"
+                  [value]="groupDraft()"
+                  (input)="onGroupDraftInput($any($event.target).value)"
+                  (keydown.enter)="onGroupComposerKey($any($event))"
+                  (blur)="groupTypingStop()"
+                  maxlength="2000"
+                  [attr.aria-label]="'Message ' + grp.name"
+                  placeholder="Message group…"
+                ></textarea>
+                <button type="button" class="send-btn" (click)="sendGroupReply()" [disabled]="(!groupDraft().trim() && groupFiles().length === 0) || groupSending() || groupUploading()" aria-label="Send message">
+                  <mat-icon aria-hidden="true">{{ groupSending() ? 'more_horiz' : 'send' }}</mat-icon>
                 </button>
               </div>
 
@@ -1367,8 +1527,13 @@ const TYPING_CLEAR_MS = 3500;
                 </div>
               } @else {
                 <div class="chat-empty">
-                  <mat-icon>groups</mat-icon>
+                  <span class="chat-empty-icon" aria-hidden="true"><mat-icon>groups</mat-icon></span>
+                  <strong>Your groups, together</strong>
                   <p>Pick a group — or create one. Approvals land with the admins.</p>
+                  <button type="button" class="primary-btn" (click)="creatingGroup.set(true)">
+                    <mat-icon aria-hidden="true">group_add</mat-icon>
+                    New group
+                  </button>
                 </div>
               }
             }
@@ -1581,7 +1746,17 @@ const TYPING_CLEAR_MS = 3500;
         </div>
       } @else {
         <div class="compose-wrap">
-          <button mat-button (click)="toggleCompose()">{{ showCompose() ? 'Cancel' : 'New announcement' }}</button>
+          <header class="channels-head">
+            <div>
+              <span class="eyebrow">Broadcast center</span>
+              <h2>Team &amp; announcements</h2>
+              <p>Send a note to one teammate, your team or the whole downline.</p>
+            </div>
+            <button type="button" class="primary-action" (click)="toggleCompose()">
+              <mat-icon aria-hidden="true">{{ showCompose() ? 'close' : 'campaign' }}</mat-icon>
+              {{ showCompose() ? 'Cancel' : 'New announcement' }}
+            </button>
+          </header>
           @if (showCompose()) {
             <form class="compose-form" [formGroup]="form" (ngSubmit)="send()">
               <mat-button-toggle-group [value]="composeKind()" (change)="setKind($event.value)" aria-label="Message type">
@@ -1644,7 +1819,7 @@ const TYPING_CLEAR_MS = 3500;
             </form>
           }
 
-          <h3>Team & announcements ({{ broadcasts().length }})</h3>
+          <h3>Inbox <span class="list-count">{{ broadcasts().length }}</span></h3>
           @if (broadcasts().length > 0) {
             <ul class="message-list">
               @for (msg of broadcasts(); track msg.id) {
@@ -1673,7 +1848,7 @@ const TYPING_CLEAR_MS = 3500;
             <p class="empty">Nothing here — team messages and announcements will appear in this feed.</p>
           }
 
-          <h3>Sent ({{ sentBroadcasts().length }})</h3>
+          <h3>Sent <span class="list-count">{{ sentBroadcasts().length }}</span></h3>
           @if (sentBroadcasts().length > 0) {
             <ul class="message-list">
               @for (msg of sentBroadcasts(); track msg.id) {
@@ -1740,6 +1915,8 @@ export class MessagesComponent implements OnInit {
   protected readonly unread = signal(0);
   protected readonly searchQuery = signal('');
   protected readonly startingChat = signal(false);
+  protected readonly unreadOnly = signal(false);
+  protected readonly showChatInfo = signal(false);
   protected readonly openThreadId = signal<string | null>(null);
   protected readonly openThreadName = signal<{ id: string; name: string } | null>(null);
   /** Deep-link handoff from team pages: open this thread once contacts load. */
@@ -2222,6 +2399,12 @@ export class MessagesComponent implements OnInit {
     return 'Offline';
   }
 
+  protected relationOf(id: string): string {
+    const contact = this.contacts().find((row) => String(row.id) === String(id));
+    if (!contact) return 'Teammate';
+    return contact.relation === 'upline' ? 'Upline' : 'Downline';
+  }
+
   protected isOffline(id: string): boolean {
     const live = this.livePresence()[id];
     if (live !== undefined) return !live;
@@ -2243,8 +2426,7 @@ export class MessagesComponent implements OnInit {
   }
 
   /** Direct threads (inbox + sent) grouped by counterpart — the chat list. */
-  protected readonly conversations = computed(() => {
-    const me = this.myId();
+  protected readonly conversations = computed(() => {    const me = this.myId();
     const q = this.searchQuery().trim().toLowerCase();
     const photos = new Map<string, string>();
     for (const c of this.contacts()) {
@@ -2277,6 +2459,16 @@ export class MessagesComponent implements OnInit {
     out.sort((a, b) => b.lastAt - a.lastAt);
     return out;
   });
+
+  /** Desktop list respects the All/Unread segmented filter. */
+  protected readonly visibleConversations = computed(() => {
+    const rows = this.conversations();
+    return this.unreadOnly() ? rows.filter((row) => row.unread > 0) : rows;
+  });
+
+  protected readonly unreadConversationCount = computed(() => (
+    this.conversations().filter((row) => row.unread > 0).length
+  ));
 
   /** Team + announcement inbox rows (flat cards, kind-distinct). */
   protected readonly broadcasts = computed(() => {
@@ -2378,6 +2570,7 @@ export class MessagesComponent implements OnInit {
   protected openChat(counterpartId: string, preferredName = ''): void {
     this.searchQuery.set('');
     this.startingChat.set(false);
+    this.showChatInfo.set(false);
     const name = preferredName.trim() || this.resolveName(counterpartId);
     this.openThreadName.set({ id: counterpartId, name });
     this.openThreadId.set(counterpartId);
@@ -2696,6 +2889,11 @@ export class MessagesComponent implements OnInit {
   protected switchView(v: 'chats' | 'channels' | 'groups'): void {
     this.view.set(v);
     if (v === 'groups' && this.groups().length === 0 && !this.groupsLoading()) this.loadGroups();
+  }
+
+  protected openNewChat(): void {
+    if (this.view() !== 'chats') this.switchView('chats');
+    this.startingChat.set(true);
   }
 
   /** Sidebar rows filtered by name (discover search stays separate). */
