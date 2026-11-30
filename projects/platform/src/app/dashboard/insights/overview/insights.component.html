@@ -1,0 +1,255 @@
+<section class="insights-desk">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/dashboard">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Insights</span>
+  </nav>
+
+  <header class="page-hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Insights · Business health</p>
+      <h1>Your business, at a glance</h1>
+      <p class="subtitle">What to do today, the funnel behind it, and the team signals that tell you whether the business is getting healthier.</p>
+    </div>
+    <div class="hero-actions">
+      <div class="window-tabs" role="group" aria-label="Insight window">
+        @for (option of windows; track option.value) {
+          <button type="button" [class.is-active]="days() === option.value" (click)="setDays(option.value)" [attr.aria-pressed]="days() === option.value">
+            {{ option.short }}
+          </button>
+        }
+      </div>
+      <button type="button" class="icon-btn" (click)="reload()" [disabled]="loading()" aria-label="Refresh insights">
+        <mat-icon [class.spin]="loading()" aria-hidden="true">refresh</mat-icon>
+      </button>
+      <a class="secondary-btn" routerLink="/dashboard/insights/my-business"><mat-icon aria-hidden="true">business_center</mat-icon>My business</a>
+      <a class="secondary-btn" routerLink="/dashboard/insights/downloads"><mat-icon aria-hidden="true">download</mat-icon>Reports</a>
+    </div>
+  </header>
+
+  @if (loading() && !team()) {
+    <async-page-skeleton layout="dashboard" [rows]="3" label="insights" [showHeader]="false" />
+  }
+
+  @if (error(); as err) {
+    <div class="alert" role="alert"><mat-icon aria-hidden="true">error_outline</mat-icon><span>{{ err }}</span><button type="button" (click)="reload()">Retry</button></div>
+  }
+
+  @if (!loading() && !error()) {
+    <section class="kpi-strip" aria-label="Business summary">
+      <article class="kpi-card" [class.is-ok]="healthTone() === 'ok'" [class.is-warn]="healthTone() === 'warn'" [class.is-bad]="healthTone() === 'danger'">
+        <span class="kpi-icon"><mat-icon aria-hidden="true">health_and_safety</mat-icon></span>
+        <div class="kpi-copy">
+          <strong>{{ healthScore() ?? '—' }}<small>/100</small></strong>
+          <span>Health score</span>
+          <em>{{ healthLabel() }}</em>
+        </div>
+        <span class="kpi-ring" [style.--value]="healthPercent() + '%'" aria-hidden="true"></span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-icon kpi-icon--ok"><mat-icon aria-hidden="true">groups</mat-icon></span>
+        <div class="kpi-copy">
+          <strong>{{ downlineActive() }}<small>/{{ downlineTotal() }}</small></strong>
+          <span>Active members</span>
+          <em>{{ activeRate() ?? 0 }}% of your team</em>
+        </div>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-icon kpi-icon--info"><mat-icon aria-hidden="true">swap_horiz</mat-icon></span>
+        <div class="kpi-copy">
+          <strong>{{ team()?.conversions ?? 0 }}</strong>
+          <span>Conversions</span>
+          <em>{{ windowLabel() }}</em>
+        </div>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-icon kpi-icon--warn"><mat-icon aria-hidden="true">flag</mat-icon></span>
+        <div class="kpi-copy">
+          <strong>{{ goalsComplete() }}<small>/{{ goalsTotal() }}</small></strong>
+          <span>Goals complete</span>
+          <em>{{ goalSummary()?.behind ?? 0 }} behind pace</em>
+        </div>
+      </article>
+    </section>
+
+    <div class="insights-grid">
+      <main class="main-column">
+        <section class="panel actions-panel" aria-label="Daily action center">
+          <header class="panel-head">
+            <div>
+              <p class="eyebrow">Today</p>
+              <h2>Daily action center</h2>
+            </div>
+            <div class="priority-summary">
+              <span class="priority-chip priority--high"><mat-icon aria-hidden="true">bolt</mat-icon>{{ priorityCounts().high }} now</span>
+              <span class="priority-chip priority--medium"><mat-icon aria-hidden="true">schedule</mat-icon>{{ priorityCounts().medium }}</span>
+              <span class="priority-chip priority--low"><mat-icon aria-hidden="true">info</mat-icon>{{ priorityCounts().low }}</span>
+            </div>
+          </header>
+
+          @if (actions().length > 0) {
+            <ul class="action-list">
+              @for (action of actions(); track action.id) {
+                <li class="action-item" [class.action-item--high]="action.priority === 'high'">
+                  <span class="action-priority" [class]="priorityClass(action.priority)">
+                    <mat-icon aria-hidden="true">{{ priorityIcon(action.priority) }}</mat-icon>
+                    {{ priority(action.priority).label }}
+                  </span>
+                  <div class="action-body">
+                    <strong>{{ action.title }}</strong>
+                    <span>{{ action.detail }}</span>
+                    <em>{{ action.category }}</em>
+                  </div>
+                  @if (action.link) {
+                    <a class="action-link" [routerLink]="action.link">Open <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+                  }
+                </li>
+              }
+            </ul>
+          } @else {
+            <div class="empty-state">
+              <span class="empty-icon" aria-hidden="true"><mat-icon>task_alt</mat-icon></span>
+              <div><strong>Nothing urgent</strong><p>Enjoy the quiet or go prospecting. Your next action will appear here.</p></div>
+            </div>
+          }
+
+          @if (goalSummary(); as gs) {
+            <a class="goals-strip" routerLink="/dashboard/goals">
+              <span class="goals-icon" aria-hidden="true"><mat-icon>flag</mat-icon></span>
+              <span><strong>{{ gs.complete }}/{{ gs.total }} goals complete</strong><small>@if (gs.behind > 0) { {{ gs.behind }} behind pace — review the plan } @else { All goals on pace }</small></span>
+              <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+            </a>
+          }
+        </section>
+
+        <section class="panel funnel-panel" aria-label="Recruitment funnel">
+          <header class="panel-head">
+            <div><p class="eyebrow">Pipeline</p><h2>Recruitment funnel</h2></div>
+            <span class="panel-pill">{{ funnel()?.days ?? days() }}-day cohort</span>
+          </header>
+          @if (funnel(); as f) {
+            @if (f.entered > 0 && funnelChart(); as chart) {
+              <div echarts [options]="chart" class="chart chart--funnel" role="img" aria-label="Recruitment funnel chart"></div>
+            } @else if (f.entered === 0) {
+              <div class="empty-state">
+                <span class="empty-icon" aria-hidden="true"><mat-icon>person_search</mat-icon></span>
+                <div><strong>No prospects entered yet</strong><p>Widen the window or add a prospect to start the funnel.</p></div>
+              </div>
+            }
+            <div class="funnel-summary">
+              <span><strong>{{ f.entered | number }}</strong> entered</span>
+              <span><strong>{{ f.converted | number }}</strong> converted</span>
+              <span><strong>{{ f.overallRate ?? '—' }}{{ f.overallRate !== null ? '%' : '' }}</strong> overall rate</span>
+              <span><strong>{{ f.lost | number }}</strong> lost</span>
+            </div>
+          }
+        </section>
+      </main>
+
+      <aside class="side-column">
+        <section class="panel health-panel" aria-label="Team health">
+          <header class="panel-head">
+            <div><p class="eyebrow">Team</p><h2>Team health</h2></div>
+            <span class="panel-pill">{{ team()?.source === 'snapshot' ? 'Nightly snapshot' : 'Live now' }}</span>
+          </header>
+
+          <div class="health-hero" [class.is-ok]="healthTone() === 'ok'" [class.is-warn]="healthTone() === 'warn'" [class.is-bad]="healthTone() === 'danger'">
+            <div class="gauge-wrap">
+              @if (healthGauge(); as gauge) {
+                <div echarts [options]="gauge" class="chart chart--gauge" role="img" aria-label="Team health score gauge"></div>
+              } @else {
+                <div class="gauge-empty" aria-hidden="true"><mat-icon>monitoring</mat-icon></div>
+              }
+            </div>
+            <div class="health-copy">
+              <strong>{{ healthLabel() }}</strong>
+              <p>{{ healthCopy() }}</p>
+              <div class="health-chips">
+                <span><mat-icon aria-hidden="true">groups</mat-icon>{{ downlineActive() }}/{{ downlineTotal() }} active</span>
+                <span><mat-icon aria-hidden="true">flag</mat-icon>{{ goalRate() }}% goals</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat"><span>Recruits</span><strong>{{ team()?.recruits?.current | number }}</strong><small [class]="'trend trend--' + deltaTone(team()?.recruits?.deltaPct ?? 0)">{{ delta(team()?.recruits?.deltaPct ?? 0) }} vs prior</small></div>
+            <div class="stat"><span>Team volume</span><strong>{{ team()?.teamVolume?.current | number }}</strong><small [class]="'trend trend--' + deltaTone(team()?.teamVolume?.deltaPct ?? 0)">{{ delta(team()?.teamVolume?.deltaPct ?? 0) }} vs prior</small></div>
+            <div class="stat"><span>Conversions</span><strong>{{ team()?.conversions | number }}</strong><small>{{ windowLabel() }}</small></div>
+            <div class="stat"><span>Goals</span><strong>{{ goalsComplete() }}/{{ goalsTotal() }}</strong><small>{{ goalRate() }}% complete</small></div>
+            @if (team()?.forecast; as forecast) {
+              <div class="stat stat--forecast"><span>Recruits next</span><strong>+{{ forecast.recruitsNext | number }}</strong><small>At current pace</small></div>
+              <div class="stat stat--forecast"><span>Volume next</span><strong>{{ forecast.teamVolumeNext | number }}</strong><small>{{ forecast.basis }}</small></div>
+            }
+          </div>
+
+          @if (healthRecommendations().length) {
+            <div class="recommendations">
+              <span class="eyebrow">Recommended moves</span>
+              <ul>
+                @for (recommendation of healthRecommendations(); track recommendation) {
+                  <li><mat-icon aria-hidden="true">lightbulb</mat-icon><span>{{ recommendation }}</span></li>
+                }
+              </ul>
+            </div>
+          }
+        </section>
+
+        <section class="panel bench-panel" aria-label="Leadership bench">
+          <header class="panel-head">
+            <div><p class="eyebrow">Leadership</p><h2>Leadership bench</h2></div>
+            <span class="panel-pill">{{ bench()?.leaders ?? 0 }} leaders</span>
+          </header>
+          <p class="bench-copy"><strong>{{ bench()?.leaders ?? 0 }}</strong> leaders across <strong>{{ bench()?.total ?? 0 }}</strong> partners in your downline.</p>
+          @if (benchLevels().length) {
+            <div class="level-list">
+              @for (level of benchLevels(); track level.level) {
+                <div class="level-row">
+                  <span>{{ level.level }}</span>
+                  <span class="level-bar" aria-hidden="true"><i [style.width.%]="level.percent"></i></span>
+                  <strong>{{ level.count }}</strong>
+                </div>
+              }
+            </div>
+          }
+          @if ((bench()?.pendingConfirmations ?? 0) > 0) {
+            <p class="bench-pending"><mat-icon aria-hidden="true">pending_actions</mat-icon>{{ bench()?.pendingConfirmations }} confirmation{{ bench()?.pendingConfirmations === 1 ? '' : 's' }} pending</p>
+          }
+          <a class="secondary-btn bench-link" routerLink="/dashboard/network/tree"><mat-icon aria-hidden="true">account_tree</mat-icon>Open team tree</a>
+        </section>
+      </aside>
+    </div>
+
+    <section class="panel exports-panel" aria-label="Take your data">
+      <header class="panel-head">
+        <div><p class="eyebrow">Records</p><h2>Take your data</h2></div>
+        <div class="format-toggle" role="group" aria-label="Export format">
+          <button type="button" [class.is-active]="exportFormat() === 'csv'" (click)="exportFormat.set('csv')">CSV</button>
+          <button type="button" [class.is-active]="exportFormat() === 'xlsx'" (click)="exportFormat.set('xlsx')">Excel</button>
+        </div>
+      </header>
+      <div class="export-grid">
+        @for (item of exportKinds; track item.kind) {
+          <button type="button" class="export-card" (click)="export(item.kind)" [disabled]="downloading() !== null">
+            <span class="export-icon" aria-hidden="true"><mat-icon>{{ item.icon }}</mat-icon></span>
+            <span class="export-copy"><strong>{{ item.label }}</strong><small>{{ item.description }}</small></span>
+            <span class="export-action">
+              @if (downloading() === downloadKey(item.kind)) {
+                <mat-icon class="spin" aria-hidden="true">hourglass_top</mat-icon>
+              } @else {
+                <mat-icon aria-hidden="true">download</mat-icon>
+              }
+            </span>
+          </button>
+        }
+        <button type="button" class="export-card export-card--print" (click)="print()">
+          <span class="export-icon" aria-hidden="true"><mat-icon>print</mat-icon></span>
+          <span class="export-copy"><strong>Print / PDF</strong><small>Save this dashboard as a report</small></span>
+          <span class="export-action"><mat-icon aria-hidden="true">open_in_new</mat-icon></span>
+        </button>
+      </div>
+      @if (exportError(); as err) {
+        <p class="export-error" role="alert"><mat-icon aria-hidden="true">error_outline</mat-icon>{{ err }}</p>
+      }
+    </section>
+  }
+</section>

@@ -1,0 +1,257 @@
+<section class="insights-mobile">
+  <header class="im-appbar">
+    <a class="im-icon-btn" routerLink="/dashboard" aria-label="Back to dashboard">
+      <mat-icon aria-hidden="true">arrow_back</mat-icon>
+    </a>
+    <div class="im-appbar-copy">
+      <span class="eyebrow">Your business</span>
+      <h1>Insights</h1>
+    </div>
+    <button type="button" class="im-icon-btn" (click)="openExports()" aria-label="Export insight data">
+      <mat-icon aria-hidden="true">ios_share</mat-icon>
+    </button>
+    <button type="button" class="im-icon-btn" (click)="reload()" [disabled]="loading()" aria-label="Refresh insights">
+      <mat-icon [class.spin]="loading()" aria-hidden="true">refresh</mat-icon>
+    </button>
+  </header>
+
+  <div class="im-controls">
+    <div class="im-windows" role="group" aria-label="Insight window">
+      @for (option of windows; track option.value) {
+        <button type="button" [class.is-active]="days() === option.value" (click)="setDays(option.value)" [attr.aria-pressed]="days() === option.value">
+          {{ option.short }}
+        </button>
+      }
+    </div>
+    <span class="im-context">{{ windowLabel() }}<i aria-hidden="true"></i>{{ team()?.source === 'snapshot' ? 'Snapshot' : 'Live' }}</span>
+  </div>
+
+  @if (loading() && !team()) {
+    <async-page-skeleton layout="dashboard" [rows]="3" label="insights" [showHeader]="false" />
+  } @else {
+    @if (error(); as err) {
+      <div class="im-alert" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <span>{{ err }}</span>
+        <button type="button" (click)="reload()">Retry</button>
+      </div>
+    }
+
+    @if (!error()) {
+      <section class="im-health" [class.is-ok]="healthTone() === 'ok'" [class.is-warn]="healthTone() === 'warn'" [class.is-bad]="healthTone() === 'danger'">
+        <div class="im-health-top">
+          <div class="im-ring" [style.--value]="healthPercent() + '%'" aria-hidden="true">
+            <span>{{ healthScore() ?? '—' }}</span>
+            <small>/100</small>
+          </div>
+          <div class="im-health-copy">
+            <span class="eyebrow">Health score</span>
+            <h2>{{ healthLabel() }}</h2>
+            <p>{{ healthCopy() }}</p>
+          </div>
+        </div>
+        <div class="im-health-chips">
+          <span><mat-icon aria-hidden="true">groups</mat-icon>{{ downlineActive() }}/{{ downlineTotal() }} active</span>
+          <span><mat-icon aria-hidden="true">flag</mat-icon>{{ goalRate() }}% goals</span>
+          <span><mat-icon aria-hidden="true">sync_alt</mat-icon>{{ team()?.conversions ?? 0 }} conversions</span>
+        </div>
+      </section>
+
+      <div class="im-kpis">
+        <article class="im-kpi">
+          <span class="im-kpi-icon"><mat-icon aria-hidden="true">groups</mat-icon></span>
+          <strong>{{ downlineActive() }}<small>/{{ downlineTotal() }}</small></strong>
+          <span>Active members</span>
+          <em>{{ activeRate() ?? 0 }}% of team</em>
+        </article>
+        <article class="im-kpi">
+          <span class="im-kpi-icon im-kpi-icon--info"><mat-icon aria-hidden="true">swap_horiz</mat-icon></span>
+          <strong>{{ team()?.conversions ?? 0 }}</strong>
+          <span>Conversions</span>
+          <em>{{ windowLabel() }}</em>
+        </article>
+        <article class="im-kpi">
+          <span class="im-kpi-icon im-kpi-icon--warn"><mat-icon aria-hidden="true">flag</mat-icon></span>
+          <strong>{{ goalsComplete() }}<small>/{{ goalsTotal() }}</small></strong>
+          <span>Goals complete</span>
+          <em>{{ goalSummary()?.behind ?? 0 }} behind pace</em>
+        </article>
+        <article class="im-kpi">
+          <span class="im-kpi-icon im-kpi-icon--ok"><mat-icon aria-hidden="true">trending_up</mat-icon></span>
+          <strong>{{ team()?.teamVolume?.current | number }}</strong>
+          <span>Team volume</span>
+          <em [class]="'trend trend--' + deltaTone(team()?.teamVolume?.deltaPct ?? 0)">{{ delta(team()?.teamVolume?.deltaPct ?? 0) }} vs prior</em>
+        </article>
+      </div>
+
+      <section class="im-card" aria-labelledby="im-actions-title">
+        <header class="im-card-head">
+          <div><span class="eyebrow">Today</span><h2 id="im-actions-title">Do next</h2></div>
+          <span class="im-count">{{ actions().length }} action{{ actions().length === 1 ? '' : 's' }}</span>
+        </header>
+        @if (actions().length > 0) {
+          <div class="im-priority-row">
+            <span class="im-priority-chip is-high"><mat-icon aria-hidden="true">bolt</mat-icon>{{ priorityCounts().high }} now</span>
+            <span class="im-priority-chip is-medium"><mat-icon aria-hidden="true">schedule</mat-icon>{{ priorityCounts().medium }} soon</span>
+            <span class="im-priority-chip is-low"><mat-icon aria-hidden="true">info</mat-icon>{{ priorityCounts().low }} FYI</span>
+          </div>
+          <div class="im-action-list">
+            @for (action of actions(); track action.id) {
+              <article class="im-action" [class.is-high]="action.priority === 'high'">
+                <div class="im-action-top">
+                  <span class="im-action-priority" [class.is-high]="action.priority === 'high'" [class.is-medium]="action.priority === 'medium'" [class.is-low]="action.priority === 'low'">
+                    <mat-icon aria-hidden="true">{{ priorityIcon(action.priority) }}</mat-icon>
+                    {{ priority(action.priority).label }}
+                  </span>
+                  <em>{{ action.category }}</em>
+                </div>
+                <strong>{{ action.title }}</strong>
+                <p>{{ action.detail }}</p>
+                @if (action.link) {
+                  <a class="im-action-link" [routerLink]="action.link">Open <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+                }
+              </article>
+            }
+          </div>
+        } @else {
+          <div class="im-empty">
+            <span class="im-empty-icon"><mat-icon aria-hidden="true">task_alt</mat-icon></span>
+            <div><strong>Nothing urgent</strong><p>Enjoy the quiet or go prospecting. Your next action will appear here.</p></div>
+          </div>
+        }
+        @if (goalSummary(); as gs) {
+          <a class="im-goals" routerLink="/dashboard/goals">
+            <span class="im-goals-icon"><mat-icon aria-hidden="true">flag</mat-icon></span>
+            <span><strong>{{ gs.complete }}/{{ gs.total }} goals complete</strong><small>@if (gs.behind > 0) { {{ gs.behind }} behind pace } @else { All on pace }</small></span>
+            <mat-icon aria-hidden="true">chevron_right</mat-icon>
+          </a>
+        }
+      </section>
+
+      <section class="im-card" aria-labelledby="im-funnel-title">
+        <header class="im-card-head">
+          <div><span class="eyebrow">Pipeline</span><h2 id="im-funnel-title">Recruitment funnel</h2></div>
+          <span class="im-count">{{ funnel()?.days ?? days() }} days</span>
+        </header>
+        @if ((funnel()?.entered ?? 0) > 0) {
+          <div class="im-funnel">
+            @for (stage of funnelStages(); track stage.stage) {
+              <div class="im-funnel-row">
+                <div class="im-funnel-top">
+                  <strong>{{ stage.stage }}</strong>
+                  <span>{{ stage.count | number }}<small>{{ stage.cumulativeRate !== null ? ' · ' + stage.cumulativeRate + '%' : '' }}</small></span>
+                </div>
+                <div class="im-bar" aria-hidden="true"><i [style.width.%]="stage.width"></i></div>
+              </div>
+            }
+          </div>
+          <div class="im-funnel-summary">
+            <span><strong>{{ funnel()?.entered | number }}</strong>Entered</span>
+            <span><strong>{{ funnel()?.converted | number }}</strong>Converted</span>
+            <span><strong>{{ funnel()?.overallRate ?? '—' }}{{ funnel()?.overallRate !== null ? '%' : '' }}</strong>Overall</span>
+            <span><strong>{{ funnel()?.lost | number }}</strong>Lost</span>
+          </div>
+        } @else {
+          <div class="im-empty">
+            <span class="im-empty-icon"><mat-icon aria-hidden="true">person_search</mat-icon></span>
+            <div><strong>No prospects entered</strong><p>Widen the window or add a prospect to start the funnel.</p></div>
+          </div>
+        }
+      </section>
+
+      <section class="im-card" aria-labelledby="im-team-title">
+        <header class="im-card-head">
+          <div><span class="eyebrow">Team</span><h2 id="im-team-title">Team health</h2></div>
+          <span class="im-count">{{ team()?.source === 'snapshot' ? 'Snapshot' : 'Live now' }}</span>
+        </header>
+        <div class="im-stat-grid">
+          <div class="im-stat"><span>Recruits</span><strong>{{ team()?.recruits?.current | number }}</strong><small [class]="'trend trend--' + deltaTone(team()?.recruits?.deltaPct ?? 0)">{{ delta(team()?.recruits?.deltaPct ?? 0) }} vs prior</small></div>
+          <div class="im-stat"><span>Team volume</span><strong>{{ team()?.teamVolume?.current | number }}</strong><small [class]="'trend trend--' + deltaTone(team()?.teamVolume?.deltaPct ?? 0)">{{ delta(team()?.teamVolume?.deltaPct ?? 0) }} vs prior</small></div>
+          <div class="im-stat"><span>Conversions</span><strong>{{ team()?.conversions | number }}</strong><small>{{ windowLabel() }}</small></div>
+          <div class="im-stat"><span>Goals</span><strong>{{ goalsComplete() }}/{{ goalsTotal() }}</strong><small>{{ goalRate() }}% complete</small></div>
+          @if (team()?.forecast; as forecast) {
+            <div class="im-stat im-stat--forecast"><span>Recruits next</span><strong>+{{ forecast.recruitsNext | number }}</strong><small>At current pace</small></div>
+            <div class="im-stat im-stat--forecast"><span>Volume next</span><strong>{{ forecast.teamVolumeNext | number }}</strong><small>{{ forecast.basis }}</small></div>
+          }
+        </div>
+        @if (healthRecommendations().length) {
+          <div class="im-recommendations">
+            <span class="eyebrow">Recommended moves</span>
+            @for (recommendation of healthRecommendations(); track recommendation) {
+              <div class="im-reco"><mat-icon aria-hidden="true">lightbulb</mat-icon><span>{{ recommendation }}</span></div>
+            }
+          </div>
+        }
+      </section>
+
+      <section class="im-card" aria-labelledby="im-bench-title">
+        <header class="im-card-head">
+          <div><span class="eyebrow">Leadership</span><h2 id="im-bench-title">Leadership bench</h2></div>
+          <span class="im-count">{{ bench()?.leaders ?? 0 }} leaders</span>
+        </header>
+        <p class="im-bench-copy"><strong>{{ bench()?.leaders ?? 0 }}</strong> leaders across <strong>{{ bench()?.total ?? 0 }}</strong> partners in your downline.</p>
+        @if (benchLevels().length) {
+          <div class="im-levels">
+            @for (level of benchLevels(); track level.level) {
+              <div class="im-level-row">
+                <span>{{ level.level }}</span>
+                <span class="im-level-bar"><i [style.width.%]="level.percent"></i></span>
+                <strong>{{ level.count }}</strong>
+              </div>
+            }
+          </div>
+        }
+        @if ((bench()?.pendingConfirmations ?? 0) > 0) {
+          <p class="im-pending"><mat-icon aria-hidden="true">pending_actions</mat-icon>{{ bench()?.pendingConfirmations }} confirmation{{ bench()?.pendingConfirmations === 1 ? '' : 's' }} pending</p>
+        }
+        <a class="im-outline-btn" routerLink="/dashboard/network/tree"><mat-icon aria-hidden="true">account_tree</mat-icon>Open team tree</a>
+      </section>
+
+      <section class="im-card im-reports-card" aria-labelledby="im-reports-title">
+        <header class="im-card-head">
+          <div><span class="eyebrow">Records</span><h2 id="im-reports-title">Reports &amp; exports</h2></div>
+        </header>
+        <p>Download your roster, pipeline, commissions or community stats — or save this dashboard as a PDF.</p>
+        <div class="im-report-actions">
+          <a class="im-outline-btn" routerLink="/dashboard/insights/my-business"><mat-icon aria-hidden="true">business_center</mat-icon>My business</a>
+          <a class="im-outline-btn" routerLink="/dashboard/insights/downloads"><mat-icon aria-hidden="true">folder_open</mat-icon>Reports</a>
+          <button type="button" class="im-primary-btn" (click)="openExports()"><mat-icon aria-hidden="true">download</mat-icon>Export data</button>
+        </div>
+      </section>
+    }
+  }
+
+  @if (exportOpen()) {
+    <div class="im-backdrop" (click)="closeExports()" aria-hidden="true"></div>
+    <section class="im-sheet" role="dialog" aria-modal="true" aria-label="Export insight data" (keydown.escape)="closeExports()">
+      <span class="im-grip" aria-hidden="true"></span>
+      <header class="im-sheet-head">
+        <div><span class="eyebrow">Records</span><h2>Export data</h2></div>
+        <button type="button" class="im-icon-btn" (click)="closeExports()" aria-label="Close exports"><mat-icon aria-hidden="true">close</mat-icon></button>
+      </header>
+      <div class="im-format" role="group" aria-label="Export format">
+        <button type="button" [class.is-active]="exportFormat() === 'csv'" (click)="exportFormat.set('csv')">CSV</button>
+        <button type="button" [class.is-active]="exportFormat() === 'xlsx'" (click)="exportFormat.set('xlsx')">Excel</button>
+        <button type="button" class="im-format-print" (click)="print()"><mat-icon aria-hidden="true">print</mat-icon>Print / PDF</button>
+      </div>
+      <div class="im-export-list">
+        @for (item of exportKinds; track item.kind) {
+          <button type="button" class="im-export-row" (click)="export(item.kind)" [disabled]="downloading() !== null">
+            <span class="im-export-icon"><mat-icon aria-hidden="true">{{ item.icon }}</mat-icon></span>
+            <span class="im-export-copy"><strong>{{ item.label }}</strong><small>{{ item.description }}</small></span>
+            <span class="im-export-action">
+              @if (downloading() === downloadKey(item.kind)) {
+                <mat-icon class="spin" aria-hidden="true">hourglass_top</mat-icon>
+              } @else {
+                <mat-icon aria-hidden="true">download</mat-icon>
+              }
+            </span>
+          </button>
+        }
+      </div>
+      @if (exportError(); as err) {
+        <p class="im-export-error" role="alert"><mat-icon aria-hidden="true">error_outline</mat-icon>{{ err }}</p>
+      }
+    </section>
+  }
+</section>
