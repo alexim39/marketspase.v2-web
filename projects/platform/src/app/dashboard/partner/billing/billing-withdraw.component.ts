@@ -4,13 +4,9 @@ import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } 
 import { Subject, of } from 'rxjs';
 import { catchError, debounceTime, finalize, switchMap } from 'rxjs/operators';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { PartnerInterface } from '../../../_common/services/partner.service';
 import { formatMoney } from '../../../core/format/money';
 import { userError } from '../../../core/http/api-error';
@@ -45,13 +41,9 @@ export interface WithdrawDialogData {
   imports: [
     ReactiveFormsModule,
     MatAutocompleteModule,
-    MatButtonModule,
     MatDialogModule,
-    MatFormFieldModule,
     MatIconModule,
-    MatInputModule,
     MatProgressBarModule,
-    MatSlideToggleModule,
   ],
   template: `
     <div class="withdraw-dialog">
@@ -61,7 +53,7 @@ export interface WithdrawDialogData {
           <h2 mat-dialog-title>Withdraw funds</h2>
           <p class="sub">Choose a saved account or add a new one. Payouts are verified automatically.</p>
         </div>
-        <button mat-icon-button type="button" aria-label="Close withdrawal dialog" (click)="close()">
+        <button class="dialog-close" type="button" aria-label="Close withdrawal dialog" (click)="close()">
           <mat-icon>close</mat-icon>
         </button>
       </header>
@@ -112,7 +104,6 @@ export interface WithdrawDialogData {
                         {{ selectedSavedId() === account.id ? 'check_circle' : 'radio_button_unchecked' }}
                       </mat-icon>
                       <button
-                        mat-icon-button
                         type="button"
                         class="remove-btn"
                         [disabled]="deletingId() === account.id"
@@ -146,43 +137,52 @@ export interface WithdrawDialogData {
 
               @if (!selectedSavedId()) {
                 <div class="account-form">
-                  <mat-form-field appearance="outline">
-                    <mat-label>Bank</mat-label>
-                    <input
-                      matInput
-                      [value]="bankQuery()"
-                      (input)="onBankQuery($any($event.target).value)"
-                      [matAutocomplete]="bankAuto"
-                      placeholder="Search your bank"
-                      autocomplete="off"
-                    />
+                  <label class="wfield" [class.has-error]="bankTouched() && !selectedBank()">
+                    <span class="wfield-top"><span class="wfield-label">Bank</span><span class="wfield-hint">Search and select</span></span>
+                    <span class="winput-shell">
+                      <mat-icon aria-hidden="true">account_balance</mat-icon>
+                      <input
+                        [value]="bankQuery()"
+                        (input)="onBankQuery($any($event.target).value)"
+                        [matAutocomplete]="bankAuto"
+                        placeholder="Search your bank"
+                        autocomplete="off"
+                        aria-label="Bank"
+                      />
+                      <mat-icon class="wselect-chevron" aria-hidden="true">expand_more</mat-icon>
+                    </span>
                     <mat-autocomplete #bankAuto="matAutocomplete" (optionSelected)="selectBank($event.option.value)">
                       @for (bank of filteredBanks(); track bank.code + '|' + bank.name) {
                         <mat-option [value]="bank">{{ bank.name }}</mat-option>
                       }
                     </mat-autocomplete>
                     @if (bankTouched() && !selectedBank()) {
-                      <mat-error>Choose the bank that holds the account.</mat-error>
+                      <span class="wfield-error">Choose the bank that holds the account.</span>
                     }
-                  </mat-form-field>
+                  </label>
 
-                  <mat-form-field appearance="outline">
-                    <mat-label>Account number</mat-label>
-                    <input
-                      matInput
-                      formControlName="accountNumber"
-                      inputmode="numeric"
-                      maxlength="10"
-                      autocomplete="off"
-                      (input)="onAccountInput($event)"
-                    />
-                    <mat-hint>10-digit NUBAN</mat-hint>
+                  <label class="wfield" [class.has-error]="form.controls['accountNumber'].touched && form.controls['accountNumber'].invalid">
+                    <span class="wfield-top"><span class="wfield-label">Account number</span><span class="wfield-hint">10 digits</span></span>
+                    <span class="winput-shell">
+                      <mat-icon aria-hidden="true">numbers</mat-icon>
+                      <input
+                        formControlName="accountNumber"
+                        inputmode="numeric"
+                        maxlength="10"
+                        autocomplete="off"
+                        placeholder="0123456789"
+                        aria-label="Account number"
+                        (input)="onAccountInput($event)"
+                      />
+                    </span>
                     @if (form.controls['accountNumber'].touched && form.controls['accountNumber'].hasError('required')) {
-                      <mat-error>Account number is required.</mat-error>
+                      <span class="wfield-error">Account number is required.</span>
                     } @else if (form.controls['accountNumber'].touched && form.controls['accountNumber'].hasError('pattern')) {
-                      <mat-error>Enter the 10-digit account number.</mat-error>
+                      <span class="wfield-error">Enter the 10-digit account number.</span>
+                    } @else {
+                      <span class="wfield-help">NUBAN account numbers only.</span>
                     }
-                  </mat-form-field>
+                  </label>
 
                   @if (resolving()) {
                     <div class="lookup" role="status">
@@ -206,23 +206,28 @@ export interface WithdrawDialogData {
                   }
 
                   @if (resolvedAccount() && !isCurrentAccountSaved()) {
-                    <div class="save-row">
-                      <mat-slide-toggle
+                    <label class="wsave-card" [class.is-on]="saveAccount()" [class.is-disabled]="atLimit()">
+                      <input
+                        type="checkbox"
                         [checked]="saveAccount()"
                         [disabled]="atLimit()"
-                        (change)="saveAccount.set($any($event).checked)">
-                        Save this account for future withdrawals
-                      </mat-slide-toggle>
-                      <p class="toggle-hint">
-                        @if (atLimit()) {
-                          You have {{ accountsMax() }} saved accounts. Remove one to save a new one.
-                        } @else if (saveAccount()) {
-                          This account will be available next time.
-                        } @else {
-                          This account will not be saved.
-                        }
-                      </p>
-                    </div>
+                        (change)="saveAccount.set($any($event.target).checked)"
+                      />
+                      <span class="wsave-icon" aria-hidden="true"><mat-icon>bookmark_add</mat-icon></span>
+                      <span class="wsave-copy">
+                        <strong>Save this account</strong>
+                        <small>
+                          @if (atLimit()) {
+                            You have {{ accountsMax() }} saved accounts. Remove one to save a new one.
+                          } @else if (saveAccount()) {
+                            Available for future withdrawals.
+                          } @else {
+                            This account will not be saved.
+                          }
+                        </small>
+                      </span>
+                      <span class="wswitch" aria-hidden="true"><span></span></span>
+                    </label>
                   } @else if (resolvedAccount()) {
                     <p class="saved-note">
                       <mat-icon aria-hidden="true">check_circle</mat-icon>
@@ -243,19 +248,22 @@ export interface WithdrawDialogData {
                   <span class="muted small">Min ₦100</span>
                 </div>
 
-                <mat-form-field appearance="outline" class="amount-field">
-                  <mat-label>Amount</mat-label>
-                  <span matTextPrefix>₦</span>
-                  <input matInput type="number" formControlName="amount" [max]="balance" min="100" step="100" />
-                  <mat-hint>{{ money(balance) }} available</mat-hint>
+                <label class="wfield wfield--amount" [class.has-error]="form.controls['amount'].touched && form.controls['amount'].invalid">
+                  <span class="wfield-top"><span class="wfield-label">Amount</span><span class="wfield-hint">{{ money(balance) }} available</span></span>
+                  <span class="winput-shell wamount-shell">
+                    <span class="wcurrency" aria-hidden="true">₦</span>
+                    <input type="number" formControlName="amount" [max]="balance" min="100" step="100" inputmode="decimal" aria-label="Withdrawal amount" placeholder="0.00" />
+                  </span>
                   @if (form.controls['amount'].touched && form.controls['amount'].hasError('required')) {
-                    <mat-error>Amount is required.</mat-error>
+                    <span class="wfield-error">Amount is required.</span>
                   } @else if (form.controls['amount'].touched && form.controls['amount'].hasError('min')) {
-                    <mat-error>The minimum withdrawal is ₦100.</mat-error>
+                    <span class="wfield-error">The minimum withdrawal is ₦100.</span>
                   } @else if (form.controls['amount'].touched && form.controls['amount'].hasError('max')) {
-                    <mat-error>You cannot withdraw more than your available balance.</mat-error>
+                    <span class="wfield-error">You cannot withdraw more than your available balance.</span>
+                  } @else {
+                    <span class="wfield-help">Minimum ₦100 · no withdrawal fee.</span>
                   }
-                </mat-form-field>
+                </label>
 
                 <div class="quick-row" role="group" aria-label="Quick amounts">
                   <button type="button" (click)="setAmountPercent(0.25)">25%</button>
@@ -273,7 +281,7 @@ export interface WithdrawDialogData {
                   <p class="error" role="alert">{{ err }}</p>
                 }
 
-                <button mat-flat-button color="primary" type="submit" class="cta" [disabled]="!ready() || loading()">
+                <button class="primary-btn cta" type="submit" [disabled]="!ready() || loading()">
                   Review withdrawal
                 </button>
                 <p class="secure-note">
@@ -299,37 +307,41 @@ export interface WithdrawDialogData {
                 the full amount is refunded.
               </p>
 
-              <mat-form-field appearance="outline" class="confirm-password">
-                <mat-label>Account password</mat-label>
-                <input
-                  matInput
-                  [type]="showPassword() ? 'text' : 'password'"
-                  [formControl]="passwordControl"
-                  autocomplete="current-password"
-                  maxlength="128"
-                  (keydown.enter)="submit()"
-                />
-                <button
-                  mat-icon-button
-                  matSuffix
-                  type="button"
-                  (click)="showPassword.set(!showPassword())"
-                  [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'">
-                  <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
-                </button>
-                <mat-hint>Required to prove it is you before the wallet is debited.</mat-hint>
+              <label class="wfield confirm-password" [class.has-error]="passwordControl.touched && passwordControl.invalid">
+                <span class="wfield-top"><span class="wfield-label">Account password</span><span class="wfield-hint">Required</span></span>
+                <span class="winput-shell">
+                  <mat-icon aria-hidden="true">lock</mat-icon>
+                  <input
+                    [type]="showPassword() ? 'text' : 'password'"
+                    [formControl]="passwordControl"
+                    autocomplete="current-password"
+                    maxlength="128"
+                    aria-label="Account password"
+                    placeholder="Enter your password"
+                    (keydown.enter)="submit()"
+                  />
+                  <button
+                    class="wfield-action"
+                    type="button"
+                    (click)="showPassword.set(!showPassword())"
+                    [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'">
+                    <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+                  </button>
+                </span>
                 @if (passwordControl.touched && passwordControl.hasError('required')) {
-                  <mat-error>Enter your account password.</mat-error>
+                  <span class="wfield-error">Enter your account password.</span>
+                } @else {
+                  <span class="wfield-help">Proves it is you before the wallet is debited.</span>
                 }
-              </mat-form-field>
+              </label>
 
               @if (error(); as err) {
                 <p class="error" role="alert">{{ err }}</p>
               }
 
               <div class="review-actions">
-                <button mat-stroked-button type="button" (click)="backToForm()" [disabled]="loading()">Back</button>
-                <button mat-flat-button color="primary" type="button" (click)="submit()" [disabled]="loading()">
+                <button class="secondary-btn" type="button" (click)="backToForm()" [disabled]="loading()">Back</button>
+                <button class="primary-btn" type="button" (click)="submit()" [disabled]="loading()">
                   {{ loading() ? 'Submitting…' : 'Confirm withdrawal' }}
                 </button>
               </div>
@@ -410,6 +422,55 @@ export interface WithdrawDialogData {
     .eyebrow { margin: 0; color: var(--ms-primary-strong); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
     .muted { margin: 0; color: var(--ms-text-muted); font-size: 0.82rem; line-height: 1.5; }
     .small { font-size: 0.72rem; }
+
+    /* ── Field-card form language (matches the store editor) ───────────── */
+    .dialog-close { display: grid; width: 38px; height: 38px; flex: none; place-items: center; padding: 0; border: 1px solid var(--ms-line); border-radius: 50%; background: var(--ms-surface); color: var(--ms-text-muted); cursor: pointer; }
+    .dialog-close:hover { border-color: var(--ms-primary); color: var(--ms-primary-strong); }
+    .dialog-close mat-icon { width: 19px; height: 19px; font-size: 19px; }
+    .wfield { display: flex; min-width: 0; flex-direction: column; gap: 5px; padding: 10px 12px; border: 1px solid var(--ms-line); border-radius: 13px; background: var(--ms-canvas); }
+    .wfield:focus-within { border-color: var(--ms-primary); background: var(--ms-surface); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ms-primary) 12%, transparent); }
+    .wfield.has-error { border-color: var(--ms-error); }
+    .wfield-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .wfield-label { color: var(--ms-text-muted); font-size: 0.61rem; font-weight: 800; letter-spacing: 0.075em; text-transform: uppercase; }
+    .wfield-hint, .wfield-help { color: var(--ms-text-muted); font-size: 0.6rem; line-height: 1.4; }
+    .wfield-hint { flex: none; font-variant-numeric: tabular-nums; }
+    .wfield-error { color: var(--ms-error); font-size: 0.6rem; line-height: 1.4; }
+    .winput-shell { display: flex; min-height: 22px; align-items: center; gap: 7px; }
+    .winput-shell > mat-icon { width: 17px; height: 17px; flex: none; color: var(--ms-text-muted); font-size: 17px; }
+    .winput-shell input { width: 100%; min-width: 0; padding: 2px 0; border: 0; outline: 0; background: transparent; color: var(--ms-text); font: inherit; font-size: 0.9rem; line-height: 1.4; }
+    .winput-shell input::placeholder { color: color-mix(in srgb, var(--ms-text-muted) 70%, transparent); }
+    .wselect-chevron { margin-left: -4px; pointer-events: none; }
+    .wfield-action { display: grid; width: 28px; height: 28px; flex: none; place-items: center; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--ms-text-muted); cursor: pointer; }
+    .wfield-action:hover { background: var(--ms-primary-soft); color: var(--ms-primary-strong); }
+    .wfield-action mat-icon { width: 17px !important; height: 17px !important; margin: 0; font-size: 17px !important; color: inherit; }
+    .wfield--amount { background: var(--ms-surface); }
+    .wamount-shell { gap: 5px; }
+    .wcurrency { flex: none; color: var(--ms-text); font-family: var(--ms-font-display); font-size: 1.1rem; font-weight: 750; }
+    .wfield--amount input { font-size: 1.25rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .amount-card .wfield { background: var(--ms-surface); }
+    .wsave-card { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--ms-line); border-radius: 13px; background: var(--ms-canvas); color: var(--ms-text); cursor: pointer; }
+    .wsave-card.is-on { border-color: var(--ms-primary); background: var(--ms-primary-soft); }
+    .wsave-card.is-disabled { cursor: not-allowed; opacity: 0.7; }
+    .wsave-card input { position: absolute; opacity: 0; pointer-events: none; }
+    .wsave-icon { display: grid; width: 30px; height: 30px; flex: none; place-items: center; border-radius: 9px; background: var(--ms-surface); color: var(--ms-primary-strong); }
+    .wsave-icon mat-icon { width: 16px; height: 16px; font-size: 16px; }
+    .wsave-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 1px; }
+    .wsave-copy strong { font-size: 0.66rem; font-weight: 750; }
+    .wsave-copy small { color: var(--ms-text-muted); font-size: 0.58rem; line-height: 1.35; }
+    .wswitch { position: relative; width: 40px; height: 23px; flex: none; border-radius: 999px; background: color-mix(in srgb, var(--ms-text-muted) 30%, transparent); }
+    .wswitch span { position: absolute; top: 3px; left: 3px; width: 17px; height: 17px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(9, 9, 11, 0.22); }
+    .wsave-card.is-on .wswitch { background: var(--ms-primary); }
+    .wsave-card.is-on .wswitch span { transform: translateX(17px); }
+    .remove-btn { display: grid; width: 30px; height: 30px; flex: none; place-items: center; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--ms-text-muted); cursor: pointer; }
+    .remove-btn:hover { background: var(--ms-error-soft); color: var(--ms-error); }
+    .remove-btn mat-icon { width: 17px; height: 17px; font-size: 17px; }
+    .primary-btn, .secondary-btn { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; gap: 5px; padding: 0 13px; border-radius: 11px; font: inherit; font-size: 0.68rem; font-weight: 800; cursor: pointer; }
+    .primary-btn { border: 0; background: linear-gradient(135deg, var(--ms-primary), var(--ms-primary-strong)); color: var(--ms-ink); box-shadow: 0 9px 20px color-mix(in srgb, var(--ms-primary) 22%, transparent); }
+    .secondary-btn { border: 1px solid var(--ms-line); background: var(--ms-surface); color: var(--ms-text); }
+    .primary-btn:disabled, .secondary-btn:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+    .cta { width: 100%; min-height: 46px; }
+    :host-context(html[data-theme="dark"]) .winput-shell input { color-scheme: dark; }
+    :host-context(html[data-theme="light"]) .winput-shell input { color-scheme: light; }
     @media (max-width: 900px) {
       .withdraw-dialog { max-height: none; }
       .withdraw-grid { grid-template-columns: minmax(0, 1fr); }

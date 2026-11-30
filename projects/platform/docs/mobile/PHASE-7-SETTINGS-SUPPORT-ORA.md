@@ -25,6 +25,8 @@ mobile entry below 960px.
 - Billing reuses the wallet patterns already migrated in Phase 3.
 - Support ticket fields and priority controls stack full-width with 44px
   controls.
+- SMS is a native centre: credit hero, four-tab bar, a three-step compose
+  flow, delivery history, templates and opt-outs with bottom-sheet details.
 - Content library and prospecting guides keep their copy/share/download
   actions in mobile cards.
 - Ora keeps the chat composer and suggested prompts usable at 390px.
@@ -56,6 +58,18 @@ mobile entry below 960px.
 - Both layouts share one facade for the existing reads, records count and
   data export, so API behaviour and export payloads stay unchanged.
 
+## SMS workspace
+
+- Mobile uses a native SMS centre: app bar, SMS-credit wallet, four-section
+  tab bar, three-step recipient → message → review flow, history cards with
+  a bottom-sheet campaign detail, templates and opt-outs.
+- Desktop uses a full SMS workspace: credit hero, recipient picker, Ora
+  composer, live price review, history with a campaign-detail rail, template
+  grid and opt-out controls.
+- The wallet withdrawal dialog now uses the same labelled field-card form
+  language as the store editor, including bank, account, amount and password
+  fields plus a custom save-account switch.
+
 ## Appearance workspace
 
 - Mobile uses a native theme-setting flow: app bar, live phone preview,
@@ -69,9 +83,11 @@ mobile entry below 960px.
 ## Verification
 
 - `npm run build:platform` passes (development and production).
-- Checked settings profile, appearance and trust &amp; compliance at
+- Checked settings profile, appearance, trust &amp; compliance and SMS at
   `390×844`, `1000×900` and `1400×900`; remaining routes checked at
   `390×844`.
+- Checked the billing withdrawal dialog at desktop width, including bank
+  search, account resolution, amount entry and the password review step.
 - No document-level horizontal scroll.
 - Route titles, guards and API payloads are unchanged.
 
