@@ -15,8 +15,10 @@ mobile entry below 960px.
 
 ## Mobile behaviour
 
-- Account profile, verification and trust screens keep their status cards and
+- Account profile and verification screens keep their status cards and
   call-to-action groups in a single readable column.
+- Trust &amp; compliance is a native compliance centre: score hero, checklist,
+  records, consent, disclosure, data rights, legal/support and closure.
 - Appearance is a native theme picker: live phone preview, large theme rows,
   effective-mode summary and a per-device persistence note.
 - Landing-page editing keeps the form and live preview stacked.
@@ -43,6 +45,17 @@ mobile entry below 960px.
 - Required-field validation blocks save requests on both layouts; mentor
   consent, public-link copy, photo upload and delete confirmation are kept.
 
+## Trust & compliance workspace
+
+- Desktop is a compliance workspace: identity hero with score ring, account
+  facts, four-point checklist, records, data rights, consent, earnings
+  disclosure, legal links and a sticky protection/support rail.
+- Mobile is a native compliance centre: app bar, score hero, checklist rows,
+  records, account snapshot, consent, collapsible disclosure, data rights,
+  legal/support and account closure.
+- Both layouts share one facade for the existing reads, records count and
+  data export, so API behaviour and export payloads stay unchanged.
+
 ## Appearance workspace
 
 - Mobile uses a native theme-setting flow: app bar, live phone preview,
@@ -56,8 +69,9 @@ mobile entry below 960px.
 ## Verification
 
 - `npm run build:platform` passes (development and production).
-- Checked settings profile and appearance at `390×844`, `1000×900` and
-  `1400×900`; remaining routes checked at `390×844`.
+- Checked settings profile, appearance and trust &amp; compliance at
+  `390×844`, `1000×900` and `1400×900`; remaining routes checked at
+  `390×844`.
 - No document-level horizontal scroll.
 - Route titles, guards and API payloads are unchanged.
 

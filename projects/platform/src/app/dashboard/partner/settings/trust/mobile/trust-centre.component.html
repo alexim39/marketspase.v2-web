@@ -1,0 +1,192 @@
+<section class="trust-mobile">
+  <header class="app-bar">
+    <a class="back-btn" routerLink="/dashboard/settings/profiles" aria-label="Back to settings">
+      <mat-icon aria-hidden="true">arrow_back</mat-icon>
+    </a>
+    <div class="app-title">
+      <p>Settings</p>
+      <h1>Trust centre</h1>
+    </div>
+    <span class="app-mark" aria-hidden="true"><mat-icon>shield</mat-icon></span>
+  </header>
+
+  <p class="lede">Your identity, consent, records and data rights — with plain answers about how your account works.</p>
+
+  <section class="hero-card" [attr.data-tone]="facade.statusTone()">
+    <div class="hero-top">
+      <span class="hero-kicker"><span class="hero-dot" aria-hidden="true"></span>Compliance centre</span>
+      <span class="status-pill" [class.is-ok]="facade.statusTone() === 'ok'" [class.is-pending]="facade.statusTone() === 'pending'" [class.is-action]="facade.statusTone() === 'action'">
+        {{ facade.loading() ? 'Checking…' : facade.statusLabel() }}
+      </span>
+    </div>
+
+    <div class="hero-score">
+      <div class="score-ring" [style.--score]="facade.score()" aria-hidden="true">
+        <span class="score-inner"><strong>{{ facade.loading() ? '—' : facade.score() + '%' }}</strong><small>complete</small></span>
+      </div>
+      <div class="score-copy">
+        <strong>{{ facade.loading() ? 'Reading your account…' : facade.complianceDone() + ' of ' + facade.complianceTotal() + ' checks complete' }}</strong>
+        <p>{{ facade.loading() ? 'Identity, consent and records.' : facade.attentionLabel() }}</p>
+      </div>
+    </div>
+
+    <div class="hero-facts">
+      <span><mat-icon aria-hidden="true">inventory_2</mat-icon>{{ facade.recordsCount() }} records</span>
+      <span><mat-icon aria-hidden="true">calendar_month</mat-icon>Since {{ facade.memberSince() }}</span>
+      <span><mat-icon aria-hidden="true">verified_user</mat-icon>{{ facade.kycLabel(facade.partner()?.kycStatus) }}</span>
+    </div>
+
+    <div class="hero-actions">
+      <button class="primary-btn" type="button" (click)="facade.exportData()" [disabled]="facade.exporting()">
+        <mat-icon aria-hidden="true">download</mat-icon>{{ facade.exporting() ? 'Preparing…' : 'Download data' }}
+      </button>
+      <a class="secondary-btn" routerLink="/dashboard/support/ticket"><mat-icon aria-hidden="true">support_agent</mat-icon>Get help</a>
+    </div>
+
+    @if (facade.exportNotice(); as note) {
+      <p class="inline-success" role="status"><mat-icon aria-hidden="true">check_circle</mat-icon>{{ note }}</p>
+    }
+    @if (facade.exportError(); as note) {
+      <p class="inline-error" role="alert"><mat-icon aria-hidden="true">error_outline</mat-icon>{{ note }}</p>
+    }
+  </section>
+
+  @if (facade.loading()) {
+    <async-page-skeleton layout="dashboard" [rows]="3" label="trust and compliance" [showHeader]="false" />
+  } @else {
+    @if (facade.error(); as err) {
+      <div class="alert" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <p>{{ err }}</p>
+        <button class="text-btn" type="button" (click)="facade.retry()">Retry</button>
+      </div>
+    }
+
+    <div class="section-head"><h2>Compliance health</h2><span>{{ facade.complianceDone() }}/{{ facade.complianceTotal() }} done</span></div>
+    <section class="card check-card" aria-label="Compliance checks">
+      @for (item of facade.complianceItems(); track item.key) {
+        <a class="check-row" [routerLink]="item.link" [attr.data-tone]="item.tone">
+          <span class="check-icon" aria-hidden="true"><mat-icon>{{ item.icon }}</mat-icon></span>
+          <span class="check-copy">
+            <strong>{{ item.title }}</strong>
+            <small>{{ item.detail }}</small>
+            <span class="check-status" [class.is-ok]="item.tone === 'ok'" [class.is-pending]="item.tone === 'pending'" [class.is-action]="item.tone === 'action'">{{ item.label }}</span>
+          </span>
+          <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+        </a>
+      }
+    </section>
+
+    <div class="section-head"><h2>Records &amp; data</h2><span>{{ facade.recordsCount() }} records</span></div>
+    <section class="card record-card" aria-label="Your records">
+      <a class="record-row" routerLink="/dashboard/compensation">
+        <span class="record-icon" aria-hidden="true"><mat-icon>receipt_long</mat-icon></span>
+        <span class="record-copy"><strong>Earnings statement</strong><small>Commissions, margin, rates and payout status.</small></span>
+        <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+      </a>
+      <a class="record-row" routerLink="/dashboard/wallet/history">
+        <span class="record-icon" aria-hidden="true"><mat-icon>account_balance_wallet</mat-icon></span>
+        <span class="record-copy"><strong>Wallet activity</strong><small>Deposits, withdrawals, refunds and releases.</small></span>
+        <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+      </a>
+      <button class="record-row record-row--action" type="button" (click)="facade.exportData()" [disabled]="facade.exporting()">
+        <span class="record-icon" aria-hidden="true"><mat-icon>download</mat-icon></span>
+        <span class="record-copy"><strong>{{ facade.exporting() ? 'Preparing your export…' : 'Download my data' }}</strong><small>A JSON copy of profile, earnings and wallet records.</small></span>
+        <mat-icon class="chev" aria-hidden="true">download</mat-icon>
+      </button>
+    </section>
+
+    <div class="section-head"><h2>Account snapshot</h2><span>Compliance facts</span></div>
+    <section class="card snapshot-card">
+      <dl class="fact-list">
+        <div><dt>Account</dt><dd>{{ facade.accountLabel() }}</dd></div>
+        <div><dt>Member since</dt><dd>{{ facade.memberSince() }}</dd></div>
+        <div><dt>Sponsor</dt><dd>{{ facade.sponsorName() }}</dd></div>
+        <div><dt>Email</dt><dd>{{ facade.emailVerified() ? 'Verified' : 'Not verified' }}</dd></div>
+        <div><dt>Latest KYC review</dt><dd>{{ facade.latestKycReview() }}</dd></div>
+        <div><dt>Records on file</dt><dd>{{ facade.recordsCount() }}</dd></div>
+      </dl>
+    </section>
+
+    <div class="section-head"><h2>Consent &amp; approvals</h2><a routerLink="/dashboard/settings/profiles">Manage</a></div>
+    <section class="card consent-card">
+      <div class="consent-row">
+        <span class="consent-icon" aria-hidden="true"><mat-icon>handshake</mat-icon></span>
+        <span class="consent-copy"><strong>Mentor contact · {{ facade.consentLabel() }}</strong><small>{{ facade.consentDetail() }}</small></span>
+      </div>
+      <div class="consent-row">
+        <span class="consent-icon" aria-hidden="true"><mat-icon>forum</mat-icon></span>
+        <span class="consent-copy"><strong>Customer outreach · Consent-based only</strong><small>WhatsApp, email and call shortcuts only appear where a customer opted in.</small></span>
+      </div>
+      <div class="consent-row">
+        <span class="consent-icon" aria-hidden="true"><mat-icon>auto_awesome</mat-icon></span>
+        <span class="consent-copy"><strong>Ora approvals · You approve every action</strong><small>Ora can prepare a message, but nothing is sent until you approve it.</small></span>
+      </div>
+    </section>
+
+    <details class="card disclosure-card">
+      <summary>
+        <span class="disclosure-icon" aria-hidden="true"><mat-icon>info</mat-icon></span>
+        <span><strong>How earnings are described</strong><small>Income is not guaranteed. Read the full disclosure.</small></span>
+        <mat-icon class="summary-chev" aria-hidden="true">expand_more</mat-icon>
+      </summary>
+      <div class="disclosure-body">
+        <p><strong>Income is not guaranteed.</strong> MarketSpase pays commissions from realised product gross margin after fulfilment. Results depend on product sales, team activity, rank, refunds and applicable qualification rules.</p>
+        <p>Campaign budgets are restricted advertising funds, not rank volume or guaranteed income. Store and resale margin are separate from platform commissions.</p>
+        <p>No one is promised a fixed monthly income, a specific rank or a specific number of allocated prospects. Review the plan in your Earnings hub before making decisions.</p>
+      </div>
+    </details>
+
+    <div class="section-head"><h2>Your data rights</h2><span>Privacy controls</span></div>
+    <section class="card right-card">
+      <button class="right-row" type="button" (click)="facade.exportData()" [disabled]="facade.exporting()">
+        <span class="right-icon" aria-hidden="true"><mat-icon>download</mat-icon></span>
+        <span class="right-copy"><strong>Access &amp; portability</strong><small>Download a machine-readable copy of your records.</small></span>
+        <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+      </button>
+      <a class="right-row" routerLink="/dashboard/settings/profiles">
+        <span class="right-icon" aria-hidden="true"><mat-icon>edit</mat-icon></span>
+        <span class="right-copy"><strong>Correction</strong><small>Update your contact details, address or consent.</small></span>
+        <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+      </a>
+      <a class="right-row" href="#close-account">
+        <span class="right-icon right-icon--danger" aria-hidden="true"><mat-icon>delete_outline</mat-icon></span>
+        <span class="right-copy"><strong>Erasure</strong><small>Schedule account deletion after a 30-day review.</small></span>
+        <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+      </a>
+    </section>
+
+    <div class="section-head"><h2>Legal &amp; support</h2><span>Policies</span></div>
+    <section class="card link-card">
+      <a href="https://marketspase.com/legal/terms" target="_blank" rel="noopener"><mat-icon aria-hidden="true">description</mat-icon><span>Terms of Service</span><mat-icon class="chev" aria-hidden="true">open_in_new</mat-icon></a>
+      <a href="https://marketspase.com/legal/privacy" target="_blank" rel="noopener"><mat-icon aria-hidden="true">privacy_tip</mat-icon><span>Privacy Policy</span><mat-icon class="chev" aria-hidden="true">open_in_new</mat-icon></a>
+      <a routerLink="/dashboard/support/ticket"><mat-icon aria-hidden="true">support_agent</mat-icon><span>Raise a complaint or support ticket</span><mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon></a>
+      <a href="mailto:contacts@marketspase.com"><mat-icon aria-hidden="true">mail</mat-icon><span>Email the team</span><mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon></a>
+    </section>
+
+    <section class="card protect-card">
+      <header class="mini-head"><span class="mini-icon" aria-hidden="true"><mat-icon>lock</mat-icon></span><div><strong>How we protect you</strong><small>Identity, consent and approval gates.</small></div></header>
+      <ul class="protect-list">
+        <li><strong>Identity checks</strong> gate payouts and high-trust actions.</li>
+        <li><strong>Consent gates</strong> stop outreach to customers who did not opt in.</li>
+        <li><strong>Approval first</strong> — Ora never sends, moves money or changes a record without you.</li>
+        <li><strong>Audit trails</strong> record sensitive account and earnings actions.</li>
+        <li><strong>Data controls</strong> let you export or request deletion of your account.</li>
+      </ul>
+    </section>
+
+    <section class="card support-card">
+      <header class="mini-head"><span class="mini-icon" aria-hidden="true"><mat-icon>menu_book</mat-icon></span><div><strong>Need a human?</strong><small>Support can explain any compliance decision.</small></div></header>
+      <p>Ask about a commission entry, a KYC decision, a withdrawal or a consent record.</p>
+      <a class="primary-btn" routerLink="/dashboard/support/ticket">Open a ticket</a>
+      <a class="secondary-btn" href="mailto:contacts@marketspase.com">Email support</a>
+    </section>
+
+    <section class="card close-card" id="close-account">
+      <header class="mini-head"><span class="mini-icon mini-icon--danger" aria-hidden="true"><mat-icon>lock_reset</mat-icon></span><div><strong>Account closure</strong><small>Schedule deletion after a 30-day review.</small></div></header>
+      <async-delete-account />
+    </section>
+
+    <p class="page-note"><mat-icon aria-hidden="true">shield</mat-icon>Your data is handled under the MarketSpase Privacy Policy. Support can explain any record.</p>
+  }
+</section>
