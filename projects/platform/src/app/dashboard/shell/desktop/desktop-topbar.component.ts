@@ -54,7 +54,7 @@ import type { PresenceStatus } from '../../../core/presence/presence.service';
           </button>
         }
 
-        <button mat-icon-button [matMenuTriggerFor]="notifMenu" title="Notifications" [attr.aria-label]="stream.unreadCount() ? 'Notifications, ' + stream.unreadCount() + ' unread' : 'Notifications'">
+        <button mat-icon-button [matMenuTriggerFor]="notifMenu" (menuOpened)="stream.refresh()" title="Notifications" [attr.aria-label]="stream.unreadCount() ? 'Notifications, ' + stream.unreadCount() + ' unread' : 'Notifications'">
           <mat-icon aria-hidden="false" [attr.aria-label]="stream.unreadCount() ? 'Notifications, ' + stream.unreadCount() + ' unread' : 'Notifications'" [matBadge]="stream.unreadCount()" [matBadgeHidden]="stream.unreadCount() === 0" matBadgeColor="warn" matBadgeDescription="unread notifications">notifications</mat-icon>
         </button>
 
@@ -89,7 +89,7 @@ import type { PresenceStatus } from '../../../core/presence/presence.service';
       <a mat-menu-item routerLink="/dashboard/ora"><mat-icon>smart_toy</mat-icon> Ask Ora</a>
     </mat-menu>
 
-    <mat-menu #notifMenu="matMenu" panelClass="notif-menu-panel">
+    <mat-menu #notifMenu="matMenu" class="notif-menu-panel" yPosition="below" [overlapTrigger]="false" aria-label="Notifications">
       <async-notification-bell />
     </mat-menu>
   `,

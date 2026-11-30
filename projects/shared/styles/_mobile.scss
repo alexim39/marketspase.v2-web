@@ -61,8 +61,24 @@
 }
 
 .ms-mobile-notif-menu {
-  width: min(360px, calc(100vw - 24px));
-  max-width: calc(100vw - 24px);
+  width: min(420px, 100vw) !important;
+  max-width: 100vw !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 1px solid var(--ms-line);
+  border-radius: 20px !important;
+  background: var(--ms-surface) !important;
+  box-shadow: var(--ms-shadow-lg);
+}
+.ms-mobile-notif-menu .mat-mdc-menu-content {
+  max-width: none;
+  max-height: none;
+  overflow: hidden !important;
+  padding: 0 !important;
+}
+.ms-mobile-notif-backdrop {
+  background: rgba(5, 5, 10, 0.42);
+  backdrop-filter: blur(2px);
 }
 
 /* Store/public footers already collapse on small screens; this only protects
