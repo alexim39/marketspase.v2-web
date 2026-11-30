@@ -1,0 +1,87 @@
+<section class="section-stack">
+  @if (facade.data(); as me) {
+    <header class="section-head">
+      <p class="eyebrow">Plan & simulator</p>
+      <h2>How your rank turns margin into money</h2>
+      <p>Commissions are a share of product gross margin, never the full sale price.</p>
+    </header>
+
+    <section class="surface-card simulator-card" aria-labelledby="sim-title">
+      <header class="card-head">
+        <div><p class="eyebrow">Plan simulator</p><h2 id="sim-title">What could my team margin pay?</h2><p>Enter a monthly product gross-margin figure for an illustrative estimate at your current depth.</p></div>
+        <span class="sim-icon" aria-hidden="true"><mat-icon>calculate</mat-icon></span>
+      </header>
+
+      <label for="mobile-margin">Monthly team gross margin (₦)</label>
+      <div class="sim-input">
+        <span>₦</span>
+        <input
+          id="mobile-margin"
+          type="number"
+          inputmode="numeric"
+          min="0"
+          step="1000"
+          [value]="facade.simulatedMargin()"
+          (input)="facade.setSimulatedMargin($any($event.target).valueAsNumber)" />
+      </div>
+      <div class="sim-result">
+        <span>Estimated commission at {{ me.partner.commissionRank }} depth · Levels 1–{{ me.partner.depth }}</span>
+        <strong>{{ facade.money(facade.simulatedCommission()) }}</strong>
+      </div>
+      <p class="sim-note">Assumes margin is spread evenly across payable levels. Excludes mentor bonus, store margin and rank changes. This is not a promise.</p>
+    </section>
+
+    <section class="surface-card rates-card" aria-labelledby="rates-title">
+      <header class="card-head">
+        <div><p class="eyebrow">Your payable levels</p><h2 id="rates-title">Levels 1–{{ me.partner.depth }}</h2><p>Each level earns a percentage of the product gross margin at that depth.</p></div>
+      </header>
+      <div class="rate-ladder">
+        @for (rate of me.plan.rates; track rate.level) {
+          <div class="rate" [class.is-earned]="rate.level <= me.partner.depth">
+            <span>L{{ rate.level }}</span>
+            <strong>{{ rate.percent }}%</strong>
+            @if (rate.level <= me.partner.depth) { <small>Earning</small> }
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="surface-card plan-card" aria-labelledby="plan-title">
+      <header class="card-head">
+        <div><p class="eyebrow">Plan</p><h2 id="plan-title">Ranks and depth</h2><p>Your rank controls how many levels you earn through.</p></div>
+        <span class="plan-pill">{{ facade.money(me.plan.mentorBonus.amount) }} mentor bonus</span>
+      </header>
+      <div class="rank-list">
+        @for (rank of me.plan.ranks; track rank.rank) {
+          <div [class.current]="rank.rank === me.partner.commissionRank">
+            <span class="rank-name">{{ rank.rank }}</span>
+            <span class="rank-depth">Levels 1–{{ rank.depth }}</span>
+            @if (rank.rank === me.partner.commissionRank) { <span class="status-pill status-pill--ontrack">Current</span> }
+          </div>
+        }
+      </div>
+    </section>
+
+    @if (facade.journey(); as journey) {
+      <section class="surface-card journey-card" aria-labelledby="journey-title">
+        <header class="card-head">
+          <div><p class="eyebrow">Journey</p><h2 id="journey-title">{{ journey.percent }}% to {{ journey.nextLabel || 'top rank' }}</h2><p>{{ journey.levelLabel }} is your current training level. Rank and training are related, not identical.</p></div>
+          <a class="text-btn" routerLink="/dashboard/learn">Training</a>
+        </header>
+        <div class="journey-track" aria-hidden="true"><span [style.width.%]="journey.percent"></span></div>
+        @if (journey.missing.length > 0) {
+          <div class="journey-missing">
+            @for (item of journey.missing; track item.key) {
+              <span><mat-icon aria-hidden="true">radio_button_unchecked</mat-icon>{{ item.label }}</span>
+            }
+          </div>
+        }
+      </section>
+    }
+
+    <div class="plan-note">
+      <mat-icon aria-hidden="true">info</mat-icon>
+      <p>Commission entries appear in the Ledger tab. Mentor bonus has its own tab and is paid when a supported partner activates.</p>
+    </div>
+  }
+</section>

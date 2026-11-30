@@ -1,0 +1,114 @@
+<section class="comp-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/dashboard">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a routerLink="/dashboard/wallet">Wallet</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Compensation</span>
+  </nav>
+
+  @if (facade.loading() && !facade.data()) {
+    <async-page-skeleton layout="wallet" [rows]="4" label="your earnings" [showHeader]="false" />
+  } @else if (facade.error() && !facade.data()) {
+    <async-error-state [message]="facade.error() ?? 'Your compensation could not be loaded.'" context="your compensation">
+      <button type="button" class="secondary-btn" (click)="facade.reload()">
+        <mat-icon aria-hidden="true">refresh</mat-icon>
+        Try again
+      </button>
+      <a class="cancel-link" routerLink="/dashboard/wallet">Back to wallet</a>
+    </async-error-state>
+  } @else if (facade.data(); as me) {
+    @if (facade.error(); as message) {
+      <div class="inline-alert" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <span>{{ message }}</span>
+        <button type="button" (click)="facade.reload()">Retry</button>
+      </div>
+    }
+
+    <header class="comp-hero">
+      <div class="hero-content">
+        <div class="hero-main">
+          <span class="hero-kicker"><span class="hero-dot" aria-hidden="true"></span>Compensation</span>
+          <h1>Know exactly how you earn.</h1>
+          <p class="hero-subtitle">Four income streams, one ledger. See what is pending, what has been released and how your rank turns product activity into earnings.</p>
+
+          <span class="hero-label">Released lifetime earnings</span>
+          <strong class="hero-value">{{ facade.money(facade.lifetimeEarned()) }}</strong>
+          <div class="hero-chips">
+            <span>{{ me.partner.commissionRank }} rank</span>
+            <span>Levels 1–{{ me.partner.depth }}</span>
+            <span>{{ facade.rankSource() }}</span>
+            <span>{{ facade.activeStreams() }} active stream{{ facade.activeStreams() === 1 ? '' : 's' }}</span>
+          </div>
+
+          <div class="hero-actions">
+            <a class="hero-btn hero-btn--light" routerLink="/dashboard/wallet">
+              <mat-icon aria-hidden="true">account_balance_wallet</mat-icon>
+              Withdraw
+            </a>
+            <button type="button" class="hero-btn hero-btn--ghost" (click)="facade.downloadStatement()">
+              <mat-icon aria-hidden="true">download</mat-icon>
+              Statement
+            </button>
+            <a class="hero-btn hero-btn--ghost" routerLink="/dashboard/settings/billing">
+              <mat-icon aria-hidden="true">settings</mat-icon>
+              Payout settings
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-stats">
+          <div><span>Available wallet</span><strong>{{ facade.money(facade.availableWallet()) }}</strong></div>
+          <div><span>Pending release</span><strong>{{ facade.money(facade.pendingTotal()) }}</strong></div>
+          <div><span>Mentor bonus paid</span><strong>{{ facade.money(me.summary.mentorPaid) }}</strong></div>
+          <div><span>Income streams</span><strong>{{ facade.activeStreams() }}/{{ facade.streams().length }}</strong></div>
+        </div>
+      </div>
+
+      <div class="hero-rank">
+        <div class="rank-copy">
+          <span>{{ me.partner.commissionRank }} → {{ facade.nextRank()?.rank ?? 'top rank' }}</span>
+          <strong>{{ facade.rankProgress() }}%</strong>
+          <small>{{ facade.rankProgress() }}% through the current rank journey{{ facade.nextRank() ? ' · next depth: Levels 1–' + facade.nextRank()!.depth : '' }}</small>
+        </div>
+        <div class="rank-track" role="progressbar" [attr.aria-valuenow]="facade.rankProgress()" aria-valuemin="0" aria-valuemax="100" aria-label="Rank progress">
+          <span [style.width.%]="facade.rankProgress()"></span>
+        </div>
+      </div>
+    </header>
+
+    <nav class="workspace-tabs" id="compensation-sections" aria-label="Compensation sections">
+      <button type="button" [class.active]="facade.tab() === 'overview'" [attr.aria-current]="facade.tab() === 'overview' ? 'page' : null" (click)="facade.setTab('overview')">
+        <mat-icon aria-hidden="true">space_dashboard</mat-icon>
+        <span>Overview</span>
+      </button>
+      <button type="button" [class.active]="facade.tab() === 'ledger'" [attr.aria-current]="facade.tab() === 'ledger' ? 'page' : null" (click)="facade.setTab('ledger')">
+        <mat-icon aria-hidden="true">receipt_long</mat-icon>
+        <span>Ledger</span>
+        @if (me.entries.length > 0) { <span class="tab-count">{{ me.entries.length }}</span> }
+      </button>
+      <button type="button" [class.active]="facade.tab() === 'plan'" [attr.aria-current]="facade.tab() === 'plan' ? 'page' : null" (click)="facade.setTab('plan')">
+        <mat-icon aria-hidden="true">route</mat-icon>
+        <span>Plan</span>
+      </button>
+      <button type="button" [class.active]="facade.tab() === 'bonuses'" [attr.aria-current]="facade.tab() === 'bonuses' ? 'page' : null" (click)="facade.setTab('bonuses')">
+        <mat-icon aria-hidden="true">volunteer_activism</mat-icon>
+        <span>Bonuses</span>
+        @if (facade.scheduledBonus() > 0) { <span class="tab-count tab-count--warm">{{ facade.scheduledBonus() }}</span> }
+      </button>
+    </nav>
+
+    @switch (facade.tab()) {
+      @case ('overview') { <async-comp-overview-desktop /> }
+      @case ('ledger') { <async-comp-ledger-desktop /> }
+      @case ('plan') { <async-comp-plan-desktop /> }
+      @default { <async-comp-bonuses-desktop /> }
+    }
+
+    <footer class="board-foot">
+      <span>Compensation · Released is in your wallet. Pending is accrued and waiting for release.</span>
+      <span>Commissions use product gross margin, never the full sale price.</span>
+    </footer>
+  }
+</section>

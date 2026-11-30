@@ -1,12 +1,7 @@
 import { ChangeDetectionStrategy, Component, afterNextRender, computed, DestroyRef, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatButtonModule } from '@angular/material/button';
-import { MatButtonToggleModule } from '@angular/material/button-toggle';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatSelectModule } from '@angular/material/select';
 import { RouterModule } from '@angular/router';
 import { PageSkeletonComponent } from '@marketspase/shared/ui/page-skeleton/page-skeleton.component';
 import { AuthService } from '../../../../core/auth/auth.service';
@@ -56,6 +51,13 @@ const FALLBACK_PLAN: CompensationPlan = {
   mentorBonus: { amount: 1000, daysAfterActivation: 0 },
 };
 
+interface LadderStep {
+  level: number;
+  percent: number;
+  state: 'earning' | 'locked';
+  unlock: string;
+}
+
 /**
  * @title Network tree — downline visualization.
  *
@@ -67,456 +69,11 @@ const FALLBACK_PLAN: CompensationPlan = {
   selector: 'async-network-tree-desktop',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    AvatarComponent, MatButtonModule, MatButtonToggleModule, MatFormFieldModule, MatIconModule, MatInputModule,
-    MatProgressBarModule, MatSelectModule, PageSkeletonComponent, RouterModule,
+    AvatarComponent, DatePipe, MatIconModule, PageSkeletonComponent, RouterModule,
   ],
-  template: `
-    <section class="breadcrumb-wrapper">
-      <div class="breadcrumb">
-        <a routerLink="/dashboard">Dashboard</a> &gt;
-        <a>Network</a> &gt;
-        <span>Network Tree</span>
-      </div>
-    </section>
+  templateUrl: './tree.component.html',
+  styleUrls: ['./tree.component.scss'],
 
-    <section class="tree-page">
-      <div class="page-head">
-        <div>
-          <h2>Network Tree</h2>
-          <p class="subtitle">{{ chainSubtitle() }}</p>
-        </div>
-        <mat-button-toggle-group>
-          <mat-button-toggle routerLink="../org" title="Organization chart">
-            <mat-icon>account_tree</mat-icon> Org Chart
-          </mat-button-toggle>
-          <mat-button-toggle routerLink="/dashboard/mentorship/partners/my-partners" title="Manage partners">
-            <mat-icon>groups</mat-icon> Partners
-          </mat-button-toggle>
-        </mat-button-toggle-group>
-      </div>
-
-      @if (immediateUpline(); as up) {
-        <div class="upline-card" role="note">
-          <async-avatar
-            [photo]="avatarUrl(up.profileImage)"
-            [name]="names(up)"
-            size="md"
-            [presence]="presenceOf(up.id)" />
-          <div class="upline-copy">
-            <span class="eyebrow">{{ isSelf() ? 'Your upline' : 'Member upline' }}</span>
-            <strong>{{ names(up) }}</strong>
-            <span>
-              &#64;{{ up.username }} &middot; {{ up.commissionRank }} &middot;
-              earns {{ depthLabel(up.commissionDepth) }}
-            </span>
-            <span class="upline-meta">
-              {{ relationLabel(up) }} &middot; {{ up.childCount }} direct partner{{ up.childCount === 1 ? '' : 's' }}
-            </span>
-          </div>
-          <div class="upline-actions">
-            <a mat-stroked-button [routerLink]="['/dashboard/network/view', up.id]">360 view</a>
-            <a mat-button
-              [routerLink]="['/dashboard/messages']"
-              [queryParams]="{ chat: up.id, chatName: names(up) }">Chat</a>
-          </div>
-        </div>
-      } @else if (uplineReady()) {
-        <div class="upline-card upline-card--empty" role="note">
-          <span class="upline-mark" aria-hidden="true">?</span>
-          <div class="upline-copy">
-            <strong>No upline yet</strong>
-            <span>You joined without a sponsor. Fair allocation places you with a campaign mentor after activation.</span>
-          </div>
-        </div>
-      }
-
-      <div class="plan-summary">
-        <div class="plan-you">
-          <span class="eyebrow">{{ isSelf() ? 'Your commission position' : 'Viewing member position' }}</span>
-          <strong>{{ rootRank() }} · earns {{ depthLabel(rootDepth()) }}</strong>
-          <span class="muted">{{ isSelf() ? chainHint() : rootName() + ' · ' + chainHint() }}</span>
-        </div>
-        <div class="plan-next">
-          @if (nextRank(); as next) {
-            <span class="eyebrow">Next rank</span>
-            <strong>{{ next.rank }}</strong>
-            <span class="muted">Unlocks {{ levelRange(rootDepth() + 1, next.depth) }}</span>
-          } @else {
-            <span class="eyebrow">Top rank</span>
-            <strong>Ambassador</strong>
-            <span class="muted">All 5 levels active</span>
-          }
-        </div>
-      </div>
-
-      @if (upline().length > 0) {
-        <nav class="upline" aria-label="Upline">
-          <span class="upline-label">Upline</span>
-          <mat-icon>arrow_upward</mat-icon>
-          @for (ancestor of upline(); track ancestor.id; let last = $last) {
-            <button mat-button (click)="focus(ancestor.id)">{{ names(ancestor) }}</button>
-            @if (!last) {
-              <span class="sep">›</span>
-            }
-          }
-          <span class="sep">›</span>
-          <strong>{{ names(rootLabel()) }}</strong>
-        </nav>
-      }
-
-      <div class="toolbar">
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>Search network</mat-label>
-          <input matInput type="search" placeholder="Username or name" (input)="onSearch($any($event.target).value)" />
-          <mat-icon matSuffix>search</mat-icon>
-        </mat-form-field>
-        @if (searching()) {
-          <div class="match-nav" role="group" aria-label="Search results">
-            <span class="muted">{{ matches().length }} found</span>
-            <button mat-icon-button (click)="stepMatch(-1)" [disabled]="matches().length === 0" title="Previous match" aria-label="Previous match">
-              <mat-icon>chevron_left</mat-icon>
-            </button>
-            <button mat-icon-button (click)="stepMatch(1)" [disabled]="matches().length === 0" title="Next match" aria-label="Next match">
-              <mat-icon>chevron_right</mat-icon>
-            </button>
-          </div>
-        }
-        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="depth-field">
-          <mat-label>Generations to show</mat-label>
-          <mat-select [value]="depth()" (selectionChange)="depth.set($event.value); reload()">
-            @for (d of depthOptions; track d) {
-              <mat-option [value]="d">{{ d }} generations</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-        <div class="zoom-group" role="group" aria-label="Zoom and layout">
-          <button mat-icon-button (click)="zoomOut()" [disabled]="zoom() <= ZOOM_MIN" title="Zoom out" aria-label="Zoom out">
-            <mat-icon>zoom_out</mat-icon>
-          </button>
-          <span class="muted zoom-label">{{ zoomLabel() }}</span>
-          <button mat-icon-button (click)="zoomIn()" [disabled]="zoom() >= ZOOM_MAX" title="Zoom in" aria-label="Zoom in">
-            <mat-icon>zoom_in</mat-icon>
-          </button>
-          <button mat-icon-button (click)="fit()" title="Fit to width" aria-label="Fit to width">
-            <mat-icon>fit_screen</mat-icon>
-          </button>
-          <button mat-icon-button (click)="resetView()" title="Reset view" aria-label="Reset view">
-            <mat-icon>restart_alt</mat-icon>
-          </button>
-          <button mat-icon-button (click)="expandAll()" title="Expand all" aria-label="Expand all">
-            <mat-icon>unfold_more</mat-icon>
-          </button>
-          <button mat-icon-button (click)="collapseAll()" title="Collapse all" aria-label="Collapse all">
-            <mat-icon>unfold_less</mat-icon>
-          </button>
-        </div>
-        @if (loading()) {
-          <async-page-skeleton layout="network" [rows]="5" label="network tree" [showHeader]="false" />
-        }
-      </div>
-
-      <p class="depth-hint">{{ depthHint() }}</p>
-
-      @if (meta(); as m) {
-        <div class="stats">
-          <span><strong>{{ m.total }}</strong> partners</span>
-          <span><strong>{{ m.perLevel.length - 1 }}</strong> generations shown</span>
-          <span class="ok"><strong>{{ summary().earning }}</strong> earning in view</span>
-          <span class="muted"><strong>{{ summary().locked }}</strong> locked within L1–5</span>
-          <span class="muted"><strong>{{ summary().viewOnly }}</strong> view-only beyond L5</span>
-          @if (m.truncated) {
-            <span class="warn">Showing partial tree — raise depth or focus a subtree.</span>
-          }
-        </div>
-      }
-
-      <div class="legend-row">
-        <div class="rank-legend" aria-label="Commission rank legend">
-          @for (r of rankLegend; track r.rank) {
-            <span class="legend-item">
-              <i [style.background]="rankColor(r.rank)"></i>
-              {{ r.rank }} <small>earns {{ depthLabel(r.depth) }}</small>
-            </span>
-          }
-        </div>
-        <div class="edge-legend" aria-label="Edge legend">
-          <span><i class="edge-swatch referral"></i> Referral</span>
-          <span><i class="edge-swatch placement"></i> Campaign placement</span>
-        </div>
-      </div>
-
-      @if (error(); as err) {
-        <p class="error" role="alert">
-          {{ err }}
-          <button mat-button (click)="reload()">Retry</button>
-        </p>
-      }
-
-      @if (layout(); as layout) {
-        <div class="canvas-wrap" #canvasWrap tabindex="0" (keydown)="onCanvasKey($event)" aria-label="Tree canvas. Plus and minus zoom, zero resets.">
-          <svg
-            [attr.viewBox]="'0 0 ' + layout.width + ' ' + layout.height"
-            [attr.width]="layout.width * zoom()"
-            [attr.height]="layout.height * zoom()"
-            role="img"
-            aria-label="Downline network tree"
-          >
-            <defs>
-              <clipPath id="tree-avatar-clip">
-                <circle cx="0" cy="0" r="16" />
-              </clipPath>
-            </defs>
-            <g [attr.transform]="'translate(' + panX() + ' ' + panY() + ') scale(' + zoom() + ')'">
-            <g class="bands" aria-hidden="true">
-              @for (band of bands(); track band.level) {
-                <rect
-                  [attr.x]="0"
-                  [attr.y]="band.y"
-                  [attr.width]="layout.width"
-                  [attr.height]="band.height"
-                  [class.band-alt]="band.level % 2 === 0"
-                  [class.band-root]="band.level === 0"
-                  [class.band-locked]="band.state === 'locked'"
-                />
-                <text
-                  class="band-title"
-                  [class.band-title-locked]="band.state === 'locked'"
-                  [attr.x]="12"
-                  [attr.y]="band.labelY"
-                >{{ band.title }}</text>
-                @if (band.subtitle) {
-                  <text class="band-sub" [attr.x]="12" [attr.y]="band.labelY + 16">{{ band.subtitle }}</text>
-                }
-                <line
-                  class="band-rule"
-                  [attr.x1]="LABEL_GUTTER - 16"
-                  [attr.x2]="LABEL_GUTTER - 16"
-                  [attr.y1]="band.y"
-                  [attr.y2]="band.y + band.height"
-                />
-              }
-              @if (viewOnlyBand(); as vb) {
-                <rect [attr.x]="0" [attr.y]="vb.y" [attr.width]="layout.width" [attr.height]="vb.height" class="band-view" />
-                <text class="band-title band-title-view" [attr.x]="12" [attr.y]="vb.labelY">Generations 6–{{ depth() }}</text>
-                <text class="band-sub" [attr.x]="12" [attr.y]="vb.labelY + 16">View only — no commission</text>
-                <line
-                  class="band-rule"
-                  [attr.x1]="LABEL_GUTTER - 16"
-                  [attr.x2]="LABEL_GUTTER - 16"
-                  [attr.y1]="vb.y"
-                  [attr.y2]="vb.y + vb.height"
-                />
-              }
-            </g>
-            @for (edge of layout.edges; track $index) {
-              <path
-                [attr.d]="edge.d"
-                class="edge"
-                [class.edge-placement]="edge.relationType === 'placement'"
-                [class.edge-referral]="edge.relationType === 'referral'"
-              />
-            }
-            @for (node of layout.nodes; track node.id) {
-              <g
-                class="node"
-                [class.selected]="selectedId() === node.id"
-                [class.match]="isMatch(node)"
-                (click)="toggle(node)"
-                (keydown.enter)="toggle(node)"
-                (keydown.space)="toggle(node); $event.preventDefault()"
-                tabindex="0"
-                role="button"
-                [attr.aria-label]="nodeLabel(node)"
-              >
-                <rect
-                  [attr.x]="node.x"
-                  [attr.y]="node.y"
-                  [attr.width]="nodeWidth"
-                  [attr.height]="nodeHeight"
-                  rx="10"
-                  [attr.fill]="fill(node)"
-                />
-                <g [attr.transform]="'translate(' + (node.x + 26) + ' ' + (node.y + 31) + ')'">
-                  @if (avatarUrl(node.profileImage); as photo) {
-                    <image
-                      x="-16"
-                      y="-16"
-                      width="32"
-                      height="32"
-                      preserveAspectRatio="xMidYMid slice"
-                      clip-path="url(#tree-avatar-clip)"
-                      [attr.href]="photo"
-                    />
-                  } @else {
-                    <circle r="16" class="avatar-fallback" />
-                    <text text-anchor="middle" dominant-baseline="central" class="avatar-initial">{{ avatarInitial(node) }}</text>
-                  }
-                  @if (presenceOf(node.id); as presence) {
-                    <circle cx="11" cy="11" r="5.5" class="presence-dot" [attr.fill]="presenceFill(presence)" />
-                  }
-                </g>
-                <text [attr.x]="node.x + 50" [attr.y]="node.y + 27" text-anchor="start" class="t-name">
-                  {{ shortName(node) }}
-                </text>
-                <text [attr.x]="node.x + 50" [attr.y]="node.y + 43" text-anchor="start" class="t-sub">
-                  {{ shortSub(node) }}
-                </text>
-                <text [attr.x]="node.x + 50" [attr.y]="node.y + 59" text-anchor="start" class="t-rank">
-                  {{ node.commissionRank }} · L1–{{ node.commissionDepth }}
-                </text>
-                @if (node.children.length > 0) {
-                  <circle
-                    [attr.cx]="node.x + nodeWidth / 2"
-                    [attr.cy]="node.y + nodeHeight"
-                    r="10"
-                    class="toggle"
-                  />
-                  <text
-                    [attr.x]="node.x + nodeWidth / 2"
-                    [attr.y]="node.y + nodeHeight + 4"
-                    text-anchor="middle"
-                    class="t-toggle"
-                  >{{ isCollapsed(node.id) ? '+' : '−' }}</text>
-                }
-              </g>
-            }
-            </g>
-          </svg>
-        </div>
-
-        @if (selected(); as detail) {
-          <div class="details" role="status">
-            <async-avatar [photo]="detail.profileImage" [name]="names(detail)" size="sm" [presence]="presenceOf(detail.id)" />
-            <div class="details-main">
-              <div class="detail-line">
-                <strong>{{ names(detail) }}</strong>
-                <span class="muted">@{{ detail.username }} · {{ detail.childCount }} direct downlines</span>
-              </div>
-              <div class="detail-chips">
-                <span class="rank-pill">{{ detail.commissionRank }} · earns L1–{{ detail.commissionDepth }}</span>
-                <span class="relation-pill" [class.placement]="detail.relationType === 'placement'">{{ relationLabel(detail) }}</span>
-              </div>
-              <p class="earning-note" [class.locked]="isNodeLocked(detail)">
-                {{ earningNote(detail) }}
-              </p>
-            </div>
-            <span class="spacer"></span>
-            @if (detail.depth > 0) {
-              <a mat-button [routerLink]="['/dashboard/network/view', detail.id]">Member 360</a>
-            }
-            <a mat-button [routerLink]="['/dashboard/messages']" [queryParams]="{ chat: detail.id, chatName: names(detail) }">Chat</a>
-            <button mat-flat-button color="primary" (click)="focus(detail.id)">Focus subtree</button>
-          </div>
-        }
-      } @else if (!loading() && !error()) {
-        <p class="empty">{{ emptyLabel() }}</p>
-      }
-    </section>
-  `,
-  styles: [`
-    .breadcrumb-wrapper { margin-bottom: 1em; }
-    .breadcrumb a { text-decoration: none; }
-    .tree-page { display: flex; flex-direction: column; gap: 1.25em; min-width: 0; overflow-x: clip; }
-    .tree-page > * { min-width: 0; }
-    .page-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1em; }
-    .page-head h2 { margin: 0; }
-    .subtitle { margin: 0.25em 0 0; color: var(--ms-text-muted); }
-    .plan-summary { display: flex; justify-content: space-between; align-items: center; gap: 1.25em; flex-wrap: wrap; padding: 1em 1.1em; border: 1px solid var(--ms-line); border-radius: 12px; background: linear-gradient(120deg, var(--ms-primary-soft), var(--ms-surface)); }
-    .plan-you, .plan-next { display: flex; flex-direction: column; gap: 0.12em; }
-    .plan-next { text-align: right; }
-    .plan-summary strong { font-size: 1.05em; }
-    .eyebrow { margin: 0; color: var(--ms-primary-strong); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
-    .upline { display: flex; align-items: center; gap: 0.25em; flex-wrap: wrap; background: var(--ms-surface); border: 1px solid var(--ms-line); border-radius: 8px; padding: 0.4em 0.8em; }
-    .upline-card {
-      display: flex;
-      align-items: center;
-      gap: 0.85em;
-      flex-wrap: wrap;
-      padding: 0.85em 1em;
-      border: 1px solid color-mix(in srgb, var(--ms-primary) 28%, var(--ms-line));
-      border-radius: 12px;
-      background: linear-gradient(120deg, color-mix(in srgb, var(--ms-primary-soft) 70%, var(--ms-surface)), var(--ms-surface));
-    }
-    .upline-copy { display: flex; flex-direction: column; gap: 0.1em; min-width: 0; flex: 1; }
-    .upline-copy strong { font-size: 0.95em; }
-    .upline-copy span { color: var(--ms-text-muted); font-size: 0.78em; line-height: 1.35; }
-    .upline-meta { font-size: 0.74em !important; }
-    .upline-actions { display: flex; align-items: center; gap: 0.25em; flex-wrap: wrap; }
-    .upline-mark {
-      flex: none;
-      display: grid;
-      place-items: center;
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: var(--ms-primary);
-      color: #fff;
-      font-weight: 800;
-    }
-    .upline-card--empty { border-style: dashed; background: var(--ms-surface); }
-    .upline .sep { color: var(--ms-text-muted); }
-    .upline-label { color: var(--ms-text-muted); font-size: 0.78em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-right: 0.25em; }
-    .toolbar { display: flex; align-items: center; gap: 1em; flex-wrap: wrap; }
-    .toolbar mat-form-field { flex: 1; min-width: 200px; }
-    .depth-field { max-width: 150px; }
-    .loader { flex: 2; min-width: 120px; }
-    .match-nav { display: flex; align-items: center; gap: 0.1em; }
-    .zoom-group { display: flex; align-items: center; gap: 0.1em; }
-    .zoom-label { min-width: 3.2em; text-align: center; }
-    .depth-hint { margin: 0; color: var(--ms-text-muted); font-size: 0.85em; line-height: 1.45; }
-    .stats { display: flex; gap: 1.5em; align-items: center; flex-wrap: wrap; }
-    .ok { color: var(--ms-success); }
-    .warn { color: var(--ms-warning); }
-    .canvas-wrap { overflow: auto; border: 1px solid var(--ms-line); border-radius: 10px; background: var(--ms-canvas); max-height: 70vh; }
-    .canvas-wrap:focus-visible { outline: 2px solid var(--ms-primary); outline-offset: -2px; }
-    svg { display: block; }
-    .edge { fill: none; stroke: var(--ms-text-muted); stroke-width: 2; opacity: 0.6; }
-    .edge-referral { stroke-dasharray: none; }
-    .edge-placement { stroke-dasharray: 6 4; }
-    .bands rect { fill: transparent; }
-    .bands .band-alt { fill: var(--ms-canvas); opacity: 0.35; }
-    .bands .band-root { fill: var(--ms-primary-soft); opacity: 0.4; }
-    .bands .band-locked { fill: var(--ms-warning-soft); opacity: 0.35; }
-    .bands .band-view { fill: var(--ms-text-muted); opacity: 0.06; }
-    .band-title { font-size: 12px; font-weight: 800; fill: var(--ms-text); }
-    .band-title-locked { fill: var(--ms-warning); }
-    .band-title-view { fill: var(--ms-text-muted); }
-    .band-sub { font-size: 11px; fill: var(--ms-text-muted); }
-    .band-rule { stroke: var(--ms-line); stroke-width: 1; }
-    .node { cursor: pointer; }
-    .node rect { stroke: var(--ms-text-muted); stroke-width: 1.5; }
-    .node.selected rect { stroke: var(--ms-primary); stroke-width: 3; }
-    .node.match rect { stroke: var(--ms-success); stroke-width: 3; stroke-dasharray: 5 3; }
-    .t-name { font-size: 13px; font-weight: 600; fill: var(--ms-text); }
-    .t-sub { font-size: 12px; fill: var(--ms-text-muted); }
-    .t-rank { font-size: 11px; font-weight: 700; fill: var(--ms-primary-strong); }
-    .legend-row { display: flex; justify-content: space-between; align-items: center; gap: 1em; flex-wrap: wrap; }
-    .rank-legend { display: flex; gap: 1em; flex-wrap: wrap; align-items: center; font-size: 0.82em; color: var(--ms-text-muted); }
-    .legend-item { display: inline-flex; align-items: center; gap: 0.35em; }
-    .legend-item i { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--ms-line); display: inline-block; }
-    .legend-item small { font-size: 0.9em; }
-    .edge-legend { display: flex; gap: 1em; align-items: center; font-size: 0.82em; color: var(--ms-text-muted); }
-    .edge-swatch { width: 24px; height: 0; border-top: 2px solid var(--ms-text-muted); display: inline-block; }
-    .edge-swatch.placement { border-top-style: dashed; }
-    .avatar-fallback { fill: var(--ms-ink); stroke: rgba(245,243,255,0.32); stroke-width: 1.5; }
-    .avatar-initial { font-size: 13px; font-weight: 800; fill: var(--ms-ink-text); pointer-events: none; }
-    .presence-dot { stroke: var(--ms-surface, #fff); stroke-width: 2; }
-    .toggle { fill: var(--ms-surface); stroke: var(--ms-text-muted); stroke-width: 2; }
-    .t-toggle { font-size: 13px; font-weight: 700; fill: var(--ms-text); pointer-events: none; }
-    .details { display: flex; align-items: flex-start; gap: 1em; background: var(--ms-info-soft); border: 1px solid var(--ms-line); border-radius: 8px; padding: 0.85em 1em; flex-wrap: wrap; }
-    .details .spacer { flex: 1; }
-    .details-main { display: flex; flex-direction: column; gap: 0.3em; min-width: min(100%, 320px); flex: 1; }
-    .detail-line { display: flex; align-items: baseline; gap: 0.5em; flex-wrap: wrap; }
-    .detail-chips { display: flex; align-items: center; gap: 0.4em; flex-wrap: wrap; }
-    .rank-pill { background: var(--ms-primary-soft); color: var(--ms-primary-strong); border-radius: 999px; padding: 4px 10px; font-size: 0.78em; font-weight: 700; white-space: nowrap; }
-    .relation-pill { background: var(--ms-canvas); color: var(--ms-text-muted); border: 1px solid var(--ms-line); border-radius: 999px; padding: 3px 9px; font-size: 0.75em; font-weight: 700; white-space: nowrap; }
-    .relation-pill.placement { background: var(--ms-info-soft); color: var(--ms-info); border-color: transparent; }
-    .earning-note { margin: 0.15em 0 0; font-size: 0.84em; line-height: 1.45; }
-    .earning-note.locked { color: var(--ms-warning); font-weight: 600; }
-    .muted { color: var(--ms-text-muted); font-size: 0.85em; }
-    .error { color: var(--ms-error); display: flex; align-items: center; gap: 0.5em; }
-    .empty { color: var(--ms-text-muted); }
-  `],
 })
 export class NetworkTreeDesktopComponent implements OnInit {
   private readonly network = inject(NetworkService);
@@ -595,6 +152,22 @@ export class NetworkTreeDesktopComponent implements OnInit {
     return index >= 0 ? ranks[index + 1] ?? null : null;
   });
 
+  protected readonly ladder = computed<LadderStep[]>(() => {
+    const rates = [...(this.plan() ?? FALLBACK_PLAN).rates]
+      .filter((rate) => rate.level >= 1 && rate.level <= 5)
+      .sort((a, b) => a.level - b.level);
+    const depth = this.rootDepth();
+    return rates.map((rate) => ({
+      level: rate.level,
+      percent: rate.percent,
+      state: (rate.level <= depth ? 'earning' : 'locked') as 'earning' | 'locked',
+      unlock: this.unlockRank(rate.level),
+    }));
+  });
+
+  protected readonly generations = computed(() => Math.max(0, (this.meta()?.perLevel?.length ?? 1) - 1));
+  protected readonly visibleMembers = computed(() => Math.max(0, (this.layout()?.nodes.length ?? 1) - 1));
+
   protected readonly chainSubtitle = computed(() =>
     'One team network — every member has one upline. Campaign history stays on the node, not in a second tree.',
   );
@@ -622,7 +195,7 @@ export class NetworkTreeDesktopComponent implements OnInit {
   });
 
   protected readonly bands = computed(() => {
-    const depth = this.depth();
+    const generations = Math.max(0, (this.meta()?.perLevel?.length ?? 1) - 1);
     const bands: Array<{
       level: number; y: number; height: number; labelY: number;
       title: string; subtitle: string; state: 'root' | 'active' | 'locked' | 'info';
@@ -635,7 +208,7 @@ export class NetworkTreeDesktopComponent implements OnInit {
       subtitle: `${this.rootRank()} · earns ${this.depthLabel(this.rootDepth())}`,
       state: 'root',
     }];
-    for (let level = 1; level <= Math.min(5, depth); level += 1) {
+    for (let level = 1; level <= Math.min(5, generations); level += 1) {
       const state = level <= this.rootDepth() ? 'active' as const : 'locked' as const;
       bands.push({
         level,
@@ -651,11 +224,11 @@ export class NetworkTreeDesktopComponent implements OnInit {
   });
 
   protected readonly viewOnlyBand = computed(() => {
-    const depth = this.depth();
-    if (depth <= 5) return null;
+    const generations = Math.max(0, (this.meta()?.perLevel?.length ?? 1) - 1);
+    if (generations <= 5) return null;
     return {
       y: 6 * Y_GAP + 8,
-      height: (depth - 5) * Y_GAP,
+      height: (generations - 5) * Y_GAP,
       labelY: 6 * Y_GAP + 57,
     };
   });
@@ -737,7 +310,7 @@ export class NetworkTreeDesktopComponent implements OnInit {
     afterNextRender(() => {
       if (this.needsFit) {
         this.needsFit = false;
-        this.fit();
+        this.initialView();
       }
     });
   }
@@ -785,6 +358,12 @@ export class NetworkTreeDesktopComponent implements OnInit {
           this.needsFit = true;
           this.loading.set(false);
           this.refreshPresence(res.data.tree);
+          window.setTimeout(() => {
+            if (this.needsFit) {
+              this.needsFit = false;
+              this.initialView();
+            }
+          }, 0);
         },
         error: (err: ApiError) => {
           this.error.set(err.message);
@@ -822,8 +401,25 @@ export class NetworkTreeDesktopComponent implements OnInit {
     this.reload();
   }
 
-  protected toggle(node: PositionedNode): void {
+  protected back(): void {
+    const parent = this.immediateUpline();
+    if (parent) this.focus(parent.id);
+  }
+
+  protected backToMyTree(): void {
+    const me = this.auth.currentUser()?.id;
+    if (me) this.focus(me);
+  }
+
+  protected clearSelection(): void {
+    this.selectedId.set(null);
+  }
+
+  protected select(node: PositionedNode): void {
     this.selectedId.set(node.id);
+  }
+
+  protected toggle(node: PositionedNode): void {
     if (node.children.length === 0) return;
     const next = new Set(this.collapsed());
     if (next.has(node.id)) {
@@ -864,11 +460,24 @@ export class NetworkTreeDesktopComponent implements OnInit {
   }
 
   /** Scale the tree to the visible width. */
+  /** Scale the tree to the visible width — a true overview. */
   protected fit(): void {
     const el = this.canvasWrap()?.nativeElement;
     const layout = this.layout();
     if (!el || !layout || layout.width <= 0) return;
     this.zoom.set(Math.min(1.5, Math.max(ZOOM_MIN, el.clientWidth / layout.width)));
+    this.panX.set(0);
+    this.panY.set(0);
+  }
+
+  /** Readable arrival view: keep nodes legible and centre narrow trees. */
+  private initialView(): void {
+    const el = this.canvasWrap()?.nativeElement;
+    const layout = this.layout();
+    if (!el || !layout || layout.width <= 0) return;
+    const widthFit = el.clientWidth / layout.width;
+    const zoom = Math.min(1.1, Math.max(0.78, widthFit));
+    this.zoom.set(Math.round(zoom * 100) / 100);
     this.panX.set(0);
     this.panY.set(0);
   }

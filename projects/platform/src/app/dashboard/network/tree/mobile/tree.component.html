@@ -1,0 +1,348 @@
+<async-mobile-page-shell
+  eyebrow="Network"
+  [title]="pageTitle()"
+  backLink="/dashboard"
+  backLabel="Back to dashboard"
+>
+  <button
+    mobileActions
+    type="button"
+    class="app-action"
+    (click)="reload()"
+    [disabled]="loading()"
+    aria-label="Refresh network tree"
+  >
+    <mat-icon [class.spin]="loading()" aria-hidden="true">refresh</mat-icon>
+  </button>
+  <button
+    mobileActions
+    type="button"
+    class="app-action"
+    [matMenuTriggerFor]="pageMenu"
+    aria-label="Network page actions"
+  >
+    <mat-icon aria-hidden="true">more_vert</mat-icon>
+  </button>
+
+  <mat-menu #pageMenu="matMenu">
+    <a mat-menu-item routerLink="/dashboard/network/org">
+      <mat-icon>account_tree</mat-icon>Org chart
+    </a>
+    <a mat-menu-item routerLink="/dashboard/mentorship/partners/my-partners">
+      <mat-icon>groups</mat-icon>Partners
+    </a>
+    <a mat-menu-item routerLink="/dashboard/prospects/pipeline">
+      <mat-icon>person_add</mat-icon>Invite partner
+    </a>
+    @if (!isSelf()) {
+      <button mat-menu-item type="button" (click)="backToMyTree()">
+        <mat-icon>home</mat-icon>My tree
+      </button>
+    }
+  </mat-menu>
+
+  <div class="tree-mobile">
+    @if (loading() && !tree()) {
+      <async-page-skeleton layout="network" [rows]="4" label="network tree" [showHeader]="false" />
+    } @else if (error() && !tree()) {
+      <div class="state-card">
+        <span class="state-icon" aria-hidden="true"><mat-icon>cloud_off</mat-icon></span>
+        <h2>Network tree unavailable</h2>
+        <p>{{ error() }}</p>
+        <button type="button" class="secondary-btn" (click)="reload()">Try again</button>
+      </div>
+    } @else if (tree(); as root) {
+      @if (error(); as message) {
+        <div class="sync-error" role="alert">
+          <mat-icon aria-hidden="true">cloud_off</mat-icon>
+          <span>{{ message }}</span>
+          <button type="button" (click)="reload()">Retry</button>
+        </div>
+      }
+
+      <section class="position-card" aria-label="Commission position">
+        <header class="position-head">
+          <div>
+            <span class="eyebrow">{{ isSelf() ? 'Your commission position' : 'Viewing member position' }}</span>
+            <strong>{{ rootRank() }} · earns {{ depthLabel(rootDepth()) }}</strong>
+            <span>{{ isSelf()
+              ? 'Your rank depth sets the commission levels on every branch.'
+              : rootName() + '’s rank depth sets their commission levels.' }}</span>
+          </div>
+          <div class="next-rank">
+            @if (nextRank(); as next) {
+              <span>Next rank</span>
+              <strong>{{ next.rank }}</strong>
+              <small>Unlocks {{ levelRange(rootDepth() + 1, next.depth) }}</small>
+            } @else {
+              <span>Top rank</span>
+              <strong>Ambassador</strong>
+              <small>All 5 levels active</small>
+            }
+          </div>
+        </header>
+
+        <div class="ladder" role="list" aria-label="Commission ladder">
+          @for (step of ladder(); track step.level) {
+            <span
+              class="ladder-step"
+              [class.is-earning]="step.state === 'earning'"
+              [class.is-locked]="step.state === 'locked'"
+              role="listitem"
+              [attr.aria-label]="'Level ' + step.level + ', ' + step.percent + '%, ' + (step.state === 'earning' ? 'earning' : 'locked until ' + step.unlock)"
+            >
+              <strong>L{{ step.level }}</strong>
+              <span>{{ step.percent }}%</span>
+              @if (step.state === 'locked') {
+                <mat-icon aria-hidden="true">lock</mat-icon>
+              }
+            </span>
+          }
+        </div>
+        <p class="position-hint">
+          Rank depth controls commission levels. Earnings stop at Level 5.
+        </p>
+      </section>
+
+      <nav class="quick-links" aria-label="Network shortcuts">
+        <a routerLink="/dashboard/network/org">
+          <span class="quick-icon" aria-hidden="true"><mat-icon>account_tree</mat-icon></span>
+          <span>Org chart</span>
+        </a>
+        <a routerLink="/dashboard/mentorship/partners/my-partners">
+          <span class="quick-icon" aria-hidden="true"><mat-icon>groups</mat-icon></span>
+          <span>Partners</span>
+        </a>
+        <a routerLink="/dashboard/prospects/pipeline">
+          <span class="quick-icon" aria-hidden="true"><mat-icon>person_add</mat-icon></span>
+          <span>Invite</span>
+        </a>
+        @if (!isSelf()) {
+          <button type="button" (click)="backToMyTree()">
+            <span class="quick-icon" aria-hidden="true"><mat-icon>home</mat-icon></span>
+            <span>My tree</span>
+          </button>
+        }
+      </nav>
+
+      <section class="controls-card">
+        <div class="search-box">
+          <mat-icon aria-hidden="true">search</mat-icon>
+          <input
+            type="search"
+            inputmode="search"
+            placeholder="Search name or @username"
+            [value]="search()"
+            (input)="onSearch($any($event.target).value)"
+            maxlength="80"
+            aria-label="Search network"
+          />
+          @if (search()) {
+            <button type="button" class="search-clear" (click)="clearSearch()" aria-label="Clear search">
+              <mat-icon aria-hidden="true">close</mat-icon>
+            </button>
+          }
+        </div>
+
+        <div class="control-row">
+          <label class="depth-pill">
+            <mat-icon aria-hidden="true">account_tree</mat-icon>
+            <select (change)="setDepth(+$any($event.target).value)" aria-label="Generations to show">
+              @for (d of depthOptions; track d) {
+                <option [value]="d" [selected]="d === depth()">{{ d }} gen</option>
+              }
+            </select>
+            <mat-icon class="select-chevron" aria-hidden="true">expand_more</mat-icon>
+          </label>
+          <div class="tree-tools" role="group" aria-label="Tree display">
+            <button type="button" (click)="expandAll()" [disabled]="!canExpand()" aria-label="Expand all branches" title="Expand all">
+              <mat-icon aria-hidden="true">unfold_more</mat-icon>
+            </button>
+            <button type="button" (click)="collapseBranches()" [disabled]="!canCollapse()" aria-label="Collapse all branches" title="Collapse branches">
+              <mat-icon aria-hidden="true">unfold_less</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        @if (searching()) {
+          <div class="match-row">
+            <span class="match-chip"><mat-icon aria-hidden="true">search</mat-icon>{{ matches().length }} found</span>
+            <button type="button" (click)="stepMatch(-1)" [disabled]="matches().length === 0" aria-label="Previous match">
+              <mat-icon aria-hidden="true">keyboard_arrow_up</mat-icon>
+            </button>
+            <button type="button" (click)="stepMatch(1)" [disabled]="matches().length === 0" aria-label="Next match">
+              <mat-icon aria-hidden="true">keyboard_arrow_down</mat-icon>
+            </button>
+            <button type="button" class="clear-match" (click)="clearSearch()">Clear</button>
+          </div>
+        }
+      </section>
+
+      @if (loading()) {
+        <div class="loading-strip" role="status" aria-label="Updating network tree"></div>
+      }
+
+      <div class="tree-head">
+        <div>
+          <span class="eyebrow">{{ searching() ? 'Search results' : 'Team map' }}</span>
+          <h2>{{ searching() ? 'Matches' : (isSelf() ? 'Your branches' : shortName(root) + '’s branches') }}</h2>
+          <span>{{ visibleMembers() }} of {{ meta()?.total ?? 0 }} partners shown</span>
+        </div>
+      </div>
+
+      <div class="tree-summary" aria-label="Tree summary">
+        <span class="summary-chip summary-chip--ok"><strong>{{ summary().earning }}</strong> earning</span>
+        <span class="summary-chip summary-chip--warn"><strong>{{ summary().locked }}</strong> locked</span>
+        <span class="summary-chip"><strong>{{ summary().viewOnly }}</strong> view only</span>
+        <span class="summary-chip">{{ generations() }} generation{{ generations() === 1 ? '' : 's' }}</span>
+        @if (meta()?.truncated) {
+          <span class="summary-chip summary-chip--warn">Partial tree</span>
+        }
+      </div>
+
+      @if (parentId() || !isSelf()) {
+        <div class="tree-nav">
+          @if (parentId()) {
+            <button type="button" class="nav-btn" (click)="back()"><mat-icon aria-hidden="true">arrow_upward</mat-icon>Up one level</button>
+          }
+          @if (!isSelf()) {
+            <button type="button" class="nav-btn" (click)="backToMyTree()"><mat-icon aria-hidden="true">home</mat-icon>My tree</button>
+          }
+          @if (!isSelf()) {
+            <span class="tree-nav-copy">Viewing {{ rootName() }}</span>
+          }
+        </div>
+      }
+
+      <div class="tree-body">
+        @if (immediateUpline(); as up) {
+          <article class="upline-card" role="note">
+            <async-avatar [photo]="avatarUrl(up.profileImage)" [name]="names(up)" size="sm" [presence]="presenceOf(up.id)" />
+            <div class="upline-copy">
+              <span class="eyebrow">{{ isSelf() ? 'Your upline' : 'Member upline' }}</span>
+              <strong>{{ names(up) }}</strong>
+              <span>&#64;{{ up.username }} · {{ up.commissionRank }}</span>
+              <span class="upline-meta">Earns {{ depthLabel(up.commissionDepth) }} · {{ relationLabel(up) }}</span>
+            </div>
+            <div class="upline-actions">
+              <a [routerLink]="['/dashboard/network/view', up.id]" aria-label="Open upline 360 view">
+                <mat-icon aria-hidden="true">person_search</mat-icon>
+              </a>
+              <a
+                [routerLink]="['/dashboard/messages']"
+                [queryParams]="{ chat: up.id, chatName: names(up) }"
+                aria-label="Chat with upline"
+              >
+                <mat-icon aria-hidden="true">chat</mat-icon>
+              </a>
+            </div>
+          </article>
+        } @else if (uplineReady()) {
+          <article class="upline-card upline-card--empty" role="note">
+            <span class="upline-mark" aria-hidden="true">?</span>
+            <div class="upline-copy">
+              <strong>{{ isSelf() ? 'No upline yet' : 'No upline on record' }}</strong>
+              <span>{{ isSelf()
+                ? 'You joined without a sponsor. Fair allocation places you with a campaign mentor after activation.'
+                : 'This member sits at the top of the visible network.' }}</span>
+            </div>
+          </article>
+        }
+
+        <article
+          class="root-card"
+          [class.rank-builder]="rankTone(root.commissionRank) === 'builder'"
+          [class.rank-leader]="rankTone(root.commissionRank) === 'leader'"
+          [class.rank-ambassador]="rankTone(root.commissionRank) === 'ambassador'"
+          [class.is-match]="searching() && isMatch(root)"
+          [class.is-dimmed]="searching() && !isMatch(root)"
+          [id]="'network-node-' + root.id"
+        >
+          <async-avatar [photo]="avatarUrl(root.profileImage)" [name]="names(root)" size="md" [presence]="presenceOf(root.id)" />
+          <div class="root-copy">
+            <span class="eyebrow">{{ isSelf() ? 'Root of your tree' : 'Focused member' }}</span>
+            <strong>{{ names(root) }}</strong>
+            <span>&#64;{{ root.username }} · {{ root.commissionRank }} · {{ root.childCount }} direct partner{{ root.childCount === 1 ? '' : 's' }}</span>
+            <div class="root-chips">
+              <span class="root-chip">Earns {{ depthLabel(rootDepth()) }}</span>
+              @if (isSelf()) { <span class="you-pill">You</span> }
+            </div>
+          </div>
+          @if (!isSelf()) {
+            <a class="root-open" [routerLink]="['/dashboard/network/view', root.id]" aria-label="Open 360 view">
+              <mat-icon aria-hidden="true">person_search</mat-icon>
+            </a>
+          }
+        </article>
+
+        @if (searching() && matches().length === 0) {
+          <div class="empty-card">
+            <span class="empty-icon" aria-hidden="true"><mat-icon>search_off</mat-icon></span>
+            <h3>No matches for “{{ search() }}”</h3>
+            <p>Search looks across every branch. Try a name or &#64;username.</p>
+            <button type="button" class="secondary-btn" (click)="clearSearch()">Clear search</button>
+          </div>
+        } @else if (!hasChildren(root)) {
+          <div class="empty-card">
+            <span class="empty-icon" aria-hidden="true"><mat-icon>account_tree</mat-icon></span>
+            <h3>{{ isSelf() ? 'Your first branch is waiting' : 'No downline yet' }}</h3>
+            <p>{{ isSelf()
+              ? 'Invite someone with your referral link or wait for a campaign placement. Your first partner will appear here.'
+              : 'This member has not built a downline yet. Use Up or My tree to keep exploring.' }}</p>
+            @if (isSelf()) {
+              <a class="primary-action light" routerLink="/dashboard/prospects/pipeline"><mat-icon aria-hidden="true">person_add</mat-icon>Get my referral link</a>
+            } @else {
+              <button type="button" class="secondary-btn" (click)="backToMyTree()"><mat-icon aria-hidden="true">home</mat-icon>My tree</button>
+            }
+          </div>
+        } @else {
+          <ul class="tree-root" [attr.aria-label]="'Downline tree for ' + names(root)">
+            @for (child of root.children; track child.id) {
+              <ng-container *ngTemplateOutlet="nodeTpl; context: { $implicit: child, depth: 1 }" />
+            }
+          </ul>
+        }
+      </div>
+
+      <section class="legend-card" aria-label="How to read the network tree">
+        <span class="eyebrow">How to read this map</span>
+        <div class="legend-list">
+          <span><i class="dot is-earning"></i><strong>Earning</strong> — within {{ rootRank() }}’s {{ depthLabel(rootDepth()) }}</span>
+          <span><i class="dot is-locked"></i><strong>Locked</strong> — needs a higher rank</span>
+          <span><i class="dot is-view"></i><strong>View only</strong> — beyond Level 5, no commission</span>
+        </div>
+        <div class="edge-legend">
+          <span><i class="line referral"></i>Referral</span>
+          <span><i class="line placement"></i>Campaign placement</span>
+        </div>
+      </section>
+    }
+  </div>
+</async-mobile-page-shell>
+
+<ng-template #nodeTpl let-node let-depth="depth">
+  <li class="tree-node" [class.is-placement]="node.relationType === 'placement'">
+    <async-network-node-card
+      [node]="node"
+      [expanded]="isExpanded(node)"
+      [hasChildren]="hasChildren(node)"
+      [searching]="searching()"
+      [matched]="searching() && isMatch(node)"
+      [presence]="presenceOf(node.id)"
+      [avatar]="avatarUrl(node.profileImage)"
+      [levelLabel]="levelLabel(depth)"
+      [levelTone]="levelState(depth)"
+      [relationLabel]="relationLabel(node)"
+      [rankTone]="rankTone(node.commissionRank)"
+      [earningNote]="earningNote(depth)"
+      (toggled)="toggle($event)"
+      (focused)="focus($event.id)" />
+    @if (hasChildren(node) && isExpanded(node)) {
+      <ul class="tree-children">
+        @for (child of node.children; track child.id) {
+          <ng-container *ngTemplateOutlet="nodeTpl; context: { $implicit: child, depth: depth + 1 }" />
+        }
+      </ul>
+    }
+  </li>
+</ng-template>

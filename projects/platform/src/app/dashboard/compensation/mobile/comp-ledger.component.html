@@ -1,0 +1,116 @@
+<section class="section-stack">
+  <header class="section-head">
+    <div>
+      <p class="eyebrow">Commission ledger</p>
+      <h2>Every entry, with context</h2>
+      <p>Search the people and orders behind your product and activation commissions.</p>
+    </div>
+    <button type="button" class="section-refresh" (click)="facade.downloadStatement()" aria-label="Download statement">
+      <mat-icon aria-hidden="true">download</mat-icon>
+    </button>
+  </header>
+
+  <div class="summary-grid" aria-label="Ledger summary">
+    <div><strong>{{ facade.releasedCount() }}</strong><span>Released</span></div>
+    <div><strong>{{ facade.pendingCount() }}</strong><span>Pending</span></div>
+    <div><strong>{{ facade.otherCount() }}</strong><span>Voided</span></div>
+  </div>
+
+  <section class="surface-card toolbar-card" aria-label="Search and filter commissions">
+    <label class="search-box">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <input
+        type="search"
+        [value]="facade.ledgerQuery()"
+        (input)="facade.onLedgerSearch($any($event.target).value)"
+        placeholder="Search person, username or order…"
+        aria-label="Search commission entries" />
+      @if (facade.ledgerQuery()) {
+        <button type="button" class="search-clear" (click)="facade.clearLedgerFilters()" aria-label="Clear search">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      }
+    </label>
+
+    <div class="filter-chips" role="tablist" aria-label="Filter commission entries">
+      @for (filter of filters; track filter.id) {
+        <button
+          type="button"
+          role="tab"
+          class="filter-chip"
+          [class.active]="facade.ledgerFilter() === filter.id"
+          [attr.aria-selected]="facade.ledgerFilter() === filter.id"
+          (click)="facade.setLedgerFilter(filter.id)">
+          {{ filter.label }}
+          <b>{{ countFor(filter.id) }}</b>
+        </button>
+      }
+    </div>
+  </section>
+
+  @if (facade.pagedEntries().length > 0) {
+    <p class="results-meta" role="status">
+      Showing {{ facade.ledgerPageStart() }}–{{ facade.ledgerPageEnd() }} of {{ facade.filteredEntries().length }} entries
+    </p>
+
+    <div class="entry-list">
+      @for (entry of facade.pagedEntries(); track entry.id) {
+        <article class="surface-card entry-card">
+          <header class="entry-top">
+            <span class="entry-icon" [class.is-product]="entry.saleType !== 'activation'" aria-hidden="true">
+              <mat-icon>{{ entry.saleType === 'activation' ? 'verified' : 'shopping_bag' }}</mat-icon>
+            </span>
+            <span class="entry-copy">
+              <strong>{{ entry.buyer?.name || 'Partner' }}</strong>
+              <small>{{ entry.buyer?.username ? '@' + entry.buyer.username : 'Team order' }} · {{ entry.createdAt | date:'mediumDate' }}</small>
+            </span>
+            <strong class="entry-amount">{{ facade.money(entry.amount) }}</strong>
+          </header>
+          <div class="entry-meta">
+            <span>{{ entry.saleType === 'product' ? 'Product order' : 'Activation' }}</span>
+            <span>Level {{ entry.level }} · {{ entry.rate * 100 }}%</span>
+            <span>Margin {{ facade.money(entry.grossMargin) }}</span>
+          </div>
+          <footer class="entry-foot">
+            <span
+              class="status-pill"
+              [class.status-pill--ontrack]="entry.status === 'Released'"
+              [class.status-pill--training]="entry.status === 'Pending'"
+              [class.status-pill--action]="entry.status === 'Voided' || entry.status === 'Reversed'">
+              {{ entry.status }}
+            </span>
+            <span class="entry-order">Order {{ entry.orderId }}</span>
+          </footer>
+        </article>
+      }
+    </div>
+
+    @if (facade.ledgerPages() > 1) {
+      <footer class="pager">
+        <button type="button" class="page-btn" (click)="facade.prevLedgerPage()" [disabled]="facade.ledgerPage() === 0" aria-label="Previous page">
+          <mat-icon aria-hidden="true">chevron_left</mat-icon>
+        </button>
+        <span class="page-copy"><strong>Page {{ facade.ledgerPage() + 1 }} of {{ facade.ledgerPages() }}</strong><small>{{ facade.ledgerPageStart() }}–{{ facade.ledgerPageEnd() }} of {{ facade.filteredEntries().length }}</small></span>
+        <button type="button" class="page-btn" (click)="facade.nextLedgerPage()" [disabled]="facade.ledgerPage() + 1 >= facade.ledgerPages()" aria-label="Next page">
+          <mat-icon aria-hidden="true">chevron_right</mat-icon>
+        </button>
+      </footer>
+    }
+  } @else {
+    <div class="empty-card">
+      <span class="empty-icon" aria-hidden="true"><mat-icon>{{ facade.ledgerHasFilters() ? 'filter_alt_off' : 'receipt_long' }}</mat-icon></span>
+      <h3>{{ facade.ledgerHasFilters() ? 'No matching entries' : 'No commissions yet' }}</h3>
+      <p>{{ facade.ledgerHasFilters() ? 'Try another person, order or status.' : 'Product sales and activations in your team create entries here. Share your store to start the first one.' }}</p>
+      @if (facade.ledgerHasFilters()) {
+        <button type="button" class="secondary-btn" (click)="facade.clearLedgerFilters()">Clear filters</button>
+      } @else {
+        <a class="primary-btn" routerLink="/dashboard/products/my-store"><mat-icon aria-hidden="true">storefront</mat-icon>Open my store</a>
+      }
+    </div>
+  }
+
+  <button type="button" class="secondary-btn full-btn" (click)="facade.downloadStatement()">
+    <mat-icon aria-hidden="true">download</mat-icon>
+    Download full statement (CSV)
+  </button>
+</section>

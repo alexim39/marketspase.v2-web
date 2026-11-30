@@ -1,0 +1,78 @@
+<section class="overview">
+  <section class="stream-grid" aria-label="Income streams">
+    @for (stream of facade.streams(); track stream.key) {
+      <a class="surface-card stream-card" [routerLink]="stream.link">
+        <div class="stream-top">
+          <span [class]="'stream-icon stream-icon--' + stream.tone" aria-hidden="true"><mat-icon>{{ stream.icon }}</mat-icon></span>
+          <span class="stream-pill">{{ stream.count }} {{ stream.key === 'store' ? 'orders' : 'entries' }}</span>
+        </div>
+        <h2>{{ stream.label }}</h2>
+        <strong>{{ facade.money(stream.released) }}</strong>
+        <p>{{ stream.caption }}</p>
+        <span class="stream-foot">
+          @if (stream.pending > 0) {
+            <span class="status-pill status-pill--training">{{ facade.money(stream.pending) }} pending</span>
+          } @else {
+            <span class="status-pill status-pill--ontrack">Fully released</span>
+          }
+          <mat-icon class="chev" aria-hidden="true">arrow_outward</mat-icon>
+        </span>
+      </a>
+    }
+  </section>
+
+  <async-compensation-map />
+
+  <div class="bottom-grid">
+    <section class="surface-card journey-card" aria-labelledby="journey-title">
+      <header class="card-head">
+        <div>
+          <p class="eyebrow">Rank journey</p>
+          <h2 id="journey-title">{{ facade.currentRank() }} · {{ facade.rankProgress() }}% to {{ facade.nextRank()?.rank ?? 'top rank' }}</h2>
+          <p>Rank controls the number of levels you earn through. Training and team activity move it forward.</p>
+        </div>
+        <a class="text-btn" routerLink="/dashboard/learn">Open progress</a>
+      </header>
+      <div class="journey-track" aria-hidden="true"><span [style.width.%]="facade.rankProgress()"></span></div>
+      @if (facade.journey(); as journey) {
+        @if (facade.data()?.partner?.commissionRankSource !== 'admin' && journey.levelLabel !== facade.currentRank()) {
+          <p class="rank-warning"><mat-icon aria-hidden="true">info</mat-icon>Commission rank is syncing — contact support if this persists.</p>
+        }
+        @if (journey.missing.length > 0) {
+          <div class="missing-grid">
+            @for (item of journey.missing.slice(0, 4); track item.key) {
+              <span><mat-icon aria-hidden="true">radio_button_unchecked</mat-icon><span><strong>{{ item.label }}</strong><small>{{ item.action }}</small></span></span>
+            }
+          </div>
+        } @else {
+          <p class="journey-done"><mat-icon aria-hidden="true">task_alt</mat-icon>All current rank requirements are complete.</p>
+        }
+      }
+      <div class="journey-stats">
+        <div><span>Current depth</span><strong>Levels 1–{{ facade.rankDepth() }}</strong></div>
+        <div><span>Rank source</span><strong>{{ facade.rankSource() }}</strong></div>
+        <div><span>Active streams</span><strong>{{ facade.activeStreams() }}/{{ facade.streams().length }}</strong></div>
+      </div>
+    </section>
+
+    <section class="surface-card quick-card" aria-labelledby="quick-title">
+      <header class="card-head">
+        <div><p class="eyebrow">Keep moving</p><h2 id="quick-title">Your money, in motion</h2><p>The next useful place to go.</p></div>
+      </header>
+      <div class="quick-grid">
+        @for (link of quickLinks; track link.link) {
+          <a class="quick-link" [routerLink]="link.link">
+            <span [class]="'quick-icon quick-icon--' + link.tone" aria-hidden="true"><mat-icon>{{ link.icon }}</mat-icon></span>
+            <span><strong>{{ link.label }}</strong><small>{{ link.hint }}</small></span>
+            <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+          </a>
+        }
+      </div>
+    </section>
+  </div>
+
+  <div class="rule-note">
+    <mat-icon aria-hidden="true">info</mat-icon>
+    <p>Commissions are calculated on product gross margin, never the full sale price and never campaign spend. Pending amounts accrue until the release conditions are met.</p>
+  </div>
+</section>

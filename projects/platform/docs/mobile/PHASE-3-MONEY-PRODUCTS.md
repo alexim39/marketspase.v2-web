@@ -17,8 +17,12 @@ dashboard/compensation/
   two-step flow with a sticky continue bar above the global bottom nav.
 - Deposit result: shared polling state; mobile status page for checking,
   success, failure and missing-reference cases.
-- Compensation: shared earnings, simulator, statement export and ledger;
-  mobile summary, stream cards, rates, commission entries and mentor bonuses.
+- Compensation: shared earnings workspace with Overview, Ledger, Plan and
+  Bonuses sections. The mobile view uses a native readiness hero, income
+  streams, earnings map, searchable/filterable paginated ledger, plan
+  simulator/rank ladder and mentor-bonus list. Desktop mirrors the same
+  sections with a wide earnings hero, responsive ledger, plan inspector and
+  statement export.
 
 ## Products
 
@@ -49,7 +53,7 @@ instead of behind it.
 
 ## Verification
 
-Checked at `390×844` and `1440×900`:
+Checked at `390×844`, `1000` and `1440` desktop widths:
 
 - all money pages render and load their data
 - all product/store/checkout pages render without horizontal overflow
