@@ -1,0 +1,946 @@
+@if (device.isMobileView()) {
+  <async-mobile-page-shell
+    eyebrow="Community"
+    title="Feed"
+    backLabel="Back"
+    fallbackLink="/dashboard/community"
+  >
+    <button
+      mobileActions
+      type="button"
+      class="app-action"
+      (click)="reload()"
+      [disabled]="loading() || loadingMore()"
+      aria-label="Refresh community feed"
+    >
+      <mat-icon [class.spin]="loading()" aria-hidden="true">refresh</mat-icon>
+    </button>
+    <button
+      mobileActions
+      type="button"
+      class="app-action"
+      (click)="toggleCompose()"
+      aria-label="Write a community post"
+    >
+      <mat-icon aria-hidden="true">edit_note</mat-icon>
+    </button>
+
+    <div class="feed-mobile">
+      @if (loading() && posts().length === 0) {
+        <async-page-skeleton layout="list" [rows]="3" label="community feed" [showHeader]="false" />
+      } @else if (error() && posts().length === 0) {
+        <div class="state-card">
+          <async-error-state [message]="error() ?? ''" context="the community feed">
+            <button type="button" class="secondary-btn" (click)="reload()">Try again</button>
+            <a class="cancel-link" routerLink="/dashboard/community">Community hub</a>
+          </async-error-state>
+        </div>
+      } @else {
+        @if (error(); as message) {
+          <div class="sync-error" role="alert">
+            <mat-icon aria-hidden="true">cloud_off</mat-icon>
+            <span>{{ message }}</span>
+            <button type="button" (click)="reload()">Retry</button>
+          </div>
+        }
+
+        <button type="button" class="compose-prompt" (click)="toggleCompose()">
+          <async-avatar [photo]="me()?.profileImage" [name]="meName()" size="sm" />
+          <span class="prompt-copy">
+            <strong>Share a win or update</strong>
+            <span>Ask a question, celebrate a teammate…</span>
+          </span>
+          <span class="prompt-action" aria-hidden="true"><mat-icon>edit</mat-icon></span>
+        </button>
+
+        <div class="filter-rail" role="group" aria-label="Filter community feed">
+          @for (filter of mobileFilters; track filter.key) {
+            <button
+              type="button"
+              [class.is-active]="mobileFilter() === filter.key"
+              [attr.aria-pressed]="mobileFilter() === filter.key"
+              (click)="setMobileFilter(filter.key)">
+              {{ filter.label }}
+              @if (filter.key === 'all') {
+                <span>{{ posts().length }}</span>
+              }
+            </button>
+          }
+        </div>
+
+        @if (loading()) {
+          <div class="feed-loading" role="status" aria-label="Updating feed"></div>
+        }
+
+        @if (visiblePosts().length === 0) {
+          <div class="empty-card">
+            <span class="empty-icon" aria-hidden="true">
+              <mat-icon>{{ mobileFilter() === 'saved' ? 'bookmark_border' : 'forum' }}</mat-icon>
+            </span>
+            <strong>
+              {{ posts().length === 0 ? 'Be the first to post' : mobileFilter() === 'saved' ? 'No saved posts yet' : 'Nothing here yet' }}
+            </strong>
+            <p>
+              {{ posts().length === 0
+                ? 'Share a win, an announcement or a question. Your team is waiting to hear from you.'
+                : mobileFilter() === 'saved'
+                  ? 'Tap the bookmark on a post to keep it here for later.'
+                  : 'Try another filter or show the whole team feed.' }}
+            </p>
+            @if (posts().length === 0) {
+              <button type="button" class="empty-cta" (click)="toggleCompose()">Write the first post</button>
+            } @else {
+              <button type="button" class="empty-cta" (click)="setMobileFilter('all')">Show all posts</button>
+            }
+          </div>
+        } @else {
+          <ol class="post-list">
+            @for (post of visiblePosts(); track post.id) {
+              <li class="post-card" [class.is-recognition]="post.kind === 'recognition'" [class.is-pinned]="post.pinned">
+                <header class="post-head">
+                  <async-avatar
+                    [photo]="post.author?.profileImage"
+                    [name]="post.author?.name ?? 'Teammate'"
+                    size="sm"
+                    [presence]="presenceOf(post.authorId)" />
+                  <div class="post-author">
+                    <strong>{{ post.author?.name ?? 'Teammate' }}</strong>
+                    <span>{{ timeAgo(post.createdAt) }} · {{ scopeLabel(post.scope) }}</span>
+                  </div>
+                  @if (post.pinned) {
+                    <span class="pin-chip" aria-label="Pinned post"><mat-icon aria-hidden="true">push_pin</mat-icon></span>
+                  }
+                  <button type="button" class="more-btn" (click)="openMobileMenu(post)" aria-label="Post actions">
+                    <mat-icon aria-hidden="true">more_horiz</mat-icon>
+                  </button>
+                </header>
+
+                <div class="post-badges">
+                  <span class="kind-chip kind-chip--{{ post.kind }}">{{ kindLabel(post.kind) }}</span>
+                  @if (post.auto) {
+                    <span class="auto-chip">Automatic</span>
+                  }
+                </div>
+
+                @if (post.title) {
+                  <h2 class="post-title">{{ post.title }}</h2>
+                }
+                <div class="post-body">@for (seg of segments(post.body); track $index) {<span [class.mention]="seg.mention">{{ seg.text }}</span>}</div>
+                @if (post.link) {
+                  <a class="link-row" [href]="post.link" target="_blank" rel="noopener">
+                    <mat-icon aria-hidden="true">link</mat-icon><span>{{ post.link }}</span>
+                  </a>
+                }
+
+                @if (post.attachments; as attachments) {
+                  @if (attachments.length > 0) {
+                    <div
+                      class="attach-grid"
+                      [class.attach-grid--single]="attachments.length === 1"
+                      [class.attach-grid--trio]="attachments.length === 3">
+                      @for (att of attachments; track att.url; let i = $index) {
+                        <button
+                          type="button"
+                          class="attach-thumb"
+                          (click)="openViewer(attachments, i)"
+                          [attr.aria-label]="isVideoAttachment(att) ? 'Play post video ' + (i + 1) : 'View post image ' + (i + 1)">
+                          @if (isVideoAttachment(att)) {
+                            <video [src]="resolveAttachment(att.url)" preload="metadata" playsinline></video>
+                            <span class="attach-play" aria-hidden="true"><mat-icon>play_arrow</mat-icon></span>
+                          } @else {
+                            <span class="attach-fallback" aria-hidden="true"><mat-icon>image</mat-icon></span>
+                            <img [src]="resolveAttachment(att.url)" alt="Post image" loading="lazy" (error)="hideImage($event)" />
+                          }
+                        </button>
+                      }
+                    </div>
+                  }
+                }
+
+                <footer class="post-actions">
+                  <button
+                    type="button"
+                    class="action-btn"
+                    [class.is-liked]="post.likedByMe"
+                    (click)="toggleLike(post)"
+                    [disabled]="actingId() === post.id"
+                    [attr.aria-label]="post.likedByMe ? 'Unlike post' : 'Like post'">
+                    <mat-icon aria-hidden="true">{{ post.likedByMe ? 'favorite' : 'favorite_border' }}</mat-icon>
+                    <span>{{ post.likeCount ?? 0 }}</span>
+                  </button>
+                  <button type="button" class="action-btn" (click)="toggleComments(post)" [attr.aria-label]="'Open comments: ' + (post.commentCount ?? 0)">
+                    <mat-icon aria-hidden="true">chat_bubble_outline</mat-icon>
+                    <span>{{ post.commentCount ?? 0 }}</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="action-btn"
+                    [class.is-saved]="post.savedByMe"
+                    (click)="toggleSave(post)"
+                    [disabled]="actingId() === post.id"
+                    [attr.aria-label]="post.savedByMe ? 'Remove from saved posts' : 'Save post'">
+                    <mat-icon aria-hidden="true">{{ post.savedByMe ? 'bookmark' : 'bookmark_border' }}</mat-icon>
+                    <span>{{ post.saveCount ?? 0 }}</span>
+                  </button>
+                </footer>
+              </li>
+            }
+          </ol>
+
+          @if (nextCursor()) {
+            <button type="button" class="load-more" (click)="loadMore()" [disabled]="loadingMore()">
+              {{ loadingMore() ? 'Loading…' : 'Load more posts' }}
+            </button>
+          }
+        }
+      }
+    </div>
+  </async-mobile-page-shell>
+
+  @if (showCompose()) {
+    <div class="sheet-backdrop" (click)="toggleCompose()"></div>
+    <section class="composer-sheet" role="dialog" aria-modal="true" aria-label="Write a community post">
+      <header class="composer-head">
+        <button type="button" class="sheet-close" (click)="toggleCompose()" aria-label="Close composer">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+        <strong>New post</strong>
+        <button
+          type="button"
+          class="composer-publish"
+          (click)="publish()"
+          [disabled]="form.invalid || publishing() || uploadingCount() > 0">
+          {{ publishing() ? 'Posting…' : 'Publish' }}
+        </button>
+      </header>
+
+      <form class="composer-body" [formGroup]="form" (ngSubmit)="publish()">
+        <div class="composer-field">
+          <span class="field-label">Audience</span>
+          <div class="chip-row">
+            <button type="button" [class.is-active]="form.controls['scope'].value === 'global'" (click)="setScope('global')">Everyone</button>
+            <button type="button" [class.is-active]="form.controls['scope'].value === 'team'" (click)="setScope('team')">My team</button>
+            <button type="button" [class.is-active]="form.controls['scope'].value === 'leadership'" (click)="setScope('leadership')">Leadership</button>
+          </div>
+        </div>
+
+        <div class="composer-field">
+          <span class="field-label">Post type</span>
+          <div class="chip-row chip-row--wrap">
+            @for (k of kinds; track k) {
+              <button type="button" [class.is-active]="form.controls['kind'].value === k" (click)="setKind(k)">{{ kindLabel(k) }}</button>
+            }
+          </div>
+        </div>
+
+        <input class="composer-input" formControlName="title" maxlength="120" placeholder="Headline (optional)" />
+        <textarea
+          class="composer-textarea"
+          formControlName="body"
+          rows="5"
+          maxlength="2000"
+          placeholder="Share a win, an announcement or a question…"
+          (input)="onComposerBodyInput($any($event.target).value)"></textarea>
+
+        @if (mentionTarget() === 'post' && mentionSuggestions().length > 0) {
+          <div class="mention-row" role="listbox" aria-label="Mention suggestions">
+            @for (u of mentionSuggestions(); track u.username) {
+              <button type="button" (click)="insertMention(u.username)">
+                <strong>{{ '@' + u.username }}</strong>
+                <span>{{ u.name }}</span>
+              </button>
+            }
+          </div>
+        }
+
+        <div class="media-tools">
+          <label class="media-pick">
+            <mat-icon aria-hidden="true">perm_media</mat-icon>
+            <span>Add photos or video</span>
+            <input
+              type="file"
+              accept="image/*,video/*"
+              multiple
+              hidden
+              (change)="onFiles($any($event.target).files); $any($event.target).value = ''" />
+          </label>
+          <span>{{ staged().length }}/{{ maxAttachments() }}</span>
+        </div>
+
+        @if (staged().length > 0) {
+          <div class="staged-grid">
+            @for (s of staged(); track s.key) {
+              <div class="staged">
+                @if (s.kind === 'video') {
+                  <video [src]="s.previewUrl" preload="metadata" muted playsinline></video>
+                } @else {
+                  <img [src]="s.previewUrl" alt="Photo to post" />
+                }
+                @if (s.uploading) {
+                  <span class="staged-status">Uploading…</span>
+                }
+                @if (s.error) {
+                  <span class="error">{{ s.error }}</span>
+                }
+                <button type="button" (click)="removeStaged(s.key)" aria-label="Remove media">
+                  <mat-icon aria-hidden="true">close</mat-icon>
+                </button>
+              </div>
+            }
+          </div>
+        }
+        @if (uploadError(); as err) {
+          <p class="error" role="alert">{{ err }}</p>
+        }
+
+        <input class="composer-input" formControlName="link" maxlength="500" placeholder="Add a link (optional)" />
+        @if (publishError(); as err) {
+          <p class="error" role="alert">{{ err }}</p>
+        }
+      </form>
+    </section>
+  }
+
+  @if (activeThreadPost(); as post) {
+    <div class="sheet-backdrop" (click)="closeThread()"></div>
+    <section class="comments-sheet" role="dialog" aria-modal="true" aria-label="Post comments">
+      <header class="sheet-head">
+        <span class="sheet-grip" aria-hidden="true"></span>
+        <div>
+          <strong>Comments</strong>
+          <span>{{ post.commentCount }} {{ post.commentCount === 1 ? 'comment' : 'comments' }}</span>
+        </div>
+        <button type="button" class="sheet-close" (click)="closeThread()" aria-label="Close comments">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      </header>
+
+      <div class="comments-body">
+        @if (loadingComments()) {
+          <mat-progress-bar mode="indeterminate" aria-label="Loading comments" />
+        } @else if (comments().length === 0) {
+          <div class="comments-empty">
+            <mat-icon aria-hidden="true">chat_bubble_outline</mat-icon>
+            <strong>Start the conversation</strong>
+            <p>Be the first to reply to this post.</p>
+          </div>
+        } @else {
+          @for (comment of comments(); track comment.id) {
+            <article class="m-comment" [class.is-reply]="!!comment.parentId">
+              <async-avatar [photo]="comment.author?.profileImage" [name]="comment.author?.name ?? 'Teammate'" size="xs" [presence]="presenceOf(comment.authorId)" />
+              <div class="m-comment-main">
+                <div class="m-comment-head">
+                  <strong>{{ comment.author?.name ?? 'Teammate' }}</strong>
+                  <span>{{ timeAgo(comment.createdAt) }}</span>
+                </div>
+                <div class="m-comment-body">@for (seg of segments(comment.body); track $index) {<span [class.mention]="seg.mention">{{ seg.text }}</span>}</div>
+                <div class="m-comment-foot">
+                  <button type="button" [class.is-liked]="comment.likedByMe" (click)="toggleCommentLike(comment)" [attr.aria-label]="comment.likedByMe ? 'Unlike comment' : 'Like comment'">
+                    <mat-icon aria-hidden="true">{{ comment.likedByMe ? 'favorite' : 'favorite_border' }}</mat-icon>
+                    {{ comment.likeCount ?? 0 }}
+                  </button>
+                  <button type="button" (click)="replyTo.set({ postId: post.id, parentId: comment.parentId ?? comment.id, name: comment.author?.name ?? 'teammate' })">Reply</button>
+                </div>
+              </div>
+            </article>
+          }
+        }
+      </div>
+
+      <div class="comment-composer">
+        @if (replyTo()?.postId === post.id) {
+          <p class="replying">Replying to {{ replyTo()?.name }} <button type="button" (click)="replyTo.set(null)">Cancel</button></p>
+        }
+        @if (mentionTarget() === 'comment' && mentionSuggestions().length > 0) {
+          <div class="mention-row" role="listbox" aria-label="Mention suggestions">
+            @for (u of mentionSuggestions(); track u.username) {
+              <button type="button" (click)="insertMention(u.username)">
+                <strong>{{ '@' + u.username }}</strong>
+                <span>{{ u.name }}</span>
+              </button>
+            }
+          </div>
+        }
+        <div class="comment-input-row">
+          <textarea
+            rows="1"
+            [value]="draft()"
+            (input)="onDraftInput($any($event.target).value)"
+            maxlength="1000"
+            placeholder="Write a comment…"></textarea>
+          <button type="button" (click)="sendComment(post)" [disabled]="!draft().trim() || sendingComment()" aria-label="Send comment">
+            <mat-icon aria-hidden="true">send</mat-icon>
+          </button>
+        </div>
+        @if (commentError(); as err) {
+          <p class="error" role="alert">{{ err }}</p>
+        }
+      </div>
+    </section>
+  }
+
+  @if (mobileMenuPost(); as post) {
+    <div class="sheet-backdrop" (click)="closeMobileMenu()"></div>
+    <section class="action-sheet" role="dialog" aria-modal="true" aria-label="Post actions">
+      <span class="sheet-grip" aria-hidden="true"></span>
+      <header class="action-head">
+        <async-avatar [photo]="post.author?.profileImage" [name]="post.author?.name ?? 'Teammate'" size="sm" [presence]="presenceOf(post.authorId)" />
+        <div>
+          <strong>{{ post.author?.name ?? 'Teammate' }}</strong>
+          <span>{{ kindLabel(post.kind) }} · {{ scopeLabel(post.scope) }}</span>
+        </div>
+      </header>
+      <div class="action-list">
+        @if (isMine(post)) {
+          @if (!post.auto) {
+            <button type="button" (click)="startEdit(post); closeMobileMenu()"><mat-icon aria-hidden="true">edit</mat-icon>Edit post</button>
+          }
+          @if (canPin(post)) {
+            <button type="button" (click)="togglePin(post); closeMobileMenu()"><mat-icon aria-hidden="true">push_pin</mat-icon>{{ post.pinned ? 'Unpin from top' : 'Pin to top' }}</button>
+          }
+          <button type="button" class="is-danger" (click)="confirmingDeleteId.set(post.id); closeMobileMenu()"><mat-icon aria-hidden="true">delete_outline</mat-icon>Delete post</button>
+        } @else {
+          <button type="button" (click)="report(post); closeMobileMenu()"><mat-icon aria-hidden="true">visibility_off</mat-icon>Hide this post</button>
+          @if (canPin(post)) {
+            <button type="button" (click)="togglePin(post); closeMobileMenu()"><mat-icon aria-hidden="true">push_pin</mat-icon>{{ post.pinned ? 'Unpin from top' : 'Pin to top' }}</button>
+          }
+        }
+      </div>
+      <button type="button" class="sheet-cancel" (click)="closeMobileMenu()">Cancel</button>
+    </section>
+  }
+
+  @if (editingPost(); as post) {
+    <div class="sheet-backdrop" (click)="cancelEdit()"></div>
+    <section class="edit-sheet" role="dialog" aria-modal="true" aria-label="Edit post">
+      <header class="sheet-head">
+        <span class="sheet-grip" aria-hidden="true"></span>
+        <div>
+          <strong>Edit post</strong>
+          <span>Update the words, keep the conversation.</span>
+        </div>
+        <button type="button" class="sheet-close" (click)="cancelEdit()" aria-label="Close editor">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      </header>
+      <div class="edit-body">
+        <input class="composer-input" [value]="editTitle()" (input)="editTitle.set($any($event.target).value)" maxlength="120" placeholder="Headline (optional)" />
+        <textarea class="composer-textarea" rows="5" [value]="editBody()" (input)="editBody.set($any($event.target).value)" maxlength="2000"></textarea>
+        <input class="composer-input" [value]="editLink()" (input)="editLink.set($any($event.target).value)" maxlength="500" placeholder="Add a link (optional)" />
+        @if (editError(); as err) {
+          <p class="error" role="alert">{{ err }}</p>
+        }
+      </div>
+      <div class="edit-actions">
+        <button type="button" class="sheet-secondary" (click)="cancelEdit()" [disabled]="savingEdit()">Cancel</button>
+        <button type="button" class="sheet-primary" (click)="saveEdit(post)" [disabled]="savingEdit() || !editBody().trim()">
+          {{ savingEdit() ? 'Saving…' : 'Save changes' }}
+        </button>
+      </div>
+    </section>
+  }
+
+  @if (deletingPost(); as post) {
+    <div class="sheet-backdrop" (click)="confirmingDeleteId.set(null)"></div>
+    <section class="confirm-sheet" role="alertdialog" aria-modal="true" aria-label="Delete post">
+      <span class="confirm-icon" aria-hidden="true"><mat-icon>delete_outline</mat-icon></span>
+      <strong>Delete this post?</strong>
+      <p>Comments, likes and saves go with it. This cannot be undone.</p>
+      <div class="confirm-actions">
+        <button type="button" class="sheet-secondary" (click)="confirmingDeleteId.set(null)" [disabled]="deleting()">Keep</button>
+        <button type="button" class="sheet-danger" (click)="confirmDelete(post)" [disabled]="deleting()">
+          {{ deleting() ? 'Deleting…' : 'Delete post' }}
+        </button>
+      </div>
+    </section>
+  }
+} @else {
+
+    <section class="breadcrumb-wrapper">
+      <div class="breadcrumb">
+        <a routerLink="/dashboard">Dashboard</a> &gt;
+        <span>Community</span>
+      </div>
+    </section>
+
+    <section class="community-page">
+      <header class="page-head">
+        <div>
+          <p class="eyebrow">Community · Team feed</p>
+          <h1>Community</h1>
+          <p class="subtitle">Recognition, announcements and the conversations that move your team forward. Share a win, ask a question or celebrate someone.</p>
+        </div>
+        <button mat-flat-button color="primary" type="button" (click)="toggleCompose()">
+          <mat-icon>{{ showCompose() ? 'close' : 'edit' }}</mat-icon>
+          {{ showCompose() ? 'Close composer' : 'Write post' }}
+        </button>
+      </header>
+
+      @if (loading() && posts().length === 0) {
+        <async-page-skeleton layout="list" [rows]="4" label="community feed" [showHeader]="false" />
+      }
+
+      @if (error(); as err) {
+        <div class="alert" role="alert">
+          <mat-icon>error_outline</mat-icon>
+          <p>{{ err }}</p>
+          <button mat-stroked-button type="button" (click)="reload()">Retry</button>
+        </div>
+      }
+
+      @if (posts().length > 0) {
+        <section class="summary-strip" role="status" aria-label="Community summary">
+          <div class="summary-item">
+            <span class="summary-icon"><mat-icon>dynamic_feed</mat-icon></span>
+            <div><strong>{{ posts().length }}</strong><span>Posts in feed</span></div>
+          </div>
+          <div class="summary-item">
+            <span class="summary-icon summary-icon--ok"><mat-icon>favorite</mat-icon></span>
+            <div><strong>{{ totalLikes() }}</strong><span>Reactions</span></div>
+          </div>
+          <div class="summary-item">
+            <span class="summary-icon summary-icon--info"><mat-icon>forum</mat-icon></span>
+            <div><strong>{{ totalComments() }}</strong><span>Conversations</span></div>
+          </div>
+          <div class="summary-item">
+            <span class="summary-icon summary-icon--warn"><mat-icon>push_pin</mat-icon></span>
+            <div><strong>{{ pinnedCount() }}</strong><span>Pinned updates</span></div>
+          </div>
+        </section>
+      }
+
+      <div class="feed-layout">
+        <div class="feed-main">
+          @if (showCompose()) {
+            <form class="compose-card" [formGroup]="form" (ngSubmit)="publish()">
+              <div class="compose-head">
+                <span class="compose-icon"><mat-icon>edit_note</mat-icon></span>
+                <div>
+                  <h2>Share with your community</h2>
+                  <p>Pick the audience and post type — type &#64; to mention a teammate.</p>
+                </div>
+                <button mat-icon-button type="button" (click)="toggleCompose()" aria-label="Close composer">
+                  <mat-icon>close</mat-icon>
+                </button>
+              </div>
+
+              <div class="compose-grid">
+                <mat-form-field appearance="outline">
+                  <mat-label>Post type</mat-label>
+                  <mat-select formControlName="kind">
+                    @for (k of kinds; track k) {
+                      <mat-option [value]="k">{{ kindLabel(k) }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Audience</mat-label>
+                  <mat-select formControlName="scope">
+                    <mat-option value="global">Everyone</mat-option>
+                    <mat-option value="team">My team</mat-option>
+                    <mat-option value="leadership">Leadership</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Title (optional)</mat-label>
+                <input matInput formControlName="title" maxlength="120" placeholder="Give your post a headline" />
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>What is happening? (type @ to mention)</mat-label>
+                <textarea matInput rows="4" formControlName="body" maxlength="2000" placeholder="Share an update, a win or a question…" (input)="onComposerBodyInput($any($event.target).value)"></textarea>
+                <mat-hint>Keep it clear and encouraging — this is your team's shared space.</mat-hint>
+              </mat-form-field>
+
+              @if (mentionTarget() === 'post' && mentionSuggestions().length > 0) {
+                <div class="suggestions" role="listbox" aria-label="Mention suggestions">
+                  @for (u of mentionSuggestions(); track u.username) {
+                    <button type="button" mat-button (click)="insertMention(u.username)">
+                      <strong>{{ '@' + u.username }}</strong>&nbsp;<span class="muted">{{ u.name }}</span>
+                    </button>
+                  }
+                </div>
+              }
+
+              <mat-form-field appearance="outline">
+                <mat-label>Link (optional)</mat-label>
+                <input matInput formControlName="link" maxlength="500" placeholder="https://…" />
+              </mat-form-field>
+
+              <div class="media-row">
+                <label class="media-pick">
+                  <mat-icon>perm_media</mat-icon>
+                  <span>Add photos or video ({{ staged().length }}/{{ maxAttachments() }})</span>
+                  <input
+                    type="file"
+                    accept="image/*,video/*"
+                    multiple
+                    hidden
+                    (change)="onFiles($any($event.target).files); $any($event.target).value = ''"
+                  />
+                </label>
+                @if (uploadError(); as err) {
+                  <span class="error" role="alert">{{ err }}</span>
+                }
+              </div>
+
+              @if (staged().length > 0) {
+                <div class="staged-grid">
+                  @for (s of staged(); track s.key) {
+                    <div class="staged">
+                      @if (s.kind === 'video') {
+                        <video [src]="s.previewUrl" preload="metadata" muted playsinline></video>
+                      } @else {
+                        <img [src]="s.previewUrl" alt="Photo to post" />
+                      }
+                      @if (s.uploading) {
+                        <mat-progress-bar mode="indeterminate" aria-label="Loading" />
+                      }
+                      @if (s.error) {
+                        <span class="error">{{ s.error }}</span>
+                      }
+                      <button type="button" mat-icon-button (click)="removeStaged(s.key)" aria-label="Remove media">
+                        <mat-icon>close</mat-icon>
+                      </button>
+                    </div>
+                  }
+                </div>
+              }
+
+              <div class="compose-actions">
+                <p class="muted">Posts are visible to the audience you choose. Be kind and specific.</p>
+                <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid || publishing() || uploadingCount() > 0">
+                  <mat-icon>send</mat-icon>
+                  {{ publishing() ? 'Posting…' : 'Publish post' }}
+                </button>
+                @if (publishError(); as err) {
+                  <span class="error" role="alert">{{ err }}</span>
+                }
+              </div>
+            </form>
+          }
+
+          @if (posts().length > 0) {
+            @if (pinError(); as perr) {
+              <div class="alert alert--inline" role="alert">
+                <mat-icon>error_outline</mat-icon>
+                <p>{{ perr }}</p>
+              </div>
+            }
+            <ol class="feed">
+              @for (post of posts(); track post.id) {
+                <li class="post" [class.post--recognition]="post.kind === 'recognition'" [class.post--pinned]="post.pinned">
+                  <header class="post-head">
+                    <async-avatar [photo]="post.author?.profileImage" [name]="post.author?.name ?? 'Teammate'" size="sm" [presence]="presenceOf(post.authorId)" />
+                    <div class="post-author">
+                      <strong>{{ post.author?.name ?? 'Teammate' }}</strong>
+                      <span>{{ post.createdAt | date:'medium' }} · {{ scopeLabel(post.scope) }}</span>
+                    </div>
+                    <span class="kind-chip kind-chip--{{ post.kind }}">{{ kindLabel(post.kind) }}</span>
+                    @if (post.auto) {
+                      <span class="auto-chip">Automatic</span>
+                    }
+                    @if (post.pinned) {
+                      <span class="pin-chip"><mat-icon>push_pin</mat-icon>Pinned</span>
+                    }
+                    <span class="spacer"></span>
+                    @if (isMine(post)) {
+                      @if (canPin(post)) {
+                        <button mat-icon-button type="button" (click)="togglePin(post)" [disabled]="actingId() === post.id" [title]="post.pinned ? 'Unpin from top' : 'Pin to top'" [aria-label]="post.pinned ? 'Unpin from top' : 'Pin to top'">
+                          <mat-icon>{{ post.pinned ? 'push_pin' : 'pin_drop' }}</mat-icon>
+                        </button>
+                      }
+                      @if (!post.auto) {
+                        <button mat-icon-button type="button" (click)="startEdit(post)" [disabled]="savingEdit()" title="Edit post" aria-label="Edit post">
+                          <mat-icon>edit</mat-icon>
+                        </button>
+                      }
+                      <button mat-icon-button type="button" (click)="confirmingDeleteId.set(post.id)" [disabled]="deleting()" title="Delete post" aria-label="Delete post">
+                        <mat-icon>delete</mat-icon>
+                      </button>
+                    }
+                  </header>
+
+                  @if (confirmingDeleteId() === post.id) {
+                    <div class="delete-confirm" role="alertdialog" aria-label="Confirm delete">
+                      <span><strong>Delete this post?</strong> Comments and likes go with it — this cannot be undone.</span>
+                      <span class="delete-actions">
+                        <button mat-button type="button" (click)="confirmingDeleteId.set(null)" [disabled]="deleting()">Keep</button>
+                        <button mat-flat-button color="warn" type="button" (click)="confirmDelete(post)" [disabled]="deleting()">
+                          {{ deleting() ? 'Deleting…' : 'Yes, delete' }}
+                        </button>
+                      </span>
+                    </div>
+                  }
+
+                  @if (editingId() === post.id) {
+                    <div class="edit-form">
+                      <mat-form-field appearance="outline">
+                        <mat-label>Title (optional)</mat-label>
+                        <input matInput [value]="editTitle()" (input)="editTitle.set($any($event.target).value)" maxlength="120" />
+                      </mat-form-field>
+                      <mat-form-field appearance="outline">
+                        <mat-label>Post text</mat-label>
+                        <textarea matInput rows="3" [value]="editBody()" (input)="editBody.set($any($event.target).value)" maxlength="2000"></textarea>
+                      </mat-form-field>
+                      <mat-form-field appearance="outline">
+                        <mat-label>Link (optional)</mat-label>
+                        <input matInput [value]="editLink()" (input)="editLink.set($any($event.target).value)" maxlength="500" />
+                      </mat-form-field>
+                      <div class="edit-actions">
+                        <button mat-flat-button color="primary" type="button" (click)="saveEdit(post)" [disabled]="savingEdit() || !editBody().trim()">
+                          {{ savingEdit() ? 'Saving…' : 'Save changes' }}
+                        </button>
+                        <button mat-button type="button" (click)="cancelEdit()" [disabled]="savingEdit()">Cancel</button>
+                        @if (editError(); as err) {
+                          <span class="error" role="alert">{{ err }}</span>
+                        }
+                      </div>
+                    </div>
+                  } @else {
+                    @if (post.title) {
+                      <h2 class="post-title">{{ post.title }}</h2>
+                    }
+                    <div class="post-body">@for (seg of segments(post.body); track $index) {<span [class.mention]="seg.mention">{{ seg.text }}</span>}</div>
+                    @if (post.link) {
+                      <a class="link-row" [href]="post.link" target="_blank" rel="noopener">
+                        <mat-icon>link</mat-icon><span>{{ post.link }}</span>
+                      </a>
+                    }
+                  }
+
+                  @if (post.attachments; as attachments) {
+                    @if (attachments.length > 0) {
+                      <div
+                        class="attach-grid"
+                        [class.attach-grid--single]="attachments.length === 1"
+                        [class.attach-grid--trio]="attachments.length === 3"
+                      >
+                        @for (att of attachments; track att.url; let i = $index) {
+                          <button
+                            type="button"
+                            class="attach-thumb"
+                            (click)="openViewer(attachments, i)"
+                            [attr.aria-label]="isVideoAttachment(att) ? 'Play post video ' + (i + 1) : 'View post image ' + (i + 1)"
+                          >
+                            @if (isVideoAttachment(att)) {
+                              <video [src]="resolveAttachment(att.url)" preload="metadata" playsinline></video>
+                              <span class="attach-play" aria-hidden="true"><mat-icon>play_arrow</mat-icon></span>
+                            } @else {
+                              <img [src]="resolveAttachment(att.url)" alt="Post image" loading="lazy" />
+                            }
+                          </button>
+                        }
+                      </div>
+                    }
+                  }
+
+                  <footer class="post-actions">
+                    <button mat-button type="button" class="action-btn" (click)="toggleLike(post)" [disabled]="actingId() === post.id" [color]="post.likedByMe ? 'primary' : undefined" [title]="post.likedByMe ? 'Unlike' : 'Like'">
+                      <mat-icon>{{ post.likedByMe ? 'favorite' : 'favorite_border' }}</mat-icon>
+                      {{ post.likeCount ?? 0 }}
+                    </button>
+                    <button mat-button type="button" class="action-btn" (click)="toggleComments(post)" title="Comments">
+                      <mat-icon>comment</mat-icon>
+                      {{ post.commentCount ?? 0 }}
+                    </button>
+                    <button mat-button type="button" class="action-btn" (click)="toggleSave(post)" [disabled]="actingId() === post.id" [title]="post.savedByMe ? 'Unsave' : 'Save'">
+                      <mat-icon>{{ post.savedByMe ? 'bookmark' : 'bookmark_border' }}</mat-icon>
+                      {{ post.saveCount ?? 0 }}
+                    </button>
+                    <span class="spacer"></span>
+                    @if (!isMine(post) && canPin(post)) {
+                      <button mat-button type="button" class="action-btn" (click)="togglePin(post)" [disabled]="actingId() === post.id" [title]="post.pinned ? 'Unpin from top' : 'Pin to top'">
+                        <mat-icon>{{ post.pinned ? 'push_pin' : 'pin_drop' }}</mat-icon>
+                        {{ post.pinned ? 'Unpin' : 'Pin' }}
+                      </button>
+                    }
+                    <button mat-button type="button" class="action-btn action-btn--muted" (click)="report(post)" [disabled]="actingId() === post.id" title="Hide this post">Hide</button>
+                  </footer>
+
+                  @if (openThread() === post.id) {
+                    <div class="thread">
+                      <div class="thread-head">
+                        <h3>Conversation</h3>
+                        <span class="muted">{{ post.commentCount ?? 0 }} comment{{ (post.commentCount ?? 0) === 1 ? '' : 's' }}</span>
+                      </div>
+                      @if (loadingComments()) {
+                        <mat-progress-bar mode="indeterminate" aria-label="Loading" />
+                      }
+                      @for (comment of comments(); track comment.id) {
+                        <div class="comment" [class.comment--reply]="!!comment.parentId">
+                          <div class="comment-head">
+                            <async-avatar [photo]="comment.author?.profileImage" [name]="comment.author?.name ?? 'Teammate'" size="xs" [presence]="presenceOf(comment.authorId)" />
+                            <strong>{{ comment.author?.name ?? 'Teammate' }}</strong>
+                            <span class="muted">{{ comment.createdAt | date:'short' }}</span>
+                          </div>
+                          <div class="comment-body">@for (seg of segments(comment.body); track $index) {<span [class.mention]="seg.mention">{{ seg.text }}</span>}</div>
+                          <div class="comment-foot">
+                            <button mat-button type="button" (click)="toggleCommentLike(comment)" [disabled]="actingId() === comment.id" [color]="comment.likedByMe ? 'primary' : undefined" [title]="comment.likedByMe ? 'Unlike' : 'Like'">
+                              <mat-icon>{{ comment.likedByMe ? 'favorite' : 'favorite_border' }}</mat-icon>
+                              {{ comment.likeCount ?? 0 }}
+                            </button>
+                            <button mat-button type="button" (click)="replyTo.set({ postId: post.id, parentId: comment.parentId ?? comment.id, name: comment.author?.name ?? 'teammate' })">Reply</button>
+                          </div>
+                        </div>
+                      }
+                      @if (replyingToPost() === post.id) {
+                        <p class="muted replying">Replying to {{ replyTo()?.name }} <button mat-button type="button" (click)="replyTo.set(null)">cancel</button></p>
+                      }
+                      <div class="comment-box">
+                        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                          <mat-label>Write a comment… (&#64; to mention)</mat-label>
+                          <input matInput [value]="draft()" (input)="onDraftInput($any($event.target).value)" maxlength="1000" (keydown.enter)="sendComment(post)" />
+                        </mat-form-field>
+                        <button mat-flat-button color="primary" type="button" (click)="sendComment(post)" [disabled]="!draft().trim() || sendingComment()">
+                          <mat-icon>send</mat-icon>
+                          Send
+                        </button>
+                      </div>
+                      @if (mentionTarget() === 'comment' && mentionSuggestions().length > 0 && openThread() === post.id) {
+                        <div class="suggestions" role="listbox" aria-label="Mention suggestions">
+                          @for (u of mentionSuggestions(); track u.username) {
+                            <button type="button" mat-button (click)="insertMention(u.username)">
+                              <strong>{{ '@' + u.username }}</strong>&nbsp;<span class="muted">{{ u.name }}</span>
+                            </button>
+                          }
+                        </div>
+                      }
+                      @if (commentError(); as err) {
+                        <span class="error" role="alert">{{ err }}</span>
+                      }
+                    </div>
+                  }
+                </li>
+              }
+            </ol>
+            @if (nextCursor()) {
+              <div class="load-more">
+                <button mat-stroked-button type="button" (click)="loadMore()" [disabled]="loadingMore()">
+                  {{ loadingMore() ? 'Loading…' : 'Load more posts' }}
+                </button>
+              </div>
+            }
+          } @else if (!loading() && !error()) {
+            <div class="empty-card">
+              <span class="empty-icon"><mat-icon>forum</mat-icon></span>
+              <h2>Quiet here — be the first to post</h2>
+              <p>Share a win, an announcement or a question. Your team is waiting to hear from you.</p>
+              <button mat-flat-button color="primary" type="button" (click)="toggleCompose()">Write the first post</button>
+            </div>
+          }
+        </div>
+
+        <aside class="feed-aside">
+          <section class="aside-card">
+            <div class="aside-head">
+              <span class="aside-icon"><mat-icon>volunteer_activism</mat-icon></span>
+              <div><h2>Community guidelines</h2><p>Keep the space useful for everyone.</p></div>
+            </div>
+            <ul class="guidelines">
+              <li><strong>Celebrate generously.</strong> Recognition costs nothing and compounds.</li>
+              <li><strong>Be specific.</strong> Share what worked so others can repeat it.</li>
+              <li><strong>Protect privacy.</strong> Never post phone numbers, passwords or payment details.</li>
+              <li><strong>Stay on purpose.</strong> No spam, recruitment pressure or off-topic promotion.</li>
+            </ul>
+          </section>
+
+          <section class="aside-card">
+            <div class="aside-head">
+              <span class="aside-icon"><mat-icon>explore</mat-icon></span>
+              <div><h2>Explore community</h2><p>More ways to connect with your team.</p></div>
+            </div>
+            <div class="quick-links">
+              <a mat-stroked-button routerLink="/dashboard/community">
+                <mat-icon>hub</mat-icon>
+                Community hub
+              </a>
+              <a mat-stroked-button routerLink="/dashboard/community/events">
+                <mat-icon>event</mat-icon>
+                Events &amp; meetups
+              </a>
+            </div>
+          </section>
+
+          <section class="aside-card aside-card--accent">
+            <div class="aside-head">
+              <span class="aside-icon aside-icon--accent"><mat-icon>tips_and_updates</mat-icon></span>
+              <div><h2>Posting tip</h2><p>Great posts get more engagement.</p></div>
+            </div>
+            <p class="aside-copy">Lead with the outcome, tag the people involved and add one clear next step. A photo or short video lifts replies further.</p>
+            <button mat-flat-button color="primary" type="button" (click)="toggleCompose()">
+              <mat-icon>edit</mat-icon>
+              Write a post
+            </button>
+          </section>
+        </aside>
+      </div>
+
+    </section>
+}
+
+      @if (viewer(); as v) {
+        <div
+          class="viewer-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Media viewer"
+          tabindex="0"
+          (click)="closeViewer()"
+          (keydown)="onViewerKey($event)"
+        >
+          <div class="viewer-shell" (click)="$event.stopPropagation()">
+            <div class="viewer-bar">
+              <span class="viewer-count">{{ v.index + 1 }} / {{ v.items.length }}</span>
+              <span class="spacer"></span>
+              @if (v.items.length > 1) {
+                <button mat-icon-button (click)="stepViewer(-1)" aria-label="Previous media">
+                  <mat-icon>chevron_left</mat-icon>
+                </button>
+                <button mat-icon-button (click)="stepViewer(1)" aria-label="Next media">
+                  <mat-icon>chevron_right</mat-icon>
+                </button>
+              }
+              <button mat-icon-button (click)="closeViewer()" aria-label="Close viewer" autofocus>
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+            @if (viewerItem(); as item) {
+              <div
+                class="viewer-media"
+                (touchstart)="onSwipeStart($event)"
+                (touchend)="onSwipeEnd($event)"
+              >
+                @if (isVideoAttachment(item)) {
+                  <video [src]="resolveAttachment(item.url)" controls playsinline></video>
+                } @else {
+                  <img [src]="resolveAttachment(item.url)" alt="Post media enlarged" />
+                }
+              </div>
+            }
+            @if (v.items.length > 1) {
+              <div class="viewer-strip" role="tablist" aria-label="Attachments">
+                @for (item of v.items; track item.url; let i = $index) {
+                  <button
+                    type="button"
+                    [class.active]="i === v.index"
+                    (click)="viewerGo(i)"
+                    [attr.aria-label]="'Show attachment ' + (i + 1)"
+                    [attr.aria-selected]="i === v.index"
+                    role="tab"
+                  >
+                    @if (isVideoAttachment(item)) {
+                      <video [src]="resolveAttachment(item.url)" preload="metadata" playsinline muted></video>
+                    } @else {
+                      <img [src]="resolveAttachment(item.url)" alt="" loading="lazy" />
+                    }
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      }
+
