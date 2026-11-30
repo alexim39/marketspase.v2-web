@@ -1,0 +1,79 @@
+<form class="event-form" [formGroup]="facade.form" (ngSubmit)="facade.publish()">
+  <div class="form-grid">
+    <label class="field field--wide">
+      <span class="field-label">Event title</span>
+      <input type="text" formControlName="title" maxlength="120" autocomplete="off" placeholder="e.g. Saturday cell meeting" />
+      @if (facade.form.controls.title.touched && facade.form.controls.title.invalid) {
+        <span class="field-error">Give the event a clear title — at least 2 characters.</span>
+      }
+    </label>
+
+    <label class="field field--wide">
+      <span class="field-label">Details</span>
+      <textarea
+        rows="3"
+        formControlName="body"
+        maxlength="2000"
+        placeholder="What will happen, who should come and what should they bring?"></textarea>
+      @if (facade.form.controls.body.touched && facade.form.controls.body.invalid) {
+        <span class="field-error">Add a short description.</span>
+      }
+    </label>
+
+    <label class="field">
+      <span class="field-label">Starts</span>
+      <input type="datetime-local" formControlName="startsAt" />
+    </label>
+
+    <label class="field">
+      <span class="field-label">Ends <small>optional</small></span>
+      <input type="datetime-local" formControlName="endsAt" [min]="facade.form.controls.startsAt.value" />
+    </label>
+
+    <label class="field">
+      <span class="field-label">Venue <small>optional</small></span>
+      <input type="text" formControlName="location" maxlength="200" placeholder="e.g. Ikeja hall or Zoom" />
+    </label>
+
+    <label class="field">
+      <span class="field-label">Audience</span>
+      <span class="select-wrap">
+        <select formControlName="scope">
+          <option value="global">Everyone</option>
+          <option value="team">My team</option>
+          <option value="leadership">Leadership</option>
+          @if (facade.teamId()) {
+            <option value="members">Team members only{{ facade.teamName() ? ' — ' + facade.teamName() : '' }}</option>
+          }
+        </select>
+        <mat-icon aria-hidden="true">expand_more</mat-icon>
+      </span>
+    </label>
+  </div>
+
+  @if (facade.form.hasError('endsBeforeStart')) {
+    <p class="form-error" role="alert">The end time must be after the start time.</p>
+  }
+
+  <p class="form-hint">
+    <mat-icon aria-hidden="true">{{ facade.form.controls.scope.value === 'global' ? 'public' : 'groups' }}</mat-icon>
+    <span>{{ facade.form.controls.scope.value === 'global' ? 'Everyone in the community can see and RSVP to this event.' : 'Only the selected audience can see and RSVP to this event.' }}</span>
+  </p>
+
+  @if (facade.publishError(); as error) {
+    <p class="form-error" role="alert">{{ error }}</p>
+  }
+
+  <div class="form-actions">
+    <button type="button" class="secondary-btn" (click)="facade.closeComposer()" [disabled]="facade.publishing()">Cancel</button>
+    <button type="submit" class="primary-btn" [disabled]="facade.form.invalid || facade.publishing()">
+      @if (facade.publishing()) {
+        <mat-icon class="spin" aria-hidden="true">sync</mat-icon>
+        Saving…
+      } @else {
+        <mat-icon aria-hidden="true">{{ facade.editingId() ? 'save' : 'add' }}</mat-icon>
+        {{ facade.editingId() ? 'Save changes' : 'Create event' }}
+      }
+    </button>
+  </div>
+</form>

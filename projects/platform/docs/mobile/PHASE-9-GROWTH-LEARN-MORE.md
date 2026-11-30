@@ -44,8 +44,11 @@ video route; reflections keeps its own mobile entry.
   team reflections and a swipeable past-week archive. Desktop mirrors it with
   a cinematic player hero, watch progress, commitment/streak sidebar, archive
   and full reflection workspace.
-- More keeps the profile card, install prompt and utility links in a single
-  column.
+- More is a native one-stop centre: an account hero with profile completeness,
+  quick actions, live destination search, grouped account/insight/support
+  lists, install prompt and help entry. Desktop mirrors it with a wide account
+  hero, quick-action row, searchable destination grid and profile/install/help
+  sidebar.
 - Each mobile shell clips horizontal overflow.
 
 ## Verification

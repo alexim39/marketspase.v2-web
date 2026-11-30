@@ -49,30 +49,28 @@ import { PwaInstallService } from './pwa-install.service';
   `,
   styles: [`
     .install-card {
-      display: flex; align-items: flex-start; gap: 14px; flex-wrap: wrap;
-      padding: 16px 18px; border: 1px solid var(--ms-line); border-radius: var(--ms-radius-lg);
-      background: linear-gradient(120deg, var(--ms-primary-soft), var(--ms-surface) 66%);
+      display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 9px 10px;
+      padding: 12px; border: 1px solid var(--ms-line); border-radius: 16px;
+      background: linear-gradient(145deg, var(--ms-primary-soft), var(--ms-surface) 72%);
       box-shadow: var(--ms-shadow-sm);
     }
     .install-icon {
-      width: 44px; height: 44px; flex: none; display: grid; place-items: center;
-      border-radius: 13px; background: var(--ms-surface); color: var(--ms-primary-strong);
+      width: 36px; height: 36px; flex: none; display: grid; place-items: center;
+      border-radius: 10px; background: var(--ms-surface); color: var(--ms-primary-strong);
+      box-shadow: var(--ms-shadow-sm);
     }
-    .install-copy { flex: 1; min-width: 240px; }
-    .eyebrow { margin: 0; color: var(--ms-primary-strong); font-size: .68rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
-    h2 { margin: 3px 0 5px; font-size: 1.08rem; }
-    p { margin: 0 0 4px; color: var(--ms-text-muted); font-size: .84rem; line-height: 1.55; }
+    .install-icon mat-icon { width: 19px; height: 19px; font-size: 19px; }
+    .install-copy { min-width: 0; }
+    .eyebrow { margin: 0; color: var(--ms-primary-strong); font-size: .5rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    h2 { margin: 2px 0 3px; font-family: var(--ms-font-display); font-size: .8rem; letter-spacing: -.02em; }
+    p { margin: 0 0 3px; color: var(--ms-text-muted); font-size: .55rem; line-height: 1.45; }
     p strong { color: var(--ms-text); }
-    .fine { margin-top: 6px; font-size: .74rem; }
-    .install-actions { display: flex; align-items: center; gap: 8px; flex: none; }
-    .install-actions button, .install-actions a { min-height: 42px; }
-    .install-actions mat-icon { font-size: 18px; width: 18px; height: 18px; margin-right: 3px; }
-    .installed-chip { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 999px; background: var(--ms-success-soft); color: var(--ms-success); font-size: .78rem; font-weight: 800; }
-    .installed-chip mat-icon { font-size: 18px; width: 18px; height: 18px; }
-    @media (max-width: 640px) {
-      .install-actions { width: 100%; }
-      .install-actions button, .install-actions a { width: 100%; justify-content: center; }
-    }
+    .fine { margin-top: 4px; font-size: .48rem; }
+    .install-actions { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; }
+    .install-actions button, .install-actions a { width: 100%; min-height: 36px; justify-content: center; font-size: .58rem; }
+    .install-actions mat-icon { font-size: 15px; width: 15px; height: 15px; margin-right: 3px; }
+    .installed-chip { display: inline-flex; width: 100%; align-items: center; justify-content: center; gap: 4px; padding: 8px 10px; border-radius: 9px; background: var(--ms-success-soft); color: var(--ms-success); font-size: .56rem; font-weight: 750; }
+    .installed-chip mat-icon { font-size: 16px; width: 16px; height: 16px; }
   `],
 })
 export class InstallAppComponent {
