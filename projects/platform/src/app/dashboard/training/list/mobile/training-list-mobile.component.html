@@ -1,0 +1,252 @@
+<section class="training-mobile">
+  <header class="tm-appbar">
+    <div class="tm-appbar-copy">
+      <span class="tm-eyebrow">Leadership Academy</span>
+      <h1>Courses</h1>
+    </div>
+    <div class="tm-appbar-actions">
+      <a class="tm-icon-btn" routerLink="/dashboard/training" aria-label="Academy dashboard">
+        <mat-icon aria-hidden="true">school</mat-icon>
+      </a>
+      <button type="button" class="tm-icon-btn" (click)="reload()" [disabled]="refreshing()" aria-label="Refresh courses">
+        <mat-icon [class.spin]="refreshing()" aria-hidden="true">refresh</mat-icon>
+      </button>
+    </div>
+  </header>
+
+  <p class="tm-intro">Pick up where you left off, or find your next step. Every course is built for the field.</p>
+
+  <div class="tm-controls">
+    <label class="tm-search">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <input
+        type="search"
+        [value]="query()"
+        (input)="query.set($any($event.target).value)"
+        maxlength="80"
+        placeholder="Search courses, tracks or keywords"
+        aria-label="Search courses" />
+      @if (query()) {
+        <button type="button" class="tm-clear" (click)="query.set('')" aria-label="Clear search">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      }
+    </label>
+
+    <div class="tm-segments" role="tablist" aria-label="Filter courses">
+      @for (item of mobileSegments; track item.key) {
+        <button
+          type="button"
+          role="tab"
+          [class.is-active]="filter() === item.key"
+          [attr.aria-selected]="filter() === item.key"
+          (click)="chooseFilter(item.key)">
+          {{ item.label }}
+          <span>{{ countFor(item.key) }}</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (loading()) {
+    <async-page-skeleton layout="cards" [rows]="4" label="courses" [showHeader]="false" />
+  } @else if (error()) {
+    <div class="tm-state">
+      <span class="tm-state-icon" aria-hidden="true"><mat-icon>cloud_off</mat-icon></span>
+      <strong>Courses could not load</strong>
+      <p>{{ error() }}</p>
+      <button type="button" class="tm-primary-btn" (click)="reload()">Try again</button>
+    </div>
+  } @else {
+    @if (refreshing()) {
+      <div class="tm-refresh" role="status" aria-label="Refreshing courses"></div>
+    }
+
+    @if (nextCourse(); as resume) {
+      <a
+        class="tm-resume"
+        [routerLink]="courseLink(resume)"
+        [queryParams]="resume.nextLessonId ? { lesson: resume.nextLessonId } : null"
+        (click)="markRecent(resume.id)">
+        @if (resume.coverUrl) {
+          <img class="tm-resume-bg" [src]="resume.coverUrl" alt="" loading="lazy" (error)="hideCover($event)" />
+        }
+        <span class="tm-resume-shade" aria-hidden="true"></span>
+        <span class="tm-resume-body">
+          <span class="tm-resume-label"><mat-icon aria-hidden="true">play_circle</mat-icon> Continue learning</span>
+          <strong class="tm-resume-title">{{ resume.title }}</strong>
+          <span class="tm-resume-tagline">{{ resume.tagline || 'A focused course for your next step.' }}</span>
+          <span class="tm-progress tm-progress--light" aria-hidden="true"><span [style.width.%]="resume.percent"></span></span>
+          <span class="tm-resume-meta">
+            <span>{{ resume.done }} of {{ resume.total }} lessons · {{ formatMinutes(resume.estimatedMinutes) }}</span>
+            <strong>{{ resume.percent }}%</strong>
+          </span>
+          <span class="tm-resume-cta">{{ cta(resume) }} <mat-icon aria-hidden="true">arrow_forward</mat-icon></span>
+        </span>
+      </a>
+    }
+
+    <div class="tm-stats" aria-label="Learning summary">
+      <div class="tm-stat">
+        <strong>{{ inProgressCount() }}</strong>
+        <span>In progress</span>
+      </div>
+      <div class="tm-stat">
+        <strong>{{ completedLessons() }}<small>/{{ totalLessons() }}</small></strong>
+        <span>Lessons done</span>
+      </div>
+      <div class="tm-stat">
+        <strong>{{ certifiedCount() }}</strong>
+        <span>Certificates</span>
+      </div>
+    </div>
+
+    <div class="tm-list-head">
+      <div>
+        <span class="tm-eyebrow">{{ filterLabel() }}</span>
+        <h2>{{ sorted().length }} course{{ sorted().length === 1 ? '' : 's' }}</h2>
+      </div>
+      <div class="tm-list-tools">
+        <button type="button" class="tm-tool-btn" (click)="openSheet('sort')">
+          <mat-icon aria-hidden="true">swap_vert</mat-icon>
+          {{ sortLabel() }}
+        </button>
+        <button type="button" class="tm-tool-btn tm-tool-btn--icon" [class.is-active]="hasActiveFilters()" (click)="openSheet('filters')" aria-label="Open course filters">
+          <mat-icon aria-hidden="true">tune</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    @if (sorted().length === 0) {
+      <div class="tm-state">
+        <span class="tm-state-icon" aria-hidden="true">
+          <mat-icon>{{ filter() === 'bookmarks' ? 'bookmark_border' : 'auto_stories' }}</mat-icon>
+        </span>
+        <strong>{{ emptyTitle() }}</strong>
+        <p>{{ emptyMessage() }}</p>
+        <button type="button" class="tm-primary-btn" (click)="clearFilters()">Show all courses</button>
+      </div>
+    } @else {
+      <div class="tm-course-list">
+        @for (course of sorted(); track course.id) {
+          <article class="tm-course" [class.is-progress]="course.percent > 0 && !course.certified" [class.is-done]="course.certified">
+            <div class="tm-cover-wrap">
+              <a
+                class="tm-cover"
+                [routerLink]="courseLink(course)"
+                [queryParams]="course.nextLessonId ? { lesson: course.nextLessonId } : null"
+                (click)="markRecent(course.id)"
+                [attr.aria-label]="'Open ' + course.title">
+                <mat-icon class="tm-cover-fallback" aria-hidden="true">play_circle</mat-icon>
+                @if (course.coverUrl) {
+                  <img [src]="course.coverUrl" [alt]="course.title" loading="lazy" (error)="hideCover($event)" />
+                }
+                <span class="tm-track">{{ trackLabel(course) }}</span>
+              </a>
+              <button
+                type="button"
+                class="tm-bookmark"
+                [class.is-active]="isBookmarked(course.id)"
+                [attr.aria-pressed]="isBookmarked(course.id)"
+                (click)="toggleBookmark(course.id)"
+                [attr.aria-label]="isBookmarked(course.id) ? 'Remove bookmark for ' + course.title : 'Bookmark ' + course.title">
+                <mat-icon aria-hidden="true">{{ isBookmarked(course.id) ? 'bookmark' : 'bookmark_border' }}</mat-icon>
+              </button>
+              @if (course.certified) {
+                <span class="tm-cert-chip"><mat-icon aria-hidden="true">verified</mat-icon></span>
+              }
+            </div>
+
+            <div class="tm-course-body">
+              <div class="tm-course-top">
+                <h3>
+                  <a [routerLink]="courseLink(course)" [queryParams]="course.nextLessonId ? { lesson: course.nextLessonId } : null" (click)="markRecent(course.id)">{{ course.title }}</a>
+                </h3>
+                <span class="tm-percent">{{ course.percent }}%</span>
+              </div>
+              <p>{{ course.tagline || 'A focused course for your next step.' }}</p>
+              <div class="tm-meta">
+                <span><mat-icon aria-hidden="true">menu_book</mat-icon>{{ course.lessons }} lessons</span>
+                <span><mat-icon aria-hidden="true">schedule</mat-icon>{{ formatMinutes(course.estimatedMinutes) }}</span>
+              </div>
+              <div class="tm-progress" aria-hidden="true"><span [style.width.%]="course.percent"></span></div>
+              <div class="tm-course-foot">
+                <span class="tm-status" [class.is-certified]="course.certified">{{ statusLabel(course) }}</span>
+                <a class="tm-cta" [routerLink]="courseLink(course)" [queryParams]="course.nextLessonId ? { lesson: course.nextLessonId } : null" (click)="markRecent(course.id)">
+                  {{ cta(course) }}
+                  <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+                </a>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  }
+
+  @if (sheet(); as openSheet) {
+    <div class="tm-backdrop" (click)="closeSheet()" aria-hidden="true"></div>
+    <section class="tm-sheet" role="dialog" aria-modal="true" [attr.aria-label]="openSheet === 'sort' ? 'Sort courses' : 'Filter courses'" (keydown.escape)="closeSheet()">
+      <span class="tm-grip" aria-hidden="true"></span>
+      <header class="tm-sheet-head">
+        <div>
+          <span class="tm-eyebrow">{{ openSheet === 'sort' ? 'Sort' : 'Refine' }}</span>
+          <h2>{{ openSheet === 'sort' ? 'Sort courses' : 'Filter courses' }}</h2>
+        </div>
+        <button type="button" class="tm-icon-btn" (click)="closeSheet()" aria-label="Close">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      </header>
+
+      @if (openSheet === 'sort') {
+        <div class="tm-sheet-list">
+          @for (option of sorts; track option.key) {
+            <button type="button" class="tm-sheet-row" [class.is-active]="sort() === option.key" (click)="chooseSort(option.key)">
+              <span>{{ option.label }}</span>
+              @if (sort() === option.key) {
+                <mat-icon aria-hidden="true">check</mat-icon>
+              }
+            </button>
+          }
+        </div>
+      } @else {
+        <div class="tm-sheet-section">
+          <span class="tm-sheet-label">Progress & saved</span>
+          <div class="tm-chip-grid">
+            @for (key of progressFilters; track key) {
+              <button type="button" class="tm-filter-chip" [class.is-active]="filter() === key" (click)="chooseAnyFilter(key)">
+                <mat-icon aria-hidden="true">{{ filterIcon(key) }}</mat-icon>
+                {{ filterLabelFor(key) }}
+                <strong>{{ countFor(key) }}</strong>
+              </button>
+            }
+            @for (key of savedFilters; track key) {
+              <button type="button" class="tm-filter-chip" [class.is-active]="filter() === key" (click)="chooseAnyFilter(key)">
+                <mat-icon aria-hidden="true">{{ filterIcon(key) }}</mat-icon>
+                {{ filterLabelFor(key) }}
+                <strong>{{ countFor(key) }}</strong>
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="tm-sheet-section">
+          <span class="tm-sheet-label">Tracks</span>
+          <div class="tm-chip-grid">
+            @for (key of trackFilters; track key) {
+              <button type="button" class="tm-filter-chip" [class.is-active]="filter() === key" (click)="chooseAnyFilter(key)">
+                <mat-icon aria-hidden="true">{{ filterIcon(key) }}</mat-icon>
+                {{ filterLabelFor(key) }}
+                <strong>{{ countFor(key) }}</strong>
+              </button>
+            }
+          </div>
+        </div>
+
+        @if (hasActiveFilters()) {
+          <button type="button" class="tm-sheet-clear" (click)="clearFilters(); closeSheet()">Clear all filters</button>
+        }
+      }
+    </section>
+  }
+</section>
