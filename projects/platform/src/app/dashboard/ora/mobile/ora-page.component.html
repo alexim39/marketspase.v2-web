@@ -1,0 +1,176 @@
+<section class="ora-mobile">
+  <div class="om-chat-card" aria-label="Chat with Ora">
+    <async-ora-chat
+      [showFullPageLink]="false"
+      [showWorkspaceButton]="true"
+      (workspace)="openWorkspace()"
+      (actionChanged)="reloadWorkspace()" />
+  </div>
+
+  @if (workspaceOpen()) {
+    <div class="om-backdrop" (click)="closeWorkspace()" aria-hidden="true"></div>
+    <section class="om-sheet" role="dialog" aria-modal="true" aria-label="Ora workspace" (keydown.escape)="closeWorkspace()">
+      <span class="om-grip" aria-hidden="true"></span>
+      <header class="om-sheet-head">
+        <div>
+          <span class="eyebrow">Ora workspace</span>
+          <h2>Your plan & approvals</h2>
+        </div>
+        <button type="button" class="om-icon-btn" (click)="closeWorkspace()" aria-label="Close workspace">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      </header>
+
+      @if (context(); as ctx) {
+        <div class="om-context">
+          <span class="om-context-avatar" aria-hidden="true"><mat-icon>auto_awesome</mat-icon></span>
+          <span class="om-context-copy">
+            <strong>{{ ctx.displayName }} · {{ ctx.levelLabel }}</strong>
+            <span>{{ ctx.nextLabel || 'Keep the weekly rhythm' }}</span>
+          </span>
+          <span class="om-context-percent">{{ ctx.percent }}%</span>
+        </div>
+        <div class="om-context-bar" aria-hidden="true"><span [style.width.%]="ctx.percent"></span></div>
+      }
+
+      <div class="om-tabs" role="tablist" aria-label="Workspace sections">
+        <button type="button" role="tab" [class.is-active]="workspaceTab() === 'plan'" [attr.aria-selected]="workspaceTab() === 'plan'" (click)="workspaceTab.set('plan')">
+          <mat-icon aria-hidden="true">checklist</mat-icon>Plan
+        </button>
+        <button type="button" role="tab" [class.is-active]="workspaceTab() === 'approvals'" [attr.aria-selected]="workspaceTab() === 'approvals'" (click)="workspaceTab.set('approvals')">
+          <mat-icon aria-hidden="true">fact_check</mat-icon>Approvals
+          @if (pending().length) { <span>{{ pending().length }}</span> }
+        </button>
+        <button type="button" role="tab" [class.is-active]="workspaceTab() === 'insights'" [attr.aria-selected]="workspaceTab() === 'insights'" (click)="workspaceTab.set('insights')">
+          <mat-icon aria-hidden="true">insights</mat-icon>Insights
+        </button>
+      </div>
+
+      @if (workspaceTab() === 'plan') {
+        <div class="om-tab-body">
+          <div class="om-tab-head">
+            <div><span class="eyebrow">Today</span><h3>Your plan</h3></div>
+            @if (plan()?.items?.length) { <span class="om-count">{{ plan()!.items.length }}</span> }
+          </div>
+          @if (loadingPlan()) {
+            <div class="om-loading" aria-label="Loading plan"><span></span><span></span><span></span></div>
+          } @else if (plan(); as today) {
+            @if (today.items.length) {
+              <ol class="om-plan">
+                @for (item of today.items; track item.title) {
+                  <li>
+                    <span class="om-plan-dot" aria-hidden="true"></span>
+                    <span class="om-plan-copy"><strong>{{ item.title }}</strong>@if (item.detail) { <small>{{ item.detail }}</small> }</span>
+                    @if (item.link) { <a [routerLink]="item.link" aria-label="Open plan item"><mat-icon aria-hidden="true">chevron_right</mat-icon></a> }
+                  </li>
+                }
+              </ol>
+              <p class="om-note"><mat-icon aria-hidden="true">lock</mat-icon>Ask Ora to change it; you approve the update.</p>
+            } @else {
+              <div class="om-empty">
+                <mat-icon aria-hidden="true">calendar_today</mat-icon>
+                <strong>No plan yet</strong>
+                <p>Ask Ora to plan your day. Nothing is saved until you approve it.</p>
+              </div>
+            }
+          } @else {
+            <div class="om-empty">
+              <mat-icon aria-hidden="true">calendar_today</mat-icon>
+              <strong>No plan yet</strong>
+              <p>Ask Ora to plan your day. Nothing is saved until you approve it.</p>
+            </div>
+          }
+        </div>
+      }
+
+      @if (workspaceTab() === 'approvals') {
+        <div class="om-tab-body">
+          <div class="om-tab-head">
+            <div><span class="eyebrow">Waiting for you</span><h3>Approvals</h3></div>
+            @if (pending().length) { <span class="om-count om-count--warn">{{ pending().length }}</span> }
+          </div>
+          @if (loadingPending()) {
+            <div class="om-loading" aria-label="Loading approvals"><span></span><span></span></div>
+          } @else if (pending().length === 0) {
+            <div class="om-empty">
+              <mat-icon aria-hidden="true">task_alt</mat-icon>
+              <strong>Nothing waiting</strong>
+              <p>Ask Ora for today’s plan or a follow-up draft.</p>
+            </div>
+          } @else {
+            <div class="om-approvals">
+              @for (action of pending(); track action.id) {
+                <article class="om-approval">
+                  <span class="om-type">{{ action.type === 'send_followup' ? 'Draft message' : action.type === 'save_daily_plan' ? 'Daily plan' : 'Action' }}</span>
+                  <strong>{{ action.label }}</strong>
+                  @if (action.payload?.subject) { <p class="om-subject">{{ action.payload?.subject }}</p> }
+                  @if (action.type === 'send_followup' && action.payload?.channel) {
+                    <span class="om-channel">Via {{ action.payload?.channel === 'sms' ? 'SMS' : 'email' }}</span>
+                  }
+                  @if (action.payload?.body) { <p class="om-draft">{{ action.payload?.body }}</p> }
+                  @if (action.type === 'save_daily_plan' && planItems(action).length) {
+                    <ul class="om-approval-plan">
+                      @for (item of planItems(action); track item.title) { <li>{{ item.title }}</li> }
+                    </ul>
+                  }
+                  <p class="om-summary">{{ action.summary }}</p>
+                  <div class="om-actions">
+                    <button type="button" class="om-primary" (click)="approve(action)" [disabled]="actingId() === action.id">{{ actingId() === action.id ? 'Working…' : 'Approve' }}</button>
+                    <button type="button" class="om-secondary" (click)="skip(action)" [disabled]="actingId() === action.id">Skip</button>
+                    @if (action.link) { <a class="om-ghost" [routerLink]="action.link">Open</a> }
+                  </div>
+                </article>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      @if (workspaceTab() === 'insights') {
+        <div class="om-tab-body">
+          <div class="om-tab-head">
+            <div><span class="eyebrow">Your journey</span><h3>Ora in numbers</h3></div>
+          </div>
+          @if (loadingStats()) {
+            <div class="om-loading" aria-label="Loading insights"><span></span><span></span></div>
+          } @else if (stats(); as s) {
+            <div class="om-stats">
+              <div><strong>{{ s.questions }}</strong><span>Questions</span></div>
+              <div><strong>{{ s.activeDays }}</strong><span>Active days</span></div>
+              <div><strong>{{ s.conversations }}</strong><span>Conversations</span></div>
+            </div>
+            @if (s.perTopic.length) {
+              <div class="om-topics">
+                @for (topic of s.perTopic; track topic.topic) {
+                  <div class="om-topic">
+                    <span>{{ topic.label }}</span>
+                    <span class="om-topic-bar"><i [style.width.%]="topicWidth(topic.count, s.questions)"></i></span>
+                    <strong>{{ topic.count }}</strong>
+                  </div>
+                }
+              </div>
+            } @else {
+              <p class="om-note">Ask your first question and your topics will appear here.</p>
+            }
+          } @else {
+            <p class="om-note">Stats unavailable right now.</p>
+          }
+
+          <div class="om-rec-head">
+            <span class="eyebrow">Recommended</span>
+            <h3>Worth a look</h3>
+          </div>
+          <ul class="om-recs">
+            @for (rec of recommendations; track rec.title) {
+              <li>
+                <span class="om-rec-icon" aria-hidden="true"><mat-icon>{{ rec.icon }}</mat-icon></span>
+                <span class="om-rec-copy"><strong>{{ rec.title }}</strong><small>{{ rec.body }}</small></span>
+                <a class="om-rec-link" [routerLink]="rec.link">{{ rec.linkLabel }}</a>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </section>
+  }
+</section>

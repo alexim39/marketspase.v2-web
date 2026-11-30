@@ -4,10 +4,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatChipsModule } from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterModule } from '@angular/router';
 import { PageSkeletonComponent } from '@marketspase/shared/ui/page-skeleton/page-skeleton.component';
 import { OraService } from '../../core/ora/ora.service';
@@ -55,29 +52,41 @@ interface ChatMsg extends OraMessage {
 @Component({
   selector: 'async-ora-chat',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, MatButtonModule, MatChipsModule, MatIconModule, MatProgressBarModule, PageSkeletonComponent, RouterModule],
-  template: `
-    <div class="ora-chat">
-      <header class="ora-head">
-        <span class="ora-avatar" aria-hidden="true">O</span>
-        <div class="ora-head-text">
+  imports: [FormsModule, MatIconModule, PageSkeletonComponent, RouterModule],
+  template: `    <div class="ora-chat">
+      <header class="oc-head">
+        <span class="oc-avatar" aria-hidden="true">
+          <mat-icon>auto_awesome</mat-icon>
+        </span>
+        <span class="oc-identity">
           <strong>Ora</strong>
-        </div>
+          <small>{{ context()?.levelLabel ? 'AI business partner · ' + context()?.levelLabel : 'AI business partner' }}</small>
+        </span>
+        <span class="oc-live"><i aria-hidden="true"></i>Ready</span>
         <span class="spacer"></span>
-        <button mat-icon-button (click)="toggleHistory()" aria-label="Conversation history" [title]="view() === 'history' ? 'Back to chat' : 'Conversation history'">
-          <mat-icon>{{ view() === 'history' ? 'chat' : 'history' }}</mat-icon>
-        </button>
-        <button mat-icon-button (click)="newChat()" aria-label="New conversation" title="New conversation">
-          <mat-icon>add</mat-icon>
-        </button>
-        <a mat-icon-button routerLink="/dashboard/ora" aria-label="Open full Ora page" title="Open full Ora page">
-          <mat-icon>open_in_full</mat-icon>
-        </a>
-        @if (showClose()) {
-          <button mat-icon-button (click)="closed.emit()" aria-label="Close Ora">
-            <mat-icon>close</mat-icon>
+        <div class="oc-head-actions">
+          <button type="button" class="oc-icon-btn" (click)="toggleHistory()" [attr.aria-label]="view() === 'history' ? 'Back to chat' : 'Conversation history'" [title]="view() === 'history' ? 'Back to chat' : 'Conversation history'">
+            <mat-icon>{{ view() === 'history' ? 'chat_bubble_outline' : 'history' }}</mat-icon>
           </button>
-        }
+          <button type="button" class="oc-icon-btn" (click)="newChat()" aria-label="New conversation" title="New conversation">
+            <mat-icon>add_comment</mat-icon>
+          </button>
+          @if (showWorkspaceButton()) {
+            <button type="button" class="oc-icon-btn" (click)="workspace.emit()" aria-label="Open Ora workspace" title="Plan, approvals and insights">
+              <mat-icon>dashboard_customize</mat-icon>
+            </button>
+          }
+          @if (showFullPageLink()) {
+            <a class="oc-icon-btn" routerLink="/dashboard/ora" aria-label="Open full Ora page" title="Open full Ora page">
+              <mat-icon>open_in_full</mat-icon>
+            </a>
+          }
+          @if (showClose()) {
+            <button type="button" class="oc-icon-btn" (click)="closed.emit()" aria-label="Close Ora">
+              <mat-icon>close</mat-icon>
+            </button>
+          }
+        </div>
       </header>
 
       @if (booting()) {
@@ -85,7 +94,12 @@ interface ChatMsg extends OraMessage {
       }
 
       @if (view() === 'history') {
-        <form class="ora-search" (ngSubmit)="search()">
+        <div class="oc-history-head">
+          <div><span class="eyebrow">Conversations</span><h2>Your chats with Ora</h2></div>
+          <button type="button" class="oc-new-btn" (click)="newChat()"><mat-icon aria-hidden="true">add</mat-icon>New</button>
+        </div>
+        <form class="oc-search" (ngSubmit)="search()">
+          <mat-icon aria-hidden="true">search</mat-icon>
           <input
             name="ora-search"
             [(ngModel)]="searchDraft"
@@ -94,202 +108,318 @@ interface ChatMsg extends OraMessage {
             maxlength="80"
             autocomplete="off"
           />
-          <button mat-icon-button type="submit" aria-label="Search">
-            <mat-icon>search</mat-icon>
-          </button>
           @if (searchDraft().trim()) {
-            <button mat-icon-button type="button" (click)="clearSearch()" aria-label="Clear search">
+            <button type="button" class="oc-icon-btn" (click)="clearSearch()" aria-label="Clear search">
               <mat-icon>close</mat-icon>
             </button>
           }
+          <button type="submit" class="oc-icon-btn" aria-label="Search">
+            <mat-icon>search</mat-icon>
+          </button>
         </form>
-        <div class="ora-history">
+        <div class="oc-history">
           @if (history().length > 0) {
             <ul>
               @for (c of history(); track c.id) {
                 <li>
-                  @if (c.pinned) {
-                    <mat-icon class="pin-mark" aria-label="Pinned">bookmark</mat-icon>
-                  }
-                  <button class="history-row" (click)="openConversation(c.id)">
-                    <span class="history-title">{{ c.title }}</span>
+                  <button type="button" class="oc-history-row" (click)="openConversation(c.id)">
+                    <span class="oc-history-avatar" aria-hidden="true"><mat-icon>{{ c.pinned ? 'bookmark' : 'chat_bubble_outline' }}</mat-icon></span>
+                    <span class="oc-history-copy">
+                      <strong>{{ c.title }}</strong>
+                      <small>{{ c.pinned ? 'Pinned conversation' : 'Conversation' }}</small>
+                    </span>
+                    <mat-icon class="oc-chevron" aria-hidden="true">chevron_right</mat-icon>
                   </button>
-                  <button mat-icon-button (click)="togglePin(c)" [attr.aria-label]="c.pinned ? 'Unpin conversation' : 'Pin conversation'" [title]="c.pinned ? 'Unpin' : 'Pin'">
+                  <button type="button" class="oc-icon-btn" (click)="togglePin(c)" [attr.aria-label]="c.pinned ? 'Unpin conversation' : 'Pin conversation'" [title]="c.pinned ? 'Unpin' : 'Pin'">
                     <mat-icon>{{ c.pinned ? 'bookmark' : 'bookmark_border' }}</mat-icon>
                   </button>
-                  <button mat-icon-button (click)="removeConversation(c.id)" aria-label="Delete conversation">
-                    <mat-icon>delete</mat-icon>
+                  <button type="button" class="oc-icon-btn oc-icon-btn--danger" (click)="removeConversation(c.id)" aria-label="Delete conversation">
+                    <mat-icon>delete_outline</mat-icon>
                   </button>
                 </li>
               }
             </ul>
           } @else {
-            <p class="empty">{{ searchDraft().trim() ? 'No conversations match.' : 'No past conversations yet.' }}</p>
+            <div class="oc-history-empty">
+              <mat-icon aria-hidden="true">history</mat-icon>
+              <strong>{{ searchDraft().trim() ? 'No conversations match' : 'No past conversations yet' }}</strong>
+              <p>{{ searchDraft().trim() ? 'Try a different phrase or clear the search.' : 'Start a chat and it will be saved here automatically.' }}</p>
+            </div>
           }
         </div>
       } @else {
-        <div class="ora-messages" #scroll>
+        <div class="oc-messages" #scroll>
           @if (context(); as ctx) {
             @if (messages().length === 0) {
-              <div class="bubble assistant"><div [innerHTML]="render(ctx.greeting)"></div></div>
-              <div class="starters">
-                @for (s of ctx.starters; track s) {
-                  <button mat-button class="starter" (click)="ask(s)">{{ s }}</button>
+              <section class="oc-intro">
+                <span class="oc-intro-avatar" aria-hidden="true"><mat-icon>auto_awesome</mat-icon></span>
+                <div>
+                  <span class="eyebrow">Your AI business partner</span>
+                  <h2>Let’s move the business forward, {{ ctx.displayName }}.</h2>
+                  <div class="oc-greeting" [innerHTML]="render(ctx.greeting)"></div>
+                </div>
+              </section>
+              <div class="oc-starters" aria-label="Suggested prompts">
+                @for (starter of ctx.starters; track starter) {
+                  <button type="button" class="oc-starter" (click)="ask(starter)">
+                    <span>{{ starter }}</span>
+                    <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+                  </button>
                 }
               </div>
             }
           }
           @for (m of messages(); track $index) {
-            <div class="bubble" [class.user]="m.role === 'user'" [class.assistant]="m.role === 'assistant'">
-              <div [innerHTML]="render(m.content)"></div>
-              @if (m.actions?.length) {
-                <div class="actions">
-                  @for (a of m.actions; track a.id ?? a.link ?? a.label) {
-                    @if (a.requiresApproval) {
-                      <div class="action-card approval"
-                        [class.done]="a.status === 'executed'"
-                        [class.failed]="a.status === 'failed'">
-                        <div class="action-copy">
-                          <strong>{{ a.label }}</strong>
-                          @if (a.payload?.subject) {
-                            <small class="draft-subject">{{ a.payload?.subject }}</small>
-                          }
-                          @if (a.type === 'send_followup' && a.payload?.channel) {
-                            <small class="channel-pill">Send via {{ a.payload?.channel === 'sms' ? 'SMS' : 'email' }} after approval</small>
-                          }
-                          @if (a.payload?.body) {
-                            <small class="draft">{{ a.payload?.body }}</small>
-                          }
-                          @if (a.type === 'save_daily_plan' && planItems(a).length) {
-                            <small class="draft plan-preview">
-                              @for (item of planItems(a); track item.title) {
-                                <span class="plan-item">
-                                  <strong>{{ item.title }}</strong>
-                                  @if (item.detail) { - {{ item.detail }} }
-                                </span>
-                              }
-                            </small>
-                          }
-                          <small>{{ actionNote(a) }}</small>
-                        </div>
-                        <div class="action-buttons">
-                          @if (!a.status || a.status === 'proposed') {
-                            <button mat-flat-button color="primary" type="button"
-                              (click)="approveAction(a)" [disabled]="actingId() === a.id">
-                              {{ actingId() === a.id ? 'Working…' : 'Approve' }}
-                            </button>
-                            <button mat-stroked-button type="button"
-                              (click)="skipAction(a)" [disabled]="actingId() === a.id">Skip</button>
-                          }
-                          @if (a.link) {
-                            <a mat-button [routerLink]="a.link">Open</a>
-                          }
-                        </div>
-                      </div>
-                    } @else if (a.link) {
-                      <a mat-button class="action-card" [routerLink]="a.link">{{ a.label }}</a>
-                    }
-                  }
-                </div>
+            <div class="oc-message" [class.is-user]="m.role === 'user'" [class.is-assistant]="m.role === 'assistant'">
+              @if (m.role === 'assistant') {
+                <span class="oc-mini-avatar" aria-hidden="true"><mat-icon>auto_awesome</mat-icon></span>
               }
+              <div class="oc-bubble" [class.is-user]="m.role === 'user'">
+                <div class="oc-markdown" [innerHTML]="render(m.content)"></div>
+                @if (m.actions?.length) {
+                  <div class="oc-actions">
+                    @for (a of m.actions; track a.id ?? a.link ?? a.label) {
+                      @if (a.requiresApproval) {
+                        <div class="oc-action" [class.done]="a.status === 'executed'" [class.failed]="a.status === 'failed'">
+                          <div class="oc-action-copy">
+                            <span class="eyebrow">Needs your approval</span>
+                            <strong>{{ a.label }}</strong>
+                            @if (a.payload?.subject) {
+                              <small class="oc-draft-subject">{{ a.payload?.subject }}</small>
+                            }
+                            @if (a.type === 'send_followup' && a.payload?.channel) {
+                              <small class="oc-channel">Send via {{ a.payload?.channel === 'sms' ? 'SMS' : 'email' }} after approval</small>
+                            }
+                            @if (a.payload?.body) {
+                              <small class="oc-draft">{{ a.payload?.body }}</small>
+                            }
+                            @if (a.type === 'save_daily_plan' && planItems(a).length) {
+                              <small class="oc-draft oc-plan-preview">
+                                @for (item of planItems(a); track item.title) {
+                                  <span class="oc-plan-item"><strong>{{ item.title }}</strong>@if (item.detail) { — {{ item.detail }} }</span>
+                                }
+                              </small>
+                            }
+                            <small class="oc-action-note">{{ actionNote(a) }}</small>
+                          </div>
+                          <div class="oc-action-buttons">
+                            @if (!a.status || a.status === 'proposed') {
+                              <button type="button" class="oc-primary-btn" (click)="approveAction(a)" [disabled]="actingId() === a.id">
+                                {{ actingId() === a.id ? 'Working…' : 'Approve' }}
+                              </button>
+                              <button type="button" class="oc-secondary-btn" (click)="skipAction(a)" [disabled]="actingId() === a.id">Skip</button>
+                            }
+                            @if (a.link) {
+                              <a class="oc-ghost-btn" [routerLink]="a.link">Open</a>
+                            }
+                          </div>
+                        </div>
+                      } @else if (a.link) {
+                        <a class="oc-action-link" [routerLink]="a.link">
+                          {{ a.label }}
+                          <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+                        </a>
+                      }
+                    }
+                  </div>
+                }
+              </div>
             </div>
           }
           @if (sending()) {
-            <div class="bubble assistant thinking"><em>Ora is thinking…</em></div>
+            <div class="oc-message is-assistant">
+              <span class="oc-mini-avatar" aria-hidden="true"><mat-icon>auto_awesome</mat-icon></span>
+              <div class="oc-bubble oc-thinking" aria-live="polite">
+                <span></span><span></span><span></span>
+              </div>
+            </div>
           }
           @if (error(); as err) {
-            <p class="error" role="alert">
-              {{ err }}
+            <div class="oc-error" role="alert">
+              <mat-icon aria-hidden="true">error_outline</mat-icon>
+              <span>{{ err }}</span>
               @if (canRetry()) {
-                <button mat-button (click)="retry()">Retry</button>
+                <button type="button" (click)="retry()">Retry</button>
               }
-            </p>
+            </div>
           }
         </div>
 
         @if (usage(); as u) {
-          <div class="ora-usage" [class.limit-reached]="u.remaining === 0">
-            <div class="usage-copy">
-              <span><strong>{{ u.used }}</strong> of {{ u.limit }} messages in 24h</span>
-              <span class="muted">{{ u.remaining === 0 ? resetLabel(u) : u.remaining + ' left' }}</span>
+          <div class="oc-usage" [class.is-limit]="u.remaining === 0">
+            <div class="oc-usage-copy">
+              <span><strong>{{ u.used }}</strong> of {{ u.limit }} messages today</span>
+              <span>{{ u.remaining === 0 ? resetLabel(u) : u.remaining + ' left' }}</span>
             </div>
-            <div class="usage-bar" role="progressbar" [attr.aria-valuenow]="u.used" aria-valuemin="0" [attr.aria-valuemax]="u.limit" aria-label="Ora 24-hour usage">
+            <div class="oc-usage-bar" role="progressbar" [attr.aria-valuenow]="u.used" aria-valuemin="0" [attr.aria-valuemax]="u.limit" aria-label="Ora 24-hour usage">
               <span [style.width.%]="usagePercent(u)"></span>
             </div>
           </div>
         }
 
-        <form class="ora-input" (ngSubmit)="send()">
-          <input
+        <form class="oc-composer" (ngSubmit)="send()">
+          <textarea
             name="ora-input"
             [(ngModel)]="draft"
-            [placeholder]="usage()?.remaining === 0 ? '24-hour limit reached - resets when the window ends' : 'Ask Ora anything…'"
+            [placeholder]="usage()?.remaining === 0 ? '24-hour limit reached — try again when the window resets' : 'Ask Ora about your business…'"
             aria-label="Message Ora"
+            rows="1"
             maxlength="2000"
             autocomplete="off"
             [disabled]="usage()?.remaining === 0"
-          />
-          <button mat-icon-button color="primary" type="submit" [disabled]="!draft().trim() || sending() || usage()?.remaining === 0" aria-label="Send">
-            <mat-icon>send</mat-icon>
+            (keydown.enter)="onComposerEnter($event)"
+          ></textarea>
+          <button type="submit" class="oc-send" [disabled]="!draft().trim() || sending() || usage()?.remaining === 0" aria-label="Send message">
+            <mat-icon [class.is-spinning]="sending()" aria-hidden="true">{{ sending() ? 'more_horiz' : 'arrow_upward' }}</mat-icon>
           </button>
         </form>
+        <p class="oc-composer-hint">Enter to send · Shift + Enter for a new line · You approve every action.</p>
       }
     </div>
-  `,
-  styles: [`
-    .ora-chat { display: flex; flex-direction: column; height: 100%; min-height: 0; }
-    .ora-head { display: flex; align-items: center; gap: 0.6em; padding: 0.6em 0.6em 0.6em 0.9em; border-bottom: 1px solid var(--ms-line); background: var(--ms-ink); color: var(--ms-ink-text); }
-    .ora-avatar { flex: none; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--ms-ink); background: var(--ms-ink-icon); }
-    .ora-head-text { display: flex; flex-direction: column; line-height: 1.2; }
-    .ora-head-text .muted { color: var(--ms-ink-text); opacity: 0.75; font-size: 0.78em; }
+`,
+  styles: [`    .ora-chat { display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--ms-surface); container-type: inline-size; }
+    .oc-head { display: flex; min-height: 58px; flex: none; align-items: center; gap: 8px; padding: 7px 9px; background: radial-gradient(circle at 92% 0%, rgba(45, 212, 191, 0.22), transparent 38%), linear-gradient(135deg, #0b0a1c, #211d49 70%, #2b2763); color: #fff; }
+    .oc-avatar { display: inline-grid; width: 38px; height: 38px; flex: none; place-items: center; border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 12px; background: linear-gradient(135deg, #34d399, #818cf8); color: #0b0a1c; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.24); }
+    .oc-avatar mat-icon { width: 21px; height: 21px; font-size: 21px; }
+    .oc-identity { display: flex; min-width: 0; flex-direction: column; gap: 0; }
+    .oc-identity strong { color: #fff; font-family: var(--ms-font-display); font-size: 0.78rem; font-weight: 800; letter-spacing: -0.01em; }
+    .oc-identity small { overflow: hidden; color: rgba(255, 255, 255, 0.58); font-size: 0.5rem; text-overflow: ellipsis; white-space: nowrap; }
+    .oc-live { display: inline-flex; align-items: center; gap: 4px; margin-left: 2px; padding: 2px 6px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.72); font-size: 0.46rem; font-weight: 750; white-space: nowrap; }
+    .oc-live i { width: 5px; height: 5px; border-radius: 50%; background: #34d399; }
     .spacer { flex: 1; }
-    .ora-head button { color: var(--ms-ink-text); }
-    .ora-search { display: flex; align-items: center; gap: 0.25em; padding: 0.5em 0.6em; border-bottom: 1px solid var(--ms-line); }
-    .ora-search input { flex: 1; min-height: 44px; border: 1px solid var(--ms-line); border-radius: 999px; padding: 0 1em; background: var(--ms-canvas); color: inherit; font: inherit; }
-    .ora-messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 0.6em; padding: 0.9em; min-height: 0; }
-    .bubble { max-width: 88%; padding: 0.6em 0.85em; border-radius: 14px; font-size: 0.9em; line-height: 1.5; }
-    .bubble p { margin: 0 0 0.4em; }
-    .bubble p:last-child { margin-bottom: 0; }
-    .bubble ul { margin: 0 0 0.4em; padding-left: 1.2em; }
-    .bubble code { background: var(--ms-primary-soft); border-radius: 4px; padding: 0 0.3em; font-size: 0.9em; }
-    .bubble.assistant { align-self: flex-start; background: var(--ms-canvas); border: 1px solid var(--ms-line); border-bottom-left-radius: 4px; }
-    .bubble.user { align-self: flex-end; background: var(--ms-primary-soft); border: 1px solid var(--ms-primary); border-bottom-right-radius: 4px; }
-    .thinking { opacity: 0.75; }
-    .actions { display: flex; flex-wrap: wrap; gap: 0.35em; margin-top: 0.5em; }
-    .action-card { min-height: 44px; border: 1px solid var(--ms-primary); border-radius: 999px; text-transform: none; font-weight: 600; text-decoration: none; }
-    .action-card.approval { display: flex; align-items: center; justify-content: space-between; gap: 0.6em; width: 100%; border-radius: 12px; padding: 0.55em 0.65em; background: var(--ms-primary-soft); flex-wrap: wrap; }
-    .action-card.approval.done { border-color: var(--ms-success); }
-    .action-card.approval.failed { border-color: var(--ms-error); background: var(--ms-canvas); }
-    .action-copy { display: flex; flex-direction: column; gap: 0.15em; min-width: 0; flex: 1 1 180px; }
-    .action-copy strong { font-size: 0.92em; }
-    .action-copy small { color: var(--ms-text-muted); line-height: 1.35; }
-    .action-copy .draft-subject { color: inherit; font-weight: 700; }
-    .action-copy .channel-pill { display: inline-block; width: fit-content; padding: 2px 8px; border-radius: 999px; background: var(--ms-primary-soft); color: var(--ms-primary-strong); font-size: 0.68em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
-    .action-copy .draft { white-space: pre-wrap; max-height: 7.5em; overflow-y: auto; padding: 0.35em 0.45em; border-left: 2px solid var(--ms-primary); background: var(--ms-surface); border-radius: 4px; }
-    .action-copy .plan-preview { display: grid; gap: 0.2em; white-space: normal; }
-    .action-copy .plan-item { display: block; }
-    .action-copy .plan-item strong { color: var(--ms-text); }
-    .action-buttons { display: flex; align-items: center; gap: 0.25em; flex-wrap: wrap; }
-    .action-buttons button, .action-buttons a { min-height: 44px; }
-    .starters { display: flex; flex-wrap: wrap; gap: 0.4em; }
-    .starter { min-height: 44px; border: 1px solid var(--ms-line); border-radius: 999px; text-transform: none; font-weight: 500; }
-    .ora-usage { padding: 0.45em 0.9em 0.15em; border-top: 1px solid var(--ms-line); background: var(--ms-surface); }
-    .ora-usage .usage-copy { display: flex; align-items: center; justify-content: space-between; gap: 0.5em; font-size: 0.76em; margin-bottom: 0.3em; }
-    .ora-usage .usage-bar { height: 4px; border-radius: 999px; background: var(--ms-line); overflow: hidden; }
-    .ora-usage .usage-bar span { display: block; height: 100%; background: var(--ms-primary); transition: width 180ms ease; }
-    .ora-usage.limit-reached .usage-copy { color: var(--ms-error); }
-    .ora-usage.limit-reached .usage-bar span { background: var(--ms-error); }
-    .ora-input { display: flex; align-items: center; gap: 0.4em; padding: 0.6em 0.6em 0.6em 0.9em; border-top: 1px solid var(--ms-line); }
-    .ora-input input { flex: 1; min-height: 44px; border: 1px solid var(--ms-line); border-radius: 999px; padding: 0 1em; background: var(--ms-canvas); color: inherit; font: inherit; }
-    .ora-history { flex: 1; overflow-y: auto; padding: 0.6em; min-height: 0; }
-    .ora-history ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-    .ora-history li { display: flex; align-items: center; border-bottom: 1px solid var(--ms-line); }
-    .pin-mark { color: var(--ms-primary); font-size: 18px; height: 18px; width: 18px; flex: none; }
-    .history-row { flex: 1; text-align: left; background: none; border: none; color: inherit; font: inherit; padding: 0.8em 0.5em; cursor: pointer; min-width: 0; }
-    .history-title { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .error { color: var(--ms-error); font-size: 0.85em; display: flex; align-items: center; gap: 0.5em; }
-    .empty { color: var(--ms-text-muted); padding: 1em; text-align: center; }
-  `],
+    .oc-head-actions { display: flex; align-items: center; gap: 1px; }
+    .oc-icon-btn { display: inline-grid; width: 34px; height: 34px; place-items: center; padding: 0; border: 0; border-radius: 9px; background: transparent; color: rgba(255, 255, 255, 0.72); text-decoration: none; cursor: pointer; }
+    .oc-icon-btn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+    .oc-icon-btn mat-icon { width: 18px; height: 18px; font-size: 18px; }
+    .oc-icon-btn--danger:hover { background: rgba(248, 113, 113, 0.16); color: #fecaca; }
+
+    .oc-history-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 11px 12px 6px; border-bottom: 1px solid var(--ms-line); }
+    .eyebrow { display: inline-block; color: var(--ms-primary-strong); font-size: 0.48rem; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; }
+    .oc-history-head h2 { margin: 1px 0 0; color: var(--ms-text); font-family: var(--ms-font-display); font-size: 0.9rem; font-weight: 800; letter-spacing: -0.02em; }
+    .oc-new-btn { display: inline-flex; min-height: 30px; align-items: center; gap: 2px; padding: 0 8px; border: 1px solid var(--ms-line); border-radius: 8px; background: var(--ms-surface); color: var(--ms-text); font: inherit; font-size: 0.52rem; font-weight: 750; cursor: pointer; }
+    .oc-new-btn mat-icon { width: 13px; height: 13px; font-size: 13px; }
+    .oc-search { display: flex; align-items: center; gap: 3px; padding: 7px 10px; border-bottom: 1px solid var(--ms-line); color: var(--ms-text-muted); }
+    .oc-search > mat-icon { width: 15px; height: 15px; flex: none; font-size: 15px; }
+    .oc-search input { min-height: 36px; flex: 1; min-width: 0; padding: 0 9px; border: 1px solid var(--ms-line); border-radius: 9px; background: var(--ms-canvas); color: var(--ms-text); font: inherit; font-size: 0.62rem; outline: none; }
+    .oc-search input:focus { border-color: var(--ms-primary); }
+    .oc-search .oc-icon-btn { color: var(--ms-text-muted); }
+    .oc-search .oc-icon-btn:hover { background: var(--ms-canvas); color: var(--ms-primary-strong); }
+    .oc-history { flex: 1; overflow-y: auto; padding: 6px; min-height: 0; }
+    .oc-history ul { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+    .oc-history li { display: flex; align-items: center; gap: 1px; border-radius: 9px; }
+    .oc-history li:hover { background: var(--ms-canvas); }
+    .oc-history-row { display: flex; min-width: 0; flex: 1; align-items: center; gap: 7px; padding: 6px; border: 0; border-radius: 9px; background: transparent; color: var(--ms-text); font: inherit; text-align: left; cursor: pointer; }
+    .oc-history-avatar { display: inline-grid; width: 29px; height: 29px; flex: none; place-items: center; border-radius: 8px; background: var(--ms-primary-soft); color: var(--ms-primary-strong); }
+    .oc-history-avatar mat-icon { width: 15px; height: 15px; font-size: 15px; }
+    .oc-history-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; }
+    .oc-history-copy strong { overflow: hidden; color: var(--ms-text); font-size: 0.62rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .oc-history-copy small { color: var(--ms-text-muted); font-size: 0.49rem; }
+    .oc-chevron { width: 14px; height: 14px; color: var(--ms-text-muted); font-size: 14px; }
+    .oc-history .oc-icon-btn { width: 29px; height: 29px; flex: none; color: var(--ms-text-muted); }
+    .oc-history .oc-icon-btn mat-icon { width: 15px; height: 15px; font-size: 15px; }
+    .oc-history-empty { display: flex; align-items: center; flex-direction: column; gap: 4px; padding: 28px 14px; text-align: center; }
+    .oc-history-empty > mat-icon { width: 30px; height: 30px; color: var(--ms-text-muted); font-size: 30px; opacity: 0.6; }
+    .oc-history-empty strong { color: var(--ms-text); font-size: 0.68rem; }
+    .oc-history-empty p { max-width: 24em; margin: 0; color: var(--ms-text-muted); font-size: 0.56rem; line-height: 1.45; }
+
+    .oc-messages { display: flex; min-height: 0; flex: 1; flex-direction: column; gap: 7px; overflow-y: auto; padding: 12px; background: radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--ms-primary-soft) 26%, transparent), transparent 40%), var(--ms-canvas); scroll-behavior: smooth; }
+    .oc-intro { display: flex; align-items: flex-start; gap: 9px; padding: 12px; border: 1px solid color-mix(in srgb, var(--ms-primary) 20%, var(--ms-line)); border-radius: 15px; background: linear-gradient(135deg, color-mix(in srgb, var(--ms-primary-soft) 52%, var(--ms-surface)), var(--ms-surface)); }
+    .oc-intro-avatar { display: inline-grid; width: 38px; height: 38px; flex: none; place-items: center; border-radius: 12px; background: linear-gradient(135deg, #34d399, #818cf8); color: #0b0a1c; }
+    .oc-intro-avatar mat-icon { width: 21px; height: 21px; font-size: 21px; }
+    .oc-intro h2 { max-width: 32ch; margin: 2px 0 4px; color: var(--ms-text); font-family: var(--ms-font-display); font-size: 0.94rem; font-weight: 800; letter-spacing: -0.025em; line-height: 1.2; }
+    .oc-greeting { color: var(--ms-text-muted); font-size: 0.61rem; line-height: 1.5; }
+    .oc-greeting p { margin: 0 0 4px; }
+    .oc-greeting p:last-child { margin-bottom: 0; }
+    .oc-starters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+    .oc-starter { display: flex; min-height: 42px; align-items: center; justify-content: space-between; gap: 5px; padding: 7px 9px; border: 1px solid var(--ms-line); border-radius: 10px; background: var(--ms-surface); color: var(--ms-text); font: inherit; font-size: 0.55rem; font-weight: 650; text-align: left; cursor: pointer; }
+    .oc-starter:hover { border-color: var(--ms-primary); background: var(--ms-primary-soft); color: var(--ms-primary-strong); }
+    .oc-starter span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    .oc-starter mat-icon { width: 13px; height: 13px; flex: none; color: var(--ms-primary-strong); font-size: 13px; }
+
+    .oc-message { display: flex; align-items: flex-start; gap: 6px; }
+    .oc-message.is-user { justify-content: flex-end; }
+    .oc-mini-avatar { display: inline-grid; width: 25px; height: 25px; flex: none; place-items: center; margin-top: 2px; border-radius: 8px; background: linear-gradient(135deg, #34d399, #818cf8); color: #0b0a1c; }
+    .oc-mini-avatar mat-icon { width: 14px; height: 14px; font-size: 14px; }
+    .oc-bubble { max-width: 82%; padding: 8px 10px; border: 1px solid var(--ms-line); border-radius: 14px 14px 14px 4px; background: var(--ms-surface); box-shadow: var(--ms-shadow-sm); }
+    .oc-bubble.is-user { border: 0; border-radius: 14px 14px 4px 14px; background: linear-gradient(135deg, var(--ms-primary-strong), var(--ms-primary)); color: #fff; }
+    .oc-markdown { color: var(--ms-text); font-size: 0.68rem; line-height: 1.5; }
+    .oc-bubble.is-user .oc-markdown { color: #fff; }
+    .oc-markdown p { margin: 0 0 4px; }
+    .oc-markdown p:last-child { margin-bottom: 0; }
+    .oc-markdown ul { margin: 0 0 4px; padding-left: 1.1em; }
+    .oc-markdown code { padding: 0 3px; border-radius: 4px; background: var(--ms-primary-soft); color: var(--ms-primary-strong); font-size: 0.92em; }
+    .oc-bubble.is-user .oc-markdown code { background: rgba(255, 255, 255, 0.16); color: #fff; }
+    .oc-thinking { display: inline-flex; min-height: 32px; align-items: center; gap: 3px; padding: 9px 12px; }
+    .oc-thinking span { width: 5px; height: 5px; border-radius: 50%; background: var(--ms-text-muted); animation: oc-bounce 1.2s infinite; }
+    .oc-thinking span:nth-child(2) { animation-delay: 0.15s; }
+    .oc-thinking span:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes oc-bounce { 0%, 60%, 100% { transform: none; opacity: 0.4; } 30% { transform: translateY(-3px); opacity: 1; } }
+
+    .oc-actions { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+    .oc-action { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid color-mix(in srgb, var(--ms-primary) 30%, var(--ms-line)); border-radius: 10px; background: var(--ms-primary-soft); }
+    .oc-action.done { border-color: var(--ms-success); }
+    .oc-action.failed { border-color: var(--ms-error); background: var(--ms-error-soft); }
+    .oc-action-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .oc-action-copy strong { color: var(--ms-text); font-size: 0.63rem; font-weight: 750; }
+    .oc-action-copy small { color: var(--ms-text-muted); font-size: 0.51rem; line-height: 1.35; }
+    .oc-action-copy .oc-draft-subject { color: var(--ms-text); font-weight: 700; }
+    .oc-channel { display: inline-block; width: fit-content; padding: 1px 5px; border-radius: 999px; background: var(--ms-surface); color: var(--ms-primary-strong) !important; font-size: 0.44rem !important; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; }
+    .oc-draft { max-height: 6.5em; overflow-y: auto; padding: 4px 6px; border-left: 2px solid var(--ms-primary); border-radius: 0 4px 4px 0; background: var(--ms-surface); color: var(--ms-text) !important; white-space: pre-wrap; }
+    .oc-plan-preview { display: flex; flex-direction: column; gap: 2px; }
+    .oc-plan-item { display: block; }
+    .oc-action-note { color: var(--ms-text-muted); }
+    .oc-action-buttons { display: flex; gap: 4px; flex-wrap: wrap; }
+    .oc-primary-btn, .oc-secondary-btn, .oc-ghost-btn { display: inline-flex; min-height: 32px; align-items: center; justify-content: center; padding: 0 9px; border-radius: 8px; font: inherit; font-size: 0.54rem; font-weight: 750; text-decoration: none; cursor: pointer; }
+    .oc-primary-btn { border: 1px solid var(--ms-primary); background: var(--ms-primary); color: var(--ms-ink-text); }
+    .oc-secondary-btn { border: 1px solid var(--ms-line); background: var(--ms-surface); color: var(--ms-text); }
+    .oc-ghost-btn { border: 0; background: transparent; color: var(--ms-primary-strong); }
+    .oc-action-link { display: inline-flex; min-height: 32px; align-items: center; align-self: flex-start; gap: 2px; padding: 0 8px; border: 1px solid var(--ms-line); border-radius: 8px; background: var(--ms-surface); color: var(--ms-primary-strong); font-size: 0.53rem; font-weight: 750; text-decoration: none; }
+    .oc-action-link mat-icon { width: 12px; height: 12px; font-size: 12px; }
+
+    .oc-error { display: flex; align-items: center; gap: 5px; padding: 8px 9px; border: 1px solid color-mix(in srgb, var(--ms-error) 26%, var(--ms-line)); border-radius: 9px; background: var(--ms-error-soft); color: var(--ms-error); font-size: 0.57rem; }
+    .oc-error span { flex: 1; }
+    .oc-error mat-icon { width: 14px; height: 14px; flex: none; font-size: 14px; }
+    .oc-error button { padding: 2px 6px; border: 1px solid var(--ms-error); border-radius: 6px; background: transparent; color: inherit; font: inherit; font-size: 0.5rem; font-weight: 800; cursor: pointer; }
+
+    .oc-usage { flex: none; padding: 5px 10px 0; border-top: 1px solid var(--ms-line); background: var(--ms-surface); }
+    .oc-usage-copy { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 3px; color: var(--ms-text-muted); font-size: 0.48rem; }
+    .oc-usage-copy strong { color: var(--ms-text); font-weight: 800; }
+    .oc-usage-bar { height: 3px; overflow: hidden; border-radius: 999px; background: var(--ms-line); }
+    .oc-usage-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--ms-primary-strong), var(--ms-primary)); transition: width 180ms ease; }
+    .oc-usage.is-limit .oc-usage-copy { color: var(--ms-error); }
+    .oc-usage.is-limit .oc-usage-bar span { background: var(--ms-error); }
+    .oc-composer { display: flex; flex: none; align-items: flex-end; gap: 5px; padding: 8px 10px 4px; background: var(--ms-surface); }
+    .oc-composer textarea { min-height: 42px; max-height: 110px; flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--ms-line); border-radius: 20px; background: var(--ms-canvas); color: var(--ms-text); font: inherit; font-size: 0.7rem; line-height: 1.35; outline: none; resize: none; }
+    .oc-composer textarea:focus { border-color: var(--ms-primary); box-shadow: 0 0 0 3px var(--ms-primary-soft); }
+    .oc-send { display: inline-grid; width: 42px; height: 42px; flex: none; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--ms-primary); color: var(--ms-ink-text); cursor: pointer; }
+    .oc-send:hover { background: var(--ms-primary-strong); }
+    .oc-send:disabled { opacity: 0.42; cursor: default; }
+    .oc-send mat-icon { width: 19px; height: 19px; font-size: 19px; }
+    .oc-send .is-spinning { animation: oc-spin 0.9s linear infinite; }
+    @keyframes oc-spin { to { transform: rotate(360deg); } }
+    .oc-composer-hint { flex: none; margin: 0; padding: 0 12px 7px; color: var(--ms-text-muted); font-size: 0.44rem; text-align: center; }
+
+    @container (max-width: 560px) {
+      .oc-live { display: none; }
+      .oc-head { min-height: 54px; padding: 6px 7px; }
+      .oc-avatar { width: 34px; height: 34px; border-radius: 10px; }
+      .oc-head-actions { gap: 0; }
+      .oc-icon-btn { width: 32px; height: 32px; }
+      .oc-messages { padding: 10px 9px; }
+      .oc-intro { padding: 10px; }
+      .oc-intro h2 { font-size: 0.86rem; }
+      .oc-starters { grid-template-columns: minmax(0, 1fr); }
+      .oc-starter { min-height: 38px; }
+      .oc-bubble { max-width: 88%; }
+      .oc-composer textarea { font-size: 0.78rem; }
+      .oc-composer-hint { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .oc-thinking span, .oc-send .is-spinning { animation: none; }
+      .oc-usage-bar span { transition: none; }
+      .oc-messages { scroll-behavior: auto; }
+    }
+`],
 })
 export class OraChatComponent implements OnInit {
   private readonly ora = inject(OraService);
@@ -297,7 +427,11 @@ export class OraChatComponent implements OnInit {
   private readonly scrollBox = viewChild<ElementRef<HTMLElement>>('scroll');
 
   readonly showClose = input(false);
+  readonly showFullPageLink = input(true);
+  readonly showWorkspaceButton = input(false);
   readonly closed = output<void>();
+  readonly workspace = output<void>();
+  readonly actionChanged = output<void>();
 
   protected readonly view = signal<'chat' | 'history'>('chat');
   protected readonly booting = signal(false);
@@ -448,6 +582,7 @@ export class OraChatComponent implements OnInit {
         next: (res) => {
           this.patchAction(a.id as string, res.data ?? { status: 'executed' });
           this.actingId.set(null);
+          this.actionChanged.emit();
         },
         error: (err: ApiError) => {
           this.patchAction(a.id as string, { status: 'failed', error: err.message });
@@ -466,6 +601,7 @@ export class OraChatComponent implements OnInit {
         next: (res) => {
           this.patchAction(a.id as string, res.data ?? { status: 'skipped' });
           this.actingId.set(null);
+          this.actionChanged.emit();
         },
         error: (err: ApiError) => {
           this.patchAction(a.id as string, { status: 'failed', error: err.message });
@@ -480,6 +616,13 @@ export class OraChatComponent implements OnInit {
         ? { ...message, actions: message.actions.map((action) => (action.id === id ? { ...action, ...patch } : action)) }
         : message
     )));
+  }
+
+  protected onComposerEnter(event: Event): void {
+    const keyboard = event as KeyboardEvent;
+    if (keyboard.shiftKey) return;
+    keyboard.preventDefault();
+    this.send();
   }
 
   protected retry(): void {
@@ -514,6 +657,7 @@ export class OraChatComponent implements OnInit {
           ]);
           if (res.data?.usage) this.usage.set(res.data.usage);
           else this.loadUsage();
+          if (res.data?.actions?.length) this.actionChanged.emit();
           this.sending.set(false);
           this.lastFailed = null;
         },
