@@ -56,7 +56,7 @@ const weekStart = (date: Date): Date => {
           [options]="chart()"
           class="chart"
           role="img"
-          aria-label="Money in and money out by month for the last six months"></div>
+          aria-label="Money in and money out over the last eight weeks"></div>
         <footer class="cashflow-foot">
           <span><i class="dot dot--in" aria-hidden="true"></i> In {{ vm.money(periodIn(), 0) }}</span>
           <span><i class="dot dot--out" aria-hidden="true"></i> Out {{ vm.money(periodOut(), 0) }}</span>
@@ -66,8 +66,8 @@ const weekStart = (date: Date): Date => {
         <div class="empty">
           <mat-icon>insights</mat-icon>
           <div>
-            <strong>No cash-flow history yet</strong>
-            <span>Deposits, commissions and withdrawals will appear here as soon as money moves.</span>
+            <strong>No movement in the last eight weeks</strong>
+            <span>New deposits, commissions and withdrawals will appear here. Older activity stays in your history.</span>
           </div>
           <a mat-button routerLink="/dashboard/wallet/deposit">Deposit</a>
         </div>
@@ -78,9 +78,9 @@ const weekStart = (date: Date): Date => {
     :host { display: block; }
 
     .cashflow-card {
-      padding: 22px 24px;
+      padding: 18px 20px;
       border: 1px solid var(--ms-line);
-      border-radius: var(--ms-radius-2xl);
+      border-radius: 20px;
       background:
         radial-gradient(380px 180px at 100% 0%, color-mix(in srgb, var(--ms-primary-soft) 60%, transparent), transparent 72%),
         var(--ms-surface);
@@ -96,8 +96,8 @@ const weekStart = (date: Date): Date => {
       margin-bottom: 10px;
     }
     .eyebrow { margin: 0; color: var(--ms-primary-strong); font-size: 0.6875rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
-    .cashflow-head h2 { margin: 4px 0 5px; font-size: 1.18rem; letter-spacing: -0.02em; }
-    .cashflow-head p { margin: 0; color: var(--ms-text-muted); font-size: 0.82rem; line-height: 1.5; }
+    .cashflow-head h2 { margin: 4px 0 5px; font-size: 1.08rem; letter-spacing: -0.02em; }
+    .cashflow-head p { margin: 0; color: var(--ms-text-muted); font-size: 0.8rem; line-height: 1.5; }
 
     .net-chip {
       flex: none;
@@ -111,7 +111,7 @@ const weekStart = (date: Date): Date => {
     }
     .net-chip.negative { background: var(--ms-error-soft); color: var(--ms-error); }
 
-    .chart { width: 100%; height: 260px; }
+    .chart { width: 100%; height: 232px; }
 
     .cashflow-foot {
       display: flex;
@@ -148,8 +148,8 @@ const weekStart = (date: Date): Date => {
     .empty a { flex: none; }
 
     @media (max-width: 760px) {
-      .cashflow-card { padding: 18px 16px; }
-      .chart { height: 230px; }
+      .cashflow-card { padding: 14px; }
+      .chart { height: 204px; }
       .cashflow-foot a { margin-left: 0; }
       .empty a { width: 100%; justify-content: center; }
     }

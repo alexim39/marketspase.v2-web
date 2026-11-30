@@ -8,7 +8,7 @@ export const WalletRoutes: Routes = [
   {
     path: '',
     component: WalletDashboardIndexComponent,
-    title: 'Wallet - Balance, flows and doors',
+    title: 'Wallet - Balance, commissions and cash flow',
   },
   {
     path: 'history',

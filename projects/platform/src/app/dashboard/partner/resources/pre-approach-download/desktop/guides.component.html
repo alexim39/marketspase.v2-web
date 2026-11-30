@@ -1,0 +1,109 @@
+<section class="guides-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/dashboard">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a routerLink="/dashboard/promote">Promote</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Prospecting guides</span>
+  </nav>
+
+  <header class="guides-hero">
+    <div class="hero-content">
+      <div class="hero-identity">
+        <span class="hero-mark" aria-hidden="true"><mat-icon>record_voice_over</mat-icon></span>
+        <div class="hero-copy">
+          <span class="hero-kicker"><span class="hero-dot" aria-hidden="true"></span>Prospecting playbook</span>
+          <h1>Prospecting guides</h1>
+          <p class="hero-subtitle">Know the business. Borrow the words. Read once, practise the approach, then have one honest conversation.</p>
+          <div class="hero-chips">
+            <span>{{ facade.readCount() }}/{{ facade.guides.length }} guides read</span>
+            <span>{{ facade.practiceCount() }}/{{ facade.practice.length }} practice steps</span>
+            <span>{{ facade.progress() }}% conversation ready</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-actions">
+        <button type="button" class="hero-btn hero-btn--light" (click)="facade.openNext()">
+          <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+          {{ facade.nextStep().cta }}
+        </button>
+        <button type="button" class="hero-btn hero-btn--ghost" (click)="facade.setTab('practice')">
+          <mat-icon aria-hidden="true">checklist</mat-icon>
+          Practice
+        </button>
+        <a class="hero-btn hero-btn--ghost" routerLink="/dashboard/training">
+          <mat-icon aria-hidden="true">school</mat-icon>
+          Training center
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-coverage">
+      <div class="coverage-copy">
+        <span>Conversation readiness</span>
+        <strong>{{ facade.progress() }}%</strong>
+        <small>{{ facade.completedCount() }} of {{ facade.totalSteps }} steps · next: {{ facade.nextStep().title }}</small>
+      </div>
+      <div class="coverage-track" role="progressbar" [attr.aria-valuenow]="facade.progress()" aria-valuemin="0" aria-valuemax="100" aria-label="Conversation readiness">
+        <span [style.width.%]="facade.progress()"></span>
+      </div>
+    </div>
+
+    <div class="hero-stats" aria-label="Guide progress">
+      <button type="button" class="hero-stat" (click)="facade.setTab('guides')">
+        <strong>{{ facade.readCount() }}/{{ facade.guides.length }}</strong>
+        <span>Guides read</span>
+      </button>
+      <button type="button" class="hero-stat" (click)="facade.setTab('practice')">
+        <strong>{{ facade.practiceCount() }}/{{ facade.practice.length }}</strong>
+        <span>Practice</span>
+      </button>
+      <button type="button" class="hero-stat" (click)="facade.setTab('overview')">
+        <strong>{{ facade.progress() }}%</strong>
+        <span>Ready</span>
+      </button>
+      <button type="button" class="hero-stat" (click)="facade.setTab('talk')">
+        <strong>{{ facade.talkSteps.length }}</strong>
+        <span>Talk steps</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="workspace-tabs" id="guides-sections" aria-label="Prospecting guide sections">
+    <button type="button" [class.active]="facade.tab() === 'overview'" [attr.aria-current]="facade.tab() === 'overview' ? 'page' : null" (click)="facade.setTab('overview')">
+      <mat-icon aria-hidden="true">space_dashboard</mat-icon>
+      <span>Overview</span>
+    </button>
+    <button type="button" [class.active]="facade.tab() === 'guides'" [attr.aria-current]="facade.tab() === 'guides' ? 'page' : null" (click)="facade.setTab('guides')">
+      <mat-icon aria-hidden="true">menu_book</mat-icon>
+      <span>Guides</span>
+      @if (facade.readCount() < facade.guides.length) {
+        <span class="tab-count">{{ facade.guides.length - facade.readCount() }}</span>
+      }
+    </button>
+    <button type="button" [class.active]="facade.tab() === 'talk'" [attr.aria-current]="facade.tab() === 'talk' ? 'page' : null" (click)="facade.setTab('talk')">
+      <mat-icon aria-hidden="true">forum</mat-icon>
+      <span>Talk track</span>
+    </button>
+    <button type="button" [class.active]="facade.tab() === 'practice'" [attr.aria-current]="facade.tab() === 'practice' ? 'page' : null" (click)="facade.setTab('practice')">
+      <mat-icon aria-hidden="true">checklist</mat-icon>
+      <span>Practice</span>
+      @if (facade.practiceCount() < facade.practice.length) {
+        <span class="tab-count tab-count--warm">{{ facade.practice.length - facade.practiceCount() }}</span>
+      }
+    </button>
+  </nav>
+
+  @switch (facade.tab()) {
+    @case ('overview') { <async-guides-overview-desktop /> }
+    @case ('guides') { <async-guides-library-desktop /> }
+    @case ('talk') { <async-guides-talk-desktop /> }
+    @default { <async-guides-practice-desktop /> }
+  }
+
+  <footer class="board-foot">
+    <span>Prospecting guides · Learn, practise, start one real conversation</span>
+    <span>Reading and practice progress are saved on this device.</span>
+  </footer>
+</section>

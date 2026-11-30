@@ -1,0 +1,74 @@
+<section class="library-page">
+  <header class="section-head">
+    <p class="eyebrow">Guide library</p>
+    <h2>Read once. Use it every time.</h2>
+    <p>Both guides are PDFs you can open, download and keep beside the conversation. Mark one read when you are done.</p>
+  </header>
+
+  <section class="surface-card progress-card" aria-labelledby="progress-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">Reading progress</p>
+        <h2 id="progress-title">{{ facade.readCount() }} of {{ facade.guides.length }} guides read</h2>
+        <p>Progress is saved on this device for this account. It is a personal checklist, not a certification.</p>
+      </div>
+      <span class="count-badge">{{ facade.readCount() }}/{{ facade.guides.length }}</span>
+    </header>
+    <div class="progress-track" aria-hidden="true"><span [style.width.%]="facade.readCount() / facade.guides.length * 100"></span></div>
+  </section>
+
+  <div class="guide-grid">
+    @for (guide of facade.guides; track guide.id) {
+      <article class="surface-card guide-card" [class.is-read]="facade.isRead(guide.id)">
+        <header class="guide-head">
+          <span class="guide-mark" [class.is-read]="facade.isRead(guide.id)" aria-hidden="true"><mat-icon>{{ facade.isRead(guide.id) ? 'check' : guide.icon }}</mat-icon></span>
+          <div class="guide-copy">
+            <div class="guide-kicker-row">
+              <span class="eyebrow">{{ guide.eyebrow }}</span>
+              <span class="pdf-chip">PDF</span>
+              @if (facade.isRead(guide.id)) {
+                <span class="status-pill status-pill--ontrack">Read</span>
+              }
+            </div>
+            <h3>{{ guide.title }}</h3>
+            <p class="guide-when">{{ guide.when }}</p>
+          </div>
+        </header>
+
+        <p class="guide-about">{{ guide.about }}</p>
+
+        <div class="topic-list" aria-label="What is inside">
+          @for (topic of guide.topics; track topic) {
+            <span class="topic"><mat-icon aria-hidden="true">check</mat-icon>{{ topic }}</span>
+          }
+        </div>
+
+        <div class="guide-actions">
+          <button type="button" class="primary-btn" (click)="facade.openGuide(guide)">
+            <mat-icon aria-hidden="true">menu_book</mat-icon>
+            Open guide
+          </button>
+          <button type="button" class="secondary-btn" (click)="facade.download(guide)">
+            <mat-icon aria-hidden="true">download</mat-icon>
+            Download PDF
+          </button>
+        </div>
+
+        <button
+          type="button"
+          class="read-toggle"
+          [class.is-read]="facade.isRead(guide.id)"
+          [attr.aria-pressed]="facade.isRead(guide.id)"
+          (click)="facade.toggleRead(guide.id)">
+          <mat-icon aria-hidden="true">{{ facade.isRead(guide.id) ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+          {{ facade.isRead(guide.id) ? 'Read — tap to mark unread' : 'Mark as read when finished' }}
+        </button>
+      </article>
+    }
+  </div>
+
+  <div class="library-note">
+    <mat-icon aria-hidden="true">tips_and_updates</mat-icon>
+    <p>Read the pre-approach guide before your first contact. Keep the chat responses guide open while the conversation is live.</p>
+  </div>
+</section>

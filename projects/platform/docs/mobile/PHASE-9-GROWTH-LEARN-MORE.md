@@ -12,6 +12,7 @@ promotion hub now has dedicated native mobile and desktop workspaces.
 | Launch path | `dashboard/path` |
 | Campaigns | `dashboard/campaigns` |
 | Promote | `dashboard/promote` — shared facade + overview, share, page and toolkit sections |
+| Prospecting guides | `dashboard/resources/prospecting-contents` — local-progress facade + overview, guides, talk track and practice sections |
 | Learn | `dashboard/learn`, `dashboard/learn/video-of-the-week`, `dashboard/learn/video-of-the-week/:id`, `dashboard/learn/video-of-the-week/:id/reflections` |
 | More | `dashboard/more` |
 
@@ -31,6 +32,11 @@ video route; reflections keeps its own mobile entry.
   social profile list and a pipeline/toolkit section. Desktop mirrors the same
   four sections with a wide preview, side inspector cards, channel grid and
   feature cards. Real profile photos use `async-avatar`.
+- Prospecting guides becomes a native guide workspace: conversation-readiness
+  hero, next best step, guide library with open/download and local read
+  tracking, five-move talk track, common prospect moments, tone rules and a
+  persisted five-step practice checklist. Desktop mirrors the same sections
+  with a readable guide library, readiness inspector and pipeline hand-off.
 - Learn keeps the video-of-the-week card, rank comparison and course progress
   in a compact card grid.
 - Video briefing and reflections keep the media, notes and completion actions
@@ -42,8 +48,9 @@ video route; reflections keeps its own mobile entry.
 ## Verification
 
 - `npm run build:platform` passes.
-- Checked the activation, launch path, campaigns, promote, Learn, video and
-  More routes at `390×844`; promoted checks at desktop `1000` and `1400`.
+- Checked the activation, launch path, campaigns, promote, prospecting guides,
+  Learn, video and More routes at `390×844`; promoted checks at desktop `1000`
+  and `1400`.
 - No document-level horizontal scroll on Promote at 390px.
 - Promote route titles, guards, lazy loading and API calls are unchanged.
 
