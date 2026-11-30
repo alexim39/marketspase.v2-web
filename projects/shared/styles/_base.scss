@@ -329,6 +329,16 @@ body {
 .ms-create-arrow { width: 16px; height: 16px; flex: none; margin: 0 !important; color: var(--ms-text-muted); font-size: 16px; opacity: 0.55; transition: opacity 140ms ease, transform 140ms ease, color 140ms ease; }
 .ms-create-item.mat-mdc-menu-item:hover .ms-create-arrow { color: var(--ms-primary-strong); opacity: 1; transform: translateX(2px); }
 
+/* Search palette highlights are rendered via innerHTML, so they need a
+ * global rule rather than component-scoped styles. */
+.palette .row-copy mark {
+  padding: 0 1px;
+  border-radius: 2px;
+  background: var(--ms-primary-soft);
+  color: inherit;
+  font-weight: 800;
+}
+
 /* Lite mode: a real low-bandwidth path, not a fake toggle. */
 html[data-lite="true"] *,
 html[data-lite="true"] *::before,
@@ -670,14 +680,26 @@ mat-chip[style] .mdc-evolution-chip__text-label {
 }
 
 /* Command-palette dialog shell - the palette paints its own card inside. */
+.search-palette-backdrop {
+  background: rgba(5, 5, 10, 0.46);
+  backdrop-filter: blur(3px);
+}
 .search-palette-panel {
-  max-width: 94vw;
+  max-width: 96vw;
 }
 .search-palette-panel .mat-mdc-dialog-container,
 .search-palette-panel .mat-mdc-dialog-surface {
   padding: 0;
-  border-radius: 14px;
+  border-radius: 20px;
   overflow: hidden;
+  background: transparent;
+}
+@media (min-width: 600px) {
+  .cdk-overlay-popover.cdk-global-overlay-wrapper:has(.search-palette-panel) {
+    align-items: flex-start !important;
+    box-sizing: border-box;
+    padding-top: clamp(32px, 8vh, 88px);
+  }
 }
 /* Campaign analytics paints its own full-surface hero + canvas. */
 .campaign-analytics-panel {
@@ -691,8 +713,8 @@ mat-chip[style] .mdc-evolution-chip__text-label {
 }
 /* Handsets: bottom-sheet treatment, thumb-reachable and full-width. */
 @media (max-width: 600px) {
-  .cdk-global-overlay-wrapper:has(.search-palette-panel) {
-    align-items: flex-end;
+  .cdk-overlay-popover.cdk-global-overlay-wrapper:has(.search-palette-panel) {
+    align-items: flex-end !important;
   }
   .search-palette-panel {
     max-width: 100vw;
@@ -700,7 +722,7 @@ mat-chip[style] .mdc-evolution-chip__text-label {
   }
   .search-palette-panel .mat-mdc-dialog-container,
   .search-palette-panel .mat-mdc-dialog-surface {
-    border-radius: 14px 14px 0 0;
+    border-radius: 22px 22px 0 0;
   }
   .cdk-global-overlay-wrapper:has(.campaign-analytics-panel) {
     align-items: flex-end;

@@ -61,6 +61,23 @@ That remounts the routed page and repeats API calls on resize.
 - Both surfaces use the shared light/dark tokens and preserve their existing
   routes and sign-out/install outputs.
 
+## Global search palette
+
+- Desktop opens a 760px command palette near the top of the workspace. The
+  input is focused on open and supports free search plus `>` command mode.
+- Search results are grouped into Members, Prospects, Courses and Posts with
+  highlighted matches, section counts and a direct View all link.
+- Scope chips filter the live results to Everything, People, Learning or
+  Community without another network request.
+- Idle state shows recent searches plus suggested commands. The footer carries
+  keyboard hints and a live result count, and the palette includes loading,
+  error-retry, short-query and no-match states.
+- Mobile uses the same engine in a full-width bottom sheet with grabber,
+  search field, Cancel action, four compact scope chips, touch-sized rows,
+  sticky section headers, safe-area padding and no keyboard-hint clutter.
+- The palette respects the shared light/dark tokens and keeps the existing
+  `v1/search`, command, recent and deep-link behaviour unchanged.
+
 ## Shared mobile primitives
 
 Available from `projects/shared/ui`:
@@ -95,6 +112,9 @@ Each page slice must pass:
 - guarded actions/forms work end to end
 - quick-actions menu/sheet checked at `390×844` and `1400×900` in light and
   dark themes, including the mobile sheet at `390×667`
+- search palette checked at `390×844`, `320×720` and `1400×900` in light and
+  dark themes, including keyboard focus, scope filtering, recents, commands
+  and short/no-match states
 - `npm run ci`
 
 Phase 0 verification used the local dashboard with a short-lived admin token:

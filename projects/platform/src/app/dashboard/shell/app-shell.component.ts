@@ -203,10 +203,15 @@ export class AppShellComponent {
   }
 
   openSearch(): void {
+    if (this.dialog.openDialogs.length > 0) return;
     this.dialog.open(SearchPaletteComponent, {
-      autoFocus: 'dialog',
+      autoFocus: false,
       restoreFocus: true,
       panelClass: 'search-palette-panel',
+      backdropClass: 'search-palette-backdrop',
+      ariaLabel: 'Search MarketSpase',
+      maxWidth: '100vw',
+      maxHeight: '100vh',
     });
   }
 
