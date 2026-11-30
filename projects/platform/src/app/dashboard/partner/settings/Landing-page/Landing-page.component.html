@@ -1,0 +1,309 @@
+<section class="landing-desk">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/dashboard">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a routerLink="/dashboard/settings/profiles">Settings</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Personal page</span>
+  </nav>
+
+  <header class="page-hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Public presence · Lead page</p>
+      <h1>Your personal lead page</h1>
+      <p class="subtitle">Build the page prospects see before they meet you. Everything you save here appears on your public MarketSpase page.</p>
+    </div>
+    <div class="hero-actions">
+      <button type="button" class="icon-btn" (click)="showDescription()" aria-label="How this page works">
+        <mat-icon aria-hidden="true">help_outline</mat-icon>
+      </button>
+      @if (publicUrl()) {
+        <a class="secondary-btn" [href]="publicUrl()" target="_blank" rel="noopener">
+          <mat-icon aria-hidden="true">open_in_new</mat-icon>
+          Preview page
+        </a>
+      }
+      <button type="button" class="primary-btn" (click)="onSave()" [disabled]="saving() || form.invalid">
+        <mat-icon aria-hidden="true">{{ saving() ? 'hourglass_top' : 'save' }}</mat-icon>
+        {{ saving() ? 'Saving…' : 'Save changes' }}
+      </button>
+    </div>
+  </header>
+
+  @if (saving()) {
+    <div class="save-strip" role="status" aria-label="Saving your page"></div>
+  }
+
+  @if (publicUrl(); as url) {
+    <div class="share-bar">
+      <span class="share-icon" aria-hidden="true"><mat-icon>public</mat-icon></span>
+      <span class="share-copy">
+        <span class="share-label">Your live page</span>
+        <span class="share-url">{{ url }}</span>
+      </span>
+      <span class="live-chip"><span class="live-dot" aria-hidden="true"></span>Live</span>
+      <button type="button" class="share-copy-btn" (click)="copyLink()">
+        <mat-icon aria-hidden="true">content_copy</mat-icon>
+        Copy link
+      </button>
+    </div>
+  }
+
+  @if (error(); as err) {
+    <div class="alert" role="alert"><mat-icon aria-hidden="true">error_outline</mat-icon><span>{{ err }}</span></div>
+  }
+
+  <div class="editor-grid">
+    <aside class="setup-rail" aria-label="Page setup sections">
+      <section class="progress-card">
+        <div class="progress-head">
+          <span class="eyebrow">Setup progress</span>
+          <strong>{{ completionPercent() }}%</strong>
+        </div>
+        <div class="progress-track" aria-hidden="true"><span [style.width.%]="completionPercent()"></span></div>
+        <p>{{ completedCount() }} of {{ sections().length }} sections ready</p>
+      </section>
+
+      <nav class="section-nav">
+        @for (section of sections(); track section.key; let i = $index) {
+          <button type="button" class="section-nav-row" [class.is-active]="activeSection() === section.key" [class.is-complete]="section.complete" (click)="goToSection(section.key)">
+            <span class="section-marker">
+              @if (section.complete) {
+                <mat-icon aria-hidden="true">check</mat-icon>
+              } @else {
+                {{ i + 1 }}
+              }
+            </span>
+            <span class="section-nav-copy">
+              <strong>{{ section.short }}</strong>
+              <span>{{ section.label }}</span>
+            </span>
+            @if (section.complete) {
+              <mat-icon class="section-done" aria-label="Complete">check_circle</mat-icon>
+            } @else {
+              <mat-icon class="section-chevron" aria-hidden="true">chevron_right</mat-icon>
+            }
+          </button>
+        }
+      </nav>
+
+      <div class="rail-tip">
+        <mat-icon aria-hidden="true">tips_and_updates</mat-icon>
+        <p>Pages with a clear hero, a personal story and one testimonial convert best. You can publish with any section left for later.</p>
+      </div>
+    </aside>
+
+    <main class="editor-main">
+      <section class="editor-card">
+        <header class="editor-head">
+          <span class="editor-icon" aria-hidden="true"><mat-icon>{{ activeMeta().icon }}</mat-icon></span>
+          <div>
+            <span class="eyebrow">{{ activeMeta().eyebrow }} · {{ activeIndex() + 1 }} of {{ sections().length }}</span>
+            <h2>{{ activeMeta().label }}</h2>
+            <p>{{ activeMeta().description }}</p>
+          </div>
+        </header>
+
+        <form [formGroup]="form" (ngSubmit)="onSave()" class="editor-form">
+          @switch (activeSection()) {
+            @case ('hero') {
+              <label class="field">
+                <span>Small badge</span>
+                <input formControlName="heroBadge" maxlength="80" placeholder="MarketSpase Partner" />
+                <em>Examples: MarketSpase Partner, Mentor, Wellness advocate.</em>
+              </label>
+              <label class="field">
+                <span>Headline</span>
+                <input formControlName="headline" maxlength="140" placeholder="Build income with a mentor you trust" />
+                <em>{{ form.controls['headline'].value?.length ?? 0 }}/140 characters</em>
+              </label>
+              <label class="field">
+                <span>Sub-headline</span>
+                <textarea formControlName="subHeadline" rows="3" maxlength="300" placeholder="I help everyday people start a flexible online business with mentorship, training and products people reorder."></textarea>
+                <em>{{ form.controls['subHeadline'].value?.length ?? 0 }}/300 characters</em>
+              </label>
+              <div class="field-row">
+                <label class="field">
+                  <span>Your title</span>
+                  <input formControlName="jobTitle" maxlength="80" placeholder="Entrepreneur &amp; mentor" />
+                </label>
+                <label class="field">
+                  <span>Business tagline</span>
+                  <input formControlName="businessTagline" maxlength="140" placeholder="Mentoring families to financial freedom" />
+                </label>
+              </div>
+            }
+
+            @case ('story') {
+              <label class="field">
+                <span>Short bio</span>
+                <textarea formControlName="bio" rows="3" maxlength="500" placeholder="One or two lines that introduce who you are and who you help."></textarea>
+                <em>{{ form.controls['bio'].value?.length ?? 0 }}/500 characters</em>
+              </label>
+              <label class="field">
+                <span>My story</span>
+                <textarea formControlName="aboutStory" rows="7" maxlength="2000" placeholder="Where you started, what changed, how you help others now…"></textarea>
+                <em>{{ form.controls['aboutStory'].value?.length ?? 0 }}/2000 characters</em>
+              </label>
+              <div class="field-row">
+                <label class="field">
+                  <span>Milestones <small>optional</small></span>
+                  <input formControlName="achievements" maxlength="1000" placeholder="50+ mentees guided, Lagos &amp; Abuja meetups" />
+                </label>
+                <label class="field">
+                  <span>Location to display</span>
+                  <input formControlName="locationDisplay" maxlength="120" placeholder="Lagos, Nigeria" />
+                </label>
+              </div>
+            }
+
+            @case ('opportunity') {
+              <label class="field">
+                <span>What joining with you gives them <small>one per line, up to 8</small></span>
+                <textarea formControlName="opportunityPointsText" rows="7" placeholder="Personal mentorship on WhatsApp&#10;Weekly online business showcase&#10;Health &amp; wellness products people reorder"></textarea>
+                <em>{{ opportunityPoints().length }} benefit{{ opportunityPoints().length === 1 ? '' : 's' }} will appear in the preview.</em>
+              </label>
+              <label class="field">
+                <span>Personal invite note</span>
+                <textarea formControlName="inviteNote" rows="3" maxlength="1000" placeholder="Mention my name on the form so I can personally welcome you."></textarea>
+              </label>
+            }
+
+            @case ('proof') {
+              <label class="field">
+                <span>Written testimonial</span>
+                <textarea formControlName="testimonial" rows="5" placeholder="How MarketSpase changed your life…"></textarea>
+                <em>Write it in your own words — authenticity beats polish.</em>
+              </label>
+              <label class="field">
+                <span>Video testimonial URL <small>optional</small></span>
+                <input formControlName="videoTestimonialUrl" placeholder="https://youtube.com/…" />
+                <em>YouTube or a public video link. Leave blank to hide.</em>
+              </label>
+            }
+
+            @case ('contact') {
+              <div class="field-row">
+                <label class="field">
+                  <span>WhatsApp group link</span>
+                  <input formControlName="whatsappGroupLink" placeholder="https://chat.whatsapp.com/…" />
+                </label>
+                <label class="field">
+                  <span>WhatsApp chat link</span>
+                  <input formControlName="whatsappChatLink" placeholder="https://wa.me/…" />
+                </label>
+              </div>
+              <label class="field">
+                <span>WhatsApp button text</span>
+                <input formControlName="whatsappCtaText" maxlength="140" placeholder="Chat with me on WhatsApp" />
+              </label>
+              <div class="field-row">
+                <label class="field">
+                  <span>Phone to display</span>
+                  <input formControlName="displayPhone" placeholder="Optional" />
+                </label>
+                <label class="field">
+                  <span>Email to display</span>
+                  <input formControlName="displayEmail" placeholder="Optional" />
+                </label>
+              </div>
+              <div class="field-row">
+                <label class="field">
+                  <span>Facebook</span>
+                  <input formControlName="facebookPage" placeholder="https://facebook.com/…" />
+                </label>
+                <label class="field">
+                  <span>Instagram</span>
+                  <input formControlName="instagramPage" placeholder="https://instagram.com/…" />
+                </label>
+              </div>
+              <div class="field-row">
+                <label class="field">
+                  <span>TikTok</span>
+                  <input formControlName="tiktokPage" placeholder="https://tiktok.com/@…" />
+                </label>
+                <label class="field">
+                  <span>X / Twitter</span>
+                  <input formControlName="twitterPage" placeholder="https://x.com/…" />
+                </label>
+              </div>
+              <div class="field-row">
+                <label class="field">
+                  <span>LinkedIn</span>
+                  <input formControlName="linkedinPage" placeholder="https://linkedin.com/in/…" />
+                </label>
+                <label class="field">
+                  <span>YouTube</span>
+                  <input formControlName="youtubePage" placeholder="https://youtube.com/…" />
+                </label>
+              </div>
+            }
+
+            @case ('share') {
+              <div class="publish-panel">
+                <span class="publish-icon" aria-hidden="true"><mat-icon>rocket_launch</mat-icon></span>
+                <div>
+                  <p class="eyebrow">Publish</p>
+                  <h2>Share your page</h2>
+                  <p>Send this link to prospects, add it to your WhatsApp status or use it in a campaign. Every lead who submits the form lands in Prospects → Pipeline.</p>
+                </div>
+              </div>
+
+              @if (publicUrl(); as url) {
+                <div class="share-url-row">
+                  <mat-icon aria-hidden="true">link</mat-icon>
+                  <span>{{ url }}</span>
+                  <button type="button" class="secondary-btn" (click)="copyLink()"><mat-icon aria-hidden="true">content_copy</mat-icon>Copy</button>
+                  <a class="secondary-btn" [href]="url" target="_blank" rel="noopener"><mat-icon aria-hidden="true">open_in_new</mat-icon>Open</a>
+                </div>
+              }
+
+              <ul class="ready-list">
+                @for (section of sections(); track section.key) {
+                  <li [class.is-ready]="section.complete">
+                    <span class="ready-icon"><mat-icon aria-hidden="true">{{ section.complete ? 'check' : 'remove' }}</mat-icon></span>
+                    <span><strong>{{ section.label }}</strong><small>{{ section.complete ? 'Ready on your page' : 'Still empty — you can finish it later' }}</small></span>
+                    <button type="button" class="text-btn" (click)="goToSection(section.key)">{{ section.complete ? 'Edit' : 'Add' }}</button>
+                  </li>
+                }
+              </ul>
+
+              <button type="button" class="primary-btn publish-btn" (click)="onSave()" [disabled]="saving() || form.invalid">
+                <mat-icon aria-hidden="true">{{ saving() ? 'hourglass_top' : 'save' }}</mat-icon>
+                {{ saving() ? 'Saving…' : 'Save & publish page' }}
+              </button>
+            }
+          }
+        </form>
+
+        <footer class="editor-foot">
+          <button type="button" class="secondary-btn" (click)="previousSection()" [disabled]="isFirst()">
+            <mat-icon aria-hidden="true">arrow_back</mat-icon>
+            Back
+          </button>
+          <span class="foot-hint">{{ isLast() ? 'Everything saves together.' : 'Your changes are kept as you move between steps.' }}</span>
+          @if (isLast()) {
+            <button type="button" class="primary-btn" (click)="onSave()" [disabled]="saving() || form.invalid">
+              <mat-icon aria-hidden="true">save</mat-icon>
+              {{ saving() ? 'Saving…' : 'Save page' }}
+            </button>
+          } @else {
+            <button type="button" class="primary-btn" (click)="nextSection()">
+              Continue
+              <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+            </button>
+          }
+        </footer>
+      </section>
+    </main>
+
+    <aside class="preview-column" aria-label="Live page preview">
+      <div class="preview-head">
+        <div><p class="eyebrow">Live preview</p><h2>What prospects see</h2></div>
+        <span class="live-chip"><span class="live-dot" aria-hidden="true"></span>Live</span>
+      </div>
+      <async-landing-page-preview [draft]="draft()" [name]="partnerName()" [photo]="partnerPhoto()" [url]="publicUrl()" />
+      <p class="preview-note"><mat-icon aria-hidden="true">visibility</mat-icon>Updates as you type. Open the live page to test the actual form.</p>
+    </aside>
+  </div>
+</section>
