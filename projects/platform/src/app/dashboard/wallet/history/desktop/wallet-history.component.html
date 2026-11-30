@@ -1,0 +1,398 @@
+<section class="history-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/dashboard">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a routerLink="/dashboard/wallet">Wallet</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">History</span>
+  </nav>
+
+  <header class="history-hero">
+    <div class="hero-main">
+      <span class="hero-kicker"><span class="hero-dot" aria-hidden="true"></span>Wallet ledger</span>
+      <h1>Every movement, accounted for.</h1>
+      <p class="hero-subtitle">A complete, searchable record of deposits, purchases, refunds and payouts. Open any entry to see its reference, method and settlement status.</p>
+
+      <div class="hero-chips">
+        <span>{{ vm.counts().all }} entries loaded</span>
+        @if (vm.counts().pending > 0) {
+          <span class="is-warm">{{ vm.counts().pending }} pending</span>
+        }
+        <span>Newest first</span>
+        @if (vm.hasMore()) {
+          <span>More on the server</span>
+        }
+      </div>
+
+      <div class="hero-actions">
+        <a class="hero-btn hero-btn--light" routerLink="/dashboard/wallet/deposit">
+          <mat-icon aria-hidden="true">add_card</mat-icon>
+          Add money
+        </a>
+        <button type="button" class="hero-btn hero-btn--ghost" (click)="vm.exportCsv()" [disabled]="vm.filtered().length === 0">
+          <mat-icon aria-hidden="true">download</mat-icon>
+          Export CSV
+        </button>
+        <a class="hero-btn hero-btn--ghost" routerLink="/dashboard/support/ticket">
+          <mat-icon aria-hidden="true">support_agent</mat-icon>
+          Support
+        </a>
+      </div>
+    </div>
+
+    <div class="balance-panel">
+      <div class="balance-top">
+        <span>Available balance</span>
+        <strong>{{ vm.loading() ? '—' : vm.money(vm.currentBalance(), 0) }}</strong>
+        <small>Balance updates after each confirmed ledger entry.</small>
+      </div>
+      <div class="balance-rows">
+        <div>
+          <span>Money in</span>
+          <strong class="is-in">{{ vm.loading() ? '—' : (vm.summary().inTotal > 0 ? '+' + vm.money(vm.summary().inTotal, 0) : vm.money(0, 0)) }}</strong>
+        </div>
+        <div>
+          <span>Money out</span>
+          <strong class="is-out">{{ vm.loading() ? '—' : (vm.summary().outTotal > 0 ? '−' + vm.money(vm.summary().outTotal, 0) : vm.money(0, 0)) }}</strong>
+        </div>
+        <div class="is-net">
+          <span>Net movement</span>
+          <strong [class.is-in]="vm.summary().net > 0" [class.is-out]="vm.summary().net < 0">
+            {{ vm.loading() ? '—' : vm.signedMoney(vm.summary().net, 0) }}
+          </strong>
+        </div>
+      </div>
+      <div class="balance-foot">
+        <span>{{ vm.hasFilters() ? 'Filtered view' : 'Loaded activity' }}</span>
+        <span aria-hidden="true">·</span>
+        <span>{{ vm.summary().count }} entr{{ vm.summary().count === 1 ? 'y' : 'ies' }}</span>
+        @if (vm.summary().failedCount > 0) {
+          <span aria-hidden="true">·</span>
+          <span class="is-bad">{{ vm.summary().failedCount }} failed</span>
+        }
+      </div>
+    </div>
+  </header>
+
+  @if (vm.error() && vm.rows().length > 0) {
+    <div class="inline-alert" role="alert">
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      <span>{{ vm.error() }}</span>
+      <button type="button" (click)="vm.reload()">Retry</button>
+    </div>
+  }
+
+  <section class="surface-card ledger-card" aria-labelledby="ledger-title">
+    <header class="ledger-head">
+      <div>
+        <p class="eyebrow">Activity</p>
+        <h2 id="ledger-title">Transaction ledger</h2>
+        <p>{{ vm.filtered().length }} of {{ vm.rows().length }} loaded entries · newest first</p>
+      </div>
+      <div class="head-actions">
+        <button type="button" class="icon-btn" (click)="vm.reload()" [disabled]="vm.loading()" aria-label="Refresh ledger">
+          <mat-icon aria-hidden="true" [class.spin]="vm.loading()">refresh</mat-icon>
+        </button>
+        <button type="button" class="secondary-btn export-btn" (click)="vm.exportCsv()" [disabled]="vm.filtered().length === 0">
+          <mat-icon aria-hidden="true">download</mat-icon>
+          Export
+        </button>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <label class="search-box">
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <input
+          type="search"
+          [value]="vm.query()"
+          (input)="vm.setQuery($any($event.target).value)"
+          placeholder="Search reference, type, method or amount"
+          aria-label="Search transactions" />
+        @if (vm.query()) {
+          <button type="button" class="clear-search" (click)="vm.setQuery('')" aria-label="Clear search">
+            <mat-icon aria-hidden="true">close</mat-icon>
+          </button>
+        }
+      </label>
+
+      <label class="select-field">
+        <span>Type</span>
+        <span class="select-shell">
+          <select [value]="vm.typeFilter()" (change)="vm.setType($any($event.target).value)" aria-label="Filter by type">
+            <option value="">All types</option>
+            @for (type of vm.types(); track type) {
+              <option [value]="type">{{ vm.typeLabel(type) }}</option>
+            }
+          </select>
+          <mat-icon aria-hidden="true">expand_more</mat-icon>
+        </span>
+      </label>
+
+      <label class="select-field">
+        <span>Status</span>
+        <span class="select-shell">
+          <select [value]="vm.statusFilter()" (change)="vm.setStatus($any($event.target).value)" aria-label="Filter by status">
+            <option value="">All statuses</option>
+            @for (status of vm.statuses(); track status) {
+              <option [value]="status">{{ vm.statusLabel(status) }}</option>
+            }
+          </select>
+          <mat-icon aria-hidden="true">expand_more</mat-icon>
+        </span>
+      </label>
+
+      @if (vm.hasFilters()) {
+        <button type="button" class="clear-filters" (click)="vm.clearFilters()">
+          <mat-icon aria-hidden="true">filter_alt_off</mat-icon>
+          Clear
+        </button>
+      }
+    </div>
+
+    <nav class="quick-filters" aria-label="Quick transaction filters">
+      @for (item of quickFilters; track item.id) {
+        <button
+          type="button"
+          [class.active]="vm.quickFilter() === item.id"
+          [attr.aria-pressed]="vm.quickFilter() === item.id"
+          (click)="vm.setQuickFilter(item.id)">
+          {{ item.label }}
+          <span>{{ quickCount(item.id) }}</span>
+        </button>
+      }
+      <span class="quick-spacer" aria-hidden="true"></span>
+      <span class="quick-note">{{ vm.hasFilters() ? 'Showing filtered results' : 'Full loaded ledger' }}</span>
+    </nav>
+
+    @if (vm.loading()) {
+      <async-page-skeleton layout="table" [rows]="6" label="wallet transactions" [showHeader]="false" />
+    } @else if (vm.error() && vm.rows().length === 0) {
+      <div class="state-card" role="alert">
+        <span class="state-icon is-error"><mat-icon aria-hidden="true">cloud_off</mat-icon></span>
+        <strong>Your ledger could not be loaded</strong>
+        <p>{{ vm.error() }}</p>
+        <button type="button" class="secondary-btn" (click)="vm.reload()">
+          <mat-icon aria-hidden="true">refresh</mat-icon>
+          Try again
+        </button>
+      </div>
+    } @else if (vm.filtered().length === 0) {
+      <div class="state-card">
+        <span class="state-icon"><mat-icon aria-hidden="true">receipt_long</mat-icon></span>
+        <strong>{{ vm.hasFilters() ? 'No transactions match these filters' : 'No transactions yet' }}</strong>
+        <p>{{ vm.hasFilters() ? 'Clear the search and filters to return to your full wallet ledger.' : 'Deposits, purchases, refunds and payouts will appear here as soon as they settle.' }}</p>
+        @if (vm.hasFilters()) {
+          <button type="button" class="secondary-btn" (click)="vm.clearFilters()">
+            <mat-icon aria-hidden="true">filter_alt_off</mat-icon>
+            Clear filters
+          </button>
+        } @else {
+          <a class="primary-btn" routerLink="/dashboard/wallet/deposit">
+            <mat-icon aria-hidden="true">add_card</mat-icon>
+            Add money
+          </a>
+        }
+      </div>
+    } @else {
+      <div class="ledger-split" [class.has-detail]="!!vm.selected()">
+        <div class="table-wrap">
+          <table class="tx-table">
+            <thead>
+              <tr>
+                <th scope="col">Transaction</th>
+                <th scope="col" class="col-date">Date</th>
+                <th scope="col" class="col-method">Method</th>
+                <th scope="col" class="col-status">Status</th>
+                <th scope="col" class="num">Amount</th>
+                <th scope="col"><span class="sr-only">Details</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of vm.paged(); track row.id) {
+                <tr
+                  class="tx-row"
+                  [class.is-selected]="vm.selected()?.id === row.id"
+                  (click)="vm.select(row)"
+                  (keydown.enter)="vm.select(row)"
+                  (keydown.space)="vm.select(row); $event.preventDefault()"
+                  tabindex="0"
+                  [attr.aria-label]="vm.rowTitle(row) + ', ' + vm.amountText(row) + ', ' + vm.statusLabel(row.status) + '. Open details'">
+                  <td>
+                    <span class="tx-cell">
+                      <span class="tx-icon" [class.is-credit]="vm.isCreditRow(row)" aria-hidden="true">
+                        <mat-icon>{{ vm.rowIcon(row) }}</mat-icon>
+                      </span>
+                      <span class="tx-copy">
+                        <strong>{{ vm.rowTitle(row) }}</strong>
+                        <small>{{ row.reference || 'No reference' }}</small>
+                      </span>
+                    </span>
+                  </td>
+                  <td class="col-date">
+                    <span class="cell-stack">
+                      <strong>{{ vm.dateLabel(row) }}</strong>
+                      <small>{{ vm.timeLabel(row) }}</small>
+                    </span>
+                  </td>
+                  <td class="col-method">{{ vm.methodLabel(row) }}</td>
+                  <td class="col-status">
+                    <span class="dp-status {{ vm.statusTone(row.status) }}">{{ vm.statusLabel(row.status) }}</span>
+                  </td>
+                  <td class="num">
+                    <span class="amount" [class.is-in]="vm.isCreditRow(row)" [class.is-out]="!vm.isCreditRow(row)">{{ vm.amountText(row) }}</span>
+                  </td>
+                  <td class="chev-cell"><mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        @if (vm.selected(); as tx) {
+          <div class="detail-scrim" (click)="vm.clearSelection()" aria-hidden="true"></div>
+          <aside class="detail-panel" aria-labelledby="detail-title">
+            <header class="detail-head">
+              <div>
+                <p class="eyebrow">{{ vm.isCreditRow(tx) ? 'Money in' : 'Money out' }}</p>
+                <h3 id="detail-title">{{ vm.rowTitle(tx) }}</h3>
+              </div>
+              <button type="button" class="icon-btn" (click)="vm.clearSelection()" aria-label="Close transaction details">
+                <mat-icon aria-hidden="true">close</mat-icon>
+              </button>
+            </header>
+
+            <div class="detail-amount">
+              <strong [class.is-in]="vm.isCreditRow(tx)" [class.is-out]="!vm.isCreditRow(tx)">{{ vm.amountText(tx) }}</strong>
+              <span class="dp-status {{ vm.statusTone(tx.status) }}">{{ vm.statusLabel(tx.status) }}</span>
+            </div>
+
+            <dl class="detail-rows">
+              <div><dt>Date</dt><dd>{{ vm.fullDate(tx) }}</dd></div>
+              <div><dt>Type</dt><dd>{{ vm.rowTitle(tx) }}</dd></div>
+              <div><dt>Method</dt><dd>{{ vm.methodLabel(tx) }}</dd></div>
+              <div>
+                <dt>Reference</dt>
+                <dd class="mono">
+                  {{ tx.reference || 'No reference' }}
+                  @if (tx.reference) {
+                    <button type="button" class="copy-btn" (click)="vm.copyReference(tx)">
+                      <mat-icon aria-hidden="true">{{ vm.copiedReference() === tx.reference ? 'check' : 'content_copy' }}</mat-icon>
+                      {{ vm.copiedReference() === tx.reference ? 'Copied' : 'Copy' }}
+                    </button>
+                  }
+                </dd>
+              </div>
+              <div><dt>Direction</dt><dd>{{ vm.isCreditRow(tx) ? 'Wallet credit' : 'Wallet debit' }}</dd></div>
+            </dl>
+
+            <p class="detail-note">
+              @if (vm.isPendingRow(tx)) {
+                Still being confirmed. The wallet balance updates automatically once the provider settles this entry.
+              } @else if (vm.isFailedRow(tx)) {
+                This entry did not complete and moved no wallet balance. Support can help with the reference above.
+              } @else {
+                Recorded in your wallet ledger. Keep the reference for any support request about this transaction.
+              }
+            </p>
+
+            <div class="detail-actions">
+              <a class="secondary-btn" routerLink="/dashboard/support/ticket">
+                <mat-icon aria-hidden="true">support_agent</mat-icon>
+                Get help
+              </a>
+              <button type="button" class="primary-btn" (click)="vm.clearSelection()">Done</button>
+            </div>
+          </aside>
+        }
+      </div>
+
+      <footer class="ledger-foot">
+        <div class="foot-summary">
+          <span>Showing {{ vm.rangeLabel() }}</span>
+          @if (vm.hasMore()) {
+            <button type="button" class="load-more" (click)="vm.loadMore()" [disabled]="vm.loadingMore()">
+              <mat-icon aria-hidden="true" [class.spin]="vm.loadingMore()">{{ vm.loadingMore() ? 'sync' : 'expand_more' }}</mat-icon>
+              {{ vm.loadingMore() ? 'Loading…' : 'Load older' }}
+            </button>
+          }
+        </div>
+        <div class="foot-controls">
+          <label class="page-size">
+            <span>Rows</span>
+            <select [value]="vm.pageSize()" (change)="setPageSize($any($event.target).value)" aria-label="Rows per page">
+              @for (size of pageSizes; track size) {
+                <option [value]="size">{{ size }}</option>
+              }
+            </select>
+          </label>
+          <div class="pager">
+            <button type="button" (click)="vm.previousPage()" [disabled]="vm.pageIndex() === 0" aria-label="Previous page">
+              <mat-icon aria-hidden="true">chevron_left</mat-icon>
+            </button>
+            <span>Page {{ vm.pageIndex() + 1 }} of {{ vm.pageCount() }}</span>
+            <button type="button" (click)="vm.nextPage()" [disabled]="vm.pageIndex() + 1 >= vm.pageCount()" aria-label="Next page">
+              <mat-icon aria-hidden="true">chevron_right</mat-icon>
+            </button>
+          </div>
+        </div>
+      </footer>
+    }
+  </section>
+
+  <div class="bottom-grid">
+    <section class="surface-card legend-card" aria-labelledby="legend-title">
+      <header class="card-head">
+        <div>
+          <p class="eyebrow">Reading your ledger</p>
+          <h2 id="legend-title">What each status means</h2>
+          <p>Statuses follow the provider or ledger event that created the entry.</p>
+        </div>
+      </header>
+      <div class="legend-list">
+        <div>
+          <span class="dp-status dp-status--ok">Completed</span>
+          <span><strong>Settled and reflected</strong><small>The entry is final and the wallet balance already includes it.</small></span>
+        </div>
+        <div>
+          <span class="dp-status dp-status--warn">Pending</span>
+          <span><strong>Awaiting confirmation</strong><small>The provider or ledger is still processing. It updates automatically.</small></span>
+        </div>
+        <div>
+          <span class="dp-status dp-status--bad">Failed</span>
+          <span><strong>No balance moved</strong><small>The entry did not complete. Open it for the reference and support.</small></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="surface-card support-card" aria-labelledby="support-title">
+      <header class="card-head">
+        <div>
+          <p class="eyebrow">Need a hand?</p>
+          <h2 id="support-title">Transaction support</h2>
+          <p>Support can trace any entry using the details already in your ledger.</p>
+        </div>
+      </header>
+      <ul class="support-list">
+        <li><mat-icon aria-hidden="true">tag</mat-icon><span>The provider reference from the transaction details</span></li>
+        <li><mat-icon aria-hidden="true">payments</mat-icon><span>The amount and direction shown in the ledger</span></li>
+        <li><mat-icon aria-hidden="true">schedule</mat-icon><span>The date and time of the entry</span></li>
+      </ul>
+      <div class="support-actions">
+        <a class="secondary-btn" routerLink="/dashboard/support/ticket">
+          <mat-icon aria-hidden="true">support_agent</mat-icon>
+          Contact support
+        </a>
+        <button type="button" class="text-btn" (click)="vm.exportCsv()" [disabled]="vm.filtered().length === 0">
+          <mat-icon aria-hidden="true">download</mat-icon>
+          Download statement
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <footer class="history-foot">
+    <span>Balances update after settlement. Times use your local timezone.</span>
+    <span>Every ledger entry is permanent and reference-backed.</span>
+  </footer>
+</section>

@@ -12,9 +12,16 @@ dashboard/wallet/deposit/result/
 dashboard/compensation/
 ```
 
-- Wallet history: facade-backed filters, paging and load-more; mobile card list.
-- Deposit: shared methods, amount validation and checkout handoff; mobile
-  two-step flow with a sticky continue bar above the global bottom nav.
+- Wallet history: facade-backed search/type/status/quick filters, grouping,
+  paging and load-more, summary balances and CSV export. Mobile uses a native
+  ledger hero, day-grouped transaction list, filter drawer and bottom-sheet
+  transaction details. Desktop adds a wide ledger hero, transaction table,
+  inline/overlay inspector, page-size controls and ledger/support guidance.
+- Deposit: shared methods, amount presets/custom input, validation and
+  checkout handoff. Mobile uses a native top-up hero with current/new wallet
+  balance, method cards, review summary and a fixed continue dock above the
+  global bottom nav. Desktop uses a two-column checkout with a sticky summary,
+  provider method grid, balance panel and deposit guidance.
 - Deposit result: shared polling state; mobile status page for checking,
   success, failure and missing-reference cases.
 - Compensation: shared earnings workspace with Overview, Ledger, Plan and

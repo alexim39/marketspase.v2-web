@@ -1,0 +1,209 @@
+<async-mobile-page-shell
+  eyebrow="Wallet · Deposit"
+  title="Add money"
+  backLink="/dashboard/wallet"
+  backLabel="Back to wallet">
+  <button
+    mobileActions
+    type="button"
+    class="app-action"
+    (click)="facade.reloadMethods()"
+    [disabled]="facade.loadingMethods()"
+    aria-label="Refresh payment methods">
+    <mat-icon aria-hidden="true" [class.spin]="facade.loadingMethods()">refresh</mat-icon>
+  </button>
+
+  <button
+    mobileActions
+    type="button"
+    class="app-action"
+    [matMenuTriggerFor]="depositMenu"
+    aria-label="Deposit actions">
+    <mat-icon aria-hidden="true">more_vert</mat-icon>
+  </button>
+
+  <mat-menu #depositMenu="matMenu">
+    <a mat-menu-item routerLink="/dashboard/wallet">
+      <mat-icon>account_balance_wallet</mat-icon>Wallet
+    </a>
+    <a mat-menu-item routerLink="/dashboard/wallet/history">
+      <mat-icon>receipt_long</mat-icon>Wallet history
+    </a>
+    <a mat-menu-item routerLink="/dashboard/support/ticket">
+      <mat-icon>support_agent</mat-icon>Deposit support
+    </a>
+  </mat-menu>
+
+  <div class="deposit-page">
+    <header class="deposit-hero">
+      <span class="hero-kicker"><span class="hero-dot" aria-hidden="true"></span>Wallet top-up</span>
+      <span class="hero-label">Current balance</span>
+      <div class="current-row">
+        <span aria-hidden="true">₦</span>
+        <strong>{{ facade.currentBalance() | number }}</strong>
+      </div>
+      <div class="amount-row" aria-live="polite">
+        <span class="plus" aria-hidden="true">+</span>
+        <strong>₦{{ (facade.amountValue() || 0) | number }}</strong>
+      </div>
+      <p>New balance after deposit: <strong>₦{{ facade.balanceAfter() | number }}</strong></p>
+      <div class="hero-chips">
+        <span class="pill"><mat-icon aria-hidden="true">bolt</mat-icon>Instant credit</span>
+        <span class="pill"><mat-icon aria-hidden="true">lock</mat-icon>Secure checkout</span>
+        <span class="pill"><mat-icon aria-hidden="true">receipt_long</mat-icon>No platform fee</span>
+      </div>
+    </header>
+
+    @if (facade.error(); as error) {
+      <div class="inline-alert" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <p>{{ error }}</p>
+        <button type="button" (click)="facade.start()" [disabled]="!facade.ready()">Retry</button>
+      </div>
+    }
+
+    <section class="surface-card amount-card" aria-labelledby="amount-title">
+      <header class="card-head">
+        <div>
+          <p class="eyebrow">Amount</p>
+          <h2 id="amount-title">How much are you adding?</h2>
+          <p>Choose a quick amount or enter exactly what you need.</p>
+        </div>
+        <span class="step-badge">1</span>
+      </header>
+
+      <div class="presets" role="group" aria-label="Quick deposit amounts">
+        @for (preset of facade.presets; track preset) {
+          <button
+            type="button"
+            class="preset"
+            [class.active]="facade.amount() === preset"
+            [attr.aria-pressed]="facade.amount() === preset"
+            (click)="facade.setAmount(preset)">
+            ₦{{ preset | number }}
+          </button>
+        }
+      </div>
+
+      <label class="amount-field" for="mobile-deposit-amount">
+        <span>Custom amount</span>
+        <span class="amount-input">
+          <span aria-hidden="true">₦</span>
+          <input
+            id="mobile-deposit-amount"
+            type="number"
+            inputmode="numeric"
+            min="100"
+            max="1000000"
+            step="100"
+            [value]="facade.amount()"
+            (input)="facade.setAmount($any($event.target).valueAsNumber)"
+            aria-describedby="mobile-deposit-hint" />
+        </span>
+      </label>
+      <p id="mobile-deposit-hint" class="field-hint">Between ₦{{ facade.min | number }} and ₦{{ facade.max | number }}.</p>
+      @if (facade.formError(); as formError) {
+        <p class="field-error" role="alert">{{ formError }}</p>
+      }
+    </section>
+
+    <section class="surface-card method-card" aria-labelledby="method-title">
+      <header class="card-head">
+        <div>
+          <p class="eyebrow">Payment method</p>
+          <h2 id="method-title">How would you like to pay?</h2>
+          <p>All methods open a secure provider checkout.</p>
+        </div>
+        <span class="step-badge">2</span>
+      </header>
+
+      @if (facade.loadingMethods()) {
+        <div class="method-loading" aria-label="Loading payment methods">
+          <span class="method-skeleton"></span>
+          <span class="method-skeleton"></span>
+        </div>
+      } @else {
+        <div class="methods" role="group" aria-label="Deposit method">
+          @for (method of facade.methods(); track method.id) {
+            <button
+              type="button"
+              class="method"
+              [class.active]="facade.method() === method.id"
+              [attr.aria-pressed]="facade.method() === method.id"
+              [disabled]="!method.enabled"
+              (click)="facade.selectMethod(method.id)">
+              <span class="method-icon" aria-hidden="true"><mat-icon>{{ facade.methodIcon(method.id) }}</mat-icon></span>
+              <span class="method-copy">
+                <strong>{{ method.label }}</strong>
+                <small>{{ method.detail || 'Secure checkout' }}</small>
+              </span>
+              @if (facade.method() === method.id) {
+                <mat-icon class="method-check" aria-hidden="true">check_circle</mat-icon>
+              } @else if (!method.enabled) {
+                <span class="status-pill status-pill--muted">Unavailable</span>
+              }
+            </button>
+          }
+        </div>
+
+        @if (facade.methodAccounts().length > 0) {
+          <div class="accounts" aria-label="Payment account details">
+            @for (account of facade.methodAccounts(); track account.bank + account.number) {
+              <div class="account"><span>{{ account.bank }}</span><strong>{{ account.number }}</strong><small>{{ account.name }}</small></div>
+            }
+          </div>
+        }
+
+        @if (facade.selectedDisabled()) {
+          <p class="field-error" role="alert">This method is unavailable right now — choose another.</p>
+        }
+      }
+    </section>
+
+    <section class="surface-card summary-card" aria-labelledby="summary-title" aria-live="polite">
+      <header class="card-head">
+        <div><p class="eyebrow">Review</p><h2 id="summary-title">Deposit summary</h2></div>
+        <span class="summary-badge">{{ facade.ready() ? 'Ready' : 'Check details' }}</span>
+      </header>
+      <div class="summary-amount">₦{{ (facade.amountValue() || 0) | number }}</div>
+      <div class="summary-rows">
+        <div><span>Payment method</span><strong>{{ facade.methodLabel() }}</strong></div>
+        <div><span>Platform fee</span><strong>₦0</strong></div>
+        <div><span>Wallet credit</span><strong>₦{{ (facade.amountValue() || 0) | number }}</strong></div>
+        <div class="total"><span>Balance after</span><strong>₦{{ facade.balanceAfter() | number }}</strong></div>
+      </div>
+      <p class="summary-note"><mat-icon aria-hidden="true">info</mat-icon>You’ll leave MarketSpase for the provider’s secure checkout and return automatically after paying.</p>
+    </section>
+
+    <section class="surface-card trust-card" aria-labelledby="trust-title">
+      <header class="card-head">
+        <div><p class="eyebrow">Good to know</p><h2 id="trust-title">A safe, simple top-up</h2></div>
+      </header>
+      <div class="trust-list">
+        <div><span class="trust-icon" aria-hidden="true"><mat-icon>bolt</mat-icon></span><span><strong>Credit after confirmation</strong><small>Your wallet updates as soon as the provider confirms the payment.</small></span></div>
+        <div><span class="trust-icon" aria-hidden="true"><mat-icon>receipt_long</mat-icon></span><span><strong>Receipt in your ledger</strong><small>Every deposit appears in Wallet history with its reference.</small></span></div>
+        <div><span class="trust-icon" aria-hidden="true"><mat-icon>support_agent</mat-icon></span><span><strong>Need a hand?</strong><small>If a deposit does not arrive, contact support with the reference.</small></span></div>
+      </div>
+      <a class="secondary-btn full-btn" routerLink="/dashboard/support/ticket"><mat-icon aria-hidden="true">support_agent</mat-icon>Contact deposit support</a>
+    </section>
+  </div>
+
+  <div mobileFooter class="deposit-dock">
+    <div class="deposit-dock-inner">
+      <div class="sticky-copy">
+        <span>Wallet credit</span>
+        <strong>₦{{ (facade.amountValue() || 0) | number }}</strong>
+      </div>
+      <button type="button" class="primary-btn continue-btn" (click)="facade.start()" [disabled]="!facade.ready()">
+        @if (facade.starting()) {
+          <mat-icon class="spin" aria-hidden="true">sync</mat-icon>
+          Opening checkout…
+        } @else {
+          <mat-icon aria-hidden="true">lock</mat-icon>
+          Continue to {{ facade.methodLabel() }}
+        }
+      </button>
+      <span class="sticky-secure"><mat-icon aria-hidden="true">verified_user</mat-icon>Secured by the payment provider</span>
+    </div>
+  </div>
+</async-mobile-page-shell>

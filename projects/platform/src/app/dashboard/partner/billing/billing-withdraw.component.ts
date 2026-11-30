@@ -22,6 +22,15 @@ import {
   SavedWithdrawalAccount,
 } from './paystack.service';
 
+/** Data accepted by the withdrawal dialog. */
+export interface WithdrawDialogData {
+  partner: PartnerInterface;
+  /** Saved account to preselect when opening from an account card. */
+  accountId?: string | null;
+  /** Start on the new-account form even when saved accounts exist. */
+  startNew?: boolean;
+}
+
 /**
  * Modern withdrawal dialog.
  *
@@ -410,7 +419,10 @@ import {
       .withdraw-head { padding: 20px 18px 10px; }
       .balance-strip { padding: 0 18px 14px; }
       .withdraw-body { padding: 0 18px 20px; }
-      .saved-card { padding: 11px 12px; }
+      .saved-card { padding: 10px 11px; gap: 9px; }
+      .saved-copy span { white-space: normal; overflow: visible; }
+      .radio-mark { width: 20px; height: 20px; font-size: 20px; }
+      .remove-btn { width: 34px; height: 34px; }
       .review-actions { flex-direction: column-reverse; }
       .review-actions button { width: 100%; }
     }
@@ -422,7 +434,10 @@ export class BillingWithdrawComponent implements OnInit {
   private readonly ui = inject(UiFeedbackService);
   private readonly dialogRef = inject(MatDialogRef<BillingWithdrawComponent>);
   private readonly destroyRef = inject(DestroyRef);
-  readonly partner = inject<PartnerInterface>(MAT_DIALOG_DATA);
+  private readonly data = inject<WithdrawDialogData>(MAT_DIALOG_DATA);
+  readonly partner = this.data.partner;
+  private readonly requestedAccountId = this.data.accountId ?? null;
+  private readonly startNew = this.data.startNew === true;
 
   protected readonly balance = Math.max(0, Number(this.partner?.withdrawableBalance
     ?? (Number(this.partner?.balance ?? 0) - Number(this.partner?.bonusBalance ?? 0))));
@@ -524,8 +539,11 @@ export class BillingWithdrawComponent implements OnInit {
         next: ({ accounts, max }) => {
           this.savedAccounts.set(Array.isArray(accounts) ? accounts : []);
           this.accountsMax.set(Math.max(1, Number(max) || 5));
-          if (preselect && !this.selectedSavedId() && !this.form.dirty && this.savedAccounts().length > 0) {
-            this.selectSaved(this.savedAccounts()[0]);
+          if (preselect && this.startNew === false && !this.selectedSavedId() && !this.form.dirty && this.savedAccounts().length > 0) {
+            const preferred = this.requestedAccountId
+              ? this.savedAccounts().find((account) => account.id === this.requestedAccountId)
+              : null;
+            this.selectSaved(preferred ?? this.savedAccounts()[0]);
           }
           if (this.savedAccounts().length >= this.accountsMax()) {
             this.saveAccount.set(false);
@@ -723,7 +741,7 @@ export class BillingWithdrawComponent implements OnInit {
           message: `${paid
             ? `${this.money(res.data.amountNgn)} was sent to ${res.data.accountName} (${res.data.bank} · ${res.data.accountNumber}).`
             : `${this.money(res.data.amountNgn)} is on its way to ${res.data.accountName} (${res.data.bank} · ${res.data.accountNumber}). You will be notified when it settles.`}${limitReached
-            ? '\n\nYour account was not saved because you already have five saved accounts.'
+            ? `\n\nYour account was not saved because you already have ${this.accountsMax()} saved accounts.`
             : ''}`,
           tone: limitReached ? 'warning' : 'success',
         });

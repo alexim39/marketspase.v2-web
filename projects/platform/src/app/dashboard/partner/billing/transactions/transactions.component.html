@@ -1,30 +1,53 @@
 @if (rows().length === 0) {
   <div class="tx-empty">
-    <mat-icon aria-hidden="true">receipt_long</mat-icon>
+    <span class="empty-icon" aria-hidden="true"><mat-icon>receipt_long</mat-icon></span>
     <h3>No transactions yet</h3>
     <p>Your deposits, withdrawals and commissions will appear here.</p>
   </div>
 } @else {
   <div class="tx-toolbar">
-    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="tx-search">
-      <mat-icon matPrefix aria-hidden="true">search</mat-icon>
-      <mat-label>Search transactions</mat-label>
+    <div class="tx-search">
+      <mat-icon aria-hidden="true">search</mat-icon>
       <input
-        matInput
         type="search"
         [value]="query()"
         (input)="onFilter($any($event.target).value)"
-        placeholder="Reference, type, status or amount" />
-    </mat-form-field>
-    <span class="tx-count">{{ filtered().length }} transaction{{ filtered().length === 1 ? '' : 's' }}</span>
+        placeholder="Search reference, type, status or amount"
+        aria-label="Search transactions"
+      />
+      @if (query()) {
+        <button type="button" class="tx-clear" (click)="clearSearch()" aria-label="Clear search">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      }
+    </div>
+    <button type="button" class="tx-export" (click)="exportCsv()">
+      <mat-icon aria-hidden="true">download</mat-icon>
+      Export CSV
+    </button>
+  </div>
+
+  <div class="tx-filters" role="group" aria-label="Filter transactions">
+    <button type="button" [class.is-active]="typeFilter() === 'all'" [attr.aria-pressed]="typeFilter() === 'all'" (click)="setTypeFilter('all')">
+      All <span>{{ rows().length }}</span>
+    </button>
+    <button type="button" [class.is-active]="typeFilter() === 'in'" [attr.aria-pressed]="typeFilter() === 'in'" (click)="setTypeFilter('in')">
+      Money in <span>{{ inCount() }}</span>
+    </button>
+    <button type="button" [class.is-active]="typeFilter() === 'out'" [attr.aria-pressed]="typeFilter() === 'out'" (click)="setTypeFilter('out')">
+      Money out <span>{{ outCount() }}</span>
+    </button>
+    <button type="button" [class.is-active]="typeFilter() === 'pending'" [attr.aria-pressed]="typeFilter() === 'pending'" (click)="setTypeFilter('pending')">
+      Pending <span>{{ pendingCount() }}</span>
+    </button>
   </div>
 
   @if (filtered().length === 0) {
     <div class="tx-empty tx-empty--filter">
-      <mat-icon aria-hidden="true">search_off</mat-icon>
-      <h3>No matches</h3>
-      <p>Try a different reference, type or amount.</p>
-      <button mat-stroked-button type="button" (click)="onFilter('')">Clear search</button>
+      <span class="empty-icon" aria-hidden="true"><mat-icon>search_off</mat-icon></span>
+      <h3>No matching transactions</h3>
+      <p>Try a different reference, amount or filter.</p>
+      <button type="button" class="tx-reset" (click)="clearSearch(); setTypeFilter('all')">Reset filters</button>
     </div>
   } @else {
     <div class="tx-table">
@@ -33,7 +56,7 @@
           <th mat-header-cell *matHeaderCellDef>Transaction</th>
           <td mat-cell *matCellDef="let row">
             <div class="tx-cell-main">
-              <span class="tx-dot" [class.credit]="isCredit(row)" [class.debit]="isDebit(row)">
+              <span class="tx-icon" [class.is-credit]="isCredit(row)" [class.is-debit]="isDebit(row)">
                 <mat-icon aria-hidden="true">{{ iconFor(row) }}</mat-icon>
               </span>
               <div>
@@ -46,13 +69,13 @@
 
         <ng-container matColumnDef="dateOfPayment">
           <th mat-header-cell *matHeaderCellDef>Date</th>
-          <td mat-cell *matCellDef="let row">{{ row.date | date:'MMM d, y · h:mm a' }}</td>
+          <td mat-cell *matCellDef="let row" class="tx-date">{{ row.date | date:'MMM d, y · h:mm a' }}</td>
         </ng-container>
 
         <ng-container matColumnDef="amount">
           <th mat-header-cell *matHeaderCellDef>Amount</th>
-          <td mat-cell *matCellDef="let row" class="tx-amount" [class.credit]="isCredit(row)" [class.debit]="isDebit(row)">
-            {{ amountPrefix(row) }}{{ row.amount | currency:'₦':'symbol':'1.2-2' }}
+          <td mat-cell *matCellDef="let row" class="tx-amount" [class.is-credit]="isCredit(row)">
+            {{ amountPrefix(row) }}{{ amountValue(row) | currency:'₦':'symbol':'1.2-2' }}
           </td>
         </ng-container>
 
@@ -64,9 +87,9 @@
         </ng-container>
 
         <ng-container matColumnDef="action">
-          <th mat-header-cell *matHeaderCellDef></th>
+          <th mat-header-cell *matHeaderCellDef><span class="sr-only">Receipt</span></th>
           <td mat-cell *matCellDef="let row">
-            <button mat-icon-button type="button" (click)="download(row)" aria-label="Download receipt">
+            <button type="button" class="row-action" (click)="download(row)" aria-label="Download receipt">
               <mat-icon aria-hidden="true">download</mat-icon>
             </button>
           </td>
@@ -80,24 +103,23 @@
     <div class="tx-cards">
       @for (row of paged(); track $index) {
         <article class="tx-card">
-          <span class="tx-card-icon" [class.credit]="isCredit(row)" [class.debit]="isDebit(row)">
-            <mat-icon aria-hidden="true">{{ iconFor(row) }}</mat-icon>
+          <span class="tx-icon" [class.is-credit]="isCredit(row)" [class.is-debit]="isDebit(row)" aria-hidden="true">
+            <mat-icon>{{ iconFor(row) }}</mat-icon>
           </span>
           <div class="tx-card-main">
             <div class="tx-card-top">
               <strong>{{ titleFor(row) }}</strong>
-              <span class="tx-card-amount" [class.credit]="isCredit(row)" [class.debit]="isDebit(row)">
-                {{ amountPrefix(row) }}{{ row.amount | currency:'₦':'symbol':'1.2-2' }}
+              <span class="tx-card-amount" [class.is-credit]="isCredit(row)">
+                {{ amountPrefix(row) }}{{ amountValue(row) | currency:'₦':'symbol':'1.2-2' }}
               </span>
             </div>
-            <span class="tx-card-ref">{{ row.reference }}</span>
             <div class="tx-card-meta">
-              <span><mat-icon aria-hidden="true">schedule</mat-icon>{{ row.date | date:'MMM d, y · h:mm a' }}</span>
+              <span>{{ row.date | date:'MMM d, y · h:mm a' }}</span>
               <span class="tx-status" [ngClass]="statusClass(row)">{{ statusLabel(row) }}</span>
             </div>
             <div class="tx-card-foot">
-              <span class="tx-card-method">{{ row.paymentMethod || 'Wallet' }}</span>
-              <button mat-icon-button type="button" (click)="download(row)" aria-label="Download receipt">
+              <small>{{ row.reference }}</small>
+              <button type="button" class="row-action" (click)="download(row)" aria-label="Download receipt">
                 <mat-icon aria-hidden="true">download</mat-icon>
               </button>
             </div>
@@ -109,16 +131,11 @@
     <div class="tx-pager">
       <span>Showing {{ rangeStart() }}–{{ rangeEnd() }} of {{ filtered().length }}</span>
       <div>
-        <button mat-icon-button type="button" (click)="prevPage()" [disabled]="page() === 0" aria-label="Previous page">
+        <button type="button" (click)="prevPage()" [disabled]="currentPage() === 0" aria-label="Previous page">
           <mat-icon aria-hidden="true">chevron_left</mat-icon>
         </button>
-        <span>{{ page() + 1 }} / {{ pageCount() }}</span>
-        <button
-          mat-icon-button
-          type="button"
-          (click)="nextPage()"
-          [disabled]="page() >= pageCount() - 1"
-          aria-label="Next page">
+        <span>{{ currentPage() + 1 }} / {{ pageCount() }}</span>
+        <button type="button" (click)="nextPage()" [disabled]="currentPage() >= pageCount() - 1" aria-label="Next page">
           <mat-icon aria-hidden="true">chevron_right</mat-icon>
         </button>
       </div>
