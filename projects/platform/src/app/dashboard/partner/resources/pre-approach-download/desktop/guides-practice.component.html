@@ -1,0 +1,89 @@
+<section class="practice-page">
+  <header class="section-head">
+    <p class="eyebrow">Practice</p>
+    <h2>Ready is built, not felt.</h2>
+    <p>These steps turn reading into a real conversation. Tick them off as you go.</p>
+  </header>
+
+  <div class="practice-grid">
+    <section class="surface-card checklist-card" aria-labelledby="checklist-title">
+      <header class="card-head">
+        <div>
+          <p class="eyebrow">Checklist</p>
+          <h2 id="checklist-title">The five-step launch</h2>
+          <p>Tap each step when it is genuinely done. Progress is saved on this device.</p>
+        </div>
+        <span class="count-badge">{{ facade.practiceCount() }}/{{ facade.practice.length }}</span>
+      </header>
+
+      <div class="progress-track" aria-hidden="true"><span [style.width.%]="facade.practiceCount() / facade.practice.length * 100"></span></div>
+
+      <div class="checklist">
+        @for (step of facade.practice; track step.id; let index = $index) {
+          <button
+            type="button"
+            class="practice-row"
+            [class.is-done]="facade.isPracticeDone(step.id)"
+            [attr.aria-pressed]="facade.isPracticeDone(step.id)"
+            (click)="facade.togglePractice(step.id)">
+            <span class="practice-check" aria-hidden="true"><mat-icon>{{ facade.isPracticeDone(step.id) ? 'check' : index + 1 }}</mat-icon></span>
+            <span class="practice-copy"><strong>{{ step.label }}</strong><small>{{ step.hint }}</small></span>
+            <span class="practice-state">{{ facade.isPracticeDone(step.id) ? 'Done' : 'To do' }}</span>
+          </button>
+        }
+      </div>
+    </section>
+
+    <aside class="side-column">
+      <section class="surface-card progress-card" aria-labelledby="progress-title">
+        <header class="card-head">
+          <div>
+            <p class="eyebrow">Your practice</p>
+            <h2 id="progress-title">{{ facade.practiceCount() }} of {{ facade.practice.length }} steps done</h2>
+            <p>{{ facade.pendingPractice().length === 0 ? 'Checklist complete. Take the next step into the pipeline.' : 'Next: ' + facade.pendingPractice()[0].label }}</p>
+          </div>
+          <span
+            class="practice-ring"
+            [style.background]="'conic-gradient(var(--ms-primary) ' + (facade.practiceCount() / facade.practice.length * 100) + '%, var(--ms-surface-3) 0)'"
+            [attr.aria-label]="facade.practiceCount() + ' of ' + facade.practice.length + ' practice steps complete'">
+            <span>{{ facade.practiceCount() }}/{{ facade.practice.length }}</span>
+          </span>
+        </header>
+        <button type="button" class="secondary-btn full-btn" (click)="facade.setTab('talk')">
+          <mat-icon aria-hidden="true">forum</mat-icon>
+          Review the talk track
+        </button>
+      </section>
+
+      <section class="surface-card reminder-card" aria-labelledby="reminder-title">
+        <header class="card-head">
+          <div><p class="eyebrow">Before you send</p><h2 id="reminder-title">A respectful approach</h2><p>Ask permission. Be clear about the business. Never promise income.</p></div>
+        </header>
+        <div class="reminder-list">
+          <span><mat-icon aria-hidden="true">check</mat-icon>Ask before you pitch.</span>
+          <span><mat-icon aria-hidden="true">check</mat-icon>Use plain words, not pressure.</span>
+          <span><mat-icon aria-hidden="true">check</mat-icon>Respect a no the first time.</span>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <div class="bottom-grid">
+    <section class="surface-card pipeline-card" aria-labelledby="pipeline-title">
+      <header class="card-head">
+        <div><p class="eyebrow">After the conversation</p><h2 id="pipeline-title">Put the lead to work</h2><p>A conversation is only a lead when it is in the pipeline with a next step.</p></div>
+      </header>
+      <div class="pipeline-actions">
+        <a class="primary-btn" routerLink="/dashboard/prospects/new"><mat-icon aria-hidden="true">person_add</mat-icon>Add prospect</a>
+        <a class="secondary-btn" routerLink="/dashboard/prospects/pipeline"><mat-icon aria-hidden="true">person_search</mat-icon>Open pipeline</a>
+        <a class="secondary-btn" routerLink="/dashboard/prospects/reminders"><mat-icon aria-hidden="true">notifications_active</mat-icon>Follow-ups</a>
+      </div>
+    </section>
+
+    <section class="surface-card training-card" aria-labelledby="training-title">
+      <span class="training-icon" aria-hidden="true"><mat-icon>school</mat-icon></span>
+      <div><p class="eyebrow">Need more confidence?</p><h2 id="training-title">Pair the guide with practice and a mentor</h2><p>The Training Center builds the skill behind the script. Bring a real question to your next mentor check-in.</p></div>
+      <a class="secondary-btn" routerLink="/dashboard/training"><mat-icon aria-hidden="true">arrow_forward</mat-icon>Training center</a>
+    </section>
+  </div>
+</section>

@@ -1,0 +1,116 @@
+<section class="section-stack">
+  <section class="surface-card next-card" aria-labelledby="next-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">Next best step</p>
+        <h2 id="next-title">{{ facade.nextStep().title }}</h2>
+        <p>{{ facade.nextStep().description }}</p>
+      </div>
+      <span class="next-index">{{ facade.progress() }}%</span>
+    </header>
+    <span class="progress-track" aria-hidden="true"><span [style.width.%]="facade.progress()"></span></span>
+    <div class="next-actions">
+      <button type="button" class="primary-btn" (click)="facade.openNext()">
+        <mat-icon aria-hidden="true">{{ facade.nextStep().icon }}</mat-icon>
+        {{ facade.nextStep().cta }}
+      </button>
+      <button type="button" class="secondary-btn" (click)="facade.setTab('practice')">
+        <mat-icon aria-hidden="true">checklist</mat-icon>
+        Practice
+      </button>
+    </div>
+  </section>
+
+  <section class="surface-card guides-progress-card" aria-labelledby="guide-progress-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">Guide library</p>
+        <h2 id="guide-progress-title">{{ facade.readCount() }} of {{ facade.guides.length }} guides read</h2>
+        <p>Read the business first. Keep the response guide open when you start talking.</p>
+      </div>
+      <button type="button" class="text-btn" (click)="facade.setTab('guides')">Open</button>
+    </header>
+
+    <div class="guide-rows">
+      @for (guide of facade.guides; track guide.id) {
+        <button type="button" class="guide-row" (click)="facade.setTab('guides')">
+          <span class="guide-icon" [class.is-read]="facade.isRead(guide.id)" aria-hidden="true">
+            <mat-icon>{{ facade.isRead(guide.id) ? 'check' : guide.icon }}</mat-icon>
+          </span>
+          <span class="guide-copy">
+            <span class="guide-title-row">
+              <strong>{{ guide.title }}</strong>
+              <span class="status-pill" [class.status-pill--ontrack]="facade.isRead(guide.id)" [class.status-pill--info]="!facade.isRead(guide.id)">
+                {{ facade.isRead(guide.id) ? 'Read' : guide.eyebrow }}
+              </span>
+            </span>
+            <small>{{ guide.when }}</small>
+          </span>
+          <mat-icon class="chev" aria-hidden="true">chevron_right</mat-icon>
+        </button>
+      }
+    </div>
+  </section>
+
+  <section class="surface-card talk-preview-card" aria-labelledby="talk-preview-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">Talk track</p>
+        <h2 id="talk-preview-title">The conversation, without the pitch</h2>
+        <p>Ask, listen and send the page. Let the guide carry the details.</p>
+      </div>
+      <button type="button" class="text-btn" (click)="facade.setTab('talk')">Open</button>
+    </header>
+
+    <div class="talk-preview">
+      @for (step of facade.talkSteps.slice(0, 3); track step.title; let index = $index) {
+        <div class="talk-row">
+          <span class="talk-number" aria-hidden="true">{{ index + 1 }}</span>
+          <span><strong>{{ step.title }}</strong><small>{{ step.caption }}</small></span>
+        </div>
+      }
+    </div>
+    <button type="button" class="secondary-btn full-btn" (click)="facade.setTab('talk')">
+      <mat-icon aria-hidden="true">forum</mat-icon>
+      Open the full talk track
+    </button>
+  </section>
+
+  <section class="surface-card practice-card" aria-labelledby="practice-preview-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">Practice</p>
+        <h2 id="practice-preview-title">{{ facade.practiceCount() }} of {{ facade.practice.length }} steps done</h2>
+        <p>Knowing the words is not the same as being ready to use them.</p>
+      </div>
+      <div class="practice-score" [attr.aria-label]="facade.practiceCount() + ' of ' + facade.practice.length + ' practice steps complete'">
+        <strong>{{ facade.practiceCount() }}</strong><span>/{{ facade.practice.length }}</span>
+      </div>
+    </header>
+    <div class="practice-track" aria-hidden="true"><span [style.width.%]="facade.practiceCount() / facade.practice.length * 100"></span></div>
+    @for (step of facade.pendingPractice().slice(0, 3); track step.id) {
+      <div class="practice-next">
+        <mat-icon aria-hidden="true">radio_button_unchecked</mat-icon>
+        <span><strong>{{ step.label }}</strong><small>{{ step.hint }}</small></span>
+      </div>
+    }
+    <button type="button" class="primary-btn full-btn" (click)="facade.setTab('practice')">
+      <mat-icon aria-hidden="true">checklist</mat-icon>
+      Open practice checklist
+    </button>
+  </section>
+
+  <section class="surface-card quick-card" aria-labelledby="quick-title">
+    <header class="card-head">
+      <div><p class="eyebrow">Keep moving</p><h2 id="quick-title">After the guide</h2></div>
+    </header>
+    <div class="quick-grid">
+      @for (link of quickLinks; track link.link) {
+        <a class="quick-link" [routerLink]="link.link">
+          <span [class]="'quick-icon quick-icon--' + link.tone" aria-hidden="true"><mat-icon>{{ link.icon }}</mat-icon></span>
+          <span><strong>{{ link.label }}</strong><small>{{ link.hint }}</small></span>
+        </a>
+      }
+    </div>
+  </section>
+</section>

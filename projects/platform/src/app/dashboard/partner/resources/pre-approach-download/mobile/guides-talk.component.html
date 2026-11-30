@@ -1,0 +1,94 @@
+<section class="section-stack">
+  <header class="section-head">
+    <p class="eyebrow">Talk track</p>
+    <h2>A conversation, not a pitch.</h2>
+    <p>Use this flow to stay curious, clear and respectful. The exact replies live in the chat guide.</p>
+  </header>
+
+  <section class="surface-card response-card" aria-labelledby="response-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">The words you need</p>
+        <h2 id="response-title">Keep the response guide open</h2>
+        <p>Common questions and objection replies, written to be used while the chat is live.</p>
+      </div>
+      <span class="response-icon" aria-hidden="true"><mat-icon>forum</mat-icon></span>
+    </header>
+    <button type="button" class="primary-btn full-btn" (click)="facade.openGuideById('chat-responses')">
+      <mat-icon aria-hidden="true">menu_book</mat-icon>
+      Open chat responses
+    </button>
+  </section>
+
+  <section class="surface-card flow-card" aria-labelledby="flow-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">Five moves</p>
+        <h2 id="flow-title">The conversation path</h2>
+        <p>Move in this order. Skip a step and you will feel the resistance.</p>
+      </div>
+    </header>
+    <ol class="flow">
+      @for (step of facade.talkSteps; track step.title; let index = $index) {
+        <li>
+          <span class="flow-number" aria-hidden="true">{{ index + 1 }}</span>
+          <span class="flow-copy">
+            <strong>{{ step.title }}</strong>
+            <p>{{ step.prompt }}</p>
+            <small>{{ step.caption }}</small>
+          </span>
+        </li>
+      }
+    </ol>
+  </section>
+
+  <section class="surface-card moments-card" aria-labelledby="moments-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">When they ask</p>
+        <h2 id="moments-title">Stay honest under pressure</h2>
+        <p>You do not need a perfect answer. You need a calm, truthful one.</p>
+      </div>
+    </header>
+    <div class="moments">
+      @for (moment of facade.moments; track moment.title) {
+        <div class="moment">
+          <span class="moment-icon" aria-hidden="true"><mat-icon>{{ moment.icon }}</mat-icon></span>
+          <div class="moment-copy">
+            <strong>{{ moment.title }}</strong>
+            <p>{{ moment.principle }}</p>
+          </div>
+        </div>
+      }
+    </div>
+    <button type="button" class="secondary-btn full-btn" (click)="facade.openGuideById('chat-responses')">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      Find the right reply
+    </button>
+  </section>
+
+  <section class="surface-card tone-card" aria-labelledby="tone-title">
+    <header class="card-head">
+      <div>
+        <p class="eyebrow">Tone rules</p>
+        <h2 id="tone-title">Keep the trust</h2>
+      </div>
+    </header>
+    <div class="tone-list">
+      @for (rule of facade.toneRules; track rule) {
+        <span><mat-icon aria-hidden="true">check</mat-icon>{{ rule }}</span>
+      }
+    </div>
+  </section>
+
+  <div class="talk-actions">
+    <button type="button" class="primary-btn" (click)="facade.setTab('practice')">
+      <mat-icon aria-hidden="true">checklist</mat-icon>
+      Practise the flow
+    </button>
+    <a class="secondary-btn" routerLink="/dashboard/prospects/new">
+      <mat-icon aria-hidden="true">person_add</mat-icon>
+      Log a conversation
+    </a>
+  </div>
+</section>
