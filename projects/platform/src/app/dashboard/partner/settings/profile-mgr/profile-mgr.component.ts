@@ -1,29 +1,19 @@
-import { CommonModule } from '@angular/common';
 import { Component, inject, Input, OnDestroy, OnInit, ChangeDetectionStrategy, signal, WritableSignal } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { AbstractControl, FormControl, FormGroup, FormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { COMMA, ENTER } from '@angular/cdk/keycodes';
 import { MatChipInputEvent, MatChipsModule } from '@angular/material/chips';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatRadioModule } from '@angular/material/radio';
-import { ReactiveFormsModule } from '@angular/forms';
 import { PartnerInterface, PartnerService } from '../../../../_common/services/partner.service';
 import { publicLeadPageUrl } from '../../../../core/store/public-links';
 import { Subscription } from 'rxjs';
 import { ProfileService } from '../../profile/profile.service';
 import { UiFeedbackService } from '../../../../core/ui/ui-feedback.service';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { provideNativeDateAdapter } from '@angular/material/core';
 import { ProfilePictureUploadComponent } from './profile-image.component';
 import { DeleteAccountComponent } from './delete-account.component';
 import { AvatarComponent } from '../../../../_common/avatar.component';
 import { HelpDialogComponent } from '../../../../_common/help-dialog.component';
 import { MatDialog } from '@angular/material/dialog';
-import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { Countries, States } from '../../../../_common/services/countries';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -50,11 +40,9 @@ interface MeterItem {
 selector: 'async-profile-mgr',
 templateUrl: 'profile-mgr.component.html',
 styleUrls: ['./profile-mgr.component.scss'],
-providers: [provideNativeDateAdapter(), ProfileService],
+providers: [ProfileService],
 changeDetection: ChangeDetectionStrategy.OnPush,
-imports: [FormsModule, CommonModule, MatDatepickerModule,
-    ReactiveFormsModule, MatCheckboxModule, MatChipsModule, MatFormFieldModule, MatRadioModule, MatSelectModule, MatInputModule, MatIconModule, MatButtonModule, MatSnackBarModule, AvatarComponent, ProfilePictureUploadComponent, DeleteAccountComponent, RouterModule
-]
+imports: [ReactiveFormsModule, MatChipsModule, MatIconModule, MatSnackBarModule, AvatarComponent, ProfilePictureUploadComponent, DeleteAccountComponent, RouterModule]
 })
 export class ProfileMgrComponent implements OnInit, OnDestroy {
   readonly dialog = inject(MatDialog);
@@ -87,7 +75,12 @@ export class ProfileMgrComponent implements OnInit, OnDestroy {
 
   subscriptions: Array<Subscription> = [];
 
-  minDate!: Date;
+  protected readonly todayIso = (() => {
+    const d = new Date();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${d.getFullYear()}-${month}-${day}`;
+  })();
 
   countries: string[] = Countries;
   states: string[] = States;
@@ -123,8 +116,6 @@ export class ProfileMgrComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    // Set the minimum date to today
-    this.minDate = new Date();
     this.profile.set(this.partner ?? null);
 
     if (this.partner) {
@@ -277,6 +268,34 @@ export class ProfileMgrComponent implements OnInit, OnDestroy {
 
   protected selectSection(section: 'personal' | 'profession' | 'mentor' | 'security'): void {
     this.activeSection.set(section);
+  }
+
+  protected showError(path: string, form: FormGroup = this.profileMgrForm): boolean {
+    const control = form?.get(path);
+    return !!control && control.invalid && (control.touched || control.dirty);
+  }
+
+  protected dateOfBirthValue(): string {
+    const raw = this.profileMgrForm?.get('dobDatePicker')?.value;
+    if (!raw) return '';
+    const date = new Date(raw);
+    if (Number.isNaN(date.getTime())) return '';
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${date.getFullYear()}-${month}-${day}`;
+  }
+
+  protected onDateOfBirthInput(event: Event): void {
+    const value = (event.target as HTMLInputElement).value;
+    const control = this.profileMgrForm?.get('dobDatePicker');
+    if (!control) return;
+    control.setValue(value ? new Date(`${value}T00:00:00`) : null);
+    control.markAsDirty();
+    control.markAsTouched();
+  }
+
+  protected scrollToPhoto(): void {
+    document.getElementById('profile-photo')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   protected showProfileHelp(): void {

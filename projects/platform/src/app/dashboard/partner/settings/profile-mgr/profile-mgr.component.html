@@ -30,9 +30,10 @@
             </div>
           </div>
 
-          <div class="hero-avatar">
+          <button class="hero-avatar" type="button" (click)="scrollToPhoto()" aria-label="Change profile photo">
             <async-avatar [photo]="p.profileImage" [name]="p.name + ' ' + p.surname" size="lg" presence="online" />
-          </div>
+            <span class="hero-camera" aria-hidden="true"><mat-icon>photo_camera</mat-icon></span>
+          </button>
         </div>
 
         @if (meter(); as m) {
@@ -125,79 +126,120 @@
         @if (activeSection() === 'personal') {
           <form class="settings-form" [formGroup]="profileMgrForm" (ngSubmit)="onProfileSubmit()">
             <div class="field-grid">
-              <mat-form-field appearance="outline">
-                <mat-label>First name</mat-label>
-                <input matInput formControlName="name" autocomplete="given-name" />
-                @if (profileMgrForm.get('name')?.hasError('required')) { <mat-error>Enter your first name.</mat-error> }
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>Surname</mat-label>
-                <input matInput formControlName="surname" autocomplete="family-name" />
-                @if (profileMgrForm.get('surname')?.hasError('required')) { <mat-error>Enter your surname.</mat-error> }
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>Email address</mat-label>
-                <input matInput type="email" formControlName="email" autocomplete="email" />
-                @if (profileMgrForm.get('email')?.hasError('required')) { <mat-error>Enter your email address.</mat-error> }
-                @if (profileMgrForm.get('email')?.hasError('email')) { <mat-error>That email does not look valid.</mat-error> }
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>Phone number</mat-label>
-                <input matInput type="tel" formControlName="phone" autocomplete="tel" />
-                @if (profileMgrForm.get('phone')?.hasError('required')) { <mat-error>Enter your phone number.</mat-error> }
-                @if (profileMgrForm.get('phone')?.hasError('pattern')) { <mat-error>Enter a valid phone number.</mat-error> }
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>Date of birth</mat-label>
-                <input matInput [matDatepicker]="dobDatePicker" formControlName="dobDatePicker" [max]="minDate" />
-                <mat-datepicker-toggle matIconSuffix [for]="dobDatePicker"></mat-datepicker-toggle>
-                <mat-datepicker #dobDatePicker></mat-datepicker>
-                <mat-hint>Optional</mat-hint>
-              </mat-form-field>
+              <label class="field" [class.has-error]="showError('name')">
+                <span class="field-top"><span class="field-label">First name <em>*</em></span></span>
+                <span class="input-shell">
+                  <mat-icon aria-hidden="true">person</mat-icon>
+                  <input formControlName="name" autocomplete="given-name" placeholder="Your first name" />
+                </span>
+                @if (showError('name')) { <span class="field-error">Enter your first name.</span> }
+              </label>
+
+              <label class="field" [class.has-error]="showError('surname')">
+                <span class="field-top"><span class="field-label">Surname <em>*</em></span></span>
+                <span class="input-shell">
+                  <mat-icon aria-hidden="true">badge</mat-icon>
+                  <input formControlName="surname" autocomplete="family-name" placeholder="Your surname" />
+                </span>
+                @if (showError('surname')) { <span class="field-error">Enter your surname.</span> }
+              </label>
+
+              <label class="field" [class.has-error]="showError('email')">
+                <span class="field-top"><span class="field-label">Email address <em>*</em></span></span>
+                <span class="input-shell">
+                  <mat-icon aria-hidden="true">mail</mat-icon>
+                  <input formControlName="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" />
+                </span>
+                @if (showError('email')) {
+                  <span class="field-error">{{ profileMgrForm.get('email')?.hasError('email') ? 'That email does not look valid.' : 'Enter your email address.' }}</span>
+                }
+              </label>
+
+              <label class="field" [class.has-error]="showError('phone')">
+                <span class="field-top"><span class="field-label">Phone number <em>*</em></span></span>
+                <span class="input-shell">
+                  <mat-icon aria-hidden="true">call</mat-icon>
+                  <input formControlName="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0803 123 4567" />
+                </span>
+                @if (showError('phone')) {
+                  <span class="field-error">{{ profileMgrForm.get('phone')?.hasError('pattern') ? 'Enter a valid phone number.' : 'Enter your phone number.' }}</span>
+                }
+              </label>
+
+              <label class="field">
+                <span class="field-top"><span class="field-label">Date of birth</span><span class="field-count">Optional</span></span>
+                <span class="input-shell">
+                  <mat-icon aria-hidden="true">cake</mat-icon>
+                  <input type="date" [value]="dateOfBirthValue()" [max]="todayIso" (input)="onDateOfBirthInput($event)" aria-label="Date of birth" />
+                </span>
+              </label>
             </div>
 
             <section class="address-card" formGroupName="address">
-              <div class="address-head">
-                <span class="section-icon"><mat-icon>local_shipping</mat-icon></span>
-                <div><h3>Activation delivery address</h3><p>Used to ship your activation product. Keep it current.</p></div>
+              <div class="sub-head">
+                <span class="sub-icon"><mat-icon>local_shipping</mat-icon></span>
+                <div>
+                  <h3>Activation delivery address</h3>
+                  <p>Used to ship your activation product. Keep it current.</p>
+                </div>
               </div>
               <div class="field-grid">
-                <mat-form-field appearance="outline">
-                  <mat-label>Street</mat-label>
-                  <input matInput formControlName="street" autocomplete="street-address" />
-                  @if (profileMgrForm.get('address.street')?.invalid && profileMgrForm.get('address.street')?.touched) { <mat-error>Street is required.</mat-error> }
-                </mat-form-field>
-                <mat-form-field appearance="outline">
-                  <mat-label>City</mat-label>
-                  <input matInput formControlName="city" autocomplete="address-level2" />
-                  @if (profileMgrForm.get('address.city')?.invalid && profileMgrForm.get('address.city')?.touched) { <mat-error>City is required.</mat-error> }
-                </mat-form-field>
-                <mat-form-field appearance="outline">
-                  <mat-label>Country of residence</mat-label>
-                  <mat-select formControlName="country" (selectionChange)="onCountryChange($event.value)">
-                    @for (country of countries; track country) { <mat-option [value]="country">{{ country }}</mat-option> }
-                  </mat-select>
-                </mat-form-field>
-                <mat-form-field appearance="outline">
-                  <mat-label>{{ isNigeria ? 'State of residence' : 'State / region' }}</mat-label>
-                  @if (isNigeria) {
-                    <mat-select formControlName="state">
-                      @for (state of states; track state) { <mat-option [value]="state">{{ state }}</mat-option> }
-                    </mat-select>
-                  } @else {
-                    <input matInput formControlName="state" autocomplete="address-level1" />
-                  }
-                </mat-form-field>
+                <label class="field" [class.has-error]="showError('address.street')">
+                  <span class="field-top"><span class="field-label">Street <em>*</em></span></span>
+                  <span class="input-shell">
+                    <mat-icon aria-hidden="true">location_on</mat-icon>
+                    <input formControlName="street" autocomplete="street-address" placeholder="Street address" />
+                  </span>
+                  @if (showError('address.street')) { <span class="field-error">Street is required.</span> }
+                </label>
+
+                <label class="field" [class.has-error]="showError('address.city')">
+                  <span class="field-top"><span class="field-label">City <em>*</em></span></span>
+                  <span class="input-shell">
+                    <mat-icon aria-hidden="true">location_city</mat-icon>
+                    <input formControlName="city" autocomplete="address-level2" placeholder="City" />
+                  </span>
+                  @if (showError('address.city')) { <span class="field-error">City is required.</span> }
+                </label>
+
+                <label class="field" [class.has-error]="showError('address.country')">
+                  <span class="field-top"><span class="field-label">Country of residence <em>*</em></span></span>
+                  <span class="input-shell input-shell--select">
+                    <mat-icon aria-hidden="true">public</mat-icon>
+                    <select formControlName="country" (change)="onCountryChange($any($event.target).value)">
+                      @for (country of countries; track country) { <option [value]="country">{{ country }}</option> }
+                    </select>
+                    <mat-icon class="select-chevron" aria-hidden="true">expand_more</mat-icon>
+                  </span>
+                  @if (showError('address.country')) { <span class="field-error">Country is required.</span> }
+                </label>
+
+                <label class="field" [class.has-error]="showError('address.state')">
+                  <span class="field-top"><span class="field-label">{{ isNigeria ? 'State of residence' : 'State / region' }} <em>*</em></span></span>
+                  <span class="input-shell input-shell--select">
+                    <mat-icon aria-hidden="true">map</mat-icon>
+                    @if (isNigeria) {
+                      <select formControlName="state">
+                        @for (state of states; track state) { <option [value]="state">{{ state }}</option> }
+                      </select>
+                    } @else {
+                      <input formControlName="state" autocomplete="address-level1" placeholder="State / region" />
+                    }
+                    @if (isNigeria) { <mat-icon class="select-chevron" aria-hidden="true">expand_more</mat-icon> }
+                  </span>
+                  @if (showError('address.state')) { <span class="field-error">State is required.</span> }
+                </label>
               </div>
             </section>
 
-            <mat-form-field appearance="outline" class="form-ungroup">
-              <mat-label>Short bio</mat-label>
-              <textarea matInput formControlName="bio" rows="3" maxlength="280" placeholder="What you do and how you help."></textarea>
-              <mat-hint>A short introduction for your public page and team view.</mat-hint>
-            </mat-form-field>
+            <label class="field field--notes field--span">
+              <span class="field-top"><span class="field-label">Short bio</span><span class="field-count">{{ profileMgrForm.get('bio')?.value?.length ?? 0 }}/280</span></span>
+              <textarea formControlName="bio" rows="3" maxlength="280" placeholder="What you do and how you help."></textarea>
+              <span class="field-help">A short introduction for your public page and team view.</span>
+            </label>
 
             <div class="form-actions">
+              <span class="save-note"><mat-icon aria-hidden="true">info</mat-icon>Changes apply across your profile, team views and public page.</span>
               <button class="primary-btn" type="submit">Save personal details</button>
             </div>
           </form>
@@ -206,51 +248,64 @@
         @if (activeSection() === 'profession') {
           <form class="settings-form" [formGroup]="professionalForm" (ngSubmit)="onProfessionalSubmit()">
             <div class="field-grid">
-              <mat-form-field appearance="outline">
-                <mat-label>Job title</mat-label>
-                <input matInput formControlName="jobTitle" maxlength="50" />
-                @if (professionalForm.get('jobTitle')?.hasError('required')) { <mat-error>This is required.</mat-error> }
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>Educational background</mat-label>
-                <mat-select formControlName="educationBackground">
-                  @for (education of educationOptions; track education) { <mat-option [value]="education">{{ education }}</mat-option> }
-                </mat-select>
-                @if (professionalForm.get('educationBackground')?.hasError('required')) { <mat-error>This field is required.</mat-error> }
-              </mat-form-field>
+              <label class="field" [class.has-error]="showError('jobTitle', professionalForm)">
+                <span class="field-top"><span class="field-label">Job title <em>*</em></span></span>
+                <span class="input-shell">
+                  <mat-icon aria-hidden="true">work</mat-icon>
+                  <input formControlName="jobTitle" maxlength="50" placeholder="e.g. Business coach" />
+                </span>
+                @if (showError('jobTitle', professionalForm)) { <span class="field-error">This is required.</span> }
+              </label>
+
+              <label class="field" [class.has-error]="showError('educationBackground', professionalForm)">
+                <span class="field-top"><span class="field-label">Educational background <em>*</em></span></span>
+                <span class="input-shell input-shell--select">
+                  <mat-icon aria-hidden="true">school</mat-icon>
+                  <select formControlName="educationBackground">
+                    @for (education of educationOptions; track education) { <option [value]="education">{{ education }}</option> }
+                  </select>
+                  <mat-icon class="select-chevron" aria-hidden="true">expand_more</mat-icon>
+                </span>
+                @if (showError('educationBackground', professionalForm)) { <span class="field-error">This field is required.</span> }
+              </label>
             </div>
 
             <div class="field-grid">
-              <mat-form-field appearance="outline" class="tag-field">
-                <mat-label>Hobbies</mat-label>
-                <mat-chip-grid #hobbyGrid [formControl]="hobbyControl" aria-label="Hobbies">
-                  @for (tag of hobbyTags(); track tag) {
-                    <mat-chip-row [value]="tag" (removed)="removeHobby(tag)">
-                      {{ tag }}<button matChipRemove type="button" [attr.aria-label]="'Remove ' + tag"><mat-icon>cancel</mat-icon></button>
-                    </mat-chip-row>
-                  }
-                  <input [matChipInputFor]="hobbyGrid" [matChipInputSeparatorKeyCodes]="chipSeparatorKeys" [matChipInputAddOnBlur]="true" [disabled]="hobbyTags().length >= maxProfileTags" (matChipInputTokenEnd)="addHobby($event)" placeholder="Add a hobby" aria-label="Add a hobby" />
-                </mat-chip-grid>
-                <mat-hint>Up to {{ maxProfileTags }} tags.</mat-hint>
-                @if (professionalForm.get('hobby')?.hasError('required')) { <mat-error>Add at least one hobby.</mat-error> }
-              </mat-form-field>
+              <div class="field field--tags" [class.has-error]="showError('hobby', professionalForm)">
+                <span class="field-top"><span class="field-label">Hobbies <em>*</em></span><span class="field-count">{{ hobbyTags().length }}/{{ maxProfileTags }}</span></span>
+                <div class="tag-shell">
+                  <mat-chip-grid #hobbyGrid [formControl]="hobbyControl" aria-label="Hobbies">
+                    @for (tag of hobbyTags(); track tag) {
+                      <mat-chip-row [value]="tag" (removed)="removeHobby(tag)">
+                        {{ tag }}<button matChipRemove type="button" [attr.aria-label]="'Remove ' + tag"><mat-icon>cancel</mat-icon></button>
+                      </mat-chip-row>
+                    }
+                    <input [matChipInputFor]="hobbyGrid" [matChipInputSeparatorKeyCodes]="chipSeparatorKeys" [matChipInputAddOnBlur]="true" [disabled]="hobbyTags().length >= maxProfileTags" (matChipInputTokenEnd)="addHobby($event)" placeholder="Add a hobby" aria-label="Add a hobby" />
+                  </mat-chip-grid>
+                </div>
+                <span class="field-help">Press Enter or comma to add.</span>
+                @if (showError('hobby', professionalForm)) { <span class="field-error">Add at least one hobby.</span> }
+              </div>
 
-              <mat-form-field appearance="outline" class="tag-field">
-                <mat-label>Skills</mat-label>
-                <mat-chip-grid #skillGrid [formControl]="skillControl" aria-label="Skills">
-                  @for (tag of skillTags(); track tag) {
-                    <mat-chip-row [value]="tag" (removed)="removeSkill(tag)">
-                      {{ tag }}<button matChipRemove type="button" [attr.aria-label]="'Remove ' + tag"><mat-icon>cancel</mat-icon></button>
-                    </mat-chip-row>
-                  }
-                  <input [matChipInputFor]="skillGrid" [matChipInputSeparatorKeyCodes]="chipSeparatorKeys" [matChipInputAddOnBlur]="true" [disabled]="skillTags().length >= maxProfileTags" (matChipInputTokenEnd)="addSkill($event)" placeholder="Add a skill" aria-label="Add a skill" />
-                </mat-chip-grid>
-                <mat-hint>Up to {{ maxProfileTags }} tags.</mat-hint>
-                @if (professionalForm.get('skill')?.hasError('required')) { <mat-error>Add at least one skill.</mat-error> }
-              </mat-form-field>
+              <div class="field field--tags" [class.has-error]="showError('skill', professionalForm)">
+                <span class="field-top"><span class="field-label">Skills <em>*</em></span><span class="field-count">{{ skillTags().length }}/{{ maxProfileTags }}</span></span>
+                <div class="tag-shell">
+                  <mat-chip-grid #skillGrid [formControl]="skillControl" aria-label="Skills">
+                    @for (tag of skillTags(); track tag) {
+                      <mat-chip-row [value]="tag" (removed)="removeSkill(tag)">
+                        {{ tag }}<button matChipRemove type="button" [attr.aria-label]="'Remove ' + tag"><mat-icon>cancel</mat-icon></button>
+                      </mat-chip-row>
+                    }
+                    <input [matChipInputFor]="skillGrid" [matChipInputSeparatorKeyCodes]="chipSeparatorKeys" [matChipInputAddOnBlur]="true" [disabled]="skillTags().length >= maxProfileTags" (matChipInputTokenEnd)="addSkill($event)" placeholder="Add a skill" aria-label="Add a skill" />
+                  </mat-chip-grid>
+                </div>
+                <span class="field-help">Press Enter or comma to add.</span>
+                @if (showError('skill', professionalForm)) { <span class="field-error">Add at least one skill.</span> }
+              </div>
             </div>
 
             <div class="form-actions">
+              <span class="save-note"><mat-icon aria-hidden="true">info</mat-icon>These details appear on your profile and team card.</span>
               <button class="primary-btn" type="submit">Save profession</button>
             </div>
           </form>
@@ -267,21 +322,26 @@
                 { value: 'phone', title: 'Phone call', note: 'Allow a direct call during onboarding.', icon: 'call' },
                 { value: 'prefer_not_now', title: 'Prefer not now', note: 'Pause all direct mentor outreach.', icon: 'do_not_disturb_on' }
               ]; track option.value) {
-                <label class="mentor-option" [class.active]="mentorForm.get('preference')?.value === option.value">
+                <label class="choice-card" [class.active]="mentorForm.get('preference')?.value === option.value">
                   <input type="radio" formControlName="preference" [value]="option.value" />
-                  <span class="mentor-icon"><mat-icon>{{ option.icon }}</mat-icon></span>
-                  <span class="mentor-copy"><strong>{{ option.title }}</strong><small>{{ option.note }}</small></span>
-                  <mat-icon class="mentor-check" aria-hidden="true">{{ mentorForm.get('preference')?.value === option.value ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+                  <span class="choice-icon"><mat-icon>{{ option.icon }}</mat-icon></span>
+                  <span class="choice-copy"><strong>{{ option.title }}</strong><small>{{ option.note }}</small></span>
+                  <span class="choice-check"><mat-icon aria-hidden="true">{{ mentorForm.get('preference')?.value === option.value ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon></span>
                 </label>
               }
             </div>
             @if (requiresMentorConsent()) {
-              <mat-checkbox formControlName="consent">I agree my direct mentor can use this channel to contact me about my onboarding.</mat-checkbox>
+              <label class="consent-card" [class.active]="mentorForm.get('consent')?.value">
+                <input type="checkbox" formControlName="consent" />
+                <span class="check-box" aria-hidden="true"><mat-icon>check</mat-icon></span>
+                <span>I agree my direct mentor can use this channel to contact me about my onboarding.</span>
+              </label>
             }
             @if (mentorForm.get('preference')?.value === 'prefer_not_now') {
               <p class="section-note">No direct mentor outreach will be made.</p>
             }
             <div class="form-actions">
+              <span class="save-note"><mat-icon aria-hidden="true">info</mat-icon>You can change this anytime.</span>
               <button class="primary-btn" type="submit" [disabled]="mentorBusy()">{{ mentorBusy() ? 'Saving…' : 'Save preference' }}</button>
             </div>
           </form>
@@ -290,54 +350,73 @@
         @if (activeSection() === 'security') {
           <div class="settings-form">
             <section class="sub-card">
-              <div class="address-head">
-                <span class="section-icon"><mat-icon>alternate_email</mat-icon></span>
+              <div class="sub-head">
+                <span class="sub-icon"><mat-icon>alternate_email</mat-icon></span>
                 <div><h3>Public identity</h3><p>Your username becomes the link you share with prospects.</p></div>
               </div>
-              <form [formGroup]="usernameForm" (ngSubmit)="onUsernameSubmit()" class="field-grid">
-                <mat-form-field appearance="outline">
-                  <mat-label>Username</mat-label>
-                  <input matInput formControlName="username" autocomplete="username" autocapitalize="none" spellcheck="false" />
-                  <button mat-icon-button matSuffix type="button" (click)="showDescription()" aria-label="Username help"><mat-icon>help</mat-icon></button>
-                  @if (usernameForm.get('username')?.hasError('required')) { <mat-error>Enter a username.</mat-error> }
-                </mat-form-field>
-                <div class="url-box">
-                  <span class="url-label">Your public link</span>
-                  @if (publicPageUrl(); as url) {
-                    <a class="url-value" [href]="url" target="_blank" rel="noopener">{{ url }}</a>
-                    <div class="url-actions">
-                      <button type="button" class="text-btn" (click)="copyPublicLink()"><mat-icon>content_copy</mat-icon>Copy</button>
-                      <span class="muted">{{ profile()?.visits ?? 0 }} views</span>
-                    </div>
-                  } @else {
-                    <span class="muted">Set a username to activate your public page.</span>
-                  }
+              <form [formGroup]="usernameForm" (ngSubmit)="onUsernameSubmit()" class="field-stack">
+                <div class="field-grid">
+                  <label class="field" [class.has-error]="showError('username', usernameForm)">
+                    <span class="field-top"><span class="field-label">Username <em>*</em></span></span>
+                    <span class="input-shell">
+                      <mat-icon aria-hidden="true">tag</mat-icon>
+                      <input formControlName="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="your-handle" />
+                      <button class="field-action" type="button" (click)="showDescription()" aria-label="Username help"><mat-icon>help_outline</mat-icon></button>
+                    </span>
+                    @if (showError('username', usernameForm)) { <span class="field-error">Enter a username.</span> }
+                  </label>
+
+                  <div class="url-box">
+                    <span class="url-label">Your public link</span>
+                    @if (publicPageUrl(); as url) {
+                      <a class="url-value" [href]="url" target="_blank" rel="noopener">{{ url }}</a>
+                      <div class="url-actions">
+                        <button type="button" class="text-btn" (click)="copyPublicLink()"><mat-icon>content_copy</mat-icon>Copy</button>
+                        <span class="field-count">{{ profile()?.visits ?? 0 }} views</span>
+                      </div>
+                    } @else {
+                      <span class="field-count">Set a username to activate your public page.</span>
+                    }
+                  </div>
                 </div>
-                <div class="form-actions"><button class="primary-btn" type="submit">Save username</button></div>
+                <div class="form-actions">
+                  <span class="save-note"><mat-icon aria-hidden="true">info</mat-icon>Your live page uses the username above.</span>
+                  <button class="primary-btn" type="submit">Save username</button>
+                </div>
               </form>
             </section>
 
             <section class="sub-card">
-              <div class="address-head">
-                <span class="section-icon"><mat-icon>lock</mat-icon></span>
+              <div class="sub-head">
+                <span class="sub-icon"><mat-icon>lock</mat-icon></span>
                 <div><h3>Change password</h3><p>Use at least 8 characters.</p></div>
               </div>
-              <form [formGroup]="passwordForm" (ngSubmit)="onPasswordSubmit()" class="field-grid">
-                <mat-form-field appearance="outline">
-                  <mat-label>Current password</mat-label>
-                  <input matInput [type]="hideCurrent() ? 'password' : 'text'" formControlName="currentPassword" autocomplete="current-password" />
-                  <button mat-icon-button matSuffix type="button" (click)="hideCurrent.set(!hideCurrent())" [attr.aria-label]="hideCurrent() ? 'Show password' : 'Hide password'"><mat-icon>{{ hideCurrent() ? 'visibility_off' : 'visibility' }}</mat-icon></button>
-                  @if (passwordForm.get('currentPassword')?.hasError('required')) { <mat-error>Current password is required.</mat-error> }
-                  @if (passwordForm.get('currentPassword')?.errors?.['minlength'] && passwordForm.get('currentPassword')?.touched) { <mat-error>Use at least 8 characters.</mat-error> }
-                </mat-form-field>
-                <mat-form-field appearance="outline">
-                  <mat-label>New password</mat-label>
-                  <input matInput [type]="hideNew() ? 'password' : 'text'" formControlName="newPassword" autocomplete="new-password" />
-                  <button mat-icon-button matSuffix type="button" (click)="hideNew.set(!hideNew())" [attr.aria-label]="hideNew() ? 'Show password' : 'Hide password'"><mat-icon>{{ hideNew() ? 'visibility_off' : 'visibility' }}</mat-icon></button>
-                  @if (passwordForm.get('newPassword')?.hasError('required')) { <mat-error>New password is required.</mat-error> }
-                  @if (passwordForm.get('newPassword')?.errors?.['minlength'] && passwordForm.get('newPassword')?.touched) { <mat-error>Use at least 8 characters.</mat-error> }
-                </mat-form-field>
-                <div class="form-actions"><button class="primary-btn" type="submit">Change password</button></div>
+              <form [formGroup]="passwordForm" (ngSubmit)="onPasswordSubmit()" class="field-stack">
+                <div class="field-grid">
+                  <label class="field" [class.has-error]="showError('currentPassword', passwordForm)">
+                    <span class="field-top"><span class="field-label">Current password <em>*</em></span></span>
+                    <span class="input-shell">
+                      <mat-icon aria-hidden="true">lock</mat-icon>
+                      <input [type]="hideCurrent() ? 'password' : 'text'" formControlName="currentPassword" autocomplete="current-password" placeholder="Current password" />
+                      <button class="field-action" type="button" (click)="onHideCurrent($event)" [attr.aria-label]="hideCurrent() ? 'Show current password' : 'Hide current password'"><mat-icon>{{ hideCurrent() ? 'visibility' : 'visibility_off' }}</mat-icon></button>
+                    </span>
+                    @if (showError('currentPassword', passwordForm)) { <span class="field-error">Use at least 8 characters.</span> }
+                  </label>
+
+                  <label class="field" [class.has-error]="showError('newPassword', passwordForm)">
+                    <span class="field-top"><span class="field-label">New password <em>*</em></span></span>
+                    <span class="input-shell">
+                      <mat-icon aria-hidden="true">key</mat-icon>
+                      <input [type]="hideNew() ? 'password' : 'text'" formControlName="newPassword" autocomplete="new-password" placeholder="At least 8 characters" />
+                      <button class="field-action" type="button" (click)="onHideNew($event)" [attr.aria-label]="hideNew() ? 'Show new password' : 'Hide new password'"><mat-icon>{{ hideNew() ? 'visibility' : 'visibility_off' }}</mat-icon></button>
+                    </span>
+                    @if (showError('newPassword', passwordForm)) { <span class="field-error">Use at least 8 characters.</span> }
+                  </label>
+                </div>
+                <div class="form-actions">
+                  <span class="save-note"><mat-icon aria-hidden="true">info</mat-icon>You will stay signed in after changing your password.</span>
+                  <button class="primary-btn" type="submit">Change password</button>
+                </div>
               </form>
             </section>
 
@@ -351,7 +430,7 @@
       </section>
 
       <aside class="settings-aside">
-        <section class="surface-card photo-card">
+        <section class="surface-card photo-card" id="profile-photo">
           <header class="card-head"><div><p class="eyebrow">Profile photo</p><h2>A face people recognise</h2></div></header>
           <async-profile-picture-upload [partner]="p" (uploaded)="onPhotoUploaded($event)" />
         </section>

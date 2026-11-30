@@ -1,0 +1,114 @@
+<section class="appearance-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/dashboard">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a routerLink="/dashboard/settings/profiles">Settings</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Appearance</span>
+  </nav>
+
+  <header class="appearance-hero">
+    <div class="hero-copy">
+      <span class="hero-kicker"><span class="hero-dot" aria-hidden="true"></span>Settings · Appearance</span>
+      <h1>Make it feel like yours.</h1>
+      <p>Pick a surface that fits the room you are in. Every screen updates instantly, and your choice is remembered on this device.</p>
+      <div class="hero-meta">
+        <span class="current-pill"><mat-icon aria-hidden="true">{{ currentIcon() }}</mat-icon>{{ modeLabel() }} selected</span>
+        <span class="effective-pill">Showing {{ effectiveLabel() }} theme</span>
+      </div>
+    </div>
+
+    <div class="hero-device" aria-hidden="true">
+      <span class="device-bar"><i></i><i></i><i></i></span>
+      <span class="device-body" [attr.data-preview]="effective()">
+        <span class="device-rail"><i></i><i></i><i></i><i></i></span>
+        <span class="device-canvas">
+          <i class="device-title"></i>
+          <i class="device-line"></i>
+          <span class="device-tiles"><i></i><i></i></span>
+          <span class="device-cta"></span>
+        </span>
+      </span>
+    </div>
+  </header>
+
+  <div class="appearance-layout">
+    <section class="surface-card theme-panel">
+      <header class="panel-head">
+        <div>
+          <p class="eyebrow">Theme</p>
+          <h2>Choose your look</h2>
+          <p>One appearance setting for every dashboard screen.</p>
+        </div>
+        <span class="device-badge"><mat-icon aria-hidden="true">devices</mat-icon>This device</span>
+      </header>
+
+      <div class="theme-grid" role="radiogroup" aria-label="Color theme">
+        @for (option of options; track option.value) {
+          <button
+            type="button"
+            class="theme-card"
+            [class.selected]="mode() === option.value"
+            role="radio"
+            [attr.aria-checked]="mode() === option.value"
+            (click)="setMode(option.value)"
+          >
+            <span class="theme-preview" [attr.data-preview]="option.value">
+              <span class="preview-chrome"><i></i><i></i><i></i><span class="preview-url"></span></span>
+              <span class="preview-shell">
+                <span class="preview-rail"><i></i><i></i><i></i><i></i></span>
+                <span class="preview-canvas">
+                  <span class="preview-title"></span>
+                  <span class="preview-line"></span>
+                  <span class="preview-tiles"><i></i><i></i></span>
+                  <span class="preview-cta"></span>
+                </span>
+              </span>
+              <span class="selected-check" aria-hidden="true"><mat-icon>check</mat-icon></span>
+            </span>
+            <span class="theme-copy">
+              <span class="theme-title"><strong>{{ option.label }}</strong>@if (mode() === option.value) {<em>Active</em>}</span>
+              <span class="theme-desc">{{ option.description }}</span>
+            </span>
+          </button>
+        }
+      </div>
+
+      <p class="panel-note"><mat-icon aria-hidden="true">bolt</mat-icon>Changes preview live and apply immediately across the dashboard.</p>
+    </section>
+
+    <aside class="appearance-aside">
+      <section class="surface-card current-card">
+        <header class="current-head">
+          <p class="eyebrow">Current appearance</p>
+          <span class="current-icon"><mat-icon aria-hidden="true">{{ currentIcon() }}</mat-icon></span>
+        </header>
+        <div class="current-preview" [attr.data-preview]="effective()" aria-hidden="true">
+          <span class="current-bar"><i></i><i></i><i></i></span>
+          <span class="current-body"><i class="current-title"></i><i class="current-line"></i><span class="current-tiles"><i></i><i></i></span></span>
+        </div>
+        <dl class="current-facts">
+          <div><dt>Preference</dt><dd>{{ modeLabel() }}</dd></div>
+          <div><dt>Showing</dt><dd>{{ effectiveLabel() }} theme</dd></div>
+          <div><dt>Saved</dt><dd>This device only</dd></div>
+        </dl>
+        @if (mode() === 'system') {
+          <p class="system-note"><mat-icon aria-hidden="true">brightness_auto</mat-icon>Following your device appearance. It updates automatically when your system theme changes.</p>
+        } @else {
+          <p class="system-note"><mat-icon aria-hidden="true">devices</mat-icon>Your choice stays on this device. Choose System to follow your OS automatically.</p>
+        }
+      </section>
+
+      <section class="surface-card help-card">
+        <p class="eyebrow">Good to know</p>
+        <ul>
+          <li><mat-icon aria-hidden="true">palette</mat-icon><span><strong>Instant.</strong> No save button — themes apply the moment you choose.</span></li>
+          <li><mat-icon aria-hidden="true">devices</mat-icon><span><strong>Per device.</strong> Your phone and desktop can use different themes.</span></li>
+          <li><mat-icon aria-hidden="true">brightness_auto</mat-icon><span><strong>System.</strong> Follows your OS setting, including automatic day/night switching.</span></li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+
+  <p class="sr-only" aria-live="polite">{{ modeLabel() }} selected. {{ effectiveLabel() }} theme active.</p>
+</section>
