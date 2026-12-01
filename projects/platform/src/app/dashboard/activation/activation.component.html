@@ -1,0 +1,885 @@
+<section class="activation-page" [class.is-mobile]="device.isMobileView()">
+  @if (device.isMobileView()) {
+    <header class="mobile-appbar">
+      <a class="appbar-back" routerLink="/dashboard" aria-label="Back to dashboard">
+        <mat-icon aria-hidden="true">arrow_back</mat-icon>
+      </a>
+      <div class="appbar-copy">
+        <span>Partner setup</span>
+        <strong>Activation</strong>
+      </div>
+      <a class="appbar-action" routerLink="/dashboard/wallet" aria-label="Open wallet">
+        <mat-icon aria-hidden="true">account_balance_wallet</mat-icon>
+      </a>
+      <a class="appbar-action" routerLink="/dashboard/support/ticket" aria-label="Get help">
+        <mat-icon aria-hidden="true">help_outline</mat-icon>
+      </a>
+    </header>
+  }
+
+  <div class="page-body">
+    @if (!device.isMobileView()) {
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a routerLink="/dashboard">Dashboard</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Activation</span>
+      </nav>
+
+      <header class="page-head">
+        <div class="head-copy">
+          <span class="eyebrow">Partner activation</span>
+          <h1>{{ isPartner() ? 'Your partner account is live.' : 'Activate your partner account.' }}</h1>
+          <p>
+            {{ isPartner()
+              ? 'Your welcome product is on the way and your place in the partner network is secured.'
+              : 'Choose your welcome set, confirm delivery and pay securely from your wallet. Full partner rights from day one.' }}
+          </p>
+        </div>
+        <div class="head-aside">
+          @if (isPartner()) {
+            <span class="secure-pill"><mat-icon aria-hidden="true">verified</mat-icon>Partner account active</span>
+          } @else {
+            <span class="secure-pill"><mat-icon aria-hidden="true">verified_user</mat-icon>Secure wallet checkout</span>
+          }
+          <a class="quiet-link" routerLink="/dashboard">Back to dashboard <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+        </div>
+      </header>
+    }
+
+    @if (error(); as err) {
+      <div class="alert" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <p>{{ err }}</p>
+        <button type="button" (click)="error.set(null)" aria-label="Dismiss error">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      </div>
+    }
+
+    @if (loading()) {
+      <div class="skeleton-wrap">
+        <async-page-skeleton layout="form" [rows]="8" label="your activation" [showHeader]="false" />
+      </div>
+    } @else if (!status()) {
+      <div class="state-card">
+        <span class="state-icon"><mat-icon aria-hidden="true">cloud_off</mat-icon></span>
+        <div>
+          <strong>We couldn't load your activation details</strong>
+          <p>Check your connection and try again. Nothing has been charged.</p>
+        </div>
+        <button type="button" class="btn btn-secondary" (click)="refresh()">Try again</button>
+      </div>
+    } @else if (isPartner()) {
+      <section class="success-page" aria-labelledby="activation-success-title">
+        <div class="success-hero">
+          <span class="success-orbit orbit-one" aria-hidden="true"></span>
+          <span class="success-orbit orbit-two" aria-hidden="true"></span>
+          <span class="success-mark"><mat-icon aria-hidden="true">verified</mat-icon></span>
+          <div class="success-copy">
+            <span class="eyebrow">
+              {{ justUpgraded() ? 'Upgrade complete' : justActivated() ? 'Activation complete' : 'Account status' }}
+            </span>
+            <h1 id="activation-success-title">
+              {{ justUpgraded() ? 'Welcome to Signature.' : justActivated() ? 'Welcome to MarketSpase.' : 'You are an activated partner.' }}
+            </h1>
+            <p>
+              {{ sponsor()
+                ? 'Your sponsor is your mentor and commission upline. Your welcome product is being prepared for delivery.'
+                : 'Your welcome product is being prepared and your place in the campaign allocation queue is secured.' }}
+            </p>
+            @if (partner()?.activatedAt; as activatedAt) {
+              <span class="success-date"><mat-icon aria-hidden="true">event_available</mat-icon>Activated {{ activatedAt | date: 'mediumDate' }}</span>
+            }
+          </div>
+        </div>
+
+        @if (order(); as activationOrder) {
+          <div class="success-facts" aria-label="Activation facts">
+            <div><span>Order</span><strong>{{ activationOrder.orderNumber }}</strong></div>
+            <div><span>Plan</span><strong>{{ planLabel(activationOrder.tier) }}</strong></div>
+            <div><span>Paid from wallet</span><strong>₦{{ activationOrder.amount | number: '1.0-0' }}</strong></div>
+            <div><span>Product status</span><strong class="is-good">{{ activationOrder.status }}</strong></div>
+          </div>
+        }
+
+        @if (upgrade()?.eligible) {
+          <div class="upgrade-card">
+            <div class="upgrade-copy">
+              <span class="eyebrow">Signature upgrade</span>
+              <h2>Add the Signature set for ₦{{ upgrade()?.price | number: '1.0-0' }}</h2>
+              <p>
+                Your ₦{{ upgrade()?.credit | number: '1.0-0' }} activation payment is credited, plus
+                ₦{{ upgrade()?.handlingFee | number: '1.0-0' }} handling and a second delivery. No deadline.
+                You keep your Essential set and earn the higher mentor rate.
+              </p>
+            </div>
+            <button type="button" class="btn btn-primary" (click)="openUpgrade()">Upgrade plan</button>
+          </div>
+        }
+
+        <div class="success-grid">
+          <section class="panel" aria-labelledby="next-steps-title">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">{{ sponsor() ? 'Your sponsor' : 'Allocation' }}</span>
+                <h2 id="next-steps-title">{{ sponsor() ? 'Your team upline' : 'Your campaign queue' }}</h2>
+              </div>
+              <span class="status-pill" [class.is-good]="sponsor() || queue()?.status === 'queued'">
+                {{ sponsor() ? 'Connected' : (queue()?.status ?? 'preparing') }}
+              </span>
+            </div>
+
+            @if (sponsor(); as sp) {
+              <p class="panel-lede">{{ sp.name }} referred you. They are your sponsor, mentor and commission upline — no campaign allocation is needed.</p>
+            } @else {
+              <p class="panel-lede">{{ queueCopy() }}</p>
+              @if (queue()?.position; as position) {
+                <div class="queue-position">
+                  <strong>#{{ position }}</strong>
+                  <span>Your current place in the activation queue</span>
+                </div>
+              }
+            }
+
+            <div class="next-list">
+              <div>
+                <span class="next-icon"><mat-icon aria-hidden="true">inventory_2</mat-icon></span>
+                <p>Your welcome product is packed and dispatched to the delivery address on your order.</p>
+              </div>
+              <div>
+                <span class="next-icon"><mat-icon aria-hidden="true">{{ sponsor() ? 'handshake' : 'hub' }}</mat-icon></span>
+                <p>{{ sponsor()
+                  ? sponsor()?.name + ' is your onboarding mentor. Reach out through Chat for your first steps.'
+                  : 'When an eligible campaign has capacity, you are placed with a campaign owner and mentor.' }}</p>
+              </div>
+              <div>
+                <span class="next-icon"><mat-icon aria-hidden="true">trending_up</mat-icon></span>
+                <p>Your Level 1 commission starts when allocated prospects convert; your mentor earns the separate activation bonus.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="toolkit-title">
+            <span class="eyebrow">What you unlocked</span>
+            <h2 id="toolkit-title">Your partner toolkit</h2>
+            <ul class="check-list">
+              <li><mat-icon aria-hidden="true">check_circle</mat-icon>Campaign-funded prospect allocation</li>
+              <li><mat-icon aria-hidden="true">check_circle</mat-icon>Five-level, rank-depth-capped commission plan</li>
+              <li><mat-icon aria-hidden="true">check_circle</mat-icon>Mentorship and activation support</li>
+              <li><mat-icon aria-hidden="true">check_circle</mat-icon>Welcome product for your own retail sales</li>
+            </ul>
+            <div class="toolkit-actions">
+              <a class="btn btn-primary" routerLink="/dashboard">Go to dashboard</a>
+              <a class="btn btn-secondary" routerLink="/dashboard/campaigns">Fund a campaign</a>
+              <a class="text-link" routerLink="/dashboard/wallet">Open wallet <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+            </div>
+            <nav class="toolkit-links" aria-label="Partner resources">
+              <a routerLink="/dashboard/settings/verification">Identity &amp; KYC</a>
+              <a routerLink="/dashboard/compensation">Compensation</a>
+              <a routerLink="/dashboard/support/ticket">Get support</a>
+            </nav>
+          </section>
+        </div>
+
+        @if (upgradeOpen()) {
+          <section class="panel upgrade-panel" aria-labelledby="upgrade-title">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">Signature upgrade</span>
+                <h2 id="upgrade-title">Confirm your upgrade</h2>
+              </div>
+              <button type="button" class="icon-close" aria-label="Close upgrade" (click)="closeUpgrade()">
+                <mat-icon aria-hidden="true">close</mat-icon>
+              </button>
+            </div>
+            <p class="panel-lede">
+              You pay ₦{{ upgrade()?.price | number: '1.0-0' }}. Bonus credit can be used for this upgrade;
+              the Signature set ships to the address below.
+            </p>
+            @if (upgradeShortfall() > 0) {
+              <div class="notice is-warning">
+                <mat-icon aria-hidden="true">account_balance_wallet</mat-icon>
+                <p>Fund ₦{{ upgradeShortfall() | number: '1.0-0' }} more to complete the upgrade.</p>
+              </div>
+            }
+            <form [formGroup]="shippingForm" class="form-grid upgrade-form" (ngSubmit)="confirmUpgrade()">
+              <mat-form-field appearance="outline" class="span-2" subscriptSizing="dynamic">
+                <mat-label>Full name</mat-label>
+                <input matInput formControlName="fullName" autocomplete="name" />
+              </mat-form-field>
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>Phone</mat-label>
+                <input matInput formControlName="phone" autocomplete="tel" inputmode="tel" />
+              </mat-form-field>
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>State</mat-label>
+                <mat-select formControlName="state">
+                  @if (shippingForm.controls.state.value && !states.includes(shippingForm.controls.state.value)) {
+                    <mat-option [value]="shippingForm.controls.state.value">{{ shippingForm.controls.state.value }}</mat-option>
+                  }
+                  @for (state of states; track state) {
+                    <mat-option [value]="state">{{ state }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="span-2" subscriptSizing="dynamic">
+                <mat-label>Street address</mat-label>
+                <input matInput formControlName="street" autocomplete="street-address" />
+              </mat-form-field>
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>City</mat-label>
+                <input matInput formControlName="city" autocomplete="address-level2" />
+              </mat-form-field>
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>Country</mat-label>
+                <input matInput formControlName="country" autocomplete="country-name" />
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="span-2" subscriptSizing="dynamic">
+                <mat-label>Delivery note (optional)</mat-label>
+                <textarea matInput rows="2" formControlName="notes" placeholder="Landmark, gate code or delivery instructions"></textarea>
+              </mat-form-field>
+            </form>
+            <div class="panel-actions">
+              <button type="button" class="btn btn-secondary" (click)="closeUpgrade()">Cancel</button>
+              <button type="button" class="btn btn-primary" [disabled]="!upgradeReady() || busy() !== null" (click)="confirmUpgrade()">
+                {{ busy() === 'upgrade' ? 'Upgrading…' : 'Confirm upgrade' }}
+              </button>
+              <a class="text-link" routerLink="/dashboard/wallet/deposit">Fund wallet</a>
+            </div>
+          </section>
+        }
+      </section>
+    } @else {
+      <div class="activation-layout">
+        <main class="activation-wizard">
+          <ol class="step-bar" aria-label="Activation progress">
+            @for (item of steps; track item.key; let i = $index) {
+              <li
+                [class.is-active]="stepIndex() === i"
+                [class.is-done]="stepIndex() > i"
+                [class.is-clickable]="stepIndex() > i"
+                [attr.aria-current]="stepIndex() === i ? 'step' : null"
+                (click)="openStep(item.key)">
+                <span class="step-dot">
+                  @if (stepIndex() > i) {
+                    <mat-icon aria-hidden="true">check</mat-icon>
+                  } @else {
+                    {{ i + 1 }}
+                  }
+                </span>
+                <span class="step-copy">
+                  <small>Step {{ i + 1 }}</small>
+                  <strong>{{ device.isMobileView() ? item.short : item.label }}</strong>
+                </span>
+                @if (i < steps.length - 1) {
+                  <span class="step-line" aria-hidden="true"></span>
+                }
+              </li>
+            }
+          </ol>
+
+          @switch (step()) {
+            @case ('plan') {
+              <section class="step-panel" aria-labelledby="plan-title">
+                <header class="step-head">
+                  <div>
+                    <span class="eyebrow">Step 1 of 3</span>
+                    <h2 id="plan-title">Choose your welcome set</h2>
+                    <p>Both plans carry full partner rights. Pick the clothing set you want delivered.</p>
+                  </div>
+                  <span class="step-badge"><mat-icon aria-hidden="true">local_shipping</mat-icon>Free delivery</span>
+                </header>
+
+                @if (products().length > 0) {
+                  <div class="plan-grid" role="radiogroup" aria-label="Choose your activation plan">
+                    @for (plan of products(); track plan.id) {
+                      <button
+                        type="button"
+                        class="plan-card"
+                        role="radio"
+                        [attr.aria-checked]="selectedTier() === plan.tier"
+                        [class.is-selected]="selectedTier() === plan.tier"
+                        (click)="selectPlan(plan.tier)">
+                        <span class="plan-media">
+                          <img [src]="planImage(plan)" [alt]="plan.name" loading="lazy" />
+                          <span class="plan-tier">{{ planLabel(plan.tier) }}</span>
+                        </span>
+                        <span class="plan-copy">
+                          <span class="plan-flags">
+                            <span class="plan-badge">{{ plan.tier === 'essential' ? 'Start here' : 'Premium' }}</span>
+                            @if (selectedTier() === plan.tier) {
+                              <span class="selected-flag"><mat-icon aria-hidden="true">check_circle</mat-icon>Selected</span>
+                            }
+                          </span>
+                          <strong class="plan-name">{{ plan.name }}</strong>
+                          <span class="plan-note">
+                            {{ plan.tier === 'essential'
+                              ? 'Complete everyday set. Upgrade any time.'
+                              : 'Signature set and the higher mentor rate.' }}
+                          </span>
+                          <span class="plan-price">₦{{ plan.price | number: '1.0-0' }}</span>
+                        </span>
+                        <span class="plan-radio" aria-hidden="true">
+                          <mat-icon>{{ selectedTier() === plan.tier ? 'radio_button_checked' : 'radio_button_unchecked' }}</mat-icon>
+                        </span>
+                      </button>
+                    }
+                  </div>
+                } @else {
+                  <div class="empty-plan">
+                    <mat-icon aria-hidden="true">inventory_2</mat-icon>
+                    <div>
+                      <strong>Activation plans are not available right now</strong>
+                      <p>Contact support so we can open activation for your account.</p>
+                    </div>
+                    <a class="btn btn-secondary" routerLink="/dashboard/support/ticket">Contact support</a>
+                  </div>
+                }
+
+                @if (product(); as p) {
+                  <div class="showcase">
+                    <div class="gallery">
+                      @if (currentImage(); as image) {
+                        <button
+                          type="button"
+                          class="showcase-main"
+                          [class.is-zooming]="zooming()"
+                          (mousemove)="onZoomMove($event)"
+                          (mouseleave)="onZoomLeave()"
+                          (click)="openLightbox()"
+                          [attr.aria-label]="'View larger image: ' + image.alt">
+                          <img
+                            [src]="image.src"
+                            [alt]="image.alt"
+                            [style.transform-origin]="zoomOrigin()" />
+                          <span class="zoom-hint">
+                            <mat-icon aria-hidden="true">zoom_in</mat-icon>
+                            {{ device.isMobileView() ? 'Tap to expand' : 'Hover to zoom · tap to expand' }}
+                          </span>
+                          <span class="image-count">{{ activeImage() + 1 }} / {{ gallery().length }}</span>
+                        </button>
+                      }
+                      @if (gallery().length > 1) {
+                        <div class="thumbs" role="group" aria-label="Product views">
+                          @for (image of gallery(); track image.src; let i = $index) {
+                            <button
+                              type="button"
+                              class="thumb"
+                              [class.is-active]="activeImage() === i"
+                              [attr.aria-pressed]="activeImage() === i"
+                              [attr.aria-label]="'Show ' + image.alt"
+                              (click)="selectImage(i)">
+                              <img [src]="image.src" [alt]="image.alt" loading="lazy" />
+                            </button>
+                          }
+                        </div>
+                      }
+                    </div>
+
+                    <div class="showcase-copy">
+                      <span class="eyebrow">Included in {{ planLabel(p.tier) }}</span>
+                      <h3>{{ p.name }}</h3>
+                      <p>{{ p.description }}</p>
+                      <ul class="benefit-list">
+                        @if (p.tier === 'essential') {
+                          <li><mat-icon aria-hidden="true">check_circle</mat-icon>Complete everyday clothing set — five looks</li>
+                          <li><mat-icon aria-hidden="true">check_circle</mat-icon>Nationwide delivery included</li>
+                          <li><mat-icon aria-hidden="true">check_circle</mat-icon>Full partner rights, campaigns and store</li>
+                          <li><mat-icon aria-hidden="true">check_circle</mat-icon>Upgrade to Signature any time</li>
+                        } @else {
+                          <li><mat-icon aria-hidden="true">check_circle</mat-icon>Premium Signature set — two hoodie looks</li>
+                          <li><mat-icon aria-hidden="true">check_circle</mat-icon>Nationwide delivery included</li>
+                          <li><mat-icon aria-hidden="true">check_circle</mat-icon>Full partner rights and the higher mentor rate</li>
+                          <li><mat-icon aria-hidden="true">check_circle</mat-icon>Five-level commission eligibility</li>
+                        }
+                      </ul>
+                      <div class="assurance-grid">
+                        <span><mat-icon aria-hidden="true">local_shipping</mat-icon><strong>Free delivery</strong><small>3–7 business days</small></span>
+                        <span><mat-icon aria-hidden="true">verified_user</mat-icon><strong>Secure payment</strong><small>Paid from your wallet</small></span>
+                        <span><mat-icon aria-hidden="true">autorenew</mat-icon><strong>Upgrade any time</strong><small>No deadline</small></span>
+                      </div>
+                    </div>
+                  </div>
+
+                  @if (bonusLocked() > 0) {
+                    <div class="notice">
+                      <mat-icon aria-hidden="true">lock</mat-icon>
+                      <p>
+                        ₦{{ bonusLocked() | number: '1.0-0' }} of your wallet is bonus credit.
+                        Bonus unlocks after activation and cannot pay for a first activation.
+                      </p>
+                    </div>
+                  }
+                }
+
+                <div class="wizard-actions">
+                  <a class="btn btn-ghost" routerLink="/dashboard">Save and exit</a>
+                  <button type="button" class="btn btn-primary" [disabled]="!product()" (click)="next()">
+                    Continue to delivery
+                    <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+                  </button>
+                </div>
+              </section>
+            }
+
+            @case ('details') {
+              <section class="step-panel" aria-labelledby="details-title">
+                <header class="step-head">
+                  <div>
+                    <span class="eyebrow">Step 2 of 3</span>
+                    <h2 id="details-title">Delivery and mentor</h2>
+                    <p>Tell us where to send your welcome set and how your mentor should reach you.</p>
+                  </div>
+                  <span class="step-badge"><mat-icon aria-hidden="true">lock</mat-icon>Private &amp; secure</span>
+                </header>
+
+                <div
+                  class="identity-card"
+                  [class.is-verified]="kycSubmitted()"
+                  [class.is-pending]="kycStatus() === 'pending'"
+                  [class.is-rejected]="kycStatus() === 'rejected'">
+                  <span class="identity-icon">
+                    <mat-icon aria-hidden="true">{{ kycSubmitted() ? 'verified_user' : kycStatus() === 'pending' ? 'hourglass_top' : 'shield' }}</mat-icon>
+                  </span>
+                  <div class="identity-copy">
+                    <span class="eyebrow">Identity check</span>
+                    <strong>{{ kycStatusText() }}</strong>
+                    <p>
+                      @if (kycSubmitted()) {
+                        Your identity is verified. No documents are needed right now.
+                      } @else if (kycStatus() === 'pending') {
+                        Your identity check is under review. Activation opens automatically once it is verified.
+                      } @else if (kycStatus() === 'rejected') {
+                        Your verification was rejected. Resubmit your details before activating.
+                      } @else {
+                        This step completes automatically so you can activate without uploading documents.
+                      }
+                    </p>
+                  </div>
+                  @if (!kycSubmitted() && kycStatus() !== 'pending') {
+                    <button type="button" class="btn btn-secondary btn-sm" [disabled]="busy() !== null" (click)="submitKyc()">
+                      {{ busy() === 'kyc' ? 'Checking…' : kycStatus() === 'rejected' ? 'Retry identity' : 'Complete identity' }}
+                    </button>
+                  }
+                </div>
+
+                <div class="form-section">
+                  <div class="section-head">
+                    <div>
+                      <h3>Delivery address</h3>
+                      <p>Your welcome set ships here. We save this to your profile for future orders.</p>
+                    </div>
+                    <mat-icon aria-hidden="true">home_pin</mat-icon>
+                  </div>
+                  <form [formGroup]="shippingForm" (ngSubmit)="goToReview()">
+                    <div class="form-grid">
+                      <mat-form-field appearance="outline" class="span-2" subscriptSizing="dynamic">
+                        <mat-label>Full name</mat-label>
+                        <input matInput formControlName="fullName" autocomplete="name" />
+                        @if (shippingForm.get('fullName')?.touched && shippingForm.get('fullName')?.hasError('required')) {
+                          <mat-error>Full name is required.</mat-error>
+                        }
+                      </mat-form-field>
+
+                      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                        <mat-label>Phone</mat-label>
+                        <input matInput formControlName="phone" autocomplete="tel" inputmode="tel" />
+                        @if (shippingForm.get('phone')?.touched) {
+                          @if (shippingForm.get('phone')?.hasError('required')) {
+                            <mat-error>Phone number is required.</mat-error>
+                          } @else if (shippingForm.get('phone')?.hasError('pattern')) {
+                            <mat-error>Enter a valid phone number.</mat-error>
+                          }
+                        }
+                      </mat-form-field>
+
+                      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                        <mat-label>State</mat-label>
+                        <mat-select formControlName="state">
+                          @if (shippingForm.controls.state.value && !states.includes(shippingForm.controls.state.value)) {
+                            <mat-option [value]="shippingForm.controls.state.value">{{ shippingForm.controls.state.value }}</mat-option>
+                          }
+                          @for (state of states; track state) {
+                            <mat-option [value]="state">{{ state }}</mat-option>
+                          }
+                        </mat-select>
+                        @if (shippingForm.get('state')?.touched && shippingForm.get('state')?.hasError('required')) {
+                          <mat-error>State is required.</mat-error>
+                        }
+                      </mat-form-field>
+
+                      <mat-form-field appearance="outline" class="span-2" subscriptSizing="dynamic">
+                        <mat-label>Street address</mat-label>
+                        <input matInput formControlName="street" autocomplete="street-address" />
+                        @if (shippingForm.get('street')?.touched) {
+                          @if (shippingForm.get('street')?.hasError('required')) {
+                            <mat-error>Street address is required.</mat-error>
+                          } @else if (shippingForm.get('street')?.hasError('minlength')) {
+                            <mat-error>Enter at least 3 characters.</mat-error>
+                          }
+                        }
+                      </mat-form-field>
+
+                      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                        <mat-label>City</mat-label>
+                        <input matInput formControlName="city" autocomplete="address-level2" />
+                        @if (shippingForm.get('city')?.touched && shippingForm.get('city')?.hasError('required')) {
+                          <mat-error>City is required.</mat-error>
+                        }
+                      </mat-form-field>
+
+                      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                        <mat-label>Country</mat-label>
+                        <input matInput formControlName="country" autocomplete="country-name" />
+                        @if (shippingForm.get('country')?.touched && shippingForm.get('country')?.hasError('required')) {
+                          <mat-error>Country is required.</mat-error>
+                        }
+                      </mat-form-field>
+
+                      <mat-form-field appearance="outline" class="span-2" subscriptSizing="dynamic">
+                        <mat-label>Delivery note (optional)</mat-label>
+                        <textarea matInput rows="2" formControlName="notes" placeholder="Landmark, gate code or delivery instructions"></textarea>
+                      </mat-form-field>
+                    </div>
+                  </form>
+                </div>
+
+                <div class="form-section" [formGroup]="mentorForm">
+                  <div class="section-head">
+                    <div>
+                      <h3>Mentor contact</h3>
+                      <p>Your mentor uses this only for onboarding support. You can change it later.</p>
+                    </div>
+                    <mat-icon aria-hidden="true">support_agent</mat-icon>
+                  </div>
+                  <div class="mentor-grid" role="radiogroup" aria-label="Mentor contact preference">
+                    @for (option of mentorOptions; track option.value) {
+                      <button
+                        type="button"
+                        class="mentor-option"
+                        role="radio"
+                        [class.is-selected]="mentorForm.controls.preference.value === option.value"
+                        [attr.aria-checked]="mentorForm.controls.preference.value === option.value"
+                        (click)="setMentorPreference(option.value)">
+                        <span class="mentor-icon"><mat-icon aria-hidden="true">{{ option.icon }}</mat-icon></span>
+                        <span class="mentor-copy"><strong>{{ option.label }}</strong><small>{{ option.hint }}</small></span>
+                        <mat-icon class="mentor-check" aria-hidden="true">
+                          {{ mentorForm.controls.preference.value === option.value ? 'check_circle' : 'radio_button_unchecked' }}
+                        </mat-icon>
+                      </button>
+                    }
+                  </div>
+                  @if (needsMentorConsent()) {
+                    <mat-checkbox class="consent-row" formControlName="consent">
+                      I agree my mentor can use this channel to contact me about onboarding.
+                    </mat-checkbox>
+                  }
+                  @if (mentorForm.controls.preference.value === 'prefer_not_now') {
+                    <p class="field-note">No direct mentor outreach will be made. You can change this later if you want support.</p>
+                  }
+                </div>
+
+                <div class="wizard-actions">
+                  <button type="button" class="btn btn-secondary" (click)="back()">
+                    <mat-icon aria-hidden="true">arrow_back</mat-icon>
+                    Back
+                  </button>
+                  <button type="button" class="btn btn-primary" (click)="goToReview()">
+                    Review activation
+                    <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+                  </button>
+                </div>
+              </section>
+            }
+
+            @case ('review') {
+              <section class="step-panel" aria-labelledby="review-title">
+                <header class="step-head">
+                  <div>
+                    <span class="eyebrow">Step 3 of 3</span>
+                    <h2 id="review-title">Review and pay</h2>
+                    <p>Check the details below. Your payment is taken from available cash in your wallet.</p>
+                  </div>
+                  <span class="step-badge"><mat-icon aria-hidden="true">receipt_long</mat-icon>Order summary</span>
+                </header>
+
+                @if (product(); as p) {
+                  <div class="review-grid">
+                    <div class="review-card">
+                      <div class="review-product">
+                        <img [src]="planImage(p)" [alt]="p.name" />
+                        <div>
+                          <span class="eyebrow">{{ planLabel(p.tier) }} plan</span>
+                          <strong>{{ p.name }}</strong>
+                          <small>Full partner rights · welcome product</small>
+                        </div>
+                        <span class="review-price">₦{{ p.price | number: '1.0-0' }}</span>
+                      </div>
+
+                      <dl class="review-list">
+                        <div><dt>Plan</dt><dd>₦{{ p.price | number: '1.0-0' }}</dd></div>
+                        <div><dt>Delivery</dt><dd class="is-free">Included</dd></div>
+                        <div><dt>Mentor support</dt><dd>{{ mentorLabel() }}</dd></div>
+                        <div class="is-total"><dt>Total from wallet</dt><dd>₦{{ p.price | number: '1.0-0' }}</dd></div>
+                      </dl>
+
+                      <div class="review-address">
+                        <div class="review-address-head">
+                          <span><mat-icon aria-hidden="true">local_shipping</mat-icon>Delivering to</span>
+                          <button type="button" class="text-link" (click)="openStep('details')">Edit</button>
+                        </div>
+                        <strong>{{ shippingForm.controls.fullName.value }}</strong>
+                        <p>
+                          {{ shippingForm.controls.street.value }}<br />
+                          {{ shippingForm.controls.city.value }}, {{ shippingForm.controls.state.value }}<br />
+                          {{ shippingForm.controls.country.value }}
+                        </p>
+                        <small>{{ shippingForm.controls.phone.value }}</small>
+                      </div>
+                    </div>
+
+                    <div class="payment-card">
+                      <span class="eyebrow">Payment method</span>
+                      <div class="wallet-brand">
+                        <span class="wallet-icon"><mat-icon aria-hidden="true">account_balance_wallet</mat-icon></span>
+                        <div><strong>MarketSpase wallet</strong><small>Cash balance</small></div>
+                        <span class="wallet-tag">Instant</span>
+                      </div>
+                      <div class="wallet-balance">
+                        <span>Available cash</span>
+                        <strong>₦{{ cashAvailable() | number: '1.0-0' }}</strong>
+                      </div>
+                      @if (bonusLocked() > 0) {
+                        <p class="field-note">₦{{ bonusLocked() | number: '1.0-0' }} bonus credit is excluded and unlocks after activation.</p>
+                      }
+                      @if (shortfall(); as gap) {
+                        <div class="shortfall">
+                          <span>You need ₦{{ gap | number: '1.0-0' }} more</span>
+                          <a class="btn btn-secondary btn-sm" routerLink="/dashboard/wallet/deposit">Fund wallet</a>
+                        </div>
+                      } @else {
+                        <div class="funded"><mat-icon aria-hidden="true">check_circle</mat-icon>Ready to activate</div>
+                      }
+                    </div>
+                  </div>
+
+                  <div class="checklist-card">
+                    <div class="checklist-head">
+                      <span class="eyebrow">Before you pay</span>
+                      <span class="checklist-count">{{ (kycSubmitted() ? 1 : 0) + (shippingForm.valid ? 1 : 0) + (mentorReady() ? 1 : 0) + (walletReady() ? 1 : 0) }}/4 ready</span>
+                    </div>
+                    <ul>
+                      <li [class.is-done]="kycSubmitted()">
+                        <mat-icon aria-hidden="true">{{ kycSubmitted() ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+                        <span>Identity verified<small>{{ kycStatusText() }}</small></span>
+                      </li>
+                      <li [class.is-done]="shippingForm.valid">
+                        <mat-icon aria-hidden="true">{{ shippingForm.valid ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+                        <span>Delivery details complete<small>{{ shippingForm.valid ? 'Ready to ship' : 'Add your address' }}</small></span>
+                      </li>
+                      <li [class.is-done]="mentorReady()">
+                        <mat-icon aria-hidden="true">{{ mentorReady() ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+                        <span>Mentor contact ready<small>{{ mentorLabel() }}</small></span>
+                      </li>
+                      <li [class.is-done]="walletReady()">
+                        <mat-icon aria-hidden="true">{{ walletReady() ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+                        <span>Wallet funded<small>₦{{ p.price | number: '1.0-0' }} cash</small></span>
+                      </li>
+                    </ul>
+                  </div>
+
+                  <div [formGroup]="confirmationForm">
+                    <mat-checkbox class="agreement-card" formControlName="agree">
+                      <span class="agreement-copy">
+                        <strong>I confirm these details are correct.</strong>
+                        I authorise ₦{{ p.price | number: '1.0-0' }} to be paid from my wallet for this activation.
+                      </span>
+                    </mat-checkbox>
+                  </div>
+
+                  @if (!kycSubmitted()) {
+                    <div class="notice is-warning">
+                      <mat-icon aria-hidden="true">info</mat-icon>
+                      <p>Complete the identity check before paying. Use the back button to finish it.</p>
+                    </div>
+                  }
+
+                  <div class="secure-note">
+                    <mat-icon aria-hidden="true">lock</mat-icon>
+                    <p>Your payment is processed inside MarketSpase. Retrying a failed response never charges you twice.</p>
+                  </div>
+
+                  <div class="wizard-actions">
+                    <button type="button" class="btn btn-secondary" [disabled]="busy() !== null" (click)="back()">
+                      <mat-icon aria-hidden="true">arrow_back</mat-icon>
+                      Back
+                    </button>
+                    <button type="button" class="btn btn-primary btn-pay" [disabled]="!canPay() || busy() !== null" (click)="pay()">
+                      @if (busy() === 'order') {
+                        <mat-icon class="spin" aria-hidden="true">progress_activity</mat-icon>
+                        Activating…
+                      } @else {
+                        <mat-icon aria-hidden="true">lock</mat-icon>
+                        Pay ₦{{ p.price | number: '1.0-0' }} from wallet
+                      }
+                    </button>
+                  </div>
+                }
+              </section>
+            }
+          }
+        </main>
+
+        @if (product(); as summaryProduct) {
+          <aside class="summary-rail" aria-label="Order summary">
+            <div class="summary-card">
+              <header class="summary-head">
+                <div>
+                  <span class="eyebrow">Order summary</span>
+                  <strong>{{ planLabel(summaryProduct.tier) }} plan</strong>
+                </div>
+                <span class="secure-badge"><mat-icon aria-hidden="true">lock</mat-icon>Secure</span>
+              </header>
+
+              <div class="summary-body">
+                <div class="summary-product">
+                  <img [src]="planImage(summaryProduct)" [alt]="summaryProduct.name" />
+                  <div>
+                    <strong>{{ summaryProduct.name }}</strong>
+                    <span>Full partner rights</span>
+                  </div>
+                </div>
+
+                <dl class="summary-list">
+                  <div><dt>Plan</dt><dd>₦{{ summaryProduct.price | number: '1.0-0' }}</dd></div>
+                  <div><dt>Delivery</dt><dd class="is-free">Included</dd></div>
+                  <div class="is-total"><dt>Total</dt><dd>₦{{ summaryProduct.price | number: '1.0-0' }}</dd></div>
+                </dl>
+
+                <div class="rail-wallet" [class.is-low]="shortfall() > 0">
+                  <div>
+                    <span>Cash available</span>
+                    <strong>₦{{ cashAvailable() | number: '1.0-0' }}</strong>
+                  </div>
+                  @if (shortfall() > 0) {
+                    <a routerLink="/dashboard/wallet/deposit">Add ₦{{ shortfall() | number: '1.0-0' }}</a>
+                  } @else {
+                    <span class="rail-ready"><i aria-hidden="true"></i>Funded</span>
+                  }
+                </div>
+
+                <ul class="rail-checklist" aria-label="Readiness">
+                  <li [class.is-done]="kycSubmitted()">
+                    <mat-icon aria-hidden="true">{{ kycSubmitted() ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+                    Identity verified
+                  </li>
+                  <li [class.is-done]="shippingForm.valid">
+                    <mat-icon aria-hidden="true">{{ shippingForm.valid ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+                    Delivery details
+                  </li>
+                  <li [class.is-done]="mentorReady()">
+                    <mat-icon aria-hidden="true">{{ mentorReady() ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+                    Mentor contact
+                  </li>
+                  <li [class.is-done]="confirmationForm.valid">
+                    <mat-icon aria-hidden="true">{{ confirmationForm.valid ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+                    Details confirmed
+                  </li>
+                </ul>
+              </div>
+
+              <div class="summary-cta">
+                @if (step() === 'review' && shortfall() > 0) {
+                  <a class="btn btn-primary" routerLink="/dashboard/wallet/deposit">Fund wallet</a>
+                } @else {
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    [disabled]="busy() !== null || (step() === 'review' && !canPay())"
+                    (click)="next()">
+                    @if (busy() === 'order') {
+                      <mat-icon class="spin" aria-hidden="true">progress_activity</mat-icon>
+                      Activating…
+                    } @else {
+                      {{ primaryLabel() }}
+                      <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+                    }
+                  </button>
+                }
+                <p><mat-icon aria-hidden="true">verified_user</mat-icon>Paid securely from your wallet</p>
+              </div>
+            </div>
+
+            <a class="support-card" routerLink="/dashboard/support/ticket">
+              <span class="support-icon"><mat-icon aria-hidden="true">support_agent</mat-icon></span>
+              <span><strong>Questions before you activate?</strong><small>Talk to the activation team</small></span>
+              <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+            </a>
+          </aside>
+        }
+      </div>
+    }
+  </div>
+
+  @if (device.isMobileView() && !loading() && !isPartner()) {
+    @if (product(); as dockProduct) {
+    <div class="mobile-dock" role="region" aria-label="Activation actions">
+      @if (stepIndex() > 0) {
+        <button type="button" class="dock-back" [disabled]="busy() !== null" (click)="back()" aria-label="Go back">
+          <mat-icon aria-hidden="true">arrow_back</mat-icon>
+        </button>
+      } @else {
+        <a class="dock-back" routerLink="/dashboard" aria-label="Save and exit">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </a>
+      }
+      <div class="dock-copy">
+        <span>{{ step() === 'review' ? 'Total from wallet' : 'Activation total' }}</span>
+        <strong>₦{{ dockProduct.price | number: '1.0-0' }}</strong>
+      </div>
+      <button
+        type="button"
+        class="dock-primary"
+        [disabled]="busy() !== null || (step() === 'review' && !canPay())"
+        (click)="next()">
+        @if (busy() === 'order') {
+          <mat-icon class="spin" aria-hidden="true">progress_activity</mat-icon>
+          Activating…
+        } @else {
+          {{ primaryLabel() }}
+          <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+        }
+      </button>
+    </div>
+    }
+  }
+
+  @if (lightboxOpen()) {
+    @if (currentImage(); as preview) {
+    <div class="lightbox" role="dialog" aria-modal="true" aria-label="Product image preview" (click)="closeLightbox()">
+      <button type="button" class="lightbox-close" aria-label="Close image preview" (click)="closeLightbox(); $event.stopPropagation()">
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+      <div class="lightbox-inner" (click)="$event.stopPropagation()">
+        <img [src]="preview.src" [alt]="preview.alt" />
+        @if (gallery().length > 1) {
+          <div class="lightbox-thumbs" role="group" aria-label="Product views">
+            @for (image of gallery(); track image.src; let i = $index) {
+              <button
+                type="button"
+                class="thumb"
+                [class.is-active]="activeImage() === i"
+                [attr.aria-pressed]="activeImage() === i"
+                [attr.aria-label]="'Show ' + image.alt"
+                (click)="selectImage(i)">
+                <img [src]="image.src" [alt]="image.alt" />
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </div>
+    }
+  }
+</section>
+

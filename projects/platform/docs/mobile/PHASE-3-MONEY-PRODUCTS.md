@@ -31,6 +31,28 @@ dashboard/compensation/
   sections with a wide earnings hero, responsive ledger, plan inspector and
   statement export.
 
+## Activation
+
+```text
+dashboard/activation/
+```
+
+- One shared checkout state now drives both layouts through a three-step flow:
+  plan, delivery/mentor and review/pay. Plan changes rotate the idempotency
+  key, and the review agreement is required before the wallet debit.
+- Desktop uses a two-column checkout: the wizard, product gallery, delivery
+  form and review checklist on the left, with a sticky order/payment rail and
+  a support entry point on the right.
+- Mobile uses a native app bar, compact stepper and a fixed action dock above
+  the global bottom nav. The full form and review scroll behind the dock, with
+  enough safe-area padding to reach the last field and the agreement.
+- Activation success and the Signature upgrade share the same design language:
+  a status hero, order facts, queue/sponsor guidance, partner toolkit and an
+  inline upgrade form that stays reachable after activation.
+- API fix: `Transaction.direction` no longer defaults to `null`; the enum
+  rejected ordinary activation debit rows. The model now leaves the field
+  unset for non-transfer rows and a regression test covers it.
+
 ## Products
 
 ```text
