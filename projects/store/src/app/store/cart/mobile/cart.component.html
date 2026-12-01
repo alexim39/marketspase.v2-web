@@ -1,0 +1,154 @@
+<section class="m-cart-page" [class.has-checkout-bar]="!cart.isEmpty()">
+  <header class="m-cart-hero" aria-labelledby="m-cart-title">
+    <span class="m-cart-orb m-cart-orb--one" aria-hidden="true"></span>
+    <span class="m-cart-orb m-cart-orb--two" aria-hidden="true"></span>
+
+    <a class="m-cart-back" routerLink="/stores"><mat-icon aria-hidden="true">arrow_back</mat-icon> Keep shopping</a>
+
+    <div class="m-cart-heading">
+      <span class="m-cart-badge"><mat-icon aria-hidden="true">shopping_bag</mat-icon> Your cart</span>
+      <h1 id="m-cart-title">Ready when<br /><span>you are.</span></h1>
+      <p>
+        @if (cart.isEmpty()) {
+          Add something you love from an independent partner store.
+        } @else {
+          {{ cart.itemCount() }} {{ cart.itemCount() === 1 ? 'item' : 'items' }} from {{ cart.storeName() }}. Review and check out securely.
+        }
+      </p>
+    </div>
+
+    <ol class="m-cart-steps" aria-label="Checkout progress">
+      <li class="is-active"><span>1</span> Cart</li>
+      <li><span>2</span> Checkout</li>
+      <li><span>3</span> Payment</li>
+    </ol>
+  </header>
+
+  @if (cart.isEmpty()) {
+    <div class="m-cart-empty">
+      <span class="m-cart-empty-icon" aria-hidden="true"><mat-icon>shopping_bag</mat-icon></span>
+      <span class="m-cart-eyebrow">Nothing here yet</span>
+      <h2>Your cart is empty.</h2>
+      <p>Find a partner store, add something you love and come back here to check out.</p>
+      <a class="m-cart-btn m-cart-btn--primary" routerLink="/stores">Browse partner stores <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+      <a class="m-cart-text-link" routerLink="/support">Visit support</a>
+    </div>
+
+    <section class="m-cart-assurance" aria-labelledby="m-cart-assurance-title">
+      <span class="m-cart-eyebrow">Before you check out</span>
+      <h2 id="m-cart-assurance-title">Shopping with confidence.</h2>
+      <ul>
+        <li><mat-icon aria-hidden="true">verified_user</mat-icon><span><strong>Verified partners</strong><small>Every store belongs to a real MarketSpase partner.</small></span></li>
+        <li><mat-icon aria-hidden="true">lock</mat-icon><span><strong>Escrow protected</strong><small>Payment is held until delivery and the return window ends.</small></span></li>
+        <li><mat-icon aria-hidden="true">local_shipping</mat-icon><span><strong>Delivery updates</strong><small>Follow every order from processing to your door.</small></span></li>
+      </ul>
+    </section>
+  } @else {
+    <a class="m-cart-store" [routerLink]="['/', cart.storeSlug()]">
+      <span class="m-cart-store-avatar" aria-hidden="true">{{ storeInitials() }}</span>
+      <span class="m-cart-store-copy">
+        <span class="m-cart-eyebrow">Shopping from</span>
+        <strong>{{ cart.storeName() }}</strong>
+        <small>{{ cart.itemCount() }} {{ cart.itemCount() === 1 ? 'item' : 'items' }} ready for checkout</small>
+      </span>
+      <span class="m-cart-store-visit">Visit <mat-icon aria-hidden="true">arrow_outward</mat-icon></span>
+    </a>
+
+    <div class="m-cart-list-head">
+      <h2>Your items</h2>
+      <span>{{ cart.itemCount() }} {{ cart.itemCount() === 1 ? 'item' : 'items' }}</span>
+    </div>
+
+    <div class="m-cart-list">
+      @for (item of cart.items(); track item.storeProductId) {
+        <article class="m-cart-item">
+          <a class="m-cart-image" [routerLink]="['/', cart.storeSlug(), 'product', item.storeProductId]">
+            @if (imageUrl(item.image)) {
+              <img [src]="imageUrl(item.image)" [alt]="item.name" loading="lazy" />
+            } @else {
+              <span class="m-cart-fallback" aria-hidden="true"><mat-icon>inventory_2</mat-icon></span>
+            }
+          </a>
+
+          <div class="m-cart-item-copy">
+            <div class="m-cart-item-top">
+              <span class="m-cart-category">{{ item.category }}</span>
+              <button type="button" class="m-cart-remove" (click)="cart.remove(item.storeProductId)" [attr.aria-label]="'Remove ' + item.name">
+                <mat-icon aria-hidden="true">delete_outline</mat-icon>
+              </button>
+            </div>
+
+            <a class="m-cart-item-name" [routerLink]="['/', cart.storeSlug(), 'product', item.storeProductId]">{{ item.name }}</a>
+            <span class="m-cart-unit">{{ item.unitPrice | currency:'₦':'symbol':'1.0-0' }} each</span>
+            @if (item.stock <= 5) {
+              <span class="m-cart-stock">Only {{ item.stock }} left</span>
+            }
+
+            <div class="m-cart-item-bottom">
+              <div class="m-cart-qty" aria-label="Quantity">
+                <button type="button" (click)="cart.decrement(item.storeProductId)" [attr.aria-label]="'Decrease ' + item.name" [disabled]="item.quantity <= 1">
+                  <mat-icon aria-hidden="true">remove</mat-icon>
+                </button>
+                <span aria-live="polite">{{ item.quantity }}</span>
+                <button type="button" (click)="cart.increment(item.storeProductId)" [attr.aria-label]="'Increase ' + item.name" [disabled]="item.quantity >= item.stock">
+                  <mat-icon aria-hidden="true">add</mat-icon>
+                </button>
+              </div>
+              <strong class="m-cart-line">{{ item.unitPrice * item.quantity | currency:'₦':'symbol':'1.0-0' }}</strong>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+
+    <footer class="m-cart-actions">
+      <a class="m-cart-text-link m-cart-keep" routerLink="/stores"><mat-icon aria-hidden="true">arrow_back</mat-icon> Keep shopping</a>
+      @if (confirmingClear()) {
+        <span class="m-cart-clear-confirm">
+          <span>Clear all?</span>
+          <button type="button" class="m-cart-cancel" (click)="cancelClear()">Cancel</button>
+          <button type="button" class="m-cart-clear-yes" (click)="confirmClear()">Clear</button>
+        </span>
+      } @else {
+        <button type="button" class="m-cart-clear" (click)="requestClear()">Clear cart</button>
+      }
+    </footer>
+
+    <section class="m-cart-summary" aria-labelledby="m-cart-summary-title">
+      <header>
+        <span class="m-cart-eyebrow">Order summary</span>
+        <h2 id="m-cart-summary-title">Your total</h2>
+      </header>
+      <div class="m-cart-row"><span>Subtotal</span><strong>{{ cart.subtotal() | currency:'₦':'symbol':'1.0-0' }}</strong></div>
+      <div class="m-cart-row">
+        <span>Delivery</span>
+        @if (cart.deliveryFee() === 0) {
+          <strong class="is-free">Free</strong>
+        } @else {
+          <strong>{{ cart.deliveryFee() | currency:'₦':'symbol':'1.0-0' }}</strong>
+        }
+      </div>
+      <div class="m-cart-row is-total"><span>Total</span><strong>{{ cart.total() | currency:'₦':'symbol':'1.0-0' }}</strong></div>
+      <div class="m-cart-escrow">
+        <mat-icon aria-hidden="true">lock</mat-icon>
+        <p>Your payment is held in escrow until delivery and the return window ends.</p>
+      </div>
+      <ul class="m-cart-trust">
+        <li><mat-icon aria-hidden="true">verified_user</mat-icon> Verified partner</li>
+        <li><mat-icon aria-hidden="true">local_shipping</mat-icon> Delivery updates</li>
+        <li><mat-icon aria-hidden="true">support_agent</mat-icon> Human support</li>
+      </ul>
+    </section>
+
+    <div class="m-cart-checkout-bar">
+      <div class="m-cart-checkout-inner">
+        <div class="m-cart-checkout-total">
+          <span>Total</span>
+          <strong>{{ cart.total() | currency:'₦':'symbol':'1.0-0' }}</strong>
+          <small>{{ cart.itemCount() }} {{ cart.itemCount() === 1 ? 'item' : 'items' }}</small>
+        </div>
+        <a class="m-cart-btn m-cart-btn--checkout" routerLink="/checkout">Checkout <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+      </div>
+    </div>
+  }
+</section>

@@ -1,12 +1,15 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { StoreCartComponent } from '../cart.component';
+import { CurrencyPipe } from '@angular/common';
+import { MatIconModule } from '@angular/material/icon';
+import { RouterModule } from '@angular/router';
+import { StoreCartBase } from '../cart-page.base';
 
-/** Dedicated mobile entry point for StoreCartComponent. */
+/** Native mobile bag: line items, summary and a persistent checkout bar. */
 @Component({
   selector: 'async-store-cart-mobile',
-  changeDetection: ChangeDetectionStrategy.Default,
-  imports: [StoreCartComponent],
-  template: `<async-store-cart />`,
-  styles: [`:host { display: block; min-width: 0; overflow-x: clip; }`],
+  templateUrl: './cart.component.html',
+  styleUrls: ['./cart.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [CurrencyPipe, MatIconModule, RouterModule],
 })
-export class StoreCartMobileComponent {}
+export class StoreCartMobileComponent extends StoreCartBase {}
