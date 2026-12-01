@@ -1,6 +1,5 @@
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { environment } from '../../../../../environments/environment';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { PartnerInterface, PartnerService } from '../../../../_common/services/partner.service';
 
@@ -36,8 +35,6 @@ export class MoreFacade {
   readonly query = signal('');
   readonly user = this.auth.currentUser;
   readonly partner = signal<PartnerInterface | null>(null);
-  readonly isAdmin = this.auth.isAdmin;
-  readonly adminUrl = environment.adminUrl;
 
   constructor() {
     this.partners.getSharedPartnerData$
@@ -84,13 +81,6 @@ export class MoreFacade {
       ],
     },
   ];
-
-  readonly adminLink: MoreLink = {
-    label: 'Admin console',
-    detail: 'Money, growth, commerce and members.',
-    icon: 'open_in_new',
-    external: this.adminUrl,
-  };
 
   readonly profileImage = computed(() => this.partner()?.profileImage ?? this.user()?.profileImage ?? null);
   readonly userName = computed(() => {

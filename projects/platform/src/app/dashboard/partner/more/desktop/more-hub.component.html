@@ -158,14 +158,6 @@
           <a class="secondary-btn" routerLink="/dashboard/settings/profiles">Edit profile</a>
         </section>
 
-        @if (facade.isAdmin()) {
-          <a class="admin-card" [href]="facade.adminUrl" target="_blank" rel="noopener">
-            <span class="admin-icon"><mat-icon aria-hidden="true">admin_panel_settings</mat-icon></span>
-            <span class="admin-copy"><strong>Admin console</strong><small>Money, growth, commerce and members.</small></span>
-            <mat-icon class="chev" aria-hidden="true">open_in_new</mat-icon>
-          </a>
-        }
-
         <section class="surface-card help-card" aria-labelledby="help-title">
           <header class="card-head">
             <div>

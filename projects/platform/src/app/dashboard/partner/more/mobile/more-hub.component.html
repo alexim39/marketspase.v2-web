@@ -162,17 +162,6 @@
 
     @if (!facade.hasQuery()) {
       <async-install-app />
-
-      @if (facade.isAdmin()) {
-        <a class="admin-card" [href]="facade.adminUrl" target="_blank" rel="noopener">
-          <span class="admin-icon"><mat-icon aria-hidden="true">admin_panel_settings</mat-icon></span>
-          <span class="admin-copy">
-            <strong>Admin console</strong>
-            <small>Money, growth, commerce and members in the standalone admin app.</small>
-          </span>
-          <mat-icon class="chev" aria-hidden="true">open_in_new</mat-icon>
-        </a>
-      }
     }
 
     <section class="help-card">

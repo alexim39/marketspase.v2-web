@@ -48,7 +48,8 @@ video route; reflections keeps its own mobile entry.
   quick actions, live destination search, grouped account/insight/support
   lists, install prompt and help entry. Desktop mirrors it with a wide account
   hero, quick-action row, searchable destination grid and profile/install/help
-  sidebar.
+  sidebar. The standalone admin console is intentionally not linked from this
+  user-facing hub on either layout.
 - Each mobile shell clips horizontal overflow.
 
 ## Verification
@@ -58,6 +59,8 @@ video route; reflections keeps its own mobile entry.
   Learn, video and More routes at `390×844`; promoted checks at desktop `1000`
   and `1400`.
 - No document-level horizontal scroll on Promote at 390px.
+- More checked at `390×844` and `1400×900` with an admin account; no Admin
+  console link or empty admin card renders.
 - Promote route titles, guards, lazy loading and API calls are unchanged.
 
 Admin remains out of scope.

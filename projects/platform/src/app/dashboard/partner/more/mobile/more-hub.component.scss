@@ -100,13 +100,6 @@
 .link-row .chev { width: 15px; height: 15px; flex: none; color: var(--ms-text-soft); font-size: 15px; }
 
 async-install-app { display: block; }
-.admin-card { display: flex; align-items: center; gap: 8px; padding: 12px; border: 1px solid color-mix(in srgb, var(--ms-primary) 30%, var(--ms-line)); border-radius: 15px; background: linear-gradient(145deg, var(--ms-primary-soft), var(--ms-surface) 72%); color: var(--ms-text); text-decoration: none; }
-.admin-icon { display: grid; width: 34px; height: 34px; flex: none; place-items: center; border-radius: 9px; background: var(--ms-surface); color: var(--ms-primary-strong); }
-.admin-icon mat-icon { width: 18px; height: 18px; font-size: 18px; }
-.admin-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 1px; }
-.admin-copy strong { font-size: 0.62rem; }
-.admin-copy small { color: var(--ms-text-muted); font-size: 0.5rem; line-height: 1.35; }
-.admin-card .chev { width: 16px; height: 16px; color: var(--ms-text-muted); font-size: 16px; }
 
 .empty-card { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 26px 14px; border: 1px dashed var(--ms-line); border-radius: 18px; background: var(--ms-surface); text-align: center; }
 .empty-icon { display: grid; width: 48px; height: 48px; place-items: center; border-radius: 50%; background: var(--ms-primary-soft); color: var(--ms-primary-strong); }
