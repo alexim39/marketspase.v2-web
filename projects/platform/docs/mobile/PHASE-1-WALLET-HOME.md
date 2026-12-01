@@ -20,6 +20,25 @@ dashboard/wallet/dashboard/
   a vertical metrics list, a 2×2 action grid and tappable transaction cards.
 - The desktop template and layout are unchanged.
 
+## Wallet transfers
+
+- Wallet now has a **Send money** action on both layouts.
+- Desktop uses a focused transfer workspace with step progress, recipient
+  lookup, amount, review and receipt, plus a live transfer summary rail.
+- Mobile uses the same flow with full-width touch inputs, a compact step bar,
+  safe-area spacing and a floating action dock above the bottom navigation.
+- Recipient lookup is exact-match only (`@username`, email or phone), with
+  masked contact hints and no directory browsing.
+- Sending is cash-only: available cash is `balance - bonusBalance`.
+- **Incoming transfers credit the recipient's ordinary `balance`, not
+  `bonusBalance`.** Received money is therefore immediately withdrawable and
+  usable for activation, purchases and any other normal wallet spend.
+- Every transfer writes a sender debit and recipient credit row, is protected
+  by password confirmation, idempotency, strict Mongo transactions, daily
+  limits and rate limits, and sends in-app/notification-preference delivery.
+- Wallet history shows transfer direction and counterparty instead of a
+  generic credit/debit title.
+
 ## Home
 
 ```text
@@ -62,3 +81,5 @@ Verified on the authenticated dashboard:
   action wraps under the copy instead of squeezing the title.
 - The mobile wallet cashflow rows show full amounts; tablet switches to a
   three-column layout.
+- The transfer API tests pin the core money rule: the recipient `balance`
+  increases, `bonusBalance` is untouched, and paired ledger rows are written.

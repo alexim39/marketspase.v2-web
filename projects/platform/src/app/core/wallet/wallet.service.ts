@@ -152,6 +152,11 @@ export class WalletService {
       method: str(o['paymentMethod'] ?? o['method'] ?? '—') || '—',
       type: str(o['transactionType'] ?? o['type'] ?? '—') || '—',
       at: at ? new Date(at as string | number | Date).toISOString() : null,
+      transferId: o['transferId'] ? str(o['transferId']) : null,
+      direction: o['direction'] === 'in' || o['direction'] === 'out' ? o['direction'] : null,
+      counterpartyName: o['counterpartyName'] ? str(o['counterpartyName']) : null,
+      counterpartyUsername: o['counterpartyUsername'] ? str(o['counterpartyUsername']) : null,
+      note: o['note'] ? str(o['note']) : null,
     };
   }
 }

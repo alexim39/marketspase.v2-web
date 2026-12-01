@@ -1,0 +1,339 @@
+<section class="transfer-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/dashboard">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <a routerLink="/dashboard/wallet">Wallet</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Send money</span>
+  </nav>
+
+  <header class="transfer-head">
+    <div class="head-copy">
+      <a class="back-link" routerLink="/dashboard/wallet">
+        <mat-icon aria-hidden="true">arrow_back</mat-icon>
+        Back to wallet
+      </a>
+      <span class="eyebrow">Money · Transfer</span>
+      <h1>Send money</h1>
+      <p>Move available cash to another MarketSpase member instantly. No delays, no fees.</p>
+    </div>
+
+    <div class="available-card" aria-label="Available to send">
+      <span>Available to send</span>
+      <strong>{{ money(context()?.availableNgn ?? 0) }}</strong>
+      <small>Bonus funds stay separate</small>
+    </div>
+  </header>
+
+  @if (contextError(); as error) {
+    <div class="state-card" role="alert">
+      <span class="state-icon is-error"><mat-icon aria-hidden="true">cloud_off</mat-icon></span>
+      <div>
+        <strong>We couldn't load your transfer details</strong>
+        <p>{{ error }}</p>
+      </div>
+      <button type="button" class="secondary-btn" (click)="loadContext()">Try again</button>
+    </div>
+  } @else if (loadingContext()) {
+    <div class="state-card is-loading" role="status">
+      <span class="state-icon"><mat-icon class="spin" aria-hidden="true">progress_activity</mat-icon></span>
+      <div><strong>Preparing your wallet</strong><p>Checking available cash and transfer limits…</p></div>
+    </div>
+  } @else if (context(); as ctx) {
+    @if (!ctx.canSend) {
+      <div class="state-card is-blocked">
+        <span class="state-icon is-warning"><mat-icon aria-hidden="true">lock</mat-icon></span>
+        <div>
+          <strong>You can't send money yet</strong>
+          <p>{{ ctx.reason }}</p>
+        </div>
+        <div class="blocked-actions">
+          <a class="primary-btn" routerLink="/dashboard/settings/verification">Complete verification</a>
+          <a class="secondary-btn" routerLink="/dashboard/wallet">Back to wallet</a>
+        </div>
+      </div>
+    } @else {
+      <div class="transfer-grid">
+        <main class="wizard-card">
+          <ol class="step-bar" aria-label="Transfer progress">
+            @for (label of ['Recipient', 'Amount', 'Review']; track label; let i = $index) {
+              <li [class.is-active]="stepIndex() === i" [class.is-done]="stepIndex() > i">
+                <span class="step-dot">
+                  @if (stepIndex() > i) {
+                    <mat-icon aria-hidden="true">check</mat-icon>
+                  } @else {
+                    {{ i + 1 }}
+                  }
+                </span>
+                <span class="step-label">{{ label }}</span>
+              </li>
+            }
+          </ol>
+
+          @switch (step()) {
+            @case ('recipient') {
+              <section class="step-panel" aria-labelledby="transfer-recipient-title">
+                <header class="step-head">
+                  <span class="step-kicker">Step 1 of 3</span>
+                  <h2 id="transfer-recipient-title">Who are you sending to?</h2>
+                  <p>Search by exact <strong>@username</strong>, email address or phone number.</p>
+                </header>
+
+                <label class="field">
+                  <span class="field-label">Recipient</span>
+                  <span class="field-control" [class.is-busy]="lookupLoading()">
+                    <mat-icon aria-hidden="true">person_search</mat-icon>
+                    <input
+                      type="text"
+                      [value]="recipientQuery()"
+                      (input)="onRecipientInput($any($event.target).value)"
+                      placeholder="@username, email or phone"
+                      autocomplete="off"
+                      autocapitalize="off"
+                      spellcheck="false"
+                      aria-describedby="recipient-help"
+                      [attr.aria-busy]="lookupLoading()"
+                    />
+                    @if (lookupLoading()) {
+                      <mat-icon class="spin field-end" aria-label="Searching">progress_activity</mat-icon>
+                    } @else if (recipientQuery()) {
+                      <button type="button" class="field-clear" (click)="onRecipientInput('')" aria-label="Clear recipient">
+                        <mat-icon aria-hidden="true">close</mat-icon>
+                      </button>
+                    }
+                  </span>
+                  <small id="recipient-help" class="field-help">Only exact matches are shown. We never expose full contact details.</small>
+                </label>
+
+                @if (lookupError(); as error) {
+                  <p class="inline-error" role="alert"><mat-icon aria-hidden="true">error_outline</mat-icon>{{ error }}</p>
+                }
+
+                @if (lookupMatch(); as match) {
+                  <article class="recipient-result" [class.is-self]="match.isSelf">
+                    <span class="person-avatar" aria-hidden="true">{{ initials(match.name) }}</span>
+                    <span class="person-copy">
+                      <strong>{{ match.name }}</strong>
+                      <small>@{{ match.username }}@if (match.contactHint) { · {{ match.contactHint }} }</small>
+                      <span class="match-type">{{ match.matchType }} match</span>
+                    </span>
+                    <button type="button" class="primary-btn compact" (click)="chooseRecipient(match)" [disabled]="match.isSelf">
+                      {{ match.isSelf ? 'That is you' : 'Use recipient' }}
+                    </button>
+                  </article>
+                } @else if (lookupDone() && !lookupLoading() && recipientQuery().trim().length >= 3) {
+                  <div class="no-match">
+                    <mat-icon aria-hidden="true">person_off</mat-icon>
+                    <div>
+                      <strong>No exact match</strong>
+                      <p>Check the @username, email or phone number and try again.</p>
+                    </div>
+                  </div>
+                }
+              </section>
+            }
+
+            @case ('amount') {
+              <section class="step-panel" aria-labelledby="transfer-amount-title">
+                <header class="step-head">
+                  <span class="step-kicker">Step 2 of 3</span>
+                  <h2 id="transfer-amount-title">How much are you sending?</h2>
+                  <p>Only available cash can be sent. Bonus funds remain in your wallet for platform services.</p>
+                </header>
+
+                @if (recipient(); as match) {
+                  <div class="mini-recipient">
+                    <span class="person-avatar sm" aria-hidden="true">{{ initials(match.name) }}</span>
+                    <span class="person-copy"><small>Sending to</small><strong>{{ match.name }} · @{{ match.username }}</strong></span>
+                    <button type="button" class="link-btn" (click)="back()">Change</button>
+                  </div>
+                }
+
+                <label class="field amount-field">
+                  <span class="field-label">Amount</span>
+                  <span class="amount-control">
+                    <span aria-hidden="true">₦</span>
+                    <input
+                      type="text"
+                      inputmode="decimal"
+                      [value]="amount()"
+                      (input)="onAmountInput($any($event.target).value)"
+                      placeholder="0.00"
+                      aria-describedby="amount-help"
+                    />
+                  </span>
+                  <small id="amount-help" class="field-help">
+                    Available to send {{ money(ctx.availableNgn) }} · Min {{ money(ctx.minNgn) }} · Max {{ money(ctx.maxNgn) }}
+                  </small>
+                </label>
+
+                <div class="quick-amounts" aria-label="Quick amounts">
+                  @for (value of quickAmounts(); track value) {
+                    <button type="button" (click)="setQuickAmount(value)" [class.is-active]="amountValue() === value">
+                      {{ money(value) }}
+                    </button>
+                  }
+                </div>
+
+                @if (amountError()) {
+                  <p class="inline-error" role="alert"><mat-icon aria-hidden="true">error_outline</mat-icon>{{ amountError() }}</p>
+                }
+
+                <label class="field">
+                  <span class="field-label">Note <em>optional</em></span>
+                  <textarea
+                    rows="2"
+                    [value]="note()"
+                    (input)="onNoteInput($any($event.target).value)"
+                    maxlength="140"
+                    placeholder="What is this for?"
+                  ></textarea>
+                  <small class="field-help">{{ note().length }}/140</small>
+                </label>
+
+                <div class="step-actions">
+                  <button type="button" class="secondary-btn" (click)="back()">Back</button>
+                  <button type="button" class="primary-btn" (click)="goToReview()" [disabled]="!canReview()">
+                    Review transfer
+                    <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+                  </button>
+                </div>
+              </section>
+            }
+
+            @case ('review') {
+              <section class="step-panel" aria-labelledby="transfer-review-title">
+                <header class="step-head">
+                  <span class="step-kicker">Step 3 of 3</span>
+                  <h2 id="transfer-review-title">Review and confirm</h2>
+                  <p>Check the details carefully. A completed transfer cannot be cancelled by you.</p>
+                </header>
+
+                @if (recipient(); as match) {
+                  <div class="review-card">
+                    <div class="review-person">
+                      <span class="person-avatar" aria-hidden="true">{{ initials(match.name) }}</span>
+                      <span class="person-copy"><small>Sending to</small><strong>{{ match.name }}</strong><span>@{{ match.username }}</span></span>
+                    </div>
+                    <dl class="review-list">
+                      <div><dt>Amount</dt><dd>{{ money(amountValue()) }}</dd></div>
+                      <div><dt>Transfer fee</dt><dd class="is-free">Free</dd></div>
+                      <div class="is-total"><dt>Total debit</dt><dd>{{ money(amountValue()) }}</dd></div>
+                      @if (note()) { <div class="review-note"><dt>Note</dt><dd>{{ note() }}</dd></div> }
+                      <div><dt>Daily limit</dt><dd>{{ money(ctx.dailyLimitNgn) }}</dd></div>
+                    </dl>
+                  </div>
+                }
+
+                <label class="field">
+                  <span class="field-label">Account password</span>
+                  <span class="field-control">
+                    <mat-icon aria-hidden="true">lock</mat-icon>
+                    <input
+                      [type]="passwordVisible() ? 'text' : 'password'"
+                      [value]="password()"
+                      (input)="onPasswordInput($any($event.target).value)"
+                      (keydown.enter)="submit()"
+                      placeholder="Confirm with your password"
+                      autocomplete="current-password"
+                      aria-label="Account password"
+                    />
+                    <button type="button" class="field-end-button" (click)="togglePassword()" [attr.aria-label]="passwordVisible() ? 'Hide password' : 'Show password'">
+                      <mat-icon aria-hidden="true">{{ passwordVisible() ? 'visibility_off' : 'visibility' }}</mat-icon>
+                    </button>
+                  </span>
+                  <small class="field-help">We ask for your password before every transfer.</small>
+                </label>
+
+                <div class="cash-callout">
+                  <mat-icon aria-hidden="true">account_balance_wallet</mat-icon>
+                  <p><strong>They receive withdrawable cash.</strong> The recipient can withdraw it to their bank or use it immediately for activation, purchases and other platform services.</p>
+                </div>
+
+                @if (submitError(); as error) {
+                  <p class="inline-error" role="alert"><mat-icon aria-hidden="true">error_outline</mat-icon>{{ error }}</p>
+                }
+
+                <div class="step-actions">
+                  <button type="button" class="secondary-btn" (click)="back()" [disabled]="submitting()">Back</button>
+                  <button type="button" class="primary-btn" (click)="submit()" [disabled]="submitting() || !password().trim()">
+                    <mat-icon [class.spin]="submitting()" aria-hidden="true">{{ submitting() ? 'progress_activity' : 'send' }}</mat-icon>
+                    {{ submitting() ? 'Sending…' : 'Confirm transfer' }}
+                  </button>
+                </div>
+              </section>
+            }
+
+            @case ('success') {
+              @if (result(); as sent) {
+                <section class="step-panel success-panel" aria-labelledby="transfer-success-title">
+                  <span class="success-icon" aria-hidden="true"><mat-icon>check</mat-icon></span>
+                  <span class="step-kicker">Transfer complete</span>
+                  <h2 id="transfer-success-title">{{ money(sent.amountNgn) }} sent</h2>
+                  <p>Your money is now in <strong>{{ sent.recipient.name }}</strong>'s wallet.</p>
+
+                  <div class="receipt-card">
+                    <dl>
+                      <div><dt>Recipient</dt><dd>{{ sent.recipient.name }} · @{{ sent.recipient.username }}</dd></div>
+                      <div><dt>Amount</dt><dd>{{ money(sent.amountNgn) }}</dd></div>
+                      <div><dt>Fee</dt><dd class="is-free">Free</dd></div>
+                      <div><dt>Reference</dt><dd class="is-mono">{{ sent.reference }}</dd></div>
+                      @if (sent.note) { <div><dt>Note</dt><dd>{{ sent.note }}</dd></div> }
+                    </dl>
+                  </div>
+
+                  <div class="cash-callout is-success">
+                    <mat-icon aria-hidden="true">account_balance_wallet</mat-icon>
+                    <p>The recipient now has this as <strong>withdrawable cash</strong>. They can move it to their bank or spend it on anything in their wallet.</p>
+                  </div>
+
+                  <div class="step-actions is-split">
+                    <button type="button" class="secondary-btn" (click)="goToHistory()">View wallet history</button>
+                    <button type="button" class="primary-btn" (click)="sendAnother()">Send another</button>
+                  </div>
+                </section>
+              }
+            }
+          }
+        </main>
+
+        <aside class="transfer-rail" aria-label="Transfer summary">
+          <section class="rail-card summary-card">
+            <header>
+              <span class="eyebrow">Transfer summary</span>
+              <h2>{{ result() ? 'Completed' : 'In progress' }}</h2>
+            </header>
+            <div class="rail-person">
+              @if (recipient(); as match) {
+                <span class="person-avatar sm" aria-hidden="true">{{ initials(match.name) }}</span>
+                <span class="person-copy"><small>Recipient</small><strong>{{ match.name }}</strong><span>@{{ match.username }}</span></span>
+              } @else {
+                <span class="rail-empty"><mat-icon aria-hidden="true">person_add</mat-icon></span>
+                <span class="person-copy"><small>Recipient</small><strong>Not selected</strong><span>Search to begin</span></span>
+              }
+            </div>
+            <div class="rail-amount">
+              <span>You send</span>
+              <strong>{{ amount() ? money(amountValue()) : '₦0.00' }}</strong>
+              <small>No transfer fee</small>
+            </div>
+            <div class="rail-meta">
+              <span><mat-icon aria-hidden="true">bolt</mat-icon>Instant</span>
+              <span><mat-icon aria-hidden="true">lock</mat-icon>Password protected</span>
+            </div>
+          </section>
+
+          <section class="rail-card info-card">
+            <header><span class="eyebrow">Good to know</span><h2>Cash, not bonus</h2></header>
+            <ul>
+              <li><mat-icon aria-hidden="true">paid</mat-icon><span>Only available cash can be sent. Bonus funds stay in your wallet.</span></li>
+              <li><mat-icon aria-hidden="true">account_balance</mat-icon><span>The recipient can withdraw the money or use it for activation and purchases.</span></li>
+              <li><mat-icon aria-hidden="true">verified_user</mat-icon><span>Transfers require your password and are protected by daily limits.</span></li>
+              <li><mat-icon aria-hidden="true">support_agent</mat-icon><span>Need to reverse a completed transfer? <a routerLink="/dashboard/support/ticket">Contact support</a>.</span></li>
+            </ul>
+          </section>
+        </aside>
+      </div>
+    }
+  }
+</section>

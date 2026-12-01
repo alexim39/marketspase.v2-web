@@ -136,7 +136,15 @@ export class WalletHistoryFacade {
       if (quick === 'credit' && !credit) return false;
       if (quick === 'debit' && credit) return false;
       if (quick === 'pending' && !PENDING_STATUS.test(row.status)) return false;
-      if (query && ![row.reference, row.type, row.method, String(row.amount)]
+      if (query && ![
+        row.reference,
+        row.type,
+        row.method,
+        row.counterpartyName,
+        row.counterpartyUsername,
+        row.note,
+        String(row.amount),
+      ]
         .join(' ')
         .toLowerCase()
         .includes(query)) return false;
@@ -275,6 +283,12 @@ export class WalletHistoryFacade {
   }
 
   rowTitle(row: WalletTransaction): string {
+    if (row.transferId || /wallet transfer/i.test(row.method ?? '')) {
+      const who = row.counterpartyName
+        || (row.counterpartyUsername ? `@${row.counterpartyUsername}` : 'a member');
+      if (/reversal/i.test(row.method ?? '')) return `Transfer reversal · ${who}`;
+      return row.direction === 'in' ? `Received from ${who}` : `Sent to ${who}`;
+    }
     const type = String(row.type ?? '').trim();
     if (!type || type === '—' || type.toLowerCase() === 'unknown') {
       return isWalletCredit(row) ? 'Wallet credit' : 'Wallet debit';

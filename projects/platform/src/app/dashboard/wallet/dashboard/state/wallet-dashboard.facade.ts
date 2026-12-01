@@ -115,6 +115,12 @@ export class WalletDashboardFacade {
   }
 
   txTitle(tx: WalletTransaction): string {
+    if (tx.transferId || /wallet transfer/i.test(tx.method ?? '')) {
+      const who = tx.counterpartyName
+        || (tx.counterpartyUsername ? `@${tx.counterpartyUsername}` : 'a member');
+      if (/reversal/i.test(tx.method ?? '')) return `Transfer reversal · ${who}`;
+      return tx.direction === 'in' ? `Received from ${who}` : `Sent to ${who}`;
+    }
     return titleCase(tx.type || tx.method || 'Wallet movement');
   }
 

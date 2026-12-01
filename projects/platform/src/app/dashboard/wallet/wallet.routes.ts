@@ -3,8 +3,14 @@ import { WalletDashboardIndexComponent } from './dashboard/index.component';
 import { WalletHistoryIndexComponent } from './history/index.component';
 import { WalletDepositIndexComponent } from './deposit/index.component';
 import { WalletDepositResultIndexComponent } from './deposit/result/index.component';
+import { WalletTransferComponent } from './transfer/index.component';
 
 export const WalletRoutes: Routes = [
+  {
+    path: 'send',
+    component: WalletTransferComponent,
+    title: 'Send Money - Transfer cash to a MarketSpase member',
+  },
   {
     path: '',
     component: WalletDashboardIndexComponent,
