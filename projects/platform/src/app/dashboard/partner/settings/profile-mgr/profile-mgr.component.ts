@@ -278,7 +278,10 @@ export class ProfileMgrComponent implements OnInit, OnDestroy {
   protected dateOfBirthValue(): string {
     const raw = this.profileMgrForm?.get('dobDatePicker')?.value;
     if (!raw) return '';
-    const date = new Date(raw);
+    // Prefer the calendar prefix so a UTC timestamp cannot shift the day.
+    const match = String(raw).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (match) return `${match[1]}-${match[2]}-${match[3]}`;
+    const date = raw instanceof Date ? raw : new Date(raw);
     if (Number.isNaN(date.getTime())) return '';
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
@@ -289,7 +292,9 @@ export class ProfileMgrComponent implements OnInit, OnDestroy {
     const value = (event.target as HTMLInputElement).value;
     const control = this.profileMgrForm?.get('dobDatePicker');
     if (!control) return;
-    control.setValue(value ? new Date(`${value}T00:00:00`) : null);
+    // Keep the input's calendar date (YYYY-MM-DD). Converting to a Date here
+    // would serialise as UTC and can move the birthday one day.
+    control.setValue(value || null);
     control.markAsDirty();
     control.markAsTouched();
   }
