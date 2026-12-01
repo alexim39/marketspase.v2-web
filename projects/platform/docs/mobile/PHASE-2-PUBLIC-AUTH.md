@@ -26,7 +26,13 @@ auth/mobile-auth-shell/       # brand, safe areas, card, secure note
 - Desktop signup is a two-panel join experience: a dark benefit/steps panel
   beside the form, a password strength meter, a terms card and trust row.
 - Mobile signup is a native page with a sticky app bar, compact hero, one
-  column of fields and a fixed create-account dock above the safe area.
+  column of fields and a fixed create-account dock above the safe area. The
+  hero carries the MarketSpase wordmark rather than a Material icon.
+- Desktop sign-in is a two-panel workspace return: a benefit and secure-session
+  panel beside the form, with the shared field system, password visibility
+  toggle, inline errors, resend-verification state and create-account CTA.
+- Mobile sign-in is a native page with a sticky app bar, brand lockup, focused
+  single-column card, supporting handle links and the session-expired panel.
 - Auth inputs use email/tel input modes, autocomplete, 44px actions and a
   focused single-column layout.
 

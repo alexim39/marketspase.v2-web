@@ -1,0 +1,200 @@
+<section class="signin-page">
+  <div class="signin-shell">
+    <aside class="signin-story" aria-label="Your partner workspace">
+      <span class="story-orbit story-orbit--one" aria-hidden="true"></span>
+      <span class="story-orbit story-orbit--two" aria-hidden="true"></span>
+
+      <div class="story-top">
+        <span class="story-badge"><mat-icon aria-hidden="true">verified_user</mat-icon>Partner workspace</span>
+        <h1>Everything you built is still here.</h1>
+        <p>
+          Pick up your pipeline, Ora&rsquo;s plan and your wallet exactly where you left off.
+          One secure sign-in, then back to work.
+        </p>
+      </div>
+
+      <ul class="story-benefits">
+        <li>
+          <span class="benefit-icon" aria-hidden="true"><mat-icon>person_search</mat-icon></span>
+          <span><strong>Your pipeline</strong><small>Leads, follow-ups and reminders are waiting.</small></span>
+        </li>
+        <li>
+          <span class="benefit-icon" aria-hidden="true"><mat-icon>smart_toy</mat-icon></span>
+          <span><strong>Ora&rsquo;s next move</strong><small>Your daily plan continues from the last step.</small></span>
+        </li>
+        <li>
+          <span class="benefit-icon" aria-hidden="true"><mat-icon>account_balance_wallet</mat-icon></span>
+          <span><strong>Wallet and commissions</strong><small>Balances, transfers and payouts in one place.</small></span>
+        </li>
+        <li>
+          <span class="benefit-icon" aria-hidden="true"><mat-icon>trending_up</mat-icon></span>
+          <span><strong>Progress that counts</strong><small>Your rank, team and goals stay in sync.</small></span>
+        </li>
+      </ul>
+
+      <div class="session-card">
+        <span class="session-icon" aria-hidden="true"><mat-icon>lock</mat-icon></span>
+        <div>
+          <strong>Secure session</strong>
+          <small>Encrypted in transit. Sign-in uses a protected server session.</small>
+        </div>
+      </div>
+
+      <div class="story-foot">
+        <span><mat-icon aria-hidden="true">support_agent</mat-icon>Human support</span>
+        <span><mat-icon aria-hidden="true">devices</mat-icon>Works on every device</span>
+      </div>
+    </aside>
+
+    <div class="signin-form-panel">
+      <a class="back" routerLink="/" (click)="scrollTop()">
+        <mat-icon aria-hidden="true">arrow_back</mat-icon>
+        Back to home
+      </a>
+
+      <header class="form-head">
+        <span class="eyebrow">Welcome back</span>
+        <h2>Sign in to MarketSpase</h2>
+        <p>Use the email and password you signed up with. We&rsquo;ll take you straight back to your workspace.</p>
+      </header>
+
+      @if (accessState(); as notice) {
+        <div class="state-wrap">
+          <async-state-panel
+            [kind]="notice === 'expired' ? 'session' : 'permission'"
+            [compact]="true"
+            [title]="notice === 'expired' ? 'Your session expired' : 'This account needs a different role'"
+            [message]="notice === 'expired'
+              ? 'We saved the work on the page you were using.'
+              : 'The account signed in does not have permission for the page you requested.'"
+            [reason]="notice === 'expired'
+              ? 'Your secure sign-in window ended.'
+              : 'The page is protected by a role your account does not hold.'"
+            [fix]="notice === 'expired'
+              ? 'Sign in again and we will return you to the same page, with your saved work restored.'
+              : 'Sign in with a permitted account to continue.'"
+          >
+            <button type="button" class="btn btn-secondary btn-sm" (click)="focusSignIn()">
+              {{ notice === 'expired' ? 'Sign in again' : 'Use another account' }}
+            </button>
+          </async-state-panel>
+        </div>
+      }
+
+      @if (serverError(); as error) {
+        <div class="form-alert is-error" role="alert">
+          <mat-icon aria-hidden="true">error_outline</mat-icon>
+          <p>{{ error }}</p>
+        </div>
+      }
+      @if (info(); as message) {
+        <div class="form-alert is-info" role="status">
+          <mat-icon aria-hidden="true">mark_email_read</mat-icon>
+          <p>{{ message }}</p>
+        </div>
+      }
+
+      <form id="signin-form" [formGroup]="signInForm" (ngSubmit)="onSubmit()" class="signin-form" novalidate>
+        <div class="form-grid">
+          <label class="field" [class.is-invalid]="invalid('email')">
+            <span class="field-top"><span class="field-label">Email address</span></span>
+            <span class="input-shell">
+              <mat-icon aria-hidden="true">mail</mat-icon>
+              <input
+                #emailInput
+                type="email"
+                inputmode="email"
+                formControlName="email"
+                autocomplete="email"
+                placeholder="you@example.com"
+                [attr.aria-invalid]="invalid('email') ? 'true' : null" />
+            </span>
+            @if (invalid('email')) {
+              <span class="field-error" role="alert">
+                {{ signInForm.get('email')?.hasError('email') ? 'Use a valid email address.' : 'Enter the email you signed up with.' }}
+              </span>
+            }
+          </label>
+
+          <label class="field" [class.is-invalid]="invalid('password')">
+            <span class="field-top">
+              <span class="field-label">Password</span>
+              <a class="field-link" routerLink="../../partner/forgot-password">Forgot password?</a>
+            </span>
+            <span class="input-shell">
+              <mat-icon aria-hidden="true">lock</mat-icon>
+              <input
+                [type]="hide() ? 'password' : 'text'"
+                formControlName="password"
+                autocomplete="current-password"
+                placeholder="Enter your password"
+                [attr.aria-invalid]="invalid('password') ? 'true' : null" />
+              <button
+                type="button"
+                class="input-action"
+                (click)="hide.set(!hide())"
+                [attr.aria-label]="hide() ? 'Show password' : 'Hide password'"
+                [attr.aria-pressed]="!hide()">
+                <mat-icon aria-hidden="true">{{ hide() ? 'visibility_off' : 'visibility' }}</mat-icon>
+              </button>
+            </span>
+            @if (invalid('password')) {
+              <span class="field-error" role="alert">Enter your password to continue.</span>
+            }
+          </label>
+        </div>
+
+        @if (needsVerification()) {
+          <div class="verify-row">
+            <span><mat-icon aria-hidden="true">mark_email_unread</mat-icon>Your email still needs verification.</span>
+            <button type="button" class="btn btn-secondary btn-sm" (click)="resendVerification()" [disabled]="isResending()" [attr.aria-busy]="isResending()">
+              @if (isResending()) {
+                <span class="btn-spinner btn-spinner--dark" aria-hidden="true"></span>
+                Sending…
+              } @else {
+                Resend verification email
+              }
+            </button>
+          </div>
+        }
+
+        <button type="submit" class="btn btn-primary submit-btn" [disabled]="isSubmitting()" [attr.aria-busy]="isSubmitting()">
+          @if (isSubmitting()) {
+            <span class="btn-spinner" aria-hidden="true"></span>
+            Signing you in…
+          } @else {
+            Sign in
+            <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+          }
+        </button>
+
+        @if (isSubmitting()) {
+          <p class="form-status" role="status" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            Verifying your credentials…
+          </p>
+        }
+      </form>
+
+      <div class="form-divider"><span>New to MarketSpase?</span></div>
+
+      <a class="btn btn-secondary create-btn" routerLink="../../partner/signup">
+        Create a free business account
+        <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+      </a>
+
+      <p class="legal">
+        By signing in, you agree to our
+        <a href="https://store.marketspase.com/legal/terms" target="_blank" rel="noopener">Terms</a>
+        and
+        <a href="https://store.marketspase.com/legal/privacy" target="_blank" rel="noopener">Privacy Policy</a>.
+      </p>
+
+      <div class="trust-row" aria-label="Sign-in assurances">
+        <span><mat-icon aria-hidden="true">lock</mat-icon>Encrypted</span>
+        <span><mat-icon aria-hidden="true">support_agent</mat-icon>Human support</span>
+        <span><mat-icon aria-hidden="true">devices</mat-icon>Any device</span>
+      </div>
+    </div>
+  </div>
+</section>
