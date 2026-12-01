@@ -1,11 +1,17 @@
 import { inject, Injectable } from '@angular/core';
 import { Observable, catchError, forkJoin, map, of } from 'rxjs';
-import { AnalyticsService } from '../analytics/analytics.service';
+import { AuthService } from '../auth/auth.service';
 import { CompensationService } from '../compensation/compensation.service';
+import { ApiClient } from '../http/api-client.service';
 import { OnboardingService } from '../onboarding/onboarding.service';
 import { ProgressionService } from '../progression/progression.service';
 import { StoreService } from '../store/store.service';
 import { LaunchMilestone, LaunchPathState } from './launch-path.models';
+
+interface ProspectCountEnvelope {
+  meta?: { total?: number };
+  data?: unknown[];
+}
 
 const hasText = (value: unknown): boolean => String(value ?? '').trim().length > 0;
 
@@ -13,32 +19,39 @@ const rankOf = (commissionRank?: string | null, levelLabel?: string | null): str
   String(commissionRank ?? '').trim() || String(levelLabel ?? '').trim() || 'Partner';
 
 /**
- * Aggregates the existing onboarding, analytics, journey, earnings and store
+ * Aggregates the existing onboarding, journey, earnings, store and pipeline
  * reads into one guided path. No extra backend endpoint is needed: every
  * milestone comes from a source the member already owns.
  */
 @Injectable({ providedIn: 'root' })
 export class LaunchPathService {
   private readonly onboarding = inject(OnboardingService);
-  private readonly analytics = inject(AnalyticsService);
+  private readonly auth = inject(AuthService);
+  private readonly api = inject(ApiClient);
   private readonly progression = inject(ProgressionService);
   private readonly compensation = inject(CompensationService);
   private readonly store = inject(StoreService);
 
   load(): Observable<LaunchPathState> {
+    const partnerId = String(this.auth.currentUser()?.id ?? '');
     return forkJoin({
       onboarding: this.onboarding.status().pipe(catchError(() => of(null))),
-      overview: this.analytics.overview().pipe(catchError(() => of(null))),
       journey: this.progression.mine().pipe(catchError(() => of(null))),
       compensation: this.compensation.me().pipe(catchError(() => of(null))),
       store: this.store.earnings().pipe(catchError(() => of(null))),
-    }).pipe(map(({ onboarding, overview, journey, compensation, store }) => {
+      prospects: partnerId
+        ? this.api.get<ProspectCountEnvelope>(`v1/prospects/by-partner/${partnerId}?limit=1`)
+          .pipe(catchError(() => of(null)))
+        : of(null),
+    }).pipe(map(({ onboarding, journey, compensation, store, prospects }) => {
       const partner = onboarding?.data?.partner ?? null;
       const address = partner?.address;
       const profileDone = !!partner && hasText(partner.phone) && hasText(address?.street)
         && hasText(address?.city) && hasText(address?.state);
       const activated = partner?.accountState === 'partner';
-      const firstProspect = Number(overview?.data?.funnel?.entered ?? 0) > 0;
+      // All-time pipeline total, not the 30-day funnel: a prospect that has
+      // advanced past 'New' (or was added earlier) still completes this step.
+      const firstProspect = Number(prospects?.meta?.total ?? prospects?.data?.length ?? 0) > 0;
       const firstCustomer = Number(store?.data?.paidOrders ?? 0) > 0;
       const comp = compensation?.data ?? null;
       const firstCommission = Number(comp?.entries?.length ?? 0) > 0
