@@ -43,3 +43,134 @@
     box-sizing: border-box;
   }
 }
+
+/* Defensive fallback: if the desktop home is ever painted at phone width
+ * before device switching settles, keep it stacked and readable instead of
+ * collapsing into the desktop two-column hero. */
+@media (max-width: 599.98px) {
+  html .store-home .hero {
+    padding: 26px 0 0;
+  }
+
+  html .store-home .hero-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  html .store-home .hero-copy h1 {
+    max-width: none;
+    font-size: clamp(2.15rem, 10vw, 3rem);
+  }
+
+  html .store-home .hero-sub {
+    font-size: 0.92rem;
+  }
+
+  html .store-home .hero-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html .store-home .hero-actions .btn {
+    width: 100%;
+  }
+
+  html .store-home .hero-visual {
+    min-height: 0;
+  }
+
+  html .store-home .visual-store,
+  html .store-home .visual-store--loading {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 100%;
+    height: 380px;
+  }
+
+  html .store-home .visual-product,
+  html .store-home .visual-promise,
+  html .store-home .visual-stat,
+  html .store-home .visual-ring {
+    display: none;
+  }
+
+  html .store-home .visual-store-copy {
+    right: 22px;
+  }
+
+  html .store-home .hero-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 0;
+  }
+
+  html .store-home .hero-metrics div:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  html .store-home .category-grid,
+  html .store-home .store-grid,
+  html .store-home .product-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html .store-home .product-grid--single .product-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html .store-home .product-grid--single .product-image {
+    min-height: 260px;
+  }
+
+  html .store-home .product-grid--single .product-copy {
+    padding: 22px;
+  }
+
+  html .store-home .section-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  html .store-home .store-grid {
+    gap: 14px;
+  }
+
+  html .store-home .finds-section,
+  html .store-home .promise-section {
+    padding: 44px 0;
+  }
+
+  html .store-home .how-section {
+    padding: 48px 0;
+  }
+
+  html .store-home .promise-grid,
+  html .store-home .how-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html .store-home .promise-card,
+  html .store-home .how-steps article {
+    min-height: 0;
+  }
+
+  html .store-home .partner-band {
+    grid-template-columns: minmax(0, 1fr);
+    margin: 40px auto 56px;
+    padding: 24px;
+  }
+
+  html .store-home .partner-art {
+    display: none;
+  }
+
+  html .store-home .partner-band .btn {
+    width: 100%;
+  }
+
+  html .store-home .state-card {
+    padding: 32px 18px;
+  }
+}

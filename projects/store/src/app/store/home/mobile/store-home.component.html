@@ -5,8 +5,8 @@
 
     <div class="m-hero-copy">
       <span class="m-badge"><mat-icon aria-hidden="true">storefront</mat-icon> Independent marketplace</span>
-      <h1 id="m-store-title">Good finds.<br /><span>Real people.</span></h1>
-      <p>Shop daily essentials and wellness finds from independent MarketSpase partners. Every order supports a real person.</p>
+      <h1 id="m-store-title">Shop independent.<br /><span>Powered by real people.</span></h1>
+      <p>Discover daily essentials, wellness finds and one-of-a-kind products from independent MarketSpase partners. Every order supports a real person.</p>
 
       <form class="m-search" role="search" (submit)="submitSearch($event)">
         <mat-icon aria-hidden="true">search</mat-icon>
@@ -81,6 +81,38 @@
         </a>
       }
 
+      @if (productsLoading()) {
+        <div class="m-hero-product m-hero-product--loading" aria-hidden="true">
+          <span class="m-hero-product-image m-skeleton"></span>
+          <span class="m-hero-product-copy">
+            <span class="m-hero-product-kicker">Fresh find</span>
+            <span class="m-skeleton-line"></span>
+            <span class="m-skeleton-line short"></span>
+          </span>
+        </div>
+      } @else if (heroProduct(); as item) {
+        <a class="m-hero-product" [routerLink]="['/', item.store.slug, 'product', item.product.id]">
+          <span class="m-hero-product-image">
+            @if (productImage(item.product)) {
+              <img [src]="productImage(item.product)" [alt]="item.product.name" />
+            } @else {
+              <mat-icon aria-hidden="true">inventory_2</mat-icon>
+            }
+          </span>
+          <span class="m-hero-product-copy">
+            <span class="m-hero-product-kicker">Fresh find</span>
+            <strong>{{ item.product.name }}</strong>
+            <small>{{ item.store.name }}</small>
+            <span class="m-hero-product-price">{{ money(item.product.retailPrice) }}</span>
+          </span>
+          <span class="m-hero-product-arrow" aria-hidden="true"><mat-icon>north_east</mat-icon></span>
+        </a>
+      }
+
+      <div class="m-hero-stats" aria-label="Marketplace at a glance">
+        <span><strong>{{ loading() ? '—' : storeCount() }}</strong> independent {{ storeCount() === 1 ? 'store' : 'stores' }}</span>
+        <span><strong>{{ loading() ? '—' : productCount() }}</strong> {{ productCount() === 1 ? 'product' : 'products' }} ready</span>
+      </div>
     </div>
   </section>
 
