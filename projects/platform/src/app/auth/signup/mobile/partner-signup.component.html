@@ -9,7 +9,13 @@
 
   <div class="mobile-body">
     <section class="hero" aria-labelledby="signup-title">
-      <span class="hero-mark" aria-hidden="true"><mat-icon>rocket_launch</mat-icon></span>
+      <a class="hero-logo" routerLink="/" aria-label="MarketSpase home">
+        <async-brand-logo
+          [variant]="theme() === 'light' ? 'full-dark' : 'full-white'"
+          height="30px"
+          alt="MarketSpase"
+        />
+      </a>
       <span class="eyebrow">Free partner account</span>
       <h1 id="signup-title">Start your business in minutes.</h1>
       <p>No monthly fee. Verify your email, meet Ora and get your first plan.</p>

@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { ThemeService } from '@marketspase/shared/core/ui/theme.service';
+import { BrandLogoComponent } from '@marketspase/shared/ui/brand-logo/brand-logo.component';
 import { SignUpFacade } from '../state/signup.facade';
 
 /** Native mobile signup view. */
@@ -9,6 +11,7 @@ import { SignUpFacade } from '../state/signup.facade';
   selector: 'async-partner-signup-mobile',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    BrandLogoComponent,
     MatIconModule,
     ReactiveFormsModule,
     RouterModule,
@@ -18,6 +21,8 @@ import { SignUpFacade } from '../state/signup.facade';
 })
 export class PartnerSignupMobileComponent {
   protected readonly vm = inject(SignUpFacade);
+  private readonly themes = inject(ThemeService);
+  protected readonly theme = this.themes.theme;
 
   protected invalid(name: string): boolean {
     const control = this.vm.form.get(name);
