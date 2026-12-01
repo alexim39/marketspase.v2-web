@@ -38,6 +38,11 @@ dashboard/wallet/dashboard/
   limits and rate limits, and sends in-app/notification-preference delivery.
 - Wallet history shows transfer direction and counterparty instead of a
   generic credit/debit title.
+- The wallet hero and every transfer recipient surface use the shared
+  `async-avatar` with the stored profile photo and live presence pulse. No
+  bespoke initials badge is rendered when profile imagery is available.
+- Recipient lookup returns the stored photo and last-seen timestamp so the
+  transfer page can show the same identity treatment as Messages and Community.
 
 ## Home
 

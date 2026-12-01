@@ -142,20 +142,6 @@
   gap: 12px;
 }
 .holder { display: flex; min-width: 0; align-items: center; gap: 9px; }
-.holder-avatar {
-  display: inline-grid;
-  width: 38px;
-  height: 38px;
-  flex: none;
-  place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.12);
-  color: #e0e7ff;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.03em;
-}
 .holder > div { display: flex; min-width: 0; flex-direction: column; gap: 1px; }
 .holder strong { overflow: hidden; color: #fff; font-size: 0.8rem; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
 .holder span { overflow: hidden; color: rgba(255, 255, 255, 0.55); font-size: 0.62rem; text-overflow: ellipsis; white-space: nowrap; }

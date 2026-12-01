@@ -111,7 +111,7 @@
 
                 @if (lookupMatch(); as match) {
                   <article class="recipient-result" [class.is-self]="match.isSelf">
-                    <span class="person-avatar" aria-hidden="true">{{ initials(match.name) }}</span>
+                    <async-avatar [photo]="match.photo" [name]="match.name" size="sm" [presence]="presenceOf(match)" />
                     <span class="person-copy">
                       <strong>{{ match.name }}</strong>
                       <small>@{{ match.username }}@if (match.contactHint) { · {{ match.contactHint }} }</small>
@@ -143,7 +143,7 @@
 
                 @if (recipient(); as match) {
                   <div class="mini-recipient">
-                    <span class="person-avatar sm" aria-hidden="true">{{ initials(match.name) }}</span>
+                    <async-avatar [photo]="match.photo" [name]="match.name" size="sm" [presence]="presenceOf(match)" />
                     <span class="person-copy"><small>Sending to</small><strong>{{ match.name }} · @{{ match.username }}</strong></span>
                     <button type="button" class="link-btn" (click)="back()">Change</button>
                   </div>
@@ -212,7 +212,7 @@
                 @if (recipient(); as match) {
                   <div class="review-card">
                     <div class="review-person">
-                      <span class="person-avatar" aria-hidden="true">{{ initials(match.name) }}</span>
+                      <async-avatar [photo]="match.photo" [name]="match.name" size="sm" [presence]="presenceOf(match)" />
                       <span class="person-copy"><small>Sending to</small><strong>{{ match.name }}</strong><span>@{{ match.username }}</span></span>
                     </div>
                     <dl class="review-list">
@@ -305,7 +305,7 @@
             </header>
             <div class="rail-person">
               @if (recipient(); as match) {
-                <span class="person-avatar sm" aria-hidden="true">{{ initials(match.name) }}</span>
+                <async-avatar [photo]="match.photo" [name]="match.name" size="sm" [presence]="presenceOf(match)" />
                 <span class="person-copy"><small>Recipient</small><strong>{{ match.name }}</strong><span>@{{ match.username }}</span></span>
               } @else {
                 <span class="rail-empty"><mat-icon aria-hidden="true">person_add</mat-icon></span>

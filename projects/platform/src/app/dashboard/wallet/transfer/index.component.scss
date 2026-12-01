@@ -198,19 +198,6 @@
 }
 .recipient-result { border-color: color-mix(in srgb, var(--ms-primary) 28%, var(--ms-line)); background: var(--ms-primary-soft); }
 .recipient-result.is-self { border-color: var(--ms-warning); background: var(--ms-warning-soft); }
-.person-avatar {
-  display: grid;
-  width: 42px;
-  height: 42px;
-  flex: none;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--ms-primary);
-  color: #fff;
-  font-size: 0.78rem;
-  font-weight: 800;
-}
-.person-avatar.sm { width: 34px; height: 34px; font-size: 0.68rem; }
 .person-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 1px; }
 .person-copy strong { overflow: hidden; color: var(--ms-text); font-size: 0.82rem; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
 .person-copy small, .person-copy span { overflow: hidden; color: var(--ms-text-muted); font-size: 0.7rem; text-overflow: ellipsis; white-space: nowrap; }

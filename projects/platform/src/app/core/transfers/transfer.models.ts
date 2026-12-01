@@ -18,6 +18,8 @@ export interface TransferRecipient {
   name: string;
   username: string;
   accountState: 'member' | 'partner';
+  photo: string | null;
+  lastSeenAt: string | null;
   contactHint: string;
   matchType: 'username' | 'email' | 'phone';
   isSelf: boolean;

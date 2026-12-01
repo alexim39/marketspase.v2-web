@@ -8,6 +8,7 @@ import { ErrorStateComponent } from '@marketspase/shared/ui/error-state/error-st
 import { PageSkeletonComponent } from '@marketspase/shared/ui/page-skeleton/page-skeleton.component';
 import { ProgressRingComponent } from '@marketspase/shared/ui/progress-ring/progress-ring.component';
 import { StatusChipComponent } from '@marketspase/shared/ui/status-chip/status-chip.component';
+import { AvatarComponent } from '../../../../_common/avatar.component';
 import { HelpDialogComponent } from '../../../../_common/help-dialog.component';
 import { WalletTransaction } from '../../../../core/wallet/wallet.models';
 import { WalletDashboardFacade } from '../state/wallet-dashboard.facade';
@@ -19,6 +20,7 @@ import { WALLET_HELP_HTML } from '../wallet-help';
   selector: 'async-wallet-dashboard-desktop',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AvatarComponent,
     DatePipe,
     EmptyStateComponent,
     ErrorStateComponent,
@@ -45,7 +47,7 @@ export class WalletDashboardDesktopComponent implements OnInit {
   protected readonly balanceHidden = this.facade.balanceHidden;
   protected readonly holderName = this.facade.holderName;
   protected readonly holderMeta = this.facade.holderMeta;
-  protected readonly holderInitials = this.facade.holderInitials;
+  protected readonly holderPhoto = this.facade.holderPhoto;
   protected readonly moneyIn = this.facade.moneyIn;
   protected readonly moneyOut = this.facade.moneyOut;
   protected readonly netFlow = this.facade.netFlow;

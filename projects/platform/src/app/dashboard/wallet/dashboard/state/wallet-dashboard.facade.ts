@@ -57,13 +57,10 @@ export class WalletDashboardFacade {
     const handle = user?.username ? `@${user.username}` : '';
     return [rank, handle].filter(Boolean).join(' · ');
   });
-  readonly holderInitials = computed(() => {
-    const name = this.holderName();
-    const parts = name.split(/\s+/).filter(Boolean);
-    return parts.length > 1
-      ? `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
-      : (parts[0]?.[0] ?? '?').toUpperCase();
-  });
+  readonly holderPhoto = computed(() => (
+    (this.user() as { profileImage?: string | null } | null)?.profileImage
+    ?? null
+  ));
 
   readonly moneyIn = computed(() => this.txs().reduce(
     (sum, t) => isWalletCredit(t) ? sum + Math.abs(Number(t.amount) || 0) : sum,

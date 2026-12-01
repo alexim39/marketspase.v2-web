@@ -3,8 +3,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { Router, RouterModule } from '@angular/router';
 import { catchError, debounceTime, map, of, Subject, switchMap } from 'rxjs';
+import { AvatarComponent } from '../../../_common/avatar.component';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ApiError, userError } from '../../../core/http/api-error';
+import { PresenceStatus, statusOf } from '../../../core/presence/presence.service';
 import { formatMoney } from '../../../core/format/money';
 import { TransferService } from '../../../core/transfers/transfer.service';
 import {
@@ -27,7 +29,7 @@ const newIdempotencyKey = (): string => {
 @Component({
   selector: 'async-wallet-transfer',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatIconModule, RouterModule],
+  imports: [AvatarComponent, MatIconModule, RouterModule],
   templateUrl: './index.component.html',
   styleUrl: './index.component.scss',
 })
@@ -280,10 +282,8 @@ export class WalletTransferComponent {
     return formatMoney(Number(value ?? 0), 2);
   }
 
-  protected initials(name: string): string {
-    const parts = String(name ?? '').split(/\s+/).filter(Boolean);
-    if (parts.length > 1) return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-    return (parts[0]?.[0] ?? 'M').toUpperCase();
+  protected presenceOf(match: TransferRecipient | null): PresenceStatus {
+    return statusOf(match?.lastSeenAt ?? null);
   }
 
   private resetIdempotency(): void {

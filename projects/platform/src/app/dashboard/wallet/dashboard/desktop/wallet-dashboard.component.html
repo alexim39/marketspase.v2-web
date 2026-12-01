@@ -54,7 +54,12 @@
       <article class="balance-card" aria-label="Available balance">
         <header class="balance-head">
           <div class="holder">
-            <span class="holder-avatar" aria-hidden="true">{{ holderInitials() }}</span>
+            <async-avatar
+              [photo]="holderPhoto()"
+              [name]="holderName()"
+              size="sm"
+              presence="online"
+            />
             <div>
               <strong>{{ holderName() }}</strong>
               <span>{{ holderMeta() || 'Personal wallet' }}</span>
