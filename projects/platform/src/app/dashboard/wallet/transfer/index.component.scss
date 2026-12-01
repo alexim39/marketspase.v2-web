@@ -408,7 +408,7 @@
 @keyframes spin { to { transform: rotate(360deg); } }
 
 @media (max-width: 959.98px) {
-  .transfer-page { padding-bottom: calc(190px + var(--ms-safe-bottom)); }
+  .transfer-page { padding-bottom: calc(210px + var(--ms-safe-bottom)); }
   .breadcrumb { display: none; }
   .transfer-head { align-items: stretch; flex-direction: column; gap: 14px; margin-bottom: 14px; }
   .back-link { display: inline-flex; margin-bottom: 10px; }
@@ -433,9 +433,9 @@
   .step-actions {
     position: fixed;
     right: 0;
-    bottom: calc(var(--ms-mobile-bottom-nav-height) + var(--ms-safe-bottom) + 8px);
+    bottom: calc(var(--ms-mobile-bottom-nav-height) + var(--ms-safe-bottom) + 25px);
     left: 50%;
-    z-index: 25;
+    z-index: 1100;
     width: min(calc(100vw - 16px), 720px);
     box-sizing: border-box;
     flex-direction: row;
