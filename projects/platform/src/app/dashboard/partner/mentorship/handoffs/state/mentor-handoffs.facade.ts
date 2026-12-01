@@ -2,6 +2,7 @@ import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { finalize, forkJoin } from 'rxjs';
+import { AuthService } from '../../../../../core/auth/auth.service';
 import { MentorHandoffService } from '../../../../../core/mentor-handoff/mentor-handoff.service';
 import {
   MentorHandoffListMeta,
@@ -17,6 +18,7 @@ const PAGE_SIZE = 20;
 @Injectable()
 export class MentorHandoffsFacade {
   private readonly handoffs = inject(MentorHandoffService);
+  private readonly auth = inject(AuthService);
   private readonly presence = inject(PresenceService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -138,7 +140,14 @@ export class MentorHandoffsFacade {
     if (!template) return '';
     return template.body
       .replace(/\{\{memberName\}\}/g, task.member?.name ?? 'there')
-      .replace(/\{\{mentorName\}\}/g, 'you');
+      .replace(/\{\{mentorName\}\}/g, this.mentorName());
+  }
+
+  /** Mirrors the API's mentor display name so the preview matches the sent copy. */
+  private mentorName(): string {
+    const user = this.auth.currentUser();
+    const full = [user?.name, user?.surname].filter(Boolean).join(' ').trim();
+    return full || user?.username || 'your mentor';
   }
 
   send(task: MentorHandoffTask): void {
