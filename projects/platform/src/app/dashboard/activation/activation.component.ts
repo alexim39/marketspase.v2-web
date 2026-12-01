@@ -15,11 +15,7 @@ import { PageSkeletonComponent } from '@marketspase/shared/ui/page-skeleton/page
 import { DeviceService } from '@marketspase/shared/core/ui/device.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize, forkJoin } from 'rxjs';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { AuthService } from '../../core/auth/auth.service';
 import { ApiError, userError } from '../../core/http/api-error';
 import { OnboardingService } from '../../core/onboarding/onboarding.service';
@@ -55,11 +51,7 @@ interface MentorOption {
   imports: [
     DatePipe,
     DecimalPipe,
-    MatCheckboxModule,
-    MatFormFieldModule,
     MatIconModule,
-    MatInputModule,
-    MatSelectModule,
     PageSkeletonComponent,
     ReactiveFormsModule,
     RouterModule,
@@ -318,6 +310,11 @@ export class ActivationComponent implements OnInit {
   protected mentorLabel(): string {
     const current = this.mentorForm.controls.preference.value;
     return this.mentorOptions.find((option) => option.value === current)?.label ?? 'In-app chat';
+  }
+
+  protected fieldInvalid(name: string): boolean {
+    const control = this.shippingForm.get(name);
+    return !!control && control.invalid && control.touched;
   }
 
   protected selectImage(index: number): void {

@@ -203,41 +203,92 @@
               </div>
             }
             <form [formGroup]="shippingForm" class="form-grid upgrade-form" (ngSubmit)="confirmUpgrade()">
-              <mat-form-field appearance="outline" class="span-2" subscriptSizing="dynamic">
-                <mat-label>Full name</mat-label>
-                <input matInput formControlName="fullName" autocomplete="name" />
-              </mat-form-field>
-              <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                <mat-label>Phone</mat-label>
-                <input matInput formControlName="phone" autocomplete="tel" inputmode="tel" />
-              </mat-form-field>
-              <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                <mat-label>State</mat-label>
-                <mat-select formControlName="state">
-                  @if (shippingForm.controls.state.value && !states.includes(shippingForm.controls.state.value)) {
-                    <mat-option [value]="shippingForm.controls.state.value">{{ shippingForm.controls.state.value }}</mat-option>
-                  }
-                  @for (state of states; track state) {
-                    <mat-option [value]="state">{{ state }}</mat-option>
-                  }
-                </mat-select>
-              </mat-form-field>
-              <mat-form-field appearance="outline" class="span-2" subscriptSizing="dynamic">
-                <mat-label>Street address</mat-label>
-                <input matInput formControlName="street" autocomplete="street-address" />
-              </mat-form-field>
-              <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                <mat-label>City</mat-label>
-                <input matInput formControlName="city" autocomplete="address-level2" />
-              </mat-form-field>
-              <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                <mat-label>Country</mat-label>
-                <input matInput formControlName="country" autocomplete="country-name" />
-              </mat-form-field>
-              <mat-form-field appearance="outline" class="span-2" subscriptSizing="dynamic">
-                <mat-label>Delivery note (optional)</mat-label>
-                <textarea matInput rows="2" formControlName="notes" placeholder="Landmark, gate code or delivery instructions"></textarea>
-              </mat-form-field>
+              <label class="field field--span" [class.is-invalid]="fieldInvalid('fullName')">
+                <span class="field-top"><span class="field-label">Full name</span></span>
+                <span class="input-shell">
+                  <mat-icon aria-hidden="true">person</mat-icon>
+                  <input formControlName="fullName" autocomplete="name" placeholder="Name on the delivery" />
+                </span>
+                @if (fieldInvalid('fullName')) {
+                  <span class="field-error" role="alert">Full name is required.</span>
+                }
+              </label>
+
+              <label class="field" [class.is-invalid]="fieldInvalid('phone')">
+                <span class="field-top"><span class="field-label">Phone</span></span>
+                <span class="input-shell">
+                  <mat-icon aria-hidden="true">call</mat-icon>
+                  <input formControlName="phone" autocomplete="tel" inputmode="tel" placeholder="0803 123 4567" />
+                </span>
+                @if (fieldInvalid('phone')) {
+                  <span class="field-error" role="alert">
+                    {{ shippingForm.get('phone')?.hasError('pattern') ? 'Enter a valid phone number.' : 'Phone number is required.' }}
+                  </span>
+                }
+              </label>
+
+              <label class="field" [class.is-invalid]="fieldInvalid('state')">
+                <span class="field-top"><span class="field-label">State</span></span>
+                <span class="input-shell">
+                  <mat-icon aria-hidden="true">map</mat-icon>
+                  <select formControlName="state" aria-label="State">
+                    <option value="" disabled>Select your state</option>
+                    @if (shippingForm.controls.state.value && !states.includes(shippingForm.controls.state.value)) {
+                      <option [value]="shippingForm.controls.state.value">{{ shippingForm.controls.state.value }}</option>
+                    }
+                    @for (state of states; track state) {
+                      <option [value]="state">{{ state }}</option>
+                    }
+                  </select>
+                  <mat-icon class="select-arrow" aria-hidden="true">expand_more</mat-icon>
+                </span>
+                @if (fieldInvalid('state')) {
+                  <span class="field-error" role="alert">State is required.</span>
+                }
+              </label>
+
+              <label class="field field--span" [class.is-invalid]="fieldInvalid('street')">
+                <span class="field-top"><span class="field-label">Street address</span></span>
+                <span class="input-shell">
+                  <mat-icon aria-hidden="true">home</mat-icon>
+                  <input formControlName="street" autocomplete="street-address" placeholder="House number and street" />
+                </span>
+                @if (fieldInvalid('street')) {
+                  <span class="field-error" role="alert">
+                    {{ shippingForm.get('street')?.hasError('minlength') ? 'Enter at least 3 characters.' : 'Street address is required.' }}
+                  </span>
+                }
+              </label>
+
+              <label class="field" [class.is-invalid]="fieldInvalid('city')">
+                <span class="field-top"><span class="field-label">City</span></span>
+                <span class="input-shell">
+                  <mat-icon aria-hidden="true">location_city</mat-icon>
+                  <input formControlName="city" autocomplete="address-level2" placeholder="City" />
+                </span>
+                @if (fieldInvalid('city')) {
+                  <span class="field-error" role="alert">City is required.</span>
+                }
+              </label>
+
+              <label class="field" [class.is-invalid]="fieldInvalid('country')">
+                <span class="field-top"><span class="field-label">Country</span></span>
+                <span class="input-shell">
+                  <mat-icon aria-hidden="true">public</mat-icon>
+                  <input formControlName="country" autocomplete="country-name" placeholder="Country" />
+                </span>
+                @if (fieldInvalid('country')) {
+                  <span class="field-error" role="alert">Country is required.</span>
+                }
+              </label>
+
+              <label class="field field--notes field--span">
+                <span class="field-top">
+                  <span class="field-label">Delivery note <em>optional</em></span>
+                  <span class="field-count">{{ shippingForm.controls.notes.value.length }}/500</span>
+                </span>
+                <textarea formControlName="notes" rows="2" maxlength="500" placeholder="Landmark, gate code or delivery instructions"></textarea>
+              </label>
             </form>
             <div class="panel-actions">
               <button type="button" class="btn btn-secondary" (click)="closeUpgrade()">Cancel</button>
@@ -473,73 +524,132 @@
                   </div>
                   <form [formGroup]="shippingForm" (ngSubmit)="goToReview()">
                     <div class="form-grid">
-                      <mat-form-field appearance="outline" class="span-2" subscriptSizing="dynamic">
-                        <mat-label>Full name</mat-label>
-                        <input matInput formControlName="fullName" autocomplete="name" />
-                        @if (shippingForm.get('fullName')?.touched && shippingForm.get('fullName')?.hasError('required')) {
-                          <mat-error>Full name is required.</mat-error>
+                      <label class="field field--span" [class.is-invalid]="fieldInvalid('fullName')">
+                        <span class="field-top">
+                          <span class="field-label">Full name</span>
+                        </span>
+                        <span class="input-shell">
+                          <mat-icon aria-hidden="true">person</mat-icon>
+                          <input
+                            formControlName="fullName"
+                            autocomplete="name"
+                            placeholder="Name on the delivery"
+                            [attr.aria-invalid]="fieldInvalid('fullName') ? 'true' : null" />
+                        </span>
+                        @if (fieldInvalid('fullName')) {
+                          <span class="field-error" role="alert">Full name is required.</span>
                         }
-                      </mat-form-field>
+                      </label>
 
-                      <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                        <mat-label>Phone</mat-label>
-                        <input matInput formControlName="phone" autocomplete="tel" inputmode="tel" />
-                        @if (shippingForm.get('phone')?.touched) {
-                          @if (shippingForm.get('phone')?.hasError('required')) {
-                            <mat-error>Phone number is required.</mat-error>
-                          } @else if (shippingForm.get('phone')?.hasError('pattern')) {
-                            <mat-error>Enter a valid phone number.</mat-error>
-                          }
+                      <label class="field" [class.is-invalid]="fieldInvalid('phone')">
+                        <span class="field-top">
+                          <span class="field-label">Phone</span>
+                        </span>
+                        <span class="input-shell">
+                          <mat-icon aria-hidden="true">call</mat-icon>
+                          <input
+                            formControlName="phone"
+                            autocomplete="tel"
+                            inputmode="tel"
+                            placeholder="0803 123 4567"
+                            [attr.aria-invalid]="fieldInvalid('phone') ? 'true' : null" />
+                        </span>
+                        @if (fieldInvalid('phone')) {
+                          <span class="field-error" role="alert">
+                            {{ shippingForm.get('phone')?.hasError('pattern') ? 'Enter a valid phone number.' : 'Phone number is required.' }}
+                          </span>
                         }
-                      </mat-form-field>
+                      </label>
 
-                      <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                        <mat-label>State</mat-label>
-                        <mat-select formControlName="state">
-                          @if (shippingForm.controls.state.value && !states.includes(shippingForm.controls.state.value)) {
-                            <mat-option [value]="shippingForm.controls.state.value">{{ shippingForm.controls.state.value }}</mat-option>
-                          }
-                          @for (state of states; track state) {
-                            <mat-option [value]="state">{{ state }}</mat-option>
-                          }
-                        </mat-select>
-                        @if (shippingForm.get('state')?.touched && shippingForm.get('state')?.hasError('required')) {
-                          <mat-error>State is required.</mat-error>
+                      <label class="field" [class.is-invalid]="fieldInvalid('state')">
+                        <span class="field-top">
+                          <span class="field-label">State</span>
+                        </span>
+                        <span class="input-shell">
+                          <mat-icon aria-hidden="true">map</mat-icon>
+                          <select
+                            formControlName="state"
+                            aria-label="State"
+                            [attr.aria-invalid]="fieldInvalid('state') ? 'true' : null">
+                            <option value="" disabled>Select your state</option>
+                            @if (shippingForm.controls.state.value && !states.includes(shippingForm.controls.state.value)) {
+                              <option [value]="shippingForm.controls.state.value">{{ shippingForm.controls.state.value }}</option>
+                            }
+                            @for (state of states; track state) {
+                              <option [value]="state">{{ state }}</option>
+                            }
+                          </select>
+                          <mat-icon class="select-arrow" aria-hidden="true">expand_more</mat-icon>
+                        </span>
+                        @if (fieldInvalid('state')) {
+                          <span class="field-error" role="alert">State is required.</span>
                         }
-                      </mat-form-field>
+                      </label>
 
-                      <mat-form-field appearance="outline" class="span-2" subscriptSizing="dynamic">
-                        <mat-label>Street address</mat-label>
-                        <input matInput formControlName="street" autocomplete="street-address" />
-                        @if (shippingForm.get('street')?.touched) {
-                          @if (shippingForm.get('street')?.hasError('required')) {
-                            <mat-error>Street address is required.</mat-error>
-                          } @else if (shippingForm.get('street')?.hasError('minlength')) {
-                            <mat-error>Enter at least 3 characters.</mat-error>
-                          }
+                      <label class="field field--span" [class.is-invalid]="fieldInvalid('street')">
+                        <span class="field-top">
+                          <span class="field-label">Street address</span>
+                        </span>
+                        <span class="input-shell">
+                          <mat-icon aria-hidden="true">home</mat-icon>
+                          <input
+                            formControlName="street"
+                            autocomplete="street-address"
+                            placeholder="House number and street"
+                            [attr.aria-invalid]="fieldInvalid('street') ? 'true' : null" />
+                        </span>
+                        @if (fieldInvalid('street')) {
+                          <span class="field-error" role="alert">
+                            {{ shippingForm.get('street')?.hasError('minlength') ? 'Enter at least 3 characters.' : 'Street address is required.' }}
+                          </span>
                         }
-                      </mat-form-field>
+                      </label>
 
-                      <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                        <mat-label>City</mat-label>
-                        <input matInput formControlName="city" autocomplete="address-level2" />
-                        @if (shippingForm.get('city')?.touched && shippingForm.get('city')?.hasError('required')) {
-                          <mat-error>City is required.</mat-error>
+                      <label class="field" [class.is-invalid]="fieldInvalid('city')">
+                        <span class="field-top">
+                          <span class="field-label">City</span>
+                        </span>
+                        <span class="input-shell">
+                          <mat-icon aria-hidden="true">location_city</mat-icon>
+                          <input
+                            formControlName="city"
+                            autocomplete="address-level2"
+                            placeholder="City"
+                            [attr.aria-invalid]="fieldInvalid('city') ? 'true' : null" />
+                        </span>
+                        @if (fieldInvalid('city')) {
+                          <span class="field-error" role="alert">City is required.</span>
                         }
-                      </mat-form-field>
+                      </label>
 
-                      <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                        <mat-label>Country</mat-label>
-                        <input matInput formControlName="country" autocomplete="country-name" />
-                        @if (shippingForm.get('country')?.touched && shippingForm.get('country')?.hasError('required')) {
-                          <mat-error>Country is required.</mat-error>
+                      <label class="field" [class.is-invalid]="fieldInvalid('country')">
+                        <span class="field-top">
+                          <span class="field-label">Country</span>
+                        </span>
+                        <span class="input-shell">
+                          <mat-icon aria-hidden="true">public</mat-icon>
+                          <input
+                            formControlName="country"
+                            autocomplete="country-name"
+                            placeholder="Country"
+                            [attr.aria-invalid]="fieldInvalid('country') ? 'true' : null" />
+                        </span>
+                        @if (fieldInvalid('country')) {
+                          <span class="field-error" role="alert">Country is required.</span>
                         }
-                      </mat-form-field>
+                      </label>
 
-                      <mat-form-field appearance="outline" class="span-2" subscriptSizing="dynamic">
-                        <mat-label>Delivery note (optional)</mat-label>
-                        <textarea matInput rows="2" formControlName="notes" placeholder="Landmark, gate code or delivery instructions"></textarea>
-                      </mat-form-field>
+                      <label class="field field--notes field--span">
+                        <span class="field-top">
+                          <span class="field-label">Delivery note <em>optional</em></span>
+                          <span class="field-count">{{ shippingForm.controls.notes.value.length }}/500</span>
+                        </span>
+                        <textarea
+                          formControlName="notes"
+                          rows="2"
+                          maxlength="500"
+                          placeholder="Landmark, gate code or delivery instructions"></textarea>
+                      </label>
                     </div>
                   </form>
                 </div>
@@ -570,9 +680,11 @@
                     }
                   </div>
                   @if (needsMentorConsent()) {
-                    <mat-checkbox class="consent-row" formControlName="consent">
-                      I agree my mentor can use this channel to contact me about onboarding.
-                    </mat-checkbox>
+                    <label class="check-row">
+                      <input type="checkbox" formControlName="consent" />
+                      <span class="check-ui" aria-hidden="true"><mat-icon>check</mat-icon></span>
+                      <span class="check-copy">I agree my mentor can use this channel to contact me about onboarding.</span>
+                    </label>
                   }
                   @if (mentorForm.controls.preference.value === 'prefer_not_now') {
                     <p class="field-note">No direct mentor outreach will be made. You can change this later if you want support.</p>
@@ -689,12 +801,14 @@
                   </div>
 
                   <div [formGroup]="confirmationForm">
-                    <mat-checkbox class="agreement-card" formControlName="agree">
-                      <span class="agreement-copy">
+                    <label class="check-row check-row--card">
+                      <input type="checkbox" formControlName="agree" />
+                      <span class="check-ui" aria-hidden="true"><mat-icon>check</mat-icon></span>
+                      <span class="check-copy">
                         <strong>I confirm these details are correct.</strong>
                         I authorise ₦{{ p.price | number: '1.0-0' }} to be paid from my wallet for this activation.
                       </span>
-                    </mat-checkbox>
+                    </label>
                   </div>
 
                   @if (!kycSubmitted()) {

@@ -40,6 +40,11 @@ dashboard/activation/
 - One shared checkout state now drives both layouts through a three-step flow:
   plan, delivery/mentor and review/pay. Plan changes rotate the idempotency
   key, and the review agreement is required before the wallet debit.
+- Delivery and upgrade fields use the store editor field system (bordered
+  field groups, uppercase labels, leading icons, inline errors) rather than
+  Material form fields, so activation matches the rest of the platform.
+- The Essential gallery now has four unique images; the duplicate fifth image
+  and its public asset were removed.
 - Desktop uses a two-column checkout: the wizard, product gallery, delivery
   form and review checklist on the left, with a sticky order/payment rail and
   a support entry point on the right.
