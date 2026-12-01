@@ -1,0 +1,154 @@
+<section class="m-support">
+  <header class="m-support-hero" aria-labelledby="m-support-title">
+    <span class="m-support-orb m-support-orb--one" aria-hidden="true"></span>
+    <span class="m-support-orb m-support-orb--two" aria-hidden="true"></span>
+
+    <span class="m-support-badge"><mat-icon aria-hidden="true">support_agent</mat-icon> Store support</span>
+    <h1 id="m-support-title">How can we<br /><span>help you today?</span></h1>
+    <p>Clear answers about orders, delivery, returns, payments and your partner store — plus a real person when you need one.</p>
+
+    <form class="m-support-search" role="search" (submit)="$event.preventDefault()">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <input
+        type="search"
+        name="supportSearch"
+        placeholder="Search help — order, refund, delivery…"
+        aria-label="Search help topics"
+        enterkeyhint="search"
+        [value]="query()"
+        (input)="setQuery($any($event.target).value)"
+      />
+      @if (query()) {
+        <button type="button" class="m-support-clear" (click)="setQuery('')" aria-label="Clear search">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      }
+      <button type="submit" class="m-support-submit" aria-label="Search help">
+        <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+      </button>
+    </form>
+
+    <div class="m-support-hero-links">
+      <a routerLink="/stores">Shop stores <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+      <a [href]="platformUrl + '/partner/signin'">Partner sign in <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+    </div>
+  </header>
+
+  <section class="m-support-topics" aria-labelledby="m-support-topics-title">
+    <div class="m-support-section-head">
+      <div>
+        <span class="m-support-eyebrow">Popular help</span>
+        <h2 id="m-support-topics-title">Start here.</h2>
+      </div>
+      <span>4 quick routes</span>
+    </div>
+
+    <div class="m-support-topic-grid">
+      @for (topic of topics; track topic.title) {
+        @if (topic.faqId) {
+          <button type="button" class="m-support-topic" (click)="openTopicFaq(topic.faqId)">
+            <span class="m-support-topic-icon"><mat-icon aria-hidden="true">{{ topic.icon }}</mat-icon></span>
+            <strong>{{ topic.title }}</strong>
+            <small>{{ topic.action }}</small>
+            <mat-icon class="m-support-topic-arrow" aria-hidden="true">arrow_outward</mat-icon>
+          </button>
+        } @else {
+          <a class="m-support-topic" [href]="topicHref(topic)">
+            <span class="m-support-topic-icon"><mat-icon aria-hidden="true">{{ topic.icon }}</mat-icon></span>
+            <strong>{{ topic.title }}</strong>
+            <small>{{ topic.action }}</small>
+            <mat-icon class="m-support-topic-arrow" aria-hidden="true">arrow_outward</mat-icon>
+          </a>
+        }
+      }
+    </div>
+  </section>
+
+  <section class="m-support-filters" aria-labelledby="m-support-filter-title">
+    <div class="m-support-filter-head">
+      <div>
+        <span class="m-support-eyebrow">Browse help</span>
+        <h2 id="m-support-filter-title">Help topics</h2>
+      </div>
+      @if (hasFilters()) {
+        <button type="button" class="m-support-reset" (click)="clearFilters()">Reset</button>
+      }
+    </div>
+    <div class="m-support-cat-rail">
+      @for (item of categories(); track item.value) {
+        <button
+          type="button"
+          class="m-support-cat"
+          [class.is-active]="category() === item.value"
+          [attr.aria-pressed]="category() === item.value"
+          (click)="selectCategory(item.value)">
+          {{ item.label }}
+          <span>{{ item.count }}</span>
+        </button>
+      }
+    </div>
+  </section>
+
+  <div id="support-faqs" class="m-support-bar">
+    <div>
+      <strong>{{ filteredFaqs().length }} {{ filteredFaqs().length === 1 ? 'answer' : 'answers' }}</strong>
+      <span>{{ activeCategoryLabel() }}@if (query().trim()) { · “{{ query().trim() }}” }</span>
+    </div>
+    @if (hasFilters()) {
+      <button type="button" class="m-support-clear-filters" (click)="clearFilters()">Clear filters</button>
+    }
+  </div>
+
+  @if (filteredFaqs().length === 0) {
+    <div class="m-support-empty">
+      <span class="m-support-empty-icon" aria-hidden="true"><mat-icon>search_off</mat-icon></span>
+      <h2>No answer matched that search.</h2>
+      <p>Try a simpler phrase such as “refund”, “delivery” or “payment”, or clear the filters to browse every topic.</p>
+      <button type="button" class="m-support-btn m-support-btn--primary" (click)="clearFilters()">Show all help</button>
+      <a class="m-support-text-link" [href]="contactUrl">Ask support</a>
+    </div>
+  } @else {
+    <div class="m-support-faq-list">
+      @for (faq of filteredFaqs(); track faq.id) {
+        <article class="m-support-faq" [class.is-open]="isOpen(faq.id)">
+          <button
+            type="button"
+            class="m-support-question"
+            [attr.aria-expanded]="isOpen(faq.id)"
+            [attr.aria-controls]="'m-faq-' + faq.id"
+            (click)="toggleFaq(faq.id)">
+            <span class="m-support-question-copy">
+              <span class="m-support-category">{{ faqCategoryLabel(faq) }}</span>
+              <strong>{{ faq.question }}</strong>
+            </span>
+            <span class="m-support-plus" aria-hidden="true"><mat-icon>{{ isOpen(faq.id) ? 'remove' : 'add' }}</mat-icon></span>
+          </button>
+          @if (isOpen(faq.id)) {
+            <div class="m-support-answer" [id]="'m-faq-' + faq.id" role="region">
+              <p>{{ faq.answer }}</p>
+            </div>
+          }
+        </article>
+      }
+    </div>
+  }
+
+  <section class="m-support-contact" aria-labelledby="m-support-contact-title">
+    <span class="m-support-contact-icon" aria-hidden="true"><mat-icon>headset_mic</mat-icon></span>
+    <span class="m-support-contact-eyebrow">Talk to a human</span>
+    <h2 id="m-support-contact-title">Still stuck? We’re here.</h2>
+    <p>Open a ticket for a payment, delivery or product issue. Include your order number so we can move faster.</p>
+    <a class="m-support-btn m-support-btn--light" [href]="contactUrl">Open a support ticket <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+    <div class="m-support-contact-links">
+      <a [href]="platformUrl + '/partner/signin'">Partner platform</a>
+      <a [href]="platformUrl + '/partner/signup'">Open a store</a>
+    </div>
+  </section>
+
+  <nav class="m-support-policies" aria-label="Store policies">
+    <a routerLink="/legal/terms">Terms</a>
+    <a routerLink="/legal/privacy">Privacy</a>
+    <a routerLink="/legal/cookies">Cookies</a>
+    <a routerLink="/stores">Stores</a>
+  </nav>
+</section>

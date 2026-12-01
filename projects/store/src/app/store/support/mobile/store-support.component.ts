@@ -1,12 +1,14 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { StoreSupportComponent } from '../store-support.component';
+import { MatIconModule } from '@angular/material/icon';
+import { RouterModule } from '@angular/router';
+import { StoreSupportBase } from '../store-support.base';
 
-/** Dedicated mobile entry point for StoreSupportComponent. */
+/** Native mobile help hub: search, quick topics, category rail and FAQ accordion. */
 @Component({
   selector: 'async-store-support-mobile',
-  changeDetection: ChangeDetectionStrategy.Default,
-  imports: [StoreSupportComponent],
-  template: `<async-store-support />`,
-  styles: [`:host { display: block; min-width: 0; overflow-x: clip; }`],
+  templateUrl: './store-support.component.html',
+  styleUrls: ['./store-support.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [MatIconModule, RouterModule],
 })
-export class StoreSupportMobileComponent {}
+export class StoreSupportMobileComponent extends StoreSupportBase {}

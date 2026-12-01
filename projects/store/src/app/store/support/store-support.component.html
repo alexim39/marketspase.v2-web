@@ -1,0 +1,202 @@
+<section class="support-page">
+  <section class="support-hero" aria-labelledby="support-title">
+    <span class="hero-orb hero-orb--one" aria-hidden="true"></span>
+    <span class="hero-orb hero-orb--two" aria-hidden="true"></span>
+
+    <div class="hero-grid ms-store-page">
+      <div class="hero-copy">
+        <span class="hero-badge"><mat-icon aria-hidden="true">support_agent</mat-icon> MarketSpase Store support</span>
+        <h1 id="support-title">How can we<br /><span>help you today?</span></h1>
+        <p class="hero-sub">Find a clear answer about an order, delivery, payment, return or your own partner store. If you still need us, a real person is one ticket away.</p>
+
+        <form class="support-search" role="search" (submit)="$event.preventDefault()">
+          <mat-icon aria-hidden="true">search</mat-icon>
+          <input
+            type="search"
+            name="supportSearch"
+            placeholder="Search help — order, refund, delivery…"
+            aria-label="Search help topics"
+            enterkeyhint="search"
+            [value]="query()"
+            (input)="setQuery($any($event.target).value)"
+          />
+          @if (query()) {
+            <button type="button" class="support-clear" (click)="setQuery('')" aria-label="Clear search">
+              <mat-icon aria-hidden="true">close</mat-icon>
+            </button>
+          }
+          <button type="submit" class="support-search-btn">Search</button>
+        </form>
+
+        <div class="hero-links">
+          <a routerLink="/stores">Shop partner stores <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+          <a [href]="platformUrl + '/partner/signin'">Partner sign in <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+        </div>
+      </div>
+
+      <aside class="contact-panel" aria-labelledby="support-contact-title">
+        <span class="contact-icon" aria-hidden="true"><mat-icon>headset_mic</mat-icon></span>
+        <span class="eyebrow">Talk to a human</span>
+        <h2 id="support-contact-title">Still stuck? We’ll help.</h2>
+        <p>Open a support ticket for a payment, delivery or product issue. Include your order number so we can move faster.</p>
+        <a class="btn btn-light" [href]="contactUrl">Open a support ticket <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+        <div class="contact-meta">
+          <span><mat-icon aria-hidden="true">receipt_long</mat-icon> Order reference helps</span>
+          <span><mat-icon aria-hidden="true">lock</mat-icon> Secure support</span>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="quick-section ms-store-page" aria-labelledby="support-quick-title">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Popular help</span>
+        <h2 id="support-quick-title">Start with the most common questions.</h2>
+      </div>
+      <span class="section-count">4 quick routes</span>
+    </div>
+
+    <div class="quick-grid">
+      @for (topic of topics; track topic.title) {
+        @if (topic.faqId) {
+          <button type="button" class="quick-card" (click)="openTopicFaq(topic.faqId)">
+            <span class="quick-icon"><mat-icon aria-hidden="true">{{ topic.icon }}</mat-icon></span>
+            <span class="quick-copy">
+              <strong>{{ topic.title }}</strong>
+              <small>{{ topic.body }}</small>
+            </span>
+            <span class="quick-action">{{ topic.action }} <mat-icon aria-hidden="true">arrow_forward</mat-icon></span>
+          </button>
+        } @else {
+          <a class="quick-card" [href]="topicHref(topic)">
+            <span class="quick-icon"><mat-icon aria-hidden="true">{{ topic.icon }}</mat-icon></span>
+            <span class="quick-copy">
+              <strong>{{ topic.title }}</strong>
+              <small>{{ topic.body }}</small>
+            </span>
+            <span class="quick-action">{{ topic.action }} <mat-icon aria-hidden="true">arrow_forward</mat-icon></span>
+          </a>
+        }
+      }
+    </div>
+  </section>
+
+  <div class="support-body ms-store-page">
+    <aside class="help-filters" aria-label="Filter help topics">
+      <div class="filter-panel">
+        <header class="filter-head">
+          <div>
+            <span class="eyebrow">Browse help</span>
+            <h2>Help topics</h2>
+          </div>
+          @if (hasFilters()) {
+            <button type="button" class="filter-reset" (click)="clearFilters()">Reset</button>
+          }
+        </header>
+
+        <div class="filter-list">
+          @for (item of categories(); track item.value) {
+            <button
+              type="button"
+              [class.is-active]="category() === item.value"
+              [attr.aria-pressed]="category() === item.value"
+              (click)="selectCategory(item.value)">
+              <span>{{ item.label }}</span>
+              <span class="filter-count">{{ item.count }}</span>
+            </button>
+          }
+        </div>
+
+        <div class="filter-tip">
+          <mat-icon aria-hidden="true">verified_user</mat-icon>
+          <p>Every order is backed by an independent, verified MarketSpase partner.</p>
+        </div>
+      </div>
+    </aside>
+
+    <main id="support-faqs" class="faq-main" aria-labelledby="faq-title">
+      <header class="faq-head">
+        <div>
+          <span class="eyebrow">{{ query().trim() ? 'Search results' : 'Help centre' }}</span>
+          <h2 id="faq-title">{{ activeCategoryLabel() }}</h2>
+          <p>
+            {{ filteredFaqs().length }} {{ filteredFaqs().length === 1 ? 'answer' : 'answers' }}
+            @if (query().trim()) { for “{{ query().trim() }}” }
+          </p>
+        </div>
+        @if (hasFilters()) {
+          <button type="button" class="clear-filters" (click)="clearFilters()">
+            Clear filters <mat-icon aria-hidden="true">close</mat-icon>
+          </button>
+        }
+      </header>
+
+      @if (filteredFaqs().length === 0) {
+        <div class="empty-card">
+          <span class="empty-icon" aria-hidden="true"><mat-icon>search_off</mat-icon></span>
+          <h3>No answer matched that search.</h3>
+          <p>Try a simpler phrase such as “refund”, “delivery” or “payment”, or clear the filters to browse every topic.</p>
+          <div class="empty-actions">
+            <button type="button" class="btn btn-primary" (click)="clearFilters()">Show all help</button>
+            <a class="btn btn-ghost" [href]="contactUrl">Ask support</a>
+          </div>
+        </div>
+      } @else {
+        <div class="faq-list">
+          @for (faq of filteredFaqs(); track faq.id) {
+            <article class="faq-item" [class.is-open]="isOpen(faq.id)">
+              <button
+                type="button"
+                class="faq-question"
+                [attr.aria-expanded]="isOpen(faq.id)"
+                [attr.aria-controls]="'faq-' + faq.id"
+                (click)="toggleFaq(faq.id)">
+                <span class="faq-question-copy">
+                  <span class="faq-category">{{ faqCategoryLabel(faq) }}</span>
+                  <strong>{{ faq.question }}</strong>
+                </span>
+                <mat-icon aria-hidden="true">{{ isOpen(faq.id) ? 'remove' : 'add' }}</mat-icon>
+              </button>
+              @if (isOpen(faq.id)) {
+                <div class="faq-answer" [id]="'faq-' + faq.id" role="region">
+                  <p>{{ faq.answer }}</p>
+                </div>
+              }
+            </article>
+          }
+        </div>
+
+        <div class="faq-foot">
+          <div>
+            <strong>Didn’t find your answer?</strong>
+            <p>Send us the order number and what happened. We’ll take it from there.</p>
+          </div>
+          <a class="btn btn-primary" [href]="contactUrl">Contact support <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+        </div>
+      }
+    </main>
+  </div>
+
+  <section class="support-bottom ms-store-page" aria-labelledby="support-bottom-title">
+    <div class="partner-strip">
+      <div>
+        <span class="eyebrow">Selling on MarketSpase?</span>
+        <h2 id="support-bottom-title">Partner support is here too.</h2>
+        <p>Manage orders, stock and store settings from the partner platform — or talk to us if something blocks you.</p>
+      </div>
+      <div class="partner-actions">
+        <a class="btn btn-primary" [href]="platformUrl + '/partner/signin'">Open partner platform <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+        <a class="btn btn-ghost" [href]="platformUrl + '/partner/signup'">Open a store</a>
+      </div>
+    </div>
+
+    <nav class="policy-links" aria-label="Store policies">
+      <span>MarketSpase Store</span>
+      <a routerLink="/legal/terms">Terms</a>
+      <a routerLink="/legal/privacy">Privacy</a>
+      <a routerLink="/legal/cookies">Cookies</a>
+      <a routerLink="/stores">Find a store</a>
+    </nav>
+  </section>
+</section>
