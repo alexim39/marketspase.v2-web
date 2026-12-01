@@ -1,0 +1,325 @@
+<section class="mobile-store">
+  <section class="m-hero" aria-labelledby="m-store-title">
+    <span class="m-hero-orb m-hero-orb--one" aria-hidden="true"></span>
+    <span class="m-hero-orb m-hero-orb--two" aria-hidden="true"></span>
+
+    <div class="m-hero-copy">
+      <span class="m-badge"><mat-icon aria-hidden="true">storefront</mat-icon> Independent marketplace</span>
+      <h1 id="m-store-title">Good finds.<br /><span>Real people.</span></h1>
+      <p>Shop daily essentials and wellness finds from independent MarketSpase partners. Every order supports a real person.</p>
+
+      <form class="m-search" role="search" (submit)="submitSearch($event)">
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <input
+          type="search"
+          name="storeSearch"
+          placeholder="Search stores and products"
+          aria-label="Search stores"
+          enterkeyhint="search"
+          [value]="searchQuery()"
+          (input)="setSearch($any($event.target).value)"
+        />
+        <button type="submit" aria-label="Search">
+          <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+        </button>
+      </form>
+
+      <div class="m-hero-actions">
+        <a class="m-btn m-btn--light" routerLink="/stores">Shop all stores <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+        <a class="m-btn m-btn--glass" [href]="platformUrl + '/partner/signup'">Sell with us</a>
+      </div>
+
+      <div class="m-trust-pills" aria-label="Marketplace promises">
+        <span><mat-icon aria-hidden="true">verified_user</mat-icon> Verified</span>
+        <span><mat-icon aria-hidden="true">lock</mat-icon> Secure</span>
+        <span><mat-icon aria-hidden="true">local_shipping</mat-icon> Tracked</span>
+      </div>
+    </div>
+
+    <div class="m-hero-visual">
+      @if (loading()) {
+        <div class="m-spotlight m-spotlight--loading" aria-hidden="true">
+          <span class="m-skeleton m-spotlight-shimmer"></span>
+          <span class="m-spotlight-copy">
+            <span class="m-spotlight-logo m-spotlight-logo--loading"></span>
+            <span class="m-spotlight-text"><span class="m-skeleton-line loading-line"></span><span class="m-skeleton-line short loading-line"></span></span>
+          </span>
+        </div>
+      } @else if (heroStore(); as store) {
+        <a class="m-spotlight" [routerLink]="['/', store.slug]">
+          @if (storeImage(store)) {
+            <img [src]="storeImage(store)" [alt]="store.name" />
+          } @else {
+            <span class="m-spotlight-fallback" aria-hidden="true"><mat-icon>storefront</mat-icon></span>
+          }
+          <span class="m-spotlight-shade" aria-hidden="true"></span>
+          <span class="m-spotlight-badge"><mat-icon aria-hidden="true">verified</mat-icon> Featured store</span>
+          <span class="m-spotlight-copy">
+            <span class="m-spotlight-logo">
+              @if (logoImage(store)) {
+                <img [src]="logoImage(store)" [alt]="" />
+              } @else {
+                {{ initials(store) }}
+              }
+            </span>
+            <span class="m-spotlight-text">
+              <strong>{{ store.name }}</strong>
+              <small>{{ store.tagline || 'Independent MarketSpase partner' }}</small>
+            </span>
+            <span class="m-spotlight-go" aria-hidden="true"><mat-icon>arrow_forward</mat-icon></span>
+          </span>
+        </a>
+      } @else {
+        <a class="m-spotlight m-spotlight--empty" routerLink="/stores">
+          <span class="m-spotlight-fallback" aria-hidden="true"><mat-icon>storefront</mat-icon></span>
+          <span class="m-spotlight-copy">
+            <span class="m-spotlight-text">
+              <strong>Partner stores are opening.</strong>
+              <small>Be the first independent store in the marketplace.</small>
+            </span>
+          </span>
+        </a>
+      }
+
+    </div>
+  </section>
+
+  <section class="m-section m-categories" aria-labelledby="m-categories-title">
+    <div class="m-section-head">
+      <div>
+        <span class="m-eyebrow">Shop by need</span>
+        <h2 id="m-categories-title">Find your kind of good.</h2>
+      </div>
+      <button type="button" class="m-link" (click)="resetCategory()">All</button>
+    </div>
+
+    <div class="m-category-rail">
+      <button
+        type="button"
+        class="m-category"
+        [class.is-active]="activeCategory() === 'all'"
+        [attr.aria-pressed]="activeCategory() === 'all'"
+        (click)="resetCategory()">
+        <span class="m-category-icon"><mat-icon aria-hidden="true">apps</mat-icon></span>
+        <span>All</span>
+      </button>
+      @for (category of categories; track category.value) {
+        <button
+          type="button"
+          class="m-category"
+          [class.is-active]="activeCategory() === category.value"
+          [attr.aria-pressed]="activeCategory() === category.value"
+          (click)="selectCategory(category.value)">
+          <span class="m-category-icon"><mat-icon aria-hidden="true">{{ category.icon }}</mat-icon></span>
+          <span>{{ category.label }}</span>
+        </button>
+      }
+    </div>
+  </section>
+
+  <section class="m-section m-stores" aria-labelledby="m-stores-title">
+    <div class="m-section-head">
+      <div>
+        <span class="m-eyebrow">Partner stores</span>
+        <h2 id="m-stores-title">{{ activeCategoryLabel() }}</h2>
+      </div>
+      <a class="m-link" routerLink="/stores">See all <mat-icon aria-hidden="true">chevron_right</mat-icon></a>
+    </div>
+
+    @if (loading()) {
+      <div class="m-store-rail" role="status" aria-label="Loading partner stores">
+        @for (placeholder of [1, 2, 3]; track placeholder) {
+          <div class="m-store-card m-skeleton-card" aria-hidden="true">
+            <div class="m-skeleton m-skeleton-banner"></div>
+            <div class="m-skeleton-body">
+              <div class="m-skeleton-line short"></div>
+              <div class="m-skeleton-line"></div>
+            </div>
+          </div>
+        }
+      </div>
+    } @else if (filteredStores().length === 0) {
+      <div class="m-state">
+        <span class="m-state-icon" aria-hidden="true"><mat-icon>inventory_2</mat-icon></span>
+        @if (storeCount() === 0) {
+          <strong>Partner stores are opening soon.</strong>
+          <p>The first MarketSpase partner shops are being prepared. Check back shortly or open your own store.</p>
+          <a class="m-btn m-btn--primary" routerLink="/stores">Browse the directory</a>
+        } @else {
+          <strong>No stores in {{ activeCategoryLabel() }} yet.</strong>
+          <p>New shelves open every week. Browse every store while this category fills up.</p>
+          <button type="button" class="m-btn m-btn--primary" (click)="resetCategory()">Show all stores</button>
+        }
+      </div>
+    } @else {
+      <div class="m-store-rail">
+        @for (store of filteredStores(); track store.slug) {
+          <a class="m-store-card" [routerLink]="['/', store.slug]">
+            <span class="m-store-banner">
+              @if (storeImage(store)) {
+                <img [src]="storeImage(store)" [alt]="store.name" loading="lazy" />
+              } @else {
+                <span class="m-store-fallback" aria-hidden="true"><mat-icon>storefront</mat-icon></span>
+              }
+              <span class="m-store-verified"><mat-icon aria-hidden="true">verified</mat-icon> Verified</span>
+              <span class="m-store-logo">
+                @if (logoImage(store)) {
+                  <img [src]="logoImage(store)" [alt]="" loading="lazy" />
+                } @else {
+                  {{ initials(store) }}
+                }
+              </span>
+            </span>
+            <span class="m-store-copy">
+              <span class="m-store-top">
+                <strong>{{ store.name }}</strong>
+                <mat-icon aria-hidden="true">arrow_outward</mat-icon>
+              </span>
+              <small>{{ store.tagline || 'Independent MarketSpase partner' }}</small>
+              <span class="m-store-meta">
+                <span>{{ store.productCount }} {{ store.productCount === 1 ? 'product' : 'products' }}</span>
+                @if (categoriesFor(store)[0]; as category) { <span>{{ category }}</span> }
+              </span>
+            </span>
+          </a>
+        }
+        @if (activeCategory() === 'all') {
+          <a class="m-store-card m-store-card--partner" [href]="platformUrl + '/partner/signup'">
+            <span class="m-partner-art" aria-hidden="true">
+              <span class="m-partner-ring"></span>
+              <mat-icon>add_business</mat-icon>
+            </span>
+            <span class="m-store-copy">
+              <span class="m-store-top"><strong>Open your store</strong><mat-icon aria-hidden="true">arrow_outward</mat-icon></span>
+              <small>Bring your products, set your margin and share one link.</small>
+              <span class="m-store-meta"><span>Start selling</span></span>
+            </span>
+          </a>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="m-section m-finds" aria-labelledby="m-finds-title">
+    <div class="m-section-head">
+      <div>
+        <span class="m-eyebrow">Fresh finds</span>
+        <h2 id="m-finds-title">Chosen by real people.</h2>
+      </div>
+      <a class="m-link" routerLink="/stores">See all <mat-icon aria-hidden="true">chevron_right</mat-icon></a>
+    </div>
+
+    @if (productsLoading()) {
+      <div class="m-product-rail" role="status" aria-label="Loading featured products">
+        @for (placeholder of [1, 2, 3]; track placeholder) {
+          <div class="m-product-card m-skeleton-card" aria-hidden="true">
+            <div class="m-skeleton m-skeleton-square"></div>
+            <div class="m-skeleton-body">
+              <div class="m-skeleton-line short"></div>
+              <div class="m-skeleton-line"></div>
+            </div>
+          </div>
+        }
+      </div>
+    } @else if (featuredProducts().length === 0) {
+      <div class="m-state">
+        <span class="m-state-icon" aria-hidden="true"><mat-icon>inventory_2</mat-icon></span>
+        <strong>New shelves are being stocked.</strong>
+        <p>Partner stores are preparing their first products. Check back soon or browse the directory.</p>
+        <a class="m-btn m-btn--primary" routerLink="/stores">Browse stores</a>
+      </div>
+    } @else {
+      <div class="m-product-rail">
+        @for (item of featuredProducts(); track item.product.id) {
+          <a class="m-product-card" [routerLink]="['/', item.store.slug, 'product', item.product.id]">
+            <span class="m-product-image">
+              @if (productImage(item.product)) {
+                <img [src]="productImage(item.product)" [alt]="item.product.name" loading="lazy" />
+              } @else {
+                <span class="m-product-fallback" aria-hidden="true"><mat-icon>inventory_2</mat-icon></span>
+              }
+              <span class="m-product-tag">{{ item.product.category || 'Partner pick' }}</span>
+            </span>
+            <span class="m-product-copy">
+              <span class="m-product-store">{{ item.store.name }}</span>
+              <strong>{{ item.product.name }}</strong>
+              <span class="m-product-footer">
+                <span class="m-product-price">{{ money(item.product.retailPrice) }}</span>
+                <span class="m-product-arrow" aria-hidden="true"><mat-icon>arrow_outward</mat-icon></span>
+              </span>
+            </span>
+          </a>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="m-section m-promise" aria-labelledby="m-promise-title">
+    <div class="m-section-head">
+      <div>
+        <span class="m-eyebrow">Shop with confidence</span>
+        <h2 id="m-promise-title">Built for real-life shopping.</h2>
+      </div>
+    </div>
+
+    <div class="m-promise-grid">
+      <article>
+        <span><mat-icon aria-hidden="true">verified_user</mat-icon></span>
+        <strong>Verified partners</strong>
+        <p>Every store belongs to a real MarketSpase partner.</p>
+      </article>
+      <article>
+        <span><mat-icon aria-hidden="true">lock</mat-icon></span>
+        <strong>Secure checkout</strong>
+        <p>Your payment details stay protected end to end.</p>
+      </article>
+      <article>
+        <span><mat-icon aria-hidden="true">local_shipping</mat-icon></span>
+        <strong>Delivery updates</strong>
+        <p>Follow every order from processing to your door.</p>
+      </article>
+      <article>
+        <span><mat-icon aria-hidden="true">support_agent</mat-icon></span>
+        <strong>Human support</strong>
+        <p>Questions before or after checkout? We answer.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="m-section m-how" aria-labelledby="m-how-title">
+    <div class="m-section-head">
+      <div>
+        <span class="m-eyebrow">Simple by design</span>
+        <h2 id="m-how-title">Three steps. One good feeling.</h2>
+      </div>
+    </div>
+
+    <ol class="m-how-list">
+      <li>
+        <span class="m-how-number">01</span>
+        <span class="m-how-icon"><mat-icon aria-hidden="true">explore</mat-icon></span>
+        <span><strong>Find a store</strong><small>Browse by need or open a shared store link.</small></span>
+      </li>
+      <li>
+        <span class="m-how-number">02</span>
+        <span class="m-how-icon"><mat-icon aria-hidden="true">shopping_bag</mat-icon></span>
+        <span><strong>Buy securely</strong><small>Check out safely and get a clear delivery window.</small></span>
+      </li>
+      <li>
+        <span class="m-how-number">03</span>
+        <span class="m-how-icon"><mat-icon aria-hidden="true">favorite</mat-icon></span>
+        <span><strong>Support real people</strong><small>Your order goes to an independent partner.</small></span>
+      </li>
+    </ol>
+  </section>
+
+  <section class="m-partner" aria-labelledby="m-partner-title">
+    <span class="m-partner-orb" aria-hidden="true"></span>
+    <img class="m-partner-mark" src="/logo/marketspase-mark-white.png" alt="" width="1024" height="1024" loading="lazy" />
+    <span class="m-eyebrow">For partners</span>
+    <h2 id="m-partner-title">Your products. Your store. Your margin.</h2>
+    <p>Buy resale stock, publish what you want to sell and share one store link with your audience.</p>
+    <a class="m-btn m-btn--light" [href]="platformUrl + '/partner/signup'">Open your store <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+    <a class="m-partner-support" routerLink="/support">Talk to support</a>
+  </section>
+</section>

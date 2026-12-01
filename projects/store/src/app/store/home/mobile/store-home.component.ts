@@ -1,12 +1,14 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { StoreHomeComponent } from '../store-home.component';
+import { MatIconModule } from '@angular/material/icon';
+import { RouterModule } from '@angular/router';
+import { StoreHomeBase } from '../store-home.base';
 
-/** Dedicated mobile entry point for StoreHomeComponent. */
+/** Native-style mobile storefront: search, category rail, store and product rails. */
 @Component({
   selector: 'async-store-home-mobile',
-  changeDetection: ChangeDetectionStrategy.Default,
-  imports: [StoreHomeComponent],
-  template: `<async-store-home />`,
-  styles: [`:host { display: block; min-width: 0; overflow-x: clip; }`],
+  templateUrl: './store-home.component.html',
+  styleUrls: ['./store-home.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [MatIconModule, RouterModule],
 })
-export class StoreHomeMobileComponent {}
+export class StoreHomeMobileComponent extends StoreHomeBase {}

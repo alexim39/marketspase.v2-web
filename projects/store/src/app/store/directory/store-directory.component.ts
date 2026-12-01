@@ -5,7 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import { ErrorStateComponent } from '@marketspase/shared/ui/error-state/error-state.component';
 import { PageHeaderComponent } from '@marketspase/shared/ui/page-header/page-header.component';
 import { StatePanelComponent } from '@marketspase/shared/ui/state-panel/state-panel.component';
@@ -25,6 +25,7 @@ import { StoreService, storeAssetUrl, storeError } from '../store.service';
 export class StoreDirectoryComponent implements OnInit {
   private readonly storesApi = inject(StoreService);
   private readonly seo = inject(SeoService);
+  private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly loading = signal(true);
@@ -45,6 +46,7 @@ export class StoreDirectoryComponent implements OnInit {
       description: 'Browse independent MarketSpase partner stores.',
       path: '/stores',
     });
+    this.query.set(this.route.snapshot.queryParamMap.get('q') ?? '');
     this.load();
   }
 
