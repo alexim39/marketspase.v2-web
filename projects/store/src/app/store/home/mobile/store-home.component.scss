@@ -174,7 +174,9 @@ img {
 
 .m-btn {
   display: inline-flex;
+  box-sizing: border-box;
   min-height: 48px;
+  min-width: 0;
   align-items: center;
   justify-content: center;
   gap: 5px;
