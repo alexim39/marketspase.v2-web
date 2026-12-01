@@ -1,0 +1,197 @@
+<section class="m-directory">
+  <header class="m-dir-hero" aria-labelledby="m-directory-title">
+    <span class="m-dir-orb m-dir-orb--one" aria-hidden="true"></span>
+    <span class="m-dir-orb m-dir-orb--two" aria-hidden="true"></span>
+
+    <span class="m-dir-badge"><mat-icon aria-hidden="true">storefront</mat-icon> Store directory</span>
+    <h1 id="m-directory-title">Find a store.<br /><span>Meet the person behind it.</span></h1>
+    <p>Browse independent MarketSpase partner shops and buy directly from a real person building their own business.</p>
+
+    <form class="m-dir-search" role="search" (submit)="search($event)">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <input
+        type="search"
+        name="storeSearch"
+        placeholder="Search stores by name"
+        aria-label="Search stores"
+        enterkeyhint="search"
+        [value]="query()"
+        (input)="setQuery($any($event.target).value)"
+      />
+      @if (query()) {
+        <button class="m-dir-clear" type="button" (click)="clearSearch()" aria-label="Clear search">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      }
+      <button class="m-dir-submit" type="submit" aria-label="Search stores">
+        <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+      </button>
+    </form>
+
+    <div class="m-dir-stats" aria-label="Directory at a glance">
+      <div><strong>{{ loading() ? '—' : storeCount() }}</strong><span>{{ storeCount() === 1 ? 'store' : 'stores' }}</span></div>
+      <div><strong>{{ loading() ? '—' : productCount() }}</strong><span>{{ productCount() === 1 ? 'product' : 'products' }}</span></div>
+      <div><strong>100%</strong><span>verified</span></div>
+    </div>
+  </header>
+
+  <section class="m-dir-filters" aria-labelledby="m-dir-categories-title">
+    <div class="m-dir-filter-head">
+      <h2 id="m-dir-categories-title">Shop by category</h2>
+      @if (category() !== 'all' || query().trim()) {
+        <button type="button" class="m-dir-reset" (click)="clearSearch()">Reset</button>
+      }
+    </div>
+    <div class="m-dir-cat-rail">
+      <button
+        type="button"
+        class="m-dir-cat"
+        [class.is-active]="category() === 'all'"
+        [attr.aria-pressed]="category() === 'all'"
+        (click)="selectCategory('all')">
+        All
+        <span>{{ storeCount() }}</span>
+      </button>
+      @for (item of categories(); track item.label) {
+        <button
+          type="button"
+          class="m-dir-cat"
+          [class.is-active]="category() === item.label"
+          [attr.aria-pressed]="category() === item.label"
+          (click)="selectCategory(item.label)">
+          {{ item.label }}
+          <span>{{ item.count }}</span>
+        </button>
+      }
+    </div>
+  </section>
+
+  <div class="m-dir-bar">
+    <div class="m-dir-count">
+      <strong>{{ filteredStores().length }} {{ filteredStores().length === 1 ? 'store' : 'stores' }}</strong>
+      <span>
+        {{ filteredProductCount() }} {{ filteredProductCount() === 1 ? 'product' : 'products' }}
+        @if (query().trim()) { · “{{ query().trim() }}” }
+      </span>
+    </div>
+    <label class="m-dir-sort">
+      <mat-icon aria-hidden="true">sort</mat-icon>
+      <select
+        aria-label="Sort stores"
+        [value]="sort()"
+        (change)="setSort($any($event.target).value)">
+        @for (option of sortOptions; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+      <mat-icon class="m-dir-sort-chev" aria-hidden="true">expand_more</mat-icon>
+    </label>
+  </div>
+
+  @if (loading()) {
+    <div class="m-dir-list" role="status" aria-label="Loading partner stores">
+      @for (placeholder of [1, 2, 3]; track placeholder) {
+        <div class="m-dir-card m-dir-skeleton-card" aria-hidden="true">
+          <div class="m-dir-skeleton m-dir-skeleton-banner"></div>
+          <div class="m-dir-skeleton-body">
+            <div class="m-dir-skeleton-line short"></div>
+            <div class="m-dir-skeleton-line"></div>
+            <div class="m-dir-skeleton-line medium"></div>
+          </div>
+        </div>
+      }
+    </div>
+  } @else if (error()) {
+    <div class="m-dir-empty">
+      <span class="m-dir-empty-icon" aria-hidden="true"><mat-icon>wifi_off</mat-icon></span>
+      <h2>The directory is taking a moment.</h2>
+      <p>{{ error() }}</p>
+      <button type="button" class="m-dir-btn m-dir-btn--primary" (click)="search()">Try again</button>
+      <a class="m-dir-text-link" routerLink="/support">Contact support</a>
+    </div>
+  } @else if (filteredStores().length === 0) {
+    <div class="m-dir-empty">
+      <span class="m-dir-empty-icon" aria-hidden="true"><mat-icon>{{ query().trim() ? 'search_off' : 'storefront' }}</mat-icon></span>
+      @if (query().trim()) {
+        <h2>No stores match “{{ query().trim() }}”.</h2>
+        <p>The name may be shortened, misspelled or that store may not be published yet.</p>
+        @if (suggestions().length) {
+          <div class="m-dir-suggestions" aria-label="Suggested stores">
+            @for (suggestion of suggestions(); track suggestion) {
+              <button type="button" (click)="applySuggestion(suggestion)">{{ suggestion }}</button>
+            }
+          </div>
+        }
+        <button type="button" class="m-dir-btn m-dir-btn--primary" (click)="clearSearch()">Show all stores</button>
+        <a class="m-dir-text-link" routerLink="/support">Ask support</a>
+      } @else if (storeCount() === 0) {
+        <h2>Partner stores are opening soon.</h2>
+        <p>The first independent MarketSpase shops are being prepared. Check back shortly or open your own store.</p>
+        <a class="m-dir-btn m-dir-btn--primary" [href]="platformUrl + '/partner/signup'">Open a store</a>
+        <a class="m-dir-text-link" routerLink="/support">Contact support</a>
+      } @else {
+        <h2>No stores in {{ categoryLabel() }} yet.</h2>
+        <p>New partner shelves open every week. Browse every store while this category fills up.</p>
+        <button type="button" class="m-dir-btn m-dir-btn--primary" (click)="selectCategory('all')">Show all stores</button>
+        <a class="m-dir-text-link" routerLink="/support">Request a product</a>
+      }
+    </div>
+  } @else {
+    <div class="m-dir-list" [class.m-dir-list--single]="filteredStores().length === 1">
+      @for (store of filteredStores(); track store.slug) {
+        <a class="m-dir-card" [routerLink]="['/', store.slug]">
+          <span class="m-dir-banner">
+            @if (storeImage(store)) {
+              <img [src]="storeImage(store)" [alt]="store.name" loading="lazy" />
+            } @else {
+              <span class="m-dir-fallback" aria-hidden="true"><mat-icon>storefront</mat-icon></span>
+            }
+            <span class="m-dir-verified"><mat-icon aria-hidden="true">verified</mat-icon> Verified</span>
+            <span class="m-dir-logo">
+              @if (logoImage(store)) {
+                <img [src]="logoImage(store)" [alt]="" />
+              } @else {
+                {{ initials(store) }}
+              }
+            </span>
+          </span>
+          <span class="m-dir-copy">
+            <span class="m-dir-card-top">
+              <strong>{{ store.name }}</strong>
+              <mat-icon aria-hidden="true">arrow_outward</mat-icon>
+            </span>
+            <small>{{ store.tagline || 'Independent MarketSpase partner' }}</small>
+            @if (storeCategories(store).length) {
+              <span class="m-dir-tags">
+                @for (category of storeCategories(store); track category) {
+                  <span>{{ category }}</span>
+                }
+              </span>
+            }
+            <span class="m-dir-meta">
+              <span><mat-icon aria-hidden="true">inventory_2</mat-icon>{{ productLabel(store) }}</span>
+              <span><mat-icon aria-hidden="true">local_shipping</mat-icon>{{ deliveryLabel(store) }}</span>
+            </span>
+          </span>
+        </a>
+      }
+    </div>
+
+    @if (hasMore()) {
+      <button type="button" class="m-dir-btn m-dir-btn--ghost m-dir-more" (click)="loadMore()" [disabled]="loadingMore()">
+        <mat-icon aria-hidden="true">{{ loadingMore() ? 'hourglass_top' : 'expand_more' }}</mat-icon>
+        {{ loadingMore() ? 'Loading more…' : 'Load more stores' }}
+      </button>
+    }
+  }
+
+  <section class="m-dir-promo" aria-labelledby="m-dir-promo-title">
+    <span class="m-dir-promo-orb" aria-hidden="true"></span>
+    <img src="/logo/marketspase-mark-white.png" alt="" width="1024" height="1024" loading="lazy" />
+    <span class="m-dir-promo-eyebrow">For partners</span>
+    <h2 id="m-dir-promo-title">Your shelf belongs here.</h2>
+    <p>Open your own store, publish your products and share one link with your audience.</p>
+    <a class="m-dir-btn m-dir-btn--light" [href]="platformUrl + '/partner/signup'">Open your store <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+    <a class="m-dir-text-link m-dir-promo-link" routerLink="/support">Talk to support</a>
+  </section>
+</section>

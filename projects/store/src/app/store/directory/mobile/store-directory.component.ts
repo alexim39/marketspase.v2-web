@@ -1,12 +1,14 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { StoreDirectoryComponent } from '../store-directory.component';
+import { MatIconModule } from '@angular/material/icon';
+import { RouterModule } from '@angular/router';
+import { StoreDirectoryBase } from '../store-directory.base';
 
-/** Dedicated mobile entry point for StoreDirectoryComponent. */
+/** Native mobile store finder: search, category rail, sort and store cards. */
 @Component({
   selector: 'async-store-directory-mobile',
-  changeDetection: ChangeDetectionStrategy.Default,
-  imports: [StoreDirectoryComponent],
-  template: `<async-store-directory />`,
-  styles: [`:host { display: block; min-width: 0; overflow-x: clip; }`],
+  templateUrl: './store-directory.component.html',
+  styleUrls: ['./store-directory.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [MatIconModule, RouterModule],
 })
-export class StoreDirectoryMobileComponent {}
+export class StoreDirectoryMobileComponent extends StoreDirectoryBase {}
