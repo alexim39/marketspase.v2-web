@@ -47,7 +47,7 @@ const PLATFORM_ROUTES = [
   /^\/dashboard\/messages(?:\/sms)?$/,
   /^\/dashboard\/progress$/,
   /^\/dashboard\/training(?:\/(?:paths|library|analytics|tutorials|courses(?:\/[^/]+(?:\/lessons\/[^/]+)?)?|[^/]+))?$/,
-  /^\/dashboard\/wallet(?:\/(?:history|deposit|deposit\/result))?$/,
+  /^\/dashboard\/wallet(?:\/(?:send|history|deposit|deposit\/result))?$/,
   /^\/dashboard\/community(?:\/(?:feed|events))?$/,
   /^\/dashboard\/marketing(?:\/.*)?$/,
   /^\/dashboard\/ora$/,
