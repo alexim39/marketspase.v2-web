@@ -59,6 +59,26 @@ export class SignUpFacade {
     }
   }
 
+  /** 0-4 score used by the signup strength meter. */
+  passwordScore(): number {
+    const value = String(this.form.controls.password.value ?? '');
+    if (!value) return 0;
+    let score = 0;
+    if (value.length >= 8) score += 1;
+    if (/[a-z]/.test(value) && /[A-Z]/.test(value)) score += 1;
+    if (/\d/.test(value)) score += 1;
+    if (/[^A-Za-z0-9]/.test(value)) score += 1;
+    return Math.min(score, 4);
+  }
+
+  passwordLabel(): string {
+    const score = this.passwordScore();
+    if (score <= 1) return 'Use 8+ characters with a number';
+    if (score === 2) return 'Fair — add a number or symbol';
+    if (score === 3) return 'Good password';
+    return 'Strong password';
+  }
+
   onSubmit(): void {
     if (this.isSubmitting()) return;
     this.markAllAsTouched();

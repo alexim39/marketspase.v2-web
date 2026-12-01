@@ -20,8 +20,15 @@ auth/mobile-auth-shell/       # brand, safe areas, card, secure note
   wrapper.
 - The public marketing nav and footer are hidden on mobile auth routes only;
   desktop auth keeps the existing nav and footer.
-- Mobile inputs use email/tel input modes, autocomplete, 44px actions and a
-  focused single-column card.
+- Signup uses the same field system as the store editor: bordered field
+  groups, uppercase labels, leading icons, focused/invalid states and inline
+  field errors instead of Material form fields.
+- Desktop signup is a two-panel join experience: a dark benefit/steps panel
+  beside the form, a password strength meter, a terms card and trust row.
+- Mobile signup is a native page with a sticky app bar, compact hero, one
+  column of fields and a fixed create-account dock above the safe area.
+- Auth inputs use email/tel input modes, autocomplete, 44px actions and a
+  focused single-column layout.
 
 Verified:
 

@@ -1,117 +1,231 @@
-<div class="page">
-  <div class="signup-panel dp-card">
-    @if (isSubmitting()) {
-      <mat-progress-bar mode="indeterminate" class="auth-progress" aria-label="Creating your account"></mat-progress-bar>
-    }
-    <a class="back" routerLink="/" (click)="scrollToTop()">← Back to home</a>
-    <p class="eyebrow">MarketSpase · Start your online business</p>
-    <h1>Create your free business account</h1>
-    <p class="sub">This is where your online business starts. We&rsquo;ll email you a verification link, then Ora will meet you with your first plan.</p>
+<section class="signup-page">
+  <div class="signup-shell">
+    <aside class="signup-story" aria-label="Why join MarketSpase">
+      <span class="story-orbit story-orbit--one" aria-hidden="true"></span>
+      <span class="story-orbit story-orbit--two" aria-hidden="true"></span>
 
-    @if (referralCode() || leadId()) {
-      <p class="referral-note" role="status">
-        <mat-icon aria-hidden="true">handshake</mat-icon>
-        <span>
-          @if (referralCode()) {
-            You&rsquo;re joining through <strong>&#64;{{ referralCode() }}</strong>. Your sponsor will be your mentor and team upline.
-          } @else {
-            Your application is linked to a partner. Your sponsor will be your mentor and team upline.
-          }
-          If that link is no longer active, MarketSpase will still create your account and place you for onboarding.
-        </span>
-      </p>
-    }
-
-    <form [formGroup]="signUpForm" (ngSubmit)="onSubmit()">
-      <div class="names-row">
-        <mat-form-field appearance="outline">
-          <mat-label>First name</mat-label>
-          <input matInput formControlName="name" autocomplete="given-name" />
-          @if (signUpForm.get('name')?.hasError('required') && signUpForm.get('name')?.touched) {
-            <mat-error>First name is required</mat-error>
-          }
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-          <mat-label>Surname</mat-label>
-          <input matInput formControlName="surname" autocomplete="family-name" />
-          @if (signUpForm.get('surname')?.hasError('required') && signUpForm.get('surname')?.touched) {
-            <mat-error>Surname is required</mat-error>
-          }
-        </mat-form-field>
+      <div class="story-top">
+        <span class="story-badge"><mat-icon aria-hidden="true">bolt</mat-icon>Free partner account</span>
+        <h1>Build a business that moves with you.</h1>
+        <p>
+          Real products, campaign-funded prospects and Ora, your AI business partner.
+          No monthly fee. No card to start.
+        </p>
       </div>
 
-      <mat-form-field appearance="outline">
-        <mat-label>Phone number</mat-label>
-        <input matInput type="tel" formControlName="phone" autocomplete="tel" placeholder="08080 XXX XXX" />
-        @if (signUpForm.get('phone')?.hasError('required') && signUpForm.get('phone')?.touched) {
-          <mat-error>Phone number is required</mat-error>
-        }
-        @if (signUpForm.get('phone')?.hasError('pattern') && signUpForm.get('phone')?.touched) {
-          <mat-error>Enter a valid phone number</mat-error>
-        }
-      </mat-form-field>
+      <ul class="story-benefits">
+        <li>
+          <span class="benefit-icon" aria-hidden="true"><mat-icon>storefront</mat-icon></span>
+          <span><strong>Your own storefront</strong><small>Sell MarketSpase products under your own link.</small></span>
+        </li>
+        <li>
+          <span class="benefit-icon" aria-hidden="true"><mat-icon>person_search</mat-icon></span>
+          <span><strong>Prospects, not guesswork</strong><small>Qualified campaign leads land in your pipeline.</small></span>
+        </li>
+        <li>
+          <span class="benefit-icon" aria-hidden="true"><mat-icon>smart_toy</mat-icon></span>
+          <span><strong>Ora plans with you</strong><small>Daily priorities, follow-ups and business guidance.</small></span>
+        </li>
+        <li>
+          <span class="benefit-icon" aria-hidden="true"><mat-icon>account_balance_wallet</mat-icon></span>
+          <span><strong>One Naira wallet</strong><small>Commissions, transfers and withdrawals in one place.</small></span>
+        </li>
+      </ul>
 
-      <mat-form-field appearance="outline">
-        <mat-label>Email address</mat-label>
-        <input matInput type="email" formControlName="email" autocomplete="email" />
-        @if (signUpForm.get('email')?.hasError('email') && signUpForm.get('email')?.touched) {
-          <mat-error>Email is invalid</mat-error>
-        }
-        @if (signUpForm.get('email')?.hasError('required') && signUpForm.get('email')?.touched) {
-          <mat-error>Email is required</mat-error>
-        }
-      </mat-form-field>
+      <div class="story-steps" aria-label="How signup works">
+        <div><span>01</span><strong>Create</strong><small>Your free account</small></div>
+        <div><span>02</span><strong>Verify</strong><small>One email link</small></div>
+        <div><span>03</span><strong>Meet Ora</strong><small>Your first plan</small></div>
+      </div>
 
-      <mat-form-field appearance="outline">
-        <mat-label>Enter your password</mat-label>
-        <input matInput [type]="hide() ? 'password' : 'text'" formControlName="password" autocomplete="new-password" />
-        <button mat-icon-button matSuffix type="button" (click)="hide.set(!hide())" [attr.aria-label]="'Toggle password visibility'" [attr.aria-pressed]="hide()">
-          <mat-icon>{{ hide() ? 'visibility_off' : 'visibility' }}</mat-icon>
-        </button>
-        @if (signUpForm.get('password')?.hasError('required') && signUpForm.get('password')?.touched) {
-          <mat-error>Password is required</mat-error>
-        }
-        @if (signUpForm.get('password')?.errors?.['minDigits'] && signUpForm.get('password')?.touched) {
-          <mat-error>Password must have at least 8 characters</mat-error>
-        }
-      </mat-form-field>
+      <div class="story-foot">
+        <span><mat-icon aria-hidden="true">lock</mat-icon>Secure signup</span>
+        <span><mat-icon aria-hidden="true">credit_card_off</mat-icon>No card required</span>
+        <span><mat-icon aria-hidden="true">schedule</mat-icon>About 2 minutes</span>
+      </div>
+    </aside>
 
-      <mat-checkbox formControlName="tnc" class="terms-check">
-        I agree to the Terms of Service and Privacy Policy
-      </mat-checkbox>
-      @if (signUpForm.get('tnc')?.invalid && signUpForm.get('tnc')?.touched) {
-        <p class="field-error" role="alert">You must accept the terms to create an account.</p>
-      }
+    <div class="signup-form-panel">
+      <a class="back" routerLink="/" (click)="scrollToTop()">
+        <mat-icon aria-hidden="true">arrow_back</mat-icon>
+        Back to home
+      </a>
 
-      <button mat-flat-button color="primary" type="submit" [disabled]="isSubmitting()" [attr.aria-busy]="isSubmitting()" class="submit-btn">
-        @if (isSubmitting()) {
-          <span class="btn-inline">
-            <span class="btn-spinner" aria-hidden="true"></span>
-            <span>Creating your account…</span>
+      <header class="form-head">
+        <span class="eyebrow">Partner signup</span>
+        <h2>Create your free account</h2>
+        <p>Start in minutes. We&rsquo;ll email a verification link, then Ora meets you with your first plan.</p>
+      </header>
+
+      @if (referralCode() || leadId()) {
+        <aside class="referral-note" role="status">
+          <span class="referral-icon" aria-hidden="true"><mat-icon>handshake</mat-icon></span>
+          <span>
+            @if (referralCode()) {
+              You&rsquo;re joining through <strong>&#64;{{ referralCode() }}</strong>. Your sponsor will be your mentor and team upline.
+            } @else {
+              Your application is linked to a partner. Your sponsor will be your mentor and team upline.
+            }
+            If that link is no longer active, MarketSpase will still create your account and place you for onboarding.
           </span>
-        } @else {
-          <span class="btn-inline"><span>Create my business account</span></span>
-        }
-      </button>
-      @if (isSubmitting()) {
-        <p class="form-status" role="status" aria-live="polite">
-          <span class="status-dot" aria-hidden="true"></span>
-          Securing your workspace and preparing your verification email…
-        </p>
+        </aside>
       }
-    </form>
 
-    <p class="alt">
-      Already have an account?
-      <a routerLink="../../partner/signin" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Sign in</a>
-    </p>
+      <form id="signup-form" [formGroup]="signUpForm" (ngSubmit)="onSubmit()" class="signup-form" novalidate>
+        <div class="form-grid">
+          <label class="field" [class.is-invalid]="invalid('name')">
+            <span class="field-top"><span class="field-label">First name</span></span>
+            <span class="input-shell">
+              <mat-icon aria-hidden="true">person</mat-icon>
+              <input
+                formControlName="name"
+                autocomplete="given-name"
+                placeholder="First name"
+                [attr.aria-invalid]="invalid('name') ? 'true' : null" />
+            </span>
+            @if (invalid('name')) {
+              <span class="field-error" role="alert">First name is required.</span>
+            }
+          </label>
 
-    <p class="legal">
-      By creating an account, you agree to our
-      <a href="https://store.marketspase.com/legal/terms" target="_blank" rel="noopener">Terms of Service</a>
-      and
-      <a href="https://store.marketspase.com/legal/privacy" target="_blank" rel="noopener">Privacy Policy</a>.
-    </p>
+          <label class="field" [class.is-invalid]="invalid('surname')">
+            <span class="field-top"><span class="field-label">Surname</span></span>
+            <span class="input-shell">
+              <mat-icon aria-hidden="true">person</mat-icon>
+              <input
+                formControlName="surname"
+                autocomplete="family-name"
+                placeholder="Surname"
+                [attr.aria-invalid]="invalid('surname') ? 'true' : null" />
+            </span>
+            @if (invalid('surname')) {
+              <span class="field-error" role="alert">Surname is required.</span>
+            }
+          </label>
+
+          <label class="field field--span" [class.is-invalid]="invalid('phone')">
+            <span class="field-top"><span class="field-label">Phone number</span></span>
+            <span class="input-shell">
+              <mat-icon aria-hidden="true">call</mat-icon>
+              <input
+                type="tel"
+                inputmode="tel"
+                formControlName="phone"
+                autocomplete="tel"
+                placeholder="0803 123 4567"
+                [attr.aria-invalid]="invalid('phone') ? 'true' : null" />
+            </span>
+            @if (invalid('phone')) {
+              <span class="field-error" role="alert">
+                {{ signUpForm.get('phone')?.hasError('pattern') ? 'Enter a valid phone number.' : 'Phone number is required.' }}
+              </span>
+            }
+          </label>
+
+          <label class="field field--span" [class.is-invalid]="invalid('email')">
+            <span class="field-top"><span class="field-label">Email address</span></span>
+            <span class="input-shell">
+              <mat-icon aria-hidden="true">mail</mat-icon>
+              <input
+                type="email"
+                inputmode="email"
+                formControlName="email"
+                autocomplete="email"
+                placeholder="you@example.com"
+                [attr.aria-invalid]="invalid('email') ? 'true' : null" />
+            </span>
+            @if (invalid('email')) {
+              <span class="field-error" role="alert">
+                {{ signUpForm.get('email')?.hasError('email') ? 'Use a valid email address.' : 'Email address is required.' }}
+              </span>
+            }
+          </label>
+
+          <label class="field field--span" [class.is-invalid]="invalid('password')">
+            <span class="field-top">
+              <span class="field-label">Password</span>
+              <span class="field-count" [class.is-weak]="passwordScore() <= 1">{{ passwordLabel() }}</span>
+            </span>
+            <span class="input-shell">
+              <mat-icon aria-hidden="true">lock</mat-icon>
+              <input
+                [type]="hide() ? 'password' : 'text'"
+                formControlName="password"
+                autocomplete="new-password"
+                placeholder="At least 8 characters"
+                [attr.aria-invalid]="invalid('password') ? 'true' : null" />
+              <button
+                type="button"
+                class="input-action"
+                (click)="hide.set(!hide())"
+                [attr.aria-label]="hide() ? 'Show password' : 'Hide password'"
+                [attr.aria-pressed]="!hide()">
+                <mat-icon aria-hidden="true">{{ hide() ? 'visibility_off' : 'visibility' }}</mat-icon>
+              </button>
+            </span>
+            <span class="password-meter" aria-hidden="true">
+              <i [class.is-on]="passwordScore() >= 1" [class.is-warm]="passwordScore() <= 2"></i>
+              <i [class.is-on]="passwordScore() >= 2" [class.is-warm]="passwordScore() <= 2"></i>
+              <i [class.is-on]="passwordScore() >= 3"></i>
+              <i [class.is-on]="passwordScore() >= 4"></i>
+            </span>
+            @if (invalid('password')) {
+              <span class="field-error" role="alert">
+                {{ signUpForm.get('password')?.hasError('minDigits') ? 'Password must have at least 8 characters.' : 'Password is required.' }}
+              </span>
+            }
+          </label>
+        </div>
+
+        <label class="check-row check-row--card" [class.is-invalid]="signUpForm.get('tnc')?.invalid && signUpForm.get('tnc')?.touched">
+          <input type="checkbox" formControlName="tnc" />
+          <span class="check-ui" aria-hidden="true"><mat-icon>check</mat-icon></span>
+          <span class="check-copy">
+            <strong>I agree to the Terms of Service and Privacy Policy.</strong>
+            You keep full ownership of your business and can leave at any time.
+          </span>
+        </label>
+        @if (signUpForm.get('tnc')?.invalid && signUpForm.get('tnc')?.touched) {
+          <p class="field-error" role="alert">Accept the terms to create your account.</p>
+        }
+
+        <button type="submit" class="btn btn-primary submit-btn" [disabled]="isSubmitting()" [attr.aria-busy]="isSubmitting()">
+          @if (isSubmitting()) {
+            <span class="btn-spinner" aria-hidden="true"></span>
+            Creating your account…
+          } @else {
+            Create my business account
+            <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+          }
+        </button>
+
+        @if (isSubmitting()) {
+          <p class="form-status" role="status" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            Securing your workspace and preparing your verification email…
+          </p>
+        } @else {
+          <p class="form-note">
+            <mat-icon aria-hidden="true">mark_email_read</mat-icon>
+            We&rsquo;ll send a verification link. No card is needed to join.
+          </p>
+        }
+      </form>
+
+      <p class="alt">Already have an account? <a routerLink="../../partner/signin">Sign in</a></p>
+
+      <p class="legal">
+        By creating an account, you agree to our
+        <a href="https://store.marketspase.com/legal/terms" target="_blank" rel="noopener">Terms of Service</a>
+        and
+        <a href="https://store.marketspase.com/legal/privacy" target="_blank" rel="noopener">Privacy Policy</a>.
+      </p>
+
+      <div class="trust-row" aria-label="Signup assurances">
+        <span><mat-icon aria-hidden="true">verified_user</mat-icon>Encrypted in transit</span>
+        <span><mat-icon aria-hidden="true">support_agent</mat-icon>Human support</span>
+        <span><mat-icon aria-hidden="true">cancel</mat-icon>Cancel any time</span>
+      </div>
+    </div>
   </div>
-</div>
+</section>

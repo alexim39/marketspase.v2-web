@@ -1,0 +1,202 @@
+<section class="signup-mobile">
+  <header class="mobile-appbar">
+    <a class="bar-back" routerLink="/" aria-label="Back to home">
+      <mat-icon aria-hidden="true">arrow_back</mat-icon>
+    </a>
+    <span class="bar-title">Create account</span>
+    <a class="bar-link" routerLink="../../partner/signin">Sign in</a>
+  </header>
+
+  <div class="mobile-body">
+    <section class="hero" aria-labelledby="signup-title">
+      <span class="hero-mark" aria-hidden="true"><mat-icon>rocket_launch</mat-icon></span>
+      <span class="eyebrow">Free partner account</span>
+      <h1 id="signup-title">Start your business in minutes.</h1>
+      <p>No monthly fee. Verify your email, meet Ora and get your first plan.</p>
+      <div class="hero-chips" aria-label="What is included">
+        <span><mat-icon aria-hidden="true">check_circle</mat-icon>Free to start</span>
+        <span><mat-icon aria-hidden="true">smart_toy</mat-icon>Ora included</span>
+        <span><mat-icon aria-hidden="true">verified_user</mat-icon>Secure</span>
+      </div>
+    </section>
+
+    @if (vm.referralCode() || vm.leadId()) {
+      <div class="referral-note" role="status">
+        <span class="referral-icon" aria-hidden="true"><mat-icon>handshake</mat-icon></span>
+        <span>
+          @if (vm.referralCode()) {
+            You&rsquo;re joining through <strong>&#64;{{ vm.referralCode() }}</strong>. Your sponsor will be your mentor and team upline.
+          } @else {
+            Your application is linked to a partner. Your sponsor will be your mentor and team upline.
+          }
+        </span>
+      </div>
+    }
+
+    <section class="form-card" aria-labelledby="details-title">
+      <header class="section-head">
+        <span class="section-icon" aria-hidden="true"><mat-icon>person_add</mat-icon></span>
+        <div>
+          <span class="section-index">01 · Your details</span>
+          <h2 id="details-title">Create your account</h2>
+          <p>Use a name and email you can access. Your verification link goes there.</p>
+        </div>
+      </header>
+
+      <form id="signup-form" [formGroup]="vm.form" (ngSubmit)="vm.onSubmit()" class="signup-form" novalidate>
+        <div class="field-grid">
+          <label class="field" [class.is-invalid]="invalid('name')">
+            <span class="field-top"><span class="field-label">First name</span></span>
+            <span class="input-shell">
+              <mat-icon aria-hidden="true">person</mat-icon>
+              <input
+                formControlName="name"
+                autocomplete="given-name"
+                placeholder="First name"
+                [attr.aria-invalid]="invalid('name') ? 'true' : null" />
+            </span>
+            @if (invalid('name')) {
+              <span class="field-error" role="alert">First name is required.</span>
+            }
+          </label>
+
+          <label class="field" [class.is-invalid]="invalid('surname')">
+            <span class="field-top"><span class="field-label">Surname</span></span>
+            <span class="input-shell">
+              <mat-icon aria-hidden="true">person</mat-icon>
+              <input
+                formControlName="surname"
+                autocomplete="family-name"
+                placeholder="Surname"
+                [attr.aria-invalid]="invalid('surname') ? 'true' : null" />
+            </span>
+            @if (invalid('surname')) {
+              <span class="field-error" role="alert">Surname is required.</span>
+            }
+          </label>
+
+          <label class="field" [class.is-invalid]="invalid('phone')">
+            <span class="field-top"><span class="field-label">Phone number</span></span>
+            <span class="input-shell">
+              <mat-icon aria-hidden="true">call</mat-icon>
+              <input
+                type="tel"
+                inputmode="tel"
+                formControlName="phone"
+                autocomplete="tel"
+                placeholder="0803 123 4567"
+                [attr.aria-invalid]="invalid('phone') ? 'true' : null" />
+            </span>
+            @if (invalid('phone')) {
+              <span class="field-error" role="alert">
+                {{ vm.form.get('phone')?.hasError('pattern') ? 'Enter a valid phone number.' : 'Phone number is required.' }}
+              </span>
+            }
+          </label>
+
+          <label class="field" [class.is-invalid]="invalid('email')">
+            <span class="field-top"><span class="field-label">Email address</span></span>
+            <span class="input-shell">
+              <mat-icon aria-hidden="true">mail</mat-icon>
+              <input
+                type="email"
+                inputmode="email"
+                formControlName="email"
+                autocomplete="email"
+                placeholder="you@example.com"
+                [attr.aria-invalid]="invalid('email') ? 'true' : null" />
+            </span>
+            @if (invalid('email')) {
+              <span class="field-error" role="alert">
+                {{ vm.form.get('email')?.hasError('email') ? 'Use a valid email address.' : 'Email address is required.' }}
+              </span>
+            }
+          </label>
+
+          <label class="field" [class.is-invalid]="invalid('password')">
+            <span class="field-top">
+              <span class="field-label">Password</span>
+              <span class="field-count" [class.is-weak]="vm.passwordScore() <= 1">{{ vm.passwordLabel() }}</span>
+            </span>
+            <span class="input-shell">
+              <mat-icon aria-hidden="true">lock</mat-icon>
+              <input
+                [type]="vm.hide() ? 'password' : 'text'"
+                formControlName="password"
+                autocomplete="new-password"
+                placeholder="At least 8 characters"
+                [attr.aria-invalid]="invalid('password') ? 'true' : null" />
+              <button
+                type="button"
+                class="input-action"
+                (click)="vm.hide.set(!vm.hide())"
+                [attr.aria-label]="vm.hide() ? 'Show password' : 'Hide password'"
+                [attr.aria-pressed]="!vm.hide()">
+                <mat-icon aria-hidden="true">{{ vm.hide() ? 'visibility_off' : 'visibility' }}</mat-icon>
+              </button>
+            </span>
+            <span class="password-meter" aria-hidden="true">
+              <i [class.is-on]="vm.passwordScore() >= 1" [class.is-warm]="vm.passwordScore() <= 2"></i>
+              <i [class.is-on]="vm.passwordScore() >= 2" [class.is-warm]="vm.passwordScore() <= 2"></i>
+              <i [class.is-on]="vm.passwordScore() >= 3"></i>
+              <i [class.is-on]="vm.passwordScore() >= 4"></i>
+            </span>
+            @if (invalid('password')) {
+              <span class="field-error" role="alert">
+                {{ vm.form.get('password')?.hasError('minDigits') ? 'Password must have at least 8 characters.' : 'Password is required.' }}
+              </span>
+            }
+          </label>
+        </div>
+
+        <div class="agreement-head">
+          <span class="field-label">Agreement</span>
+        </div>
+
+        <label class="check-row check-row--card" [class.is-invalid]="vm.form.get('tnc')?.invalid && vm.form.get('tnc')?.touched">
+          <input type="checkbox" formControlName="tnc" />
+          <span class="check-ui" aria-hidden="true"><mat-icon>check</mat-icon></span>
+          <span class="check-copy">
+            <strong>I agree to the Terms of Service and Privacy Policy.</strong>
+            You keep full ownership of your business and can leave at any time.
+          </span>
+        </label>
+        @if (vm.form.get('tnc')?.invalid && vm.form.get('tnc')?.touched) {
+          <p class="field-error" role="alert">Accept the terms to create your account.</p>
+        }
+
+        <p class="form-note">
+          <mat-icon aria-hidden="true">mark_email_read</mat-icon>
+          We&rsquo;ll send a verification link. No card is needed to join.
+        </p>
+      </form>
+    </section>
+
+    <p class="alt">Already have an account? <a routerLink="../../partner/signin">Sign in</a></p>
+
+    <p class="legal">
+      By creating an account, you agree to our
+      <a href="https://store.marketspase.com/legal/terms" target="_blank" rel="noopener">Terms</a>
+      and
+      <a href="https://store.marketspase.com/legal/privacy" target="_blank" rel="noopener">Privacy Policy</a>.
+    </p>
+
+    <p class="secure"><mat-icon aria-hidden="true">shield</mat-icon>Encrypted in transit · Cancel any time</p>
+  </div>
+
+  <div class="submit-dock">
+    <div class="dock-copy">
+      <span>Free account</span>
+      <strong>No card required</strong>
+    </div>
+    <button type="button" class="dock-submit" (click)="submit()" [disabled]="vm.isSubmitting()" [attr.aria-busy]="vm.isSubmitting()">
+      @if (vm.isSubmitting()) {
+        <span class="btn-spinner" aria-hidden="true"></span>
+        Creating…
+      } @else {
+        Create account
+        <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+      }
+    </button>
+  </div>
+</section>
