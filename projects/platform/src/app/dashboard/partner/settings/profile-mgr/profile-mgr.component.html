@@ -262,6 +262,9 @@
                 <span class="input-shell input-shell--select">
                   <mat-icon aria-hidden="true">school</mat-icon>
                   <select formControlName="educationBackground">
+                    @if (professionalForm.get('educationBackground')?.value && !educationOptions.includes(professionalForm.get('educationBackground')?.value)) {
+                      <option [value]="professionalForm.get('educationBackground')?.value">{{ professionalForm.get('educationBackground')?.value }}</option>
+                    }
                     @for (education of educationOptions; track education) { <option [value]="education">{{ education }}</option> }
                   </select>
                   <mat-icon class="select-chevron" aria-hidden="true">expand_more</mat-icon>

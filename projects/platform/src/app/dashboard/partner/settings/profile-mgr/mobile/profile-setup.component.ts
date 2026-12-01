@@ -15,17 +15,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { COMMA, ENTER } from '@angular/cdk/keycodes';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatChipInputEvent, MatChipsModule } from '@angular/material/chips';
-import { provideNativeDateAdapter } from '@angular/material/core';
-import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatRadioModule } from '@angular/material/radio';
-import { MatSelectModule } from '@angular/material/select';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AvatarComponent } from '../../../../../_common/avatar.component';
 import { PartnerInterface, PartnerService } from '../../../../../_common/services/partner.service';
@@ -58,6 +50,7 @@ interface MentorOption {
   value: MentorHandoffPreference;
   title: string;
   note: string;
+  icon: string;
 }
 
 const EDUCATION_OPTIONS = [
@@ -75,11 +68,11 @@ const EDUCATION_OPTIONS = [
 ];
 
 const MENTOR_OPTIONS: MentorOption[] = [
-  { value: 'in_app', title: 'In-app chat', note: 'Keep every conversation inside MarketSpase.' },
-  { value: 'email', title: 'Email', note: 'Share your email with your direct mentor.' },
-  { value: 'whatsapp', title: 'WhatsApp', note: 'Let your mentor message your phone on WhatsApp.' },
-  { value: 'phone', title: 'Phone call', note: 'Allow a direct call during onboarding.' },
-  { value: 'prefer_not_now', title: 'Prefer not now', note: 'Pause all direct mentor outreach.' },
+  { value: 'in_app', title: 'In-app chat', note: 'Keep every conversation inside MarketSpase.', icon: 'forum' },
+  { value: 'email', title: 'Email', note: 'Share your email with your direct mentor.', icon: 'mail' },
+  { value: 'whatsapp', title: 'WhatsApp', note: 'Let your mentor message your phone on WhatsApp.', icon: 'chat' },
+  { value: 'phone', title: 'Phone call', note: 'Allow a direct call during onboarding.', icon: 'call' },
+  { value: 'prefer_not_now', title: 'Prefer not now', note: 'Pause all direct mentor outreach.', icon: 'do_not_disturb_on' },
 ];
 
 /**
@@ -96,21 +89,14 @@ const MENTOR_OPTIONS: MentorOption[] = [
   imports: [
     AvatarComponent,
     DeleteAccountComponent,
-    MatButtonModule,
-    MatCheckboxModule,
     MatChipsModule,
-    MatDatepickerModule,
-    MatFormFieldModule,
     MatIconModule,
-    MatInputModule,
-    MatRadioModule,
-    MatSelectModule,
     ReactiveFormsModule,
     RouterModule,
   ],
   templateUrl: './profile-setup.component.html',
   styleUrls: ['./profile-setup.component.scss'],
-  providers: [ProfileService, provideNativeDateAdapter()],
+  providers: [ProfileService],
 })
 export class MobileProfileSetupComponent implements OnInit {
   private readonly profileService = inject(ProfileService);
@@ -139,7 +125,12 @@ export class MobileProfileSetupComponent implements OnInit {
   protected readonly educationOptions = EDUCATION_OPTIONS;
   protected readonly countries = Countries;
   protected readonly states = States;
-  protected readonly today = new Date();
+  protected readonly todayIso = (() => {
+    const d = new Date();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${d.getFullYear()}-${month}-${day}`;
+  })();
   protected readonly chipSeparatorKeys = [ENTER, COMMA];
   protected isNigeria = true;
 
@@ -221,7 +212,7 @@ export class MobileProfileSetupComponent implements OnInit {
       surname: new FormControl(p.surname ?? '', Validators.required),
       email: new FormControl(p.email ?? '', [Validators.required, Validators.email]),
       phone: new FormControl(p.phone ?? '', [Validators.required, Validators.pattern(/^[0-9+\s()-]{7,20}$/)]),
-      dobDatePicker: new FormControl<Date | null>(this.toDate(p.dobDatePicker)),
+      dobDatePicker: new FormControl<string | null>(this.dateToIso(p.dobDatePicker) || null),
       bio: new FormControl(p.bio ?? ''),
       address: new FormGroup({
         street: new FormControl(p.address?.street ?? '', Validators.required),
@@ -272,6 +263,29 @@ export class MobileProfileSetupComponent implements OnInit {
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
     return `${date.getFullYear()}-${month}-${day}`;
+  }
+
+  protected dateOfBirthValue(): string {
+    return this.dateToIso(this.personalForm?.get('dobDatePicker')?.value);
+  }
+
+  protected onDateOfBirthInput(event: Event): void {
+    const value = (event.target as HTMLInputElement).value;
+    const control = this.personalForm?.get('dobDatePicker');
+    if (!control) return;
+    control.setValue(value || null);
+    control.markAsDirty();
+    control.markAsTouched();
+  }
+
+  protected onHideCurrent(event: MouseEvent): void {
+    this.hideCurrent.set(!this.hideCurrent());
+    event.stopPropagation();
+  }
+
+  protected onHideNew(event: MouseEvent): void {
+    this.hideNew.set(!this.hideNew());
+    event.stopPropagation();
   }
 
   protected get hobbyControl(): FormControl<string[]> {
