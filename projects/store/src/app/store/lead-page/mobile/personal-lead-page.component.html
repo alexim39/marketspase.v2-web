@@ -1,0 +1,241 @@
+@if (facade.loading()) {
+  <div class="m-state">
+    <span class="m-spinner" aria-hidden="true"></span>
+    <p>Preparing this page…</p>
+  </div>
+} @else if (facade.error(); as message) {
+  <div class="m-state">
+    <span class="m-state-icon"><mat-icon>person_off</mat-icon></span>
+    <h1>This page isn’t available</h1>
+    <p>{{ message }}</p>
+  </div>
+} @else if (facade.page(); as p) {
+  <main class="lead-mobile">
+    <section class="m-hero">
+      <div class="m-hero-top">
+        <p class="m-kicker"><span aria-hidden="true"></span>{{ facade.heroBadge() }}</p>
+        <button class="m-icon-btn" type="button" (click)="sharePage()" aria-label="Share this page">
+          <mat-icon aria-hidden="true">ios_share</mat-icon>
+        </button>
+      </div>
+
+      <div class="m-identity">
+        @if (facade.image(p.profileImage); as photo) {
+          <img class="m-avatar" [src]="photo" [alt]="p.name" />
+        } @else {
+          <span class="m-avatar m-avatar-initials" aria-hidden="true">{{ facade.initial(p.name) }}</span>
+        }
+        <div class="m-identity-copy">
+          <p class="m-partner-name">{{ p.name }}</p>
+          <p class="m-handle">&#64;{{ p.username }}</p>
+          @if (facade.jobTitle(); as role) {
+            <span class="m-role">{{ role }}</span>
+          }
+        </div>
+      </div>
+
+      <div class="m-available"><span aria-hidden="true"></span>Available for a conversation</div>
+
+      <h1>{{ facade.heroHeadline() }}</h1>
+      <p class="m-sub">{{ facade.heroSub() }}</p>
+
+      <div class="m-hero-actions">
+        <button class="m-btn m-btn-primary" type="button" (click)="openLeadSheet()">
+          Start a conversation <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+        </button>
+        @if (facade.whatsappUrl(); as wa) {
+          <a class="m-btn m-btn-ghost" [href]="wa" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+            <mat-icon aria-hidden="true">chat</mat-icon>
+          </a>
+        }
+      </div>
+
+      <div class="m-trust">
+        <span><mat-icon aria-hidden="true">lock</mat-icon> Private</span>
+        <span><mat-icon aria-hidden="true">schedule</mat-icon> Personal reply</span>
+        <span><mat-icon aria-hidden="true">block</mat-icon> No spam</span>
+      </div>
+    </section>
+
+    @if (shareNotice(); as notice) {
+      <p class="m-share-note" role="status">{{ notice }}</p>
+    }
+
+    <nav class="m-quick-actions" aria-label="Quick actions">
+      @if (facade.whatsappUrl(); as wa) {
+        <a [href]="wa" target="_blank" rel="noopener">
+          <span><mat-icon aria-hidden="true">chat</mat-icon></span>
+          <small>WhatsApp</small>
+        </a>
+      }
+      @if (facade.displayPhone(); as phone) {
+        <a [href]="'tel:' + phone">
+          <span><mat-icon aria-hidden="true">call</mat-icon></span>
+          <small>Call</small>
+        </a>
+      }
+      @if (p.store; as store) {
+        <a [routerLink]="['/', store.slug]">
+          <span><mat-icon aria-hidden="true">storefront</mat-icon></span>
+          <small>Store</small>
+        </a>
+      }
+      @if (facade.joinUrl(); as join) {
+        <a [href]="join">
+          <span><mat-icon aria-hidden="true">person_add</mat-icon></span>
+          <small>Join team</small>
+        </a>
+      }
+      <button type="button" (click)="sharePage()">
+        <span><mat-icon aria-hidden="true">ios_share</mat-icon></span>
+        <small>Share</small>
+      </button>
+    </nav>
+
+    <section class="m-card">
+      <p class="m-eyebrow">The story</p>
+      <h2>Why this work matters</h2>
+      <p class="m-copy">{{ facade.story() }}</p>
+      @if (facade.achievements().length) {
+        <div class="m-chips">
+          @for (achievement of facade.achievements(); track achievement) {
+            <span><mat-icon aria-hidden="true">workspace_premium</mat-icon>{{ achievement }}</span>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="m-card">
+      <p class="m-eyebrow">What you get</p>
+      <h2>A clear path, not a pitch</h2>
+      <ul class="m-points">
+        @for (point of facade.points(); track point) {
+          <li><span><mat-icon aria-hidden="true">check</mat-icon></span>{{ point }}</li>
+        }
+      </ul>
+    </section>
+
+    <section class="m-card">
+      <p class="m-eyebrow">What happens next</p>
+      <h2>Simple, human, no pressure</h2>
+      <ol class="m-steps">
+        @for (step of facade.steps; track step.title; let index = $index) {
+          <li>
+            <span class="m-step-number">{{ index + 1 }}</span>
+            <span><strong>{{ step.title }}</strong><small>{{ step.copy }}</small></span>
+          </li>
+        }
+      </ol>
+    </section>
+
+    @if (facade.testimonial(); as quote) {
+      <blockquote class="m-quote">
+        <mat-icon aria-hidden="true">format_quote</mat-icon>
+        <p>“{{ quote }}”</p>
+        <footer>— {{ p.name }}</footer>
+      </blockquote>
+    }
+
+    @if (facade.videoUrl(); as video) {
+      <a class="m-video" [href]="video" target="_blank" rel="noopener">
+        <span class="m-video-icon"><mat-icon aria-hidden="true">play_arrow</mat-icon></span>
+        <span><small>Video testimonial</small><strong>Hear the story in their own words</strong><em>{{ facade.videoDomain() }}</em></span>
+        <mat-icon class="m-video-arrow" aria-hidden="true">arrow_outward</mat-icon>
+      </a>
+    }
+
+    @if (facade.inviteNote(); as note) {
+      <section class="m-note">
+        <span><mat-icon aria-hidden="true">waving_hand</mat-icon></span>
+        <div><strong>A note from {{ facade.firstName() }}</strong><p>{{ note }}</p></div>
+      </section>
+    }
+
+    @if (p.store; as store) {
+      <a class="m-store" [routerLink]="['/', store.slug]">
+        @if (facade.image(store.logo); as logo) {
+          <img [src]="logo" [alt]="store.name" />
+        } @else {
+          <span class="m-store-mark"><mat-icon aria-hidden="true">storefront</mat-icon></span>
+        }
+        <span class="m-store-copy">
+          <small>Visit the store</small>
+          <strong>{{ store.name }}</strong>
+          <em>{{ store.tagline }}</em>
+        </span>
+        <mat-icon aria-hidden="true">chevron_right</mat-icon>
+      </a>
+    }
+
+    @if (facade.hasDirectContact()) {
+      <section class="m-card m-contact">
+        <p class="m-eyebrow">Prefer a direct line?</p>
+        <h2>Reach {{ facade.firstName() }} directly.</h2>
+        <div class="m-contact-actions">
+          @if (facade.whatsappUrl(); as wa) {
+            <a [href]="wa" target="_blank" rel="noopener"><mat-icon aria-hidden="true">chat</mat-icon> WhatsApp</a>
+          }
+          @if (facade.displayPhone(); as phone) {
+            <a [href]="'tel:' + phone"><mat-icon aria-hidden="true">call</mat-icon> {{ phone }}</a>
+          }
+          @if (facade.displayEmail(); as email) {
+            <a [href]="'mailto:' + email"><mat-icon aria-hidden="true">mail</mat-icon> Email</a>
+          }
+          @if (p.store; as store) {
+            <a [routerLink]="['/', store.slug]"><mat-icon aria-hidden="true">storefront</mat-icon> Store</a>
+          }
+          @if (facade.joinUrl(); as join) {
+            <a [href]="join"><mat-icon aria-hidden="true">person_add</mat-icon> Join my team</a>
+          }
+        </div>
+      </section>
+    }
+
+    @if (facade.socials().length) {
+      <section class="m-social">
+        <p class="m-eyebrow">Follow the journey</p>
+        <h2>More from {{ facade.firstName() }}</h2>
+        <div class="m-social-links">
+          @for (social of facade.socials(); track social.label) {
+            <a [href]="social.url" target="_blank" rel="noopener">
+              <mat-icon aria-hidden="true">{{ social.icon }}</mat-icon>{{ social.label }}
+            </a>
+          }
+        </div>
+      </section>
+    }
+
+    <footer class="m-footer">
+      <span>MarketSpase · independent partner page</span>
+      @if (facade.location(); as location) {
+        <span>{{ location }}</span>
+      }
+    </footer>
+  </main>
+
+  @if (!sheetOpen() && showCta()) {
+    <div class="m-cta-bar">
+      <div><strong>Let’s talk</strong><span>Personal reply · No pressure</span></div>
+      <button type="button" (click)="openLeadSheet()">Start <mat-icon aria-hidden="true">arrow_forward</mat-icon></button>
+    </div>
+  }
+
+  @if (sheetOpen()) {
+    <button class="m-sheet-backdrop" type="button" aria-label="Close conversation form" (click)="closeLeadSheet()"></button>
+    <section class="m-sheet" role="dialog" aria-modal="true" aria-labelledby="lead-sheet-title" cdkTrapFocus>
+      <div class="m-sheet-grab" aria-hidden="true"></div>
+      <header class="m-sheet-head">
+        <div>
+          <p class="m-eyebrow">Start here</p>
+          <h2 id="lead-sheet-title">Let’s talk</h2>
+        </div>
+        <button class="m-sheet-close" type="button" (click)="closeLeadSheet()" aria-label="Close form" cdkFocusInitial>
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      </header>
+      <div class="m-sheet-body">
+        <async-lead-capture-form />
+      </div>
+    </section>
+  }
+}

@@ -1,0 +1,232 @@
+@if (facade.loading()) {
+  <div class="state-page">
+    <span class="state-spinner" aria-hidden="true"></span>
+    <p>Preparing this page…</p>
+  </div>
+} @else if (facade.error(); as message) {
+  <div class="state-page">
+    <span class="state-icon"><mat-icon>person_off</mat-icon></span>
+    <h1>This page isn’t available</h1>
+    <p>{{ message }}</p>
+  </div>
+} @else if (facade.page(); as p) {
+  <main class="lead-page">
+    <section class="hero">
+      <div class="hero-grid">
+        <div class="hero-main">
+          <div class="identity">
+            @if (facade.image(p.profileImage); as photo) {
+              <img class="avatar" [src]="photo" [alt]="p.name" />
+            } @else {
+              <span class="avatar avatar-initials" aria-hidden="true">{{ facade.initial(p.name) }}</span>
+            }
+            <div class="identity-copy">
+              <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>{{ facade.heroBadge() }}</p>
+              <p class="partner-name">{{ p.name }}</p>
+              <p class="handle">&#64;{{ p.username }}</p>
+              <div class="identity-meta">
+                @if (facade.jobTitle(); as role) {
+                  <span class="role-pill">{{ role }}</span>
+                }
+                <span class="available-pill"><span aria-hidden="true"></span>Available for a conversation</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-copy">
+            <p class="tagline">{{ facade.heroTagline() }}</p>
+            <h1>{{ facade.heroHeadline() }}</h1>
+            <p class="sub">{{ facade.heroSub() }}</p>
+          </div>
+
+          <div class="hero-actions">
+            <button class="btn btn-primary" type="button" (click)="startConversation($event)">
+              Start a conversation <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+            </button>
+            @if (facade.joinUrl(); as join) {
+              <a class="btn btn-ghost" [href]="join">
+                <mat-icon aria-hidden="true">person_add</mat-icon> Join my team
+              </a>
+            }
+            @if (facade.whatsappUrl(); as wa) {
+              <a class="btn btn-ghost" [href]="wa" target="_blank" rel="noopener">
+                <mat-icon aria-hidden="true">chat</mat-icon> WhatsApp
+              </a>
+            }
+            @if (p.store; as store) {
+              <a class="btn btn-ghost" [routerLink]="['/', store.slug]">
+                <mat-icon aria-hidden="true">storefront</mat-icon> Visit store
+              </a>
+            }
+            <button class="btn btn-ghost" type="button" (click)="sharePage()">
+              <mat-icon aria-hidden="true">share</mat-icon> Share
+            </button>
+            @if (shareNotice(); as notice) {
+              <span class="share-note" role="status">{{ notice }}</span>
+            }
+          </div>
+
+          <div class="trust-row">
+            <span><mat-icon aria-hidden="true">lock</mat-icon> Private by default</span>
+            <span><mat-icon aria-hidden="true">schedule</mat-icon> Personal reply</span>
+            <span><mat-icon aria-hidden="true">block</mat-icon> No spam</span>
+          </div>
+        </div>
+
+        <aside class="hero-aside">
+          <div class="availability-card">
+            <span class="availability-dot" aria-hidden="true"></span>
+            <div>
+              <strong>Open to a quick chat</strong>
+              <p>Share a few details and {{ facade.firstName() }} will reply personally.</p>
+            </div>
+          </div>
+
+          @if (p.store; as store) {
+            <a class="store-preview" [routerLink]="['/', store.slug]">
+              @if (facade.image(store.logo); as logo) {
+                <img [src]="logo" [alt]="store.name" />
+              } @else {
+                <span class="store-mark" aria-hidden="true"><mat-icon>storefront</mat-icon></span>
+              }
+              <span class="store-preview-copy">
+                <small>Visit the store</small>
+                <strong>{{ store.name }}</strong>
+                <em>{{ store.tagline }}</em>
+              </span>
+              <mat-icon class="store-arrow" aria-hidden="true">arrow_outward</mat-icon>
+            </a>
+          }
+        </aside>
+      </div>
+    </section>
+
+    <section class="content-grid">
+      <div class="story-column">
+        <section class="panel">
+          <p class="eyebrow">The story</p>
+          <h2>Why this work matters</h2>
+          <p class="story-copy">{{ facade.story() }}</p>
+
+          @if (facade.achievements().length) {
+            <div class="achievement-block">
+              <p class="subhead">Milestones</p>
+              <ul class="achievements">
+                @for (achievement of facade.achievements(); track achievement) {
+                  <li><mat-icon aria-hidden="true">workspace_premium</mat-icon><span>{{ achievement }}</span></li>
+                }
+              </ul>
+            </div>
+          }
+        </section>
+
+        <section class="panel">
+          <p class="eyebrow">What you get</p>
+          <h2>A clear path, not a pitch</h2>
+          <ul class="points">
+            @for (point of facade.points(); track point) {
+              <li><span class="point-icon"><mat-icon aria-hidden="true">check</mat-icon></span><span>{{ point }}</span></li>
+            }
+          </ul>
+        </section>
+
+        <section class="panel steps-panel">
+          <p class="eyebrow">What happens next</p>
+          <h2>Simple, human, no pressure</h2>
+          <ol class="steps">
+            @for (step of facade.steps; track step.title; let index = $index) {
+              <li>
+                <span class="step-number">{{ index + 1 }}</span>
+                <span><strong>{{ step.title }}</strong><small>{{ step.copy }}</small></span>
+              </li>
+            }
+          </ol>
+        </section>
+
+        @if (facade.testimonial(); as quote) {
+          <blockquote class="quote-panel">
+            <mat-icon aria-hidden="true">format_quote</mat-icon>
+            <p>“{{ quote }}”</p>
+            <footer>— {{ p.name }}</footer>
+          </blockquote>
+        }
+
+        @if (facade.videoUrl(); as video) {
+          <a class="video-card" [href]="video" target="_blank" rel="noopener">
+            <span class="video-icon"><mat-icon aria-hidden="true">play_arrow</mat-icon></span>
+            <span class="video-copy">
+              <small>Video testimonial</small>
+              <strong>Hear the story in their own words</strong>
+              <em>{{ facade.videoDomain() }}</em>
+            </span>
+            <mat-icon class="video-arrow" aria-hidden="true">arrow_outward</mat-icon>
+          </a>
+        }
+
+        @if (facade.inviteNote(); as note) {
+          <div class="invite-note">
+            <span class="invite-icon"><mat-icon aria-hidden="true">waving_hand</mat-icon></span>
+            <div>
+              <strong>A note from {{ facade.firstName() }}</strong>
+              <p>{{ note }}</p>
+            </div>
+          </div>
+        }
+      </div>
+
+      <aside class="form-column">
+        <div class="lead-card" id="lead-form">
+          <async-lead-capture-form />
+        </div>
+
+        @if (facade.hasDirectContact()) {
+          <div class="contact-card">
+            <p class="eyebrow">Prefer a direct line?</p>
+            <h3>Reach {{ facade.firstName() }} directly.</h3>
+            <div class="contact-actions">
+              @if (facade.whatsappUrl(); as wa) {
+                <a [href]="wa" target="_blank" rel="noopener"><mat-icon aria-hidden="true">chat</mat-icon> WhatsApp</a>
+              }
+              @if (facade.displayPhone(); as phone) {
+                <a [href]="'tel:' + phone"><mat-icon aria-hidden="true">call</mat-icon> {{ phone }}</a>
+              }
+              @if (facade.displayEmail(); as email) {
+                <a [href]="'mailto:' + email"><mat-icon aria-hidden="true">mail</mat-icon> Email</a>
+              }
+              @if (p.store; as store) {
+                <a [routerLink]="['/', store.slug]"><mat-icon aria-hidden="true">storefront</mat-icon> Store</a>
+              }
+              @if (facade.joinUrl(); as join) {
+                <a [href]="join"><mat-icon aria-hidden="true">person_add</mat-icon> Join my team</a>
+              }
+            </div>
+          </div>
+        }
+      </aside>
+    </section>
+
+    @if (facade.socials().length) {
+      <section class="social-panel">
+        <div>
+          <p class="eyebrow">Follow the journey</p>
+          <h2>More from {{ facade.firstName() }}</h2>
+        </div>
+        <div class="social-links">
+          @for (social of facade.socials(); track social.label) {
+            <a [href]="social.url" target="_blank" rel="noopener">
+              <mat-icon aria-hidden="true">{{ social.icon }}</mat-icon>
+              <span>{{ social.label }}</span>
+            </a>
+          }
+        </div>
+      </section>
+    }
+
+    <footer class="page-footer">
+      <span>MarketSpase · independent partner page</span>
+      @if (facade.location(); as location) {
+        <span>{{ location }}</span>
+      }
+    </footer>
+  </main>
+}
