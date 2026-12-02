@@ -1,4 +1,4 @@
-import { Component, inject, Input, OnDestroy, OnInit, ChangeDetectionStrategy, signal, WritableSignal } from '@angular/core';
+import { Component, inject, Input, OnChanges, OnDestroy, OnInit, ChangeDetectionStrategy, signal, SimpleChanges, WritableSignal } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { COMMA, ENTER } from '@angular/cdk/keycodes';
@@ -44,7 +44,7 @@ providers: [ProfileService],
 changeDetection: ChangeDetectionStrategy.OnPush,
 imports: [ReactiveFormsModule, MatChipsModule, MatIconModule, MatSnackBarModule, AvatarComponent, ProfilePictureUploadComponent, DeleteAccountComponent, RouterModule]
 })
-export class ProfileMgrComponent implements OnInit, OnDestroy {
+export class ProfileMgrComponent implements OnInit, OnChanges, OnDestroy {
   readonly dialog = inject(MatDialog);
   private readonly snack = inject(MatSnackBar);
   private readonly ui = inject(UiFeedbackService);
@@ -113,6 +113,13 @@ export class ProfileMgrComponent implements OnInit, OnDestroy {
   onHideNew(event: MouseEvent) {
     this.hideNew.set(!this.hideNew());
     event.stopPropagation();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    // Keep identity/counters current after a tab-resume refresh without
+    // rebuilding the form or discarding unsaved edits.
+    const next = changes['partner']?.currentValue as PartnerInterface | undefined;
+    if (next) this.profile.set(next);
   }
 
   ngOnInit() {

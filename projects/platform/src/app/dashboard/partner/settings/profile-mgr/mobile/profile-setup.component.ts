@@ -4,7 +4,9 @@ import {
   DestroyRef,
   ElementRef,
   Input,
+  OnChanges,
   OnInit,
+  SimpleChanges,
   computed,
   inject,
   signal,
@@ -98,7 +100,7 @@ const MENTOR_OPTIONS: MentorOption[] = [
   styleUrls: ['./profile-setup.component.scss'],
   providers: [ProfileService],
 })
-export class MobileProfileSetupComponent implements OnInit {
+export class MobileProfileSetupComponent implements OnInit, OnChanges {
   private readonly profileService = inject(ProfileService);
   private readonly partnerService = inject(PartnerService);
   private readonly mentorHandoffs = inject(MentorHandoffService);
@@ -193,6 +195,14 @@ export class MobileProfileSetupComponent implements OnInit {
       complete: requiredMissing.length === 0,
     };
   });
+
+  ngOnChanges(changes: SimpleChanges): void {
+    // The shell refreshes shared identity (including public-page visits) when
+    // the tab resumes; keep the displayed profile in step without rebuilding
+    // editors or dropping unsaved form values.
+    const next = changes['partner']?.currentValue as PartnerInterface | undefined;
+    if (next) this.profile.set(next);
+  }
 
   ngOnInit(): void {
     this.profile.set(this.partner ?? null);
