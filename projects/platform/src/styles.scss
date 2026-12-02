@@ -140,3 +140,9 @@ form .mat-mdc-outlined-button {
   min-height: 84px;
   resize: vertical;
 }
+
+.mat-mdc-form-field .mat-mdc-floating-label,
+.mat-mdc-form-field .mat-mdc-floating-label mat-label {
+  font-weight: 800 !important;
+  letter-spacing: 0.08em !important;
+}
