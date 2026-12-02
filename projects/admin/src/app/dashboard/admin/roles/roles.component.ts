@@ -57,8 +57,17 @@ const ROLE_META: Record<UserRole, { label: string; color: string; text: string }
       <async-page-header
         eyebrow="People · Access control"
         title="Manage roles."
-        subtitle="Promote partners to leaders, grant or revoke admin access."
+        subtitle="Control admin access here. Partner status comes from activation; Builder, Leader and Ambassador are progression ranks, not account roles."
       />
+
+      <div class="role-note" role="note">
+        <mat-icon aria-hidden="true">info</mat-icon>
+        <p>
+          <strong>Rank is not an access role.</strong>
+          Commission rank is earned through the member journey and managed in Compensation.
+          <a routerLink="/compensation">Manage rank exceptions</a>.
+        </p>
+      </div>
 
       @if (notice(); as note) {
         <p class="notice" role="status">{{ note }}</p>
@@ -75,7 +84,7 @@ const ROLE_META: Record<UserRole, { label: string; color: string; text: string }
           <mat-select [value]="roleFilter()" (selectionChange)="roleFilter.set($event.value); skip.set(0); reload()">
             <mat-option value="all">All roles</mat-option>
             <mat-option value="user">Partner</mat-option>
-            <mat-option value="leader">Leader</mat-option>
+            <mat-option value="leader">Leader (legacy)</mat-option>
             <mat-option value="admin">Admin</mat-option>
           </mat-select>
         </mat-form-field>
@@ -109,7 +118,7 @@ const ROLE_META: Record<UserRole, { label: string; color: string; text: string }
           <div class="dp-card stat"><span class="stat-value">+{{ s.new30d | number }}</span><span class="muted">New 30d</span></div>
           <div class="dp-card stat"><span class="stat-value">{{ (s.partners ?? 0) | number }}</span><span class="muted">Partners</span></div>
           <div class="dp-card stat"><span class="stat-value">{{ (s.members ?? 0) | number }}</span><span class="muted">Members</span></div>
-          <div class="dp-card stat"><span class="stat-value">{{ s.roles.leader | number }}</span><span class="muted">Leaders</span></div>
+          <div class="dp-card stat"><span class="stat-value">{{ s.roles.leader | number }}</span><span class="muted">Legacy leaders</span></div>
           <div class="dp-card stat"><span class="stat-value">{{ s.roles.admin | number }}</span><span class="muted">Admins</span></div>
         </div>
       }
@@ -204,7 +213,7 @@ const ROLE_META: Record<UserRole, { label: string; color: string; text: string }
                     color="primary"
                     (click)="applyRole(row, pendingRole())"
                     [disabled]="actingId() === row.id"
-                  >Confirm {{ pendingRole() }}?</button>
+                  >Confirm {{ roleLabel(pendingRole()) }}?</button>
                   <button mat-button (click)="confirmId.set(null)">Cancel</button>
                 } @else if (suspendId() === row.id) {
                   <mat-form-field appearance="outline" subscriptSizing="dynamic">
@@ -219,12 +228,13 @@ const ROLE_META: Record<UserRole, { label: string; color: string; text: string }
                   >Confirm suspend?</button>
                   <button mat-button (click)="suspendId.set(null)">Cancel</button>
                 } @else {
+                  <a mat-button [routerLink]="['/members', row.id]">View journey</a>
                   @for (target of transitions(row.role); track target) {
                     <button
                       mat-button
-                      [matTooltip]="'Change role to ' + target"
+                      [matTooltip]="'Change access to ' + roleLabel(target)"
                       (click)="arm(row.id, target)"
-                    >Make {{ target }}</button>
+                    >{{ roleActionLabel(target) }}</button>
                   }
                   @if (row.suspended) {
                     <button mat-button (click)="applySuspend(row, false)" [disabled]="actingId() === row.id">Reactivate</button>
@@ -272,6 +282,10 @@ const ROLE_META: Record<UserRole, { label: string; color: string; text: string }
     .breadcrumb-wrapper { margin-bottom: 1em; }
     .breadcrumb a { text-decoration: none; }
     .roles-page { display: flex; flex-direction: column; gap: 1.25em; }
+    .role-note { display: flex; align-items: flex-start; gap: 0.55em; padding: 0.7em 0.85em; border: 1px solid var(--ms-line); border-radius: 10px; background: var(--ms-primary-soft); color: var(--ms-primary-strong); }
+    .role-note mat-icon { flex: none; width: 18px; height: 18px; margin-top: 1px; font-size: 18px; }
+    .role-note p { margin: 0; font-size: 0.78rem; line-height: 1.5; }
+    .role-note a { color: inherit; font-weight: 750; }
     .notice { color: var(--ms-success); }
     .toolbar { display: flex; align-items: center; gap: 1em; flex-wrap: wrap; }
     .toolbar mat-form-field { flex: 1; min-width: 220px; }
@@ -339,7 +353,7 @@ export class ManageRolesComponent implements OnInit {
   protected readonly loginFilter = signal('all');
   protected readonly actingId = signal<string | null>(null);
   protected readonly confirmId = signal<string | null>(null);
-  protected readonly pendingRole = signal<UserRole>('leader');
+  protected readonly pendingRole = signal<UserRole>('admin');
   protected readonly suspendId = signal<string | null>(null);
   protected readonly suspendReason = signal('');
   protected readonly eraseId = signal<string | null>(null);
@@ -479,9 +493,23 @@ export class ManageRolesComponent implements OnInit {
     });
   }
 
-  /** Valid transitions from a role (same-role excluded). */
+  /**
+   * Access-role transitions only. `leader` is a legacy account role and is no
+   * longer assignable; existing legacy leaders can still be promoted to admin
+   * or cleaned up to partner. Commission rank is managed in Compensation.
+   */
   protected transitions(role: UserRole): UserRole[] {
-    return (['user', 'leader', 'admin'] as UserRole[]).filter((r) => r !== role);
+    if (role === 'admin') return ['user'];
+    if (role === 'leader') return ['admin', 'user'];
+    return ['admin'];
+  }
+
+  protected roleLabel(role: UserRole): string {
+    return this.meta(role).label;
+  }
+
+  protected roleActionLabel(role: UserRole): string {
+    return role === 'admin' ? 'Make admin' : 'Make partner';
   }
 
   protected arm(partnerId: string, role: UserRole): void {
