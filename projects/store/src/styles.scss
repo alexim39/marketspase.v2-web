@@ -174,3 +174,215 @@
     padding: 32px 18px;
   }
 }
+
+/* -- Shared store form controls -------------------------------------------
+ * Mirrors the profile-settings field language used on the platform:
+ * boxed fields, uppercase labels, a violet focus ring and inline validation.
+ * Kept global so checkout, order tracking and lead capture stay identical.
+ */
+.ms-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ms-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 12px;
+  border: 1px solid var(--ms-line);
+  border-radius: 13px;
+  background: var(--ms-canvas);
+  transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+}
+
+.ms-field:focus-within {
+  border-color: var(--ms-primary);
+  background: var(--ms-surface);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ms-primary) 12%, transparent);
+}
+
+.ms-field.is-invalid {
+  border-color: var(--ms-error);
+}
+
+.ms-field--full {
+  grid-column: 1 / -1;
+}
+
+.ms-field-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ms-text-muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+
+.ms-field-label em {
+  color: var(--ms-error);
+  font-style: normal;
+}
+
+.ms-field-label small {
+  margin-left: auto;
+  color: var(--ms-text-soft);
+  font-size: 0.58rem;
+  font-weight: 650;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.ms-field-control {
+  display: flex;
+  min-height: 22px;
+  align-items: center;
+  gap: 7px;
+}
+
+.ms-field-control > mat-icon {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  color: var(--ms-text-muted);
+  font-size: 17px;
+}
+
+.ms-field input,
+.ms-field select,
+.ms-field textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 2px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ms-text);
+  font: inherit;
+  font-size: 1.02rem;
+  line-height: 1.4;
+}
+
+.ms-field input::placeholder,
+.ms-field textarea::placeholder {
+  color: color-mix(in srgb, var(--ms-text-muted) 70%, transparent);
+}
+
+.ms-field select {
+  appearance: none;
+  cursor: pointer;
+}
+
+.ms-field .ms-select-chevron {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  margin-left: -5px;
+  color: var(--ms-text-muted);
+  font-size: 17px;
+  pointer-events: none;
+}
+
+.ms-field textarea {
+  min-height: 84px;
+  padding-top: 3px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.ms-field-help,
+.ms-field-error {
+  color: var(--ms-text-muted);
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.ms-field-error {
+  color: var(--ms-error);
+}
+
+.ms-form-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 4px 1px;
+  color: var(--ms-text-muted);
+  font-size: 0.72rem;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.ms-form-consent input {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin-top: 1px;
+  accent-color: var(--ms-primary);
+}
+
+.ms-form-submit {
+  display: flex;
+  width: 100%;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--ms-primary-strong), var(--ms-secondary));
+  color: #fff;
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--ms-primary) 24%, transparent);
+}
+
+.ms-form-submit mat-icon {
+  width: 17px;
+  height: 17px;
+  font-size: 17px;
+}
+
+.ms-form-submit:hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--ms-secondary), var(--ms-primary-strong));
+}
+
+.ms-form-submit:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+html[data-theme="dark"] .ms-field input,
+html[data-theme="dark"] .ms-field select,
+html[data-theme="dark"] .ms-field textarea {
+  color-scheme: dark;
+}
+
+html[data-theme="light"] .ms-field input,
+html[data-theme="light"] .ms-field select,
+html[data-theme="light"] .ms-field textarea {
+  color-scheme: light;
+}
+
+@media (max-width: 600px) {
+  .ms-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ms-field--full {
+    grid-column: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ms-field {
+    transition: none;
+  }
+}

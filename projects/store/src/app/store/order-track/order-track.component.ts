@@ -3,9 +3,7 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { finalize } from 'rxjs';
 import { StoreOrder } from '../store.models';
@@ -16,10 +14,7 @@ type ReturnDraft = { reason: string; note: string };
 @Component({
   selector: 'async-store-order-track',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    CurrencyPipe, DatePipe, FormsModule, MatButtonModule, MatFormFieldModule,
-    MatIconModule, MatInputModule, RouterModule,
-  ],
+  imports: [CurrencyPipe, DatePipe, FormsModule, MatButtonModule, MatIconModule, RouterModule],
   template: `
     <section class="track-page">
       @if (loading()) {
@@ -104,15 +99,15 @@ type ReturnDraft = { reason: string; note: string };
               @if (request.reason) { <p class="muted">{{ request.reason }}</p> }
             } @else if (canRequestReturn()) {
               <p class="muted">Tell us what went wrong. The partner reviews the request and MarketSpase approves any refund.</p>
-              <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                <mat-label>Reason</mat-label>
-                <input matInput maxlength="160" [(ngModel)]="draft.reason" placeholder="Wrong size, damaged, not as described…" />
-              </mat-form-field>
-              <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                <mat-label>Details (optional)</mat-label>
-                <textarea matInput rows="3" maxlength="1000" [(ngModel)]="draft.note"></textarea>
-              </mat-form-field>
-              <button mat-stroked-button type="button" (click)="requestReturn()" [disabled]="busy() || draft.reason.trim().length < 3">
+              <label class="ms-field">
+                <span class="ms-field-label">Reason <em>*</em></span>
+                <input maxlength="160" [(ngModel)]="draft.reason" placeholder="Wrong size, damaged, not as described…" />
+              </label>
+              <label class="ms-field">
+                <span class="ms-field-label">Details <small>Optional</small></span>
+                <textarea rows="3" maxlength="1000" [(ngModel)]="draft.note"></textarea>
+              </label>
+              <button class="ms-form-submit" type="button" (click)="requestReturn()" [disabled]="busy() || draft.reason.trim().length < 3">
                 {{ busy() ? 'Sending…' : 'Request return' }}
               </button>
             } @else {
@@ -159,7 +154,7 @@ type ReturnDraft = { reason: string; note: string };
     .lines { display: flex; flex-direction: column; gap: 0.45em; }
     .line { display: flex; justify-content: space-between; gap: 1em; }
     .line.total { border-top: 1px solid #eee; padding-top: 0.55em; font-weight: 800; }
-    mat-form-field { width: 100%; }
+    .ms-field { width: 100%; }
     .btn, button { min-height: 42px; }
     .btn { display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; padding: 0.55em 1.1em; background: var(--ms-primary, #b8892f); color: #fff; text-decoration: none; font-weight: 700; width: fit-content; }
     .btn.ghost { background: transparent; color: var(--ms-text, #1c1c1c); border: 1px solid #d9d2c2; }

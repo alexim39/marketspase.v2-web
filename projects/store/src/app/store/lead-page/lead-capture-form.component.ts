@@ -42,9 +42,9 @@ import { LeadPageFacade } from './lead-page.facade';
       </div>
 
       <form #leadForm="ngForm" (ngSubmit)="facade.submit(leadForm)" class="lead-form" novalidate>
-        <div class="name-grid">
-          <label class="field">
-            <span>First name <em>*</em></span>
+        <div class="ms-form-grid">
+          <label class="ms-field">
+            <span class="ms-field-label">First name <em>*</em></span>
             <input
               name="name"
               [(ngModel)]="facade.form.name"
@@ -55,8 +55,8 @@ import { LeadPageFacade } from './lead-page.facade';
               placeholder="Your first name"
             />
           </label>
-          <label class="field">
-            <span>Surname</span>
+          <label class="ms-field">
+            <span class="ms-field-label">Surname</span>
             <input
               name="surname"
               [(ngModel)]="facade.form.surname"
@@ -67,8 +67,8 @@ import { LeadPageFacade } from './lead-page.facade';
           </label>
         </div>
 
-        <label class="field">
-          <span>Phone number <em>*</em></span>
+        <label class="ms-field">
+          <span class="ms-field-label">Phone number <em>*</em></span>
           <input
             name="phone"
             [(ngModel)]="facade.form.phone"
@@ -81,8 +81,8 @@ import { LeadPageFacade } from './lead-page.facade';
           />
         </label>
 
-        <label class="field">
-          <span>Email <small>Optional</small></span>
+        <label class="ms-field">
+          <span class="ms-field-label">Email <small>Optional</small></span>
           <input
             name="email"
             type="email"
@@ -93,8 +93,8 @@ import { LeadPageFacade } from './lead-page.facade';
           />
         </label>
 
-        <label class="field">
-          <span>State / city <small>Optional</small></span>
+        <label class="ms-field">
+          <span class="ms-field-label">State / city <small>Optional</small></span>
           <input
             name="state"
             [(ngModel)]="facade.form.state"
@@ -104,8 +104,8 @@ import { LeadPageFacade } from './lead-page.facade';
           />
         </label>
 
-        <label class="field field-area">
-          <span>What would you like to change? <small>Optional</small></span>
+        <label class="ms-field ms-field--full">
+          <span class="ms-field-label">What would you like to change? <small>Optional</small></span>
           <textarea
             name="message"
             rows="3"
@@ -115,7 +115,7 @@ import { LeadPageFacade } from './lead-page.facade';
           ></textarea>
         </label>
 
-        <label class="consent">
+        <label class="ms-form-consent">
           <input type="checkbox" name="consent" [(ngModel)]="facade.form.consent" required />
           <span>
             I agree to be contacted about this conversation. My details are shared only
@@ -127,7 +127,7 @@ import { LeadPageFacade } from './lead-page.facade';
           <p class="form-error" role="alert">{{ message }}</p>
         }
 
-        <button class="submit" type="submit" [disabled]="facade.submitting()">
+        <button class="ms-form-submit" type="submit" [disabled]="facade.submitting()">
           <span>{{ facade.submitting() ? 'Sending…' : 'Send my details' }}</span>
           <mat-icon aria-hidden="true">{{ facade.submitting() ? 'progress_activity' : 'arrow_forward' }}</mat-icon>
         </button>
@@ -154,87 +154,9 @@ import { LeadPageFacade } from './lead-page.facade';
     .form-intro > p:last-child { margin: 8px 0 0; color: var(--ms-text-muted); font-size: 0.78rem; line-height: 1.5; }
 
     .lead-form { display: flex; flex-direction: column; gap: 9px; margin-top: 16px; }
-    .name-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-
-    .field {
-      display: flex;
-      min-width: 0;
-      flex-direction: column;
-      gap: 5px;
-      padding: 10px 12px;
-      border: 1px solid var(--ms-line);
-      border-radius: 13px;
-      background: var(--ms-canvas);
-      transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
-    }
-    .field:focus-within {
-      border-color: var(--ms-primary);
-      background: var(--ms-surface);
-      box-shadow: 0 0 0 3px var(--ms-primary-soft);
-    }
-    .field > span {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      color: var(--ms-text-muted);
-      font-size: 0.57rem;
-      font-weight: 800;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
-    }
-    .field em { color: var(--ms-error); font-style: normal; }
-    .field small { margin-left: auto; color: var(--ms-text-soft); font-size: 0.52rem; font-weight: 650; letter-spacing: 0; text-transform: none; }
-    .field input,
-    .field textarea {
-      width: 100%;
-      min-width: 0;
-      padding: 0;
-      border: 0;
-      outline: 0;
-      background: transparent;
-      color: var(--ms-text);
-      font: inherit;
-      font-size: 0.92rem;
-      line-height: 1.4;
-    }
-    .field input::placeholder,
-    .field textarea::placeholder { color: var(--ms-text-soft); }
-    .field textarea { min-height: 78px; resize: vertical; }
-
-    .consent {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      padding: 2px 1px;
-      color: var(--ms-text-muted);
-      font-size: 0.68rem;
-      line-height: 1.45;
-      cursor: pointer;
-    }
-    .consent input { width: 16px; height: 16px; flex: none; margin-top: 1px; accent-color: var(--ms-primary); }
-    .form-error { margin: 0; color: var(--ms-error); font-size: 0.68rem; line-height: 1.4; }
-
-    .submit {
-      display: flex;
-      width: 100%;
-      min-height: 48px;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      margin-top: 2px;
-      padding: 0 16px;
-      border: 0;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--ms-primary-strong), var(--ms-secondary));
-      color: #fff;
-      font: inherit;
-      font-size: 0.76rem;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 10px 24px color-mix(in srgb, var(--ms-primary) 28%, transparent);
-    }
-    .submit mat-icon { width: 17px; height: 17px; font-size: 17px; }
-    .submit:disabled { opacity: 0.58; cursor: progress; box-shadow: none; }
+    .ms-form-grid { grid-template-columns: minmax(0, 1fr); }
+    .ms-form-submit { margin-top: 2px; }
+    .form-error { margin: 0; color: var(--ms-error); font-size: 0.72rem; line-height: 1.4; }
     .privacy { display: flex; align-items: center; justify-content: center; gap: 4px; margin: 0; color: var(--ms-text-muted); font-size: 0.58rem; line-height: 1.4; text-align: center; }
     .privacy mat-icon { width: 12px; height: 12px; flex: none; font-size: 12px; }
     .whatsapp-link { display: flex; align-items: center; justify-content: center; gap: 3px; margin-top: 1px; color: var(--ms-primary-strong); font-size: 0.64rem; font-weight: 750; text-decoration: none; }
@@ -251,12 +173,6 @@ import { LeadPageFacade } from './lead-page.facade';
     .btn-soft { border: 1px solid var(--ms-line); background: var(--ms-surface); color: var(--ms-text); }
     .btn-primary { border: 0; background: linear-gradient(135deg, var(--ms-primary-strong), var(--ms-secondary)); color: #fff; }
 
-    @media (max-width: 420px) {
-      .name-grid { grid-template-columns: minmax(0, 1fr); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .field { transition: none; }
-    }
   `],
 })
 export class LeadCaptureFormComponent {

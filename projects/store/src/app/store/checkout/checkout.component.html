@@ -17,29 +17,35 @@
             <span>01</span>
             <div><h2>Contact</h2><p>We use this for payment and delivery updates.</p></div>
           </div>
-          <div class="field-grid">
+          <div class="ms-form-grid">
             <div class="field span-2">
-              <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                <mat-label>Full name</mat-label>
-                <input matInput #name="ngModel" name="name" [(ngModel)]="form.name" required minlength="2" maxlength="120" autocomplete="name" placeholder="Ada Obi" />
-                <mat-icon matSuffix>person</mat-icon>
-              </mat-form-field>
+              <label class="ms-field" [class.is-invalid]="name.invalid && name.touched">
+                <span class="ms-field-label">Full name <em>*</em></span>
+                <span class="ms-field-control">
+                  <mat-icon aria-hidden="true">person</mat-icon>
+                  <input #name="ngModel" name="name" [(ngModel)]="form.name" required minlength="2" maxlength="120" autocomplete="name" placeholder="Ada Obi" />
+                </span>
+              </label>
               <async-field-error [control]="name.control" label="full name" />
             </div>
             <div class="field">
-              <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                <mat-label>Email</mat-label>
-                <input matInput #email="ngModel" name="email" type="email" [(ngModel)]="form.email" required maxlength="254" autocomplete="email" placeholder="ada@example.com" />
-                <mat-icon matSuffix>mail_outline</mat-icon>
-              </mat-form-field>
+              <label class="ms-field" [class.is-invalid]="email.invalid && email.touched">
+                <span class="ms-field-label">Email <em>*</em></span>
+                <span class="ms-field-control">
+                  <mat-icon aria-hidden="true">mail_outline</mat-icon>
+                  <input #email="ngModel" name="email" type="email" [(ngModel)]="form.email" required maxlength="254" autocomplete="email" placeholder="ada@example.com" />
+                </span>
+              </label>
               <async-field-error [control]="email.control" label="email" />
             </div>
             <div class="field">
-              <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                <mat-label>Phone</mat-label>
-                <input matInput #phone="ngModel" name="phone" type="tel" [(ngModel)]="form.phone" required minlength="7" maxlength="30" autocomplete="tel" inputmode="tel" placeholder="0803 000 0000" />
-                <mat-icon matSuffix>call</mat-icon>
-              </mat-form-field>
+              <label class="ms-field" [class.is-invalid]="phone.invalid && phone.touched">
+                <span class="ms-field-label">Phone <em>*</em></span>
+                <span class="ms-field-control">
+                  <mat-icon aria-hidden="true">call</mat-icon>
+                  <input #phone="ngModel" name="phone" type="tel" [(ngModel)]="form.phone" required minlength="7" maxlength="30" autocomplete="tel" inputmode="tel" placeholder="0803 000 0000" />
+                </span>
+              </label>
               <async-field-error [control]="phone.control" label="phone number" />
             </div>
           </div>
@@ -50,49 +56,61 @@
             <span>02</span>
             <div><h2>Delivery</h2><p>Your partner fulfils this order directly.</p></div>
           </div>
-          <div class="field-grid">
+          <div class="ms-form-grid">
             <div class="field span-2">
-              <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                <mat-label>Street address</mat-label>
-                <input matInput #street="ngModel" name="street" [(ngModel)]="form.street" required minlength="3" maxlength="300" autocomplete="street-address" placeholder="54 Nkpor Road" />
-                <mat-icon matSuffix>location_on</mat-icon>
-              </mat-form-field>
+              <label class="ms-field" [class.is-invalid]="street.invalid && street.touched">
+                <span class="ms-field-label">Street address <em>*</em></span>
+                <span class="ms-field-control">
+                  <mat-icon aria-hidden="true">location_on</mat-icon>
+                  <input #street="ngModel" name="street" [(ngModel)]="form.street" required minlength="3" maxlength="300" autocomplete="street-address" placeholder="54 Nkpor Road" />
+                </span>
+              </label>
               <async-field-error [control]="street.control" label="street address" />
             </div>
             <div class="field">
-              <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                <mat-label>City</mat-label>
-                <input matInput #city="ngModel" name="city" [(ngModel)]="form.city" required minlength="2" maxlength="120" autocomplete="address-level2" placeholder="Port Harcourt" />
-              </mat-form-field>
+              <label class="ms-field" [class.is-invalid]="city.invalid && city.touched">
+                <span class="ms-field-label">City <em>*</em></span>
+                <span class="ms-field-control">
+                  <input #city="ngModel" name="city" [(ngModel)]="form.city" required minlength="2" maxlength="120" autocomplete="address-level2" placeholder="Port Harcourt" />
+                </span>
+              </label>
               <async-field-error [control]="city.control" label="city" />
             </div>
             <div class="field">
-              <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                <mat-label>State</mat-label>
-                <input matInput #state="ngModel" name="state" [(ngModel)]="form.state" required minlength="2" maxlength="120" autocomplete="address-level1" placeholder="Rivers" />
-              </mat-form-field>
+              <label class="ms-field" [class.is-invalid]="state.invalid && state.touched">
+                <span class="ms-field-label">State <em>*</em></span>
+                <span class="ms-field-control">
+                  <input #state="ngModel" name="state" [(ngModel)]="form.state" required minlength="2" maxlength="120" autocomplete="address-level1" placeholder="Rivers" />
+                </span>
+              </label>
               <async-field-error [control]="state.control" label="state" />
             </div>
             <div class="field">
-              <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                <mat-label>Country</mat-label>
-                <mat-select #country="ngModel" name="country" [(ngModel)]="form.country">
-                  <mat-option value="Nigeria">Nigeria</mat-option>
-                  <mat-option value="Ghana">Ghana</mat-option>
-                  <mat-option value="Kenya">Kenya</mat-option>
-                  <mat-option value="South Africa">South Africa</mat-option>
-                  <mat-option value="Other">Other</mat-option>
-                </mat-select>
-              </mat-form-field>
+              <label class="ms-field">
+                <span class="ms-field-label">Country</span>
+                <span class="ms-field-control">
+                  <mat-icon aria-hidden="true">public</mat-icon>
+                  <select #country="ngModel" name="country" [(ngModel)]="form.country">
+                    <option value="Nigeria">Nigeria</option>
+                    <option value="Ghana">Ghana</option>
+                    <option value="Kenya">Kenya</option>
+                    <option value="South Africa">South Africa</option>
+                    <option value="Other">Other</option>
+                  </select>
+                  <mat-icon class="ms-select-chevron" aria-hidden="true">expand_more</mat-icon>
+                </span>
+              </label>
               <async-field-error [control]="country.control" label="country" />
             </div>
             <div class="field">
-              <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                <mat-label>Order note (optional)</mat-label>
-                <input matInput name="note" [(ngModel)]="form.note" maxlength="1000" placeholder="Landmark, preferred time, etc." />
-              </mat-form-field>
+              <label class="ms-field">
+                <span class="ms-field-label">Order note <small>Optional</small></span>
+                <span class="ms-field-control">
+                  <input name="note" [(ngModel)]="form.note" maxlength="1000" placeholder="Landmark, preferred time, etc." />
+                </span>
+              </label>
             </div>
-            <label class="consent">
+            <label class="ms-form-consent ms-field--full">
               <input type="checkbox" name="consentToContact" [(ngModel)]="form.consentToContact" />
               <span>Keep me updated about offers and new products from this store. Optional.</span>
             </label>
@@ -103,7 +121,8 @@
           <p class="error" role="alert">{{ message }}</p>
         }
 
-        <button mat-flat-button color="primary" class="submit" type="submit" [disabled]="submitting() || checkoutForm.invalid">
+        <button class="ms-form-submit" type="submit" [disabled]="submitting() || checkoutForm.invalid">
+          <mat-icon aria-hidden="true">lock</mat-icon>
           {{ submitting() ? 'Opening secure payment…' : 'Pay securely with Paystack' }}
         </button>
         <p class="payment-note">
