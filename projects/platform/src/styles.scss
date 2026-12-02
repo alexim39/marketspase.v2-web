@@ -90,3 +90,53 @@
     transition: none;
   }
 }
+
+/* Form actions inside Material forms follow the settings primary action:
+ * violet gradient, dark ink, 44px height and the same 11px radius.
+ */
+form .mat-mdc-unelevated-button.mat-primary,
+form .mat-mdc-raised-button.mat-primary {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, var(--ms-primary), var(--ms-primary-strong)) !important;
+  color: var(--ms-ink) !important;
+  font-size: 0.8rem;
+  font-weight: 800;
+  box-shadow: 0 9px 20px color-mix(in srgb, var(--ms-primary) 22%, transparent);
+}
+
+form .mat-mdc-unelevated-button.mat-primary .mdc-button__label,
+form .mat-mdc-raised-button.mat-primary .mdc-button__label {
+  color: inherit;
+}
+
+form .mat-mdc-unelevated-button.mat-primary:hover,
+form .mat-mdc-raised-button.mat-primary:hover {
+  background: linear-gradient(135deg, var(--ms-primary-strong), var(--ms-secondary)) !important;
+  color: #fff !important;
+}
+
+form .mat-mdc-unelevated-button.mat-primary:disabled,
+form .mat-mdc-raised-button.mat-primary:disabled {
+  box-shadow: none;
+  opacity: 0.5;
+}
+
+form .mat-mdc-outlined-button {
+  min-height: 44px;
+  border-radius: 11px;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.mat-mdc-form-field .mat-mdc-form-field-error,
+.mat-mdc-form-field .mat-mdc-form-field-hint {
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.mat-mdc-form-field textarea.mat-mdc-input-element {
+  min-height: 84px;
+  resize: vertical;
+}
