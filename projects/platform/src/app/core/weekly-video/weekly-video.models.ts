@@ -8,6 +8,8 @@ export interface WeeklyVideoPublic {
   youtubeId: string;
   thumbnailUrl: string;
   durationSeconds: number;
+  /** Unique members who started this briefing. */
+  viewCount: number;
   status: 'published';
   publishedAt: string | null;
   createdAt: string;

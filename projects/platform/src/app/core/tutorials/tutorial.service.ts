@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiClient } from '../http/api-client.service';
 import { ApiEnvelope } from '../auth/auth.models';
+import { viewsLabel } from '../ui/view-count';
 
 export type TutorialArea = 'Start' | 'Prospects' | 'Sessions' | 'Wallet' | 'Team' | 'Grow';
 
@@ -35,18 +36,8 @@ export interface TutorialViewEnvelope extends ApiEnvelope<{ viewCount: number; c
   data: { viewCount: number; counted: boolean };
 }
 
-/** Compact audience language shared by desktop and mobile. */
-export function tutorialViewsLabel(count: number | null | undefined): string {
-  const value = Math.max(0, Math.floor(Number(count ?? 0) || 0));
-  if (value === 0) return 'No views';
-  if (value === 1) return '1 view';
-  if (value < 1000) return `${value} views`;
-  const compact = (scaled: number): number =>
-    Number(scaled.toFixed(scaled < 10 ? 1 : 0));
-  const thousands = compact(value / 1000);
-  if (thousands < 1000) return `${thousands}K views`;
-  return `${compact(value / 1_000_000)}M views`;
-}
+/** Backwards-compatible alias for the shared video view label. */
+export const tutorialViewsLabel = viewsLabel;
 
 /** Platform how-to library → backend `/v1/tutorials`. Fully typed. */
 @Injectable({ providedIn: 'root' })

@@ -5,6 +5,7 @@ import { catchError, finalize, firstValueFrom, forkJoin, of } from 'rxjs';
 import { AuthService } from '../../../../../core/auth/auth.service';
 import { ApiError, userError } from '../../../../../core/http/api-error';
 import { PresenceService, PresenceStatus } from '../../../../../core/presence/presence.service';
+import { viewsLabel } from '../../../../../core/ui/view-count';
 import { WeeklyVideoService } from '../../../../../core/weekly-video/weekly-video.service';
 import {
   CurrentWeeklyVideo,
@@ -62,6 +63,8 @@ export class WeeklyVideoFacade {
   ));
   readonly weekCommitted = computed(() => Boolean(this.progress()?.completed && this.reflection()));
   readonly completed = computed(() => Boolean(this.progress()?.completed));
+  readonly viewCount = computed(() => Math.max(0, Math.floor(Number(this.video()?.viewCount ?? 0) || 0)));
+  readonly viewLabel = computed(() => viewsLabel(this.viewCount()));
   readonly isCurrentWeek = computed(() => {
     const video = this.video();
     const engagement = this.engagement();
@@ -152,6 +155,14 @@ export class WeeklyVideoFacade {
   applyProgress(progress: WeeklyVideoProgress): void {
     this.data.update((current) => current ? { ...current, progress } : current);
     if (progress.completed) void this.loadComments();
+  }
+
+  applyViewCount(viewCount: number | undefined): void {
+    if (viewCount === undefined || viewCount === null) return;
+    const count = Math.max(0, Math.floor(Number(viewCount) || 0));
+    this.data.update((current) => current?.video
+      ? { ...current, video: { ...current.video, viewCount: count } }
+      : current);
   }
 
   async loadComments(force = false): Promise<void> {

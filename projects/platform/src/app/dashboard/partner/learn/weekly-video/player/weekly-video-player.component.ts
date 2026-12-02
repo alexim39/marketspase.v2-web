@@ -101,6 +101,7 @@ export class WeeklyVideoPlayerComponent implements OnDestroy {
       if (!start?.sessionId) throw new Error('The watch session was not created.');
       this.sessionId.set(start.sessionId);
       if (start.progress) this.facade.applyProgress(start.progress);
+      this.facade.applyViewCount(start.video?.viewCount);
       await this.createPlayer(video, start.progress?.lastPositionSeconds ?? 0);
     } catch (err) {
       this.playerState.set('error');
