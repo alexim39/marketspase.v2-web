@@ -12,7 +12,7 @@
 .eyebrow {
   margin: 0;
   color: var(--ms-primary-strong);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.11em;
   text-transform: uppercase;
@@ -67,7 +67,7 @@
 
 .readiness-ring strong {
   position: relative;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
   font-weight: 800;
 }
@@ -79,14 +79,14 @@
 .readiness-copy h2 {
   margin: 2px 0 0;
   font-family: var(--ms-font-display);
-  font-size: 0.88rem;
+  font-size: 1.02rem;
   letter-spacing: -0.02em;
 }
 
 .readiness-copy p {
   margin: 3px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   line-height: 1.45;
 }
 
@@ -105,7 +105,7 @@
   align-items: center;
   gap: 5px;
   color: var(--ms-text-muted);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
 }
 
 .checklist li.done {
@@ -134,7 +134,7 @@
   flex: 1;
   min-width: 130px;
   min-height: 44px;
-  font-size: 0.66rem;
+  font-size: 0.74rem;
 }
 
 .readiness-actions mat-icon {
@@ -153,7 +153,7 @@
   border-radius: 9px;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   line-height: 1.4;
 }
 
@@ -177,7 +177,7 @@
 
 .card-head h2 {
   margin: 2px 0 0;
-  font-size: 0.9rem;
+  font-size: 1.02rem;
   letter-spacing: -0.02em;
 }
 
@@ -233,7 +233,7 @@
 
 .tile-copy strong {
   overflow: hidden;
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -242,7 +242,7 @@
 .tile-copy small {
   overflow: hidden;
   color: var(--ms-text-muted);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -279,19 +279,19 @@
   border-radius: 50%;
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 800;
 }
 
 .flow strong {
   display: block;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
 }
 
 .flow p {
   margin: 1px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   line-height: 1.4;
 }
 

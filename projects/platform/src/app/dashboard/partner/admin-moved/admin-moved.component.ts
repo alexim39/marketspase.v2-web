@@ -33,7 +33,7 @@ import { environment } from '../../../../environments/environment';
     .moved-icon { display: grid; place-items: center; width: 58px; height: 58px; margin: 0 auto 1em; border-radius: 50%; background: var(--ms-primary-soft); color: var(--ms-primary-strong); }
     .moved-icon mat-icon { width: 30px; height: 30px; font-size: 30px; }
     .eyebrow { margin: 0; color: var(--ms-primary-strong); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
-    h1 { margin: 0.3em 0 0.4em; font-size: clamp(1.8rem, 4vw, 2.8rem); letter-spacing: -0.04em; }
+h1 { margin: 0.3em 0 0.4em; font-size: clamp(1.85rem, 3.4vw, 2.55rem); letter-spacing: -0.04em; }
     p:not(.eyebrow) { max-width: 38em; margin: 0 auto; color: var(--ms-text-muted); line-height: 1.55; }
     .actions { display: flex; justify-content: center; gap: 0.5em; flex-wrap: wrap; margin-top: 1.4em; }
     .actions a { min-height: 44px; }

@@ -53,7 +53,7 @@ a:focus-visible {
 .eyebrow {
   display: block;
   color: var(--ms-text-muted);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -63,7 +63,7 @@ a:focus-visible {
   margin: 1px 0 0;
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: 0.98rem;
+  font-size: 1.04rem;
   font-weight: 750;
   letter-spacing: -0.02em;
 }
@@ -71,7 +71,7 @@ a:focus-visible {
 .panel-head p {
   margin: 3px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   line-height: 1.4;
 }
 
@@ -85,7 +85,7 @@ a:focus-visible {
   border-radius: 999px;
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 800;
 }
 
@@ -99,7 +99,7 @@ a:focus-visible {
   border-radius: 10px;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.63rem;
+  font-size: 0.74rem;
   line-height: 1.4;
 }
 
@@ -133,14 +133,14 @@ a:focus-visible {
 .detail-row > span {
   flex: none;
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
 }
 
 .detail-row strong,
 .detail-row a {
   overflow: hidden;
   color: var(--ms-text);
-  font-size: 0.65rem;
+  font-size: 0.74rem;
   font-weight: 650;
   text-align: right;
   text-overflow: ellipsis;
@@ -162,7 +162,7 @@ a:focus-visible {
   display: block;
   margin-bottom: 5px;
   color: var(--ms-text-muted);
-  font-size: 0.53rem;
+  font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -187,14 +187,14 @@ a:focus-visible {
 .lineage-row strong {
   overflow: hidden;
   color: var(--ms-text);
-  font-size: 0.67rem;
+  font-size: 0.8rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .lineage-row small {
   color: var(--ms-text-muted);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
 }
 
 .access-panel {
@@ -206,7 +206,7 @@ a:focus-visible {
 .access-copy {
   margin: 11px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   line-height: 1.5;
 }
 
@@ -222,7 +222,7 @@ a:focus-visible {
   align-items: center;
   gap: 5px;
   color: var(--ms-text-soft);
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   font-weight: 600;
 }
 
@@ -253,7 +253,7 @@ a:focus-visible {
   color: var(--ms-text);
   cursor: pointer;
   font: inherit;
-  font-size: 0.63rem;
+  font-size: 0.74rem;
   font-weight: 700;
   text-decoration: none;
 }
@@ -280,7 +280,7 @@ a:focus-visible {
 
 .member-id span {
   color: var(--ms-text-muted);
-  font-size: 0.53rem;
+  font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -290,7 +290,7 @@ a:focus-visible {
   overflow-wrap: anywhere;
   color: var(--ms-text-soft);
   font-family: var(--ms-font-mono);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
 }
 
 .risk-card {
@@ -316,13 +316,13 @@ a:focus-visible {
 
 .risk-card strong {
   color: var(--ms-text);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
 }
 
 .risk-card p {
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   line-height: 1.4;
 }
 
@@ -362,7 +362,7 @@ a:focus-visible {
   border-radius: 999px;
   background: var(--ms-surface);
   color: var(--ms-warning);
-  font-size: 0.57rem;
+  font-size: 0.72rem;
   font-weight: 700;
 }
 

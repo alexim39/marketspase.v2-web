@@ -91,14 +91,14 @@ import { WalletDepositResultFacade } from '../state/wallet-deposit-result.facade
 
     h2 {
       margin: 0;
-      font-size: 1.15rem;
+      font-size: 1.18rem;
       letter-spacing: -0.02em;
     }
 
     p {
       margin: 0 0 8px;
       color: var(--ms-text-muted);
-      font-size: 0.82rem;
+      font-size: 0.98rem;
       line-height: 1.5;
     }
 

@@ -17,8 +17,8 @@
 }
 
 .surface-card { padding: 18px; }
-.card-head h2 { font-size: 0.98rem; }
-.card-head p:not(.eyebrow) { max-width: 48em; font-size: 0.68rem; }
+.card-head h2 { font-size: 1.04rem; }
+.card-head p:not(.eyebrow) { max-width: 48em; font-size: 0.8rem; }
 
 .signal-card { gap: 10px; }
 .signal-card--warn { border-color: color-mix(in srgb, var(--ms-warning) 28%, var(--ms-line)); }
@@ -49,12 +49,12 @@
   border-radius: 11px;
   background: var(--ms-canvas);
   font-family: var(--ms-font-display);
-  font-size: 1.15rem;
+  font-size: 1.18rem;
   font-weight: 800;
   line-height: 1;
 }
 
-.score-badge small { color: var(--ms-text-muted); font-family: var(--ms-font-body); font-size: 0.5rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.score-badge small { color: var(--ms-text-muted); font-family: var(--ms-font-body); font-size: 0.62rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
 
 .recommendations {
   display: flex;
@@ -66,12 +66,12 @@
   list-style: none;
 }
 
-.recommendations li { display: flex; align-items: flex-start; gap: 6px; color: var(--ms-text-muted); font-size: 0.66rem; line-height: 1.45; }
+.recommendations li { display: flex; align-items: flex-start; gap: 6px; color: var(--ms-text-muted); font-size: 0.74rem; line-height: 1.45; }
 .recommendations mat-icon { width: 15px; height: 15px; flex: none; margin-top: 1px; color: var(--ms-warning); font-size: 15px; }
-.muted { margin: 0; color: var(--ms-text-muted); font-size: 0.66rem; line-height: 1.45; }
+.muted { margin: 0; color: var(--ms-text-muted); font-size: 0.74rem; line-height: 1.45; }
 
 .signal-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 9px; border-top: 1px solid var(--ms-line); }
-.signal-actions .secondary-btn { min-height: 38px; font-size: 0.63rem; text-decoration: none; }
+.signal-actions .secondary-btn { min-height: 38px; font-size: 0.74rem; text-decoration: none; }
 
 /* ── Training ──────────────────────────────────────────────────────────── */
 .training-card { gap: 12px; }
@@ -85,7 +85,7 @@
   border-radius: 999px;
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 800;
 }
 
@@ -93,12 +93,12 @@
 
 .training-row { display: grid; grid-template-columns: 120px minmax(0, 1fr) 40px; align-items: center; gap: 8px; }
 .training-copy { display: flex; flex-direction: column; gap: 1px; }
-.training-copy span { font-size: 0.66rem; font-weight: 750; }
-.training-copy small { color: var(--ms-text-muted); font-size: 0.55rem; }
+.training-copy span { font-size: 0.74rem; font-weight: 750; }
+.training-copy small { color: var(--ms-text-muted); font-size: 0.66rem; }
 
 .training-track { height: 6px; overflow: hidden; border-radius: 999px; background: var(--ms-canvas); }
 .training-track span { display: block; height: 100%; border-radius: inherit; background: var(--ms-primary); }
-.training-row > strong { color: var(--ms-text-muted); font-size: 0.58rem; font-variant-numeric: tabular-nums; text-align: right; }
+.training-row > strong { color: var(--ms-text-muted); font-size: 0.72rem; font-variant-numeric: tabular-nums; text-align: right; }
 
 .training-foot {
   display: flex;
@@ -110,12 +110,12 @@
   padding-top: 9px;
   border-top: 1px solid var(--ms-line);
   color: var(--ms-text-muted);
-  font-size: 0.61rem;
+  font-size: 0.72rem;
 }
 
 .training-foot span { display: inline-flex; align-items: center; gap: 3px; }
 .training-foot mat-icon { width: 14px; height: 14px; font-size: 14px; }
-.training-foot button { min-height: 32px; padding: 0; border: 0; background: transparent; color: var(--ms-primary-strong); font: inherit; font-size: 0.61rem; font-weight: 750; cursor: pointer; }
+.training-foot button { min-height: 32px; padding: 0; border: 0; background: transparent; color: var(--ms-primary-strong); font: inherit; font-size: 0.72rem; font-weight: 750; cursor: pointer; }
 
 /* ── Momentum ──────────────────────────────────────────────────────────── */
 .metric-card { gap: 12px; }
@@ -138,9 +138,9 @@
 .metric-icon--sky { background: var(--ms-info-soft); color: var(--ms-primary-strong); }
 .metric-icon--warm { background: var(--ms-warning-soft); color: var(--ms-warning); }
 .metric-icon mat-icon { width: 15px; height: 15px; font-size: 15px; }
-.metric strong { overflow: hidden; font-size: 0.95rem; font-variant-numeric: tabular-nums; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
-.metric > span:not(.metric-icon) { color: var(--ms-text); font-size: 0.61rem; font-weight: 700; }
-.metric small { color: var(--ms-text-muted); font-size: 0.54rem; line-height: 1.35; }
+.metric strong { overflow: hidden; font-size: 1.04rem; font-variant-numeric: tabular-nums; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+.metric > span:not(.metric-icon) { color: var(--ms-text); font-size: 0.72rem; font-weight: 700; }
+.metric small { color: var(--ms-text-muted); font-size: 0.66rem; line-height: 1.35; }
 .metric small.is-down { color: var(--ms-error); }
 
 /* ── Forecast ──────────────────────────────────────────────────────────── */
@@ -148,13 +148,13 @@
 
 .forecast-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
 .forecast-grid > div { display: flex; flex-direction: column; gap: 1px; padding: 10px; border-radius: 11px; background: var(--ms-canvas); }
-.forecast-grid strong { font-family: var(--ms-font-display); font-size: 1.05rem; font-variant-numeric: tabular-nums; }
-.forecast-grid span { color: var(--ms-text-muted); font-size: 0.58rem; }
+.forecast-grid strong { font-family: var(--ms-font-display); font-size: 1.12rem; font-variant-numeric: tabular-nums; }
+.forecast-grid span { color: var(--ms-text-muted); font-size: 0.72rem; }
 
 .personal-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; padding-top: 9px; border-top: 1px solid var(--ms-line); }
-.personal-row span { color: var(--ms-text-muted); font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.05em; }
-.personal-row strong { font-size: 0.77rem; font-variant-numeric: tabular-nums; }
-.personal-row small { color: var(--ms-text-muted); font-size: 0.58rem; }
+.personal-row span { color: var(--ms-text-muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.personal-row strong { font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.personal-row small { color: var(--ms-text-muted); font-size: 0.72rem; }
 
 @media (max-width: 1180px) {
   .health-grid,

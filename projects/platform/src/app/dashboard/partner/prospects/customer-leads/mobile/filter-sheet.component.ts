@@ -40,14 +40,14 @@ import { CustomerLeadsFacade } from '../state/customer-leads.facade';
     .filter-sheet { display: flex; flex-direction: column; gap: 11px; width: 100%; max-width: 560px; margin: 0 auto; padding: 8px 16px calc(18px + var(--ms-safe-bottom)); background: var(--ms-surface); color: var(--ms-text); }
     .sheet-handle { width: 42px; height: 4px; flex: none; margin: 0 auto 2px; border-radius: 999px; background: var(--ms-line-strong); }
     .filter-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .filter-head h2 { margin: 0; font-size: 1.08rem; letter-spacing: -0.02em; }
+    .filter-head h2 { margin: 0; font-size: 1.18rem; letter-spacing: -0.02em; }
     .filter-options { display: flex; flex-direction: column; gap: 3px; }
-    .filter-option { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 6px 10px; border: 1px solid transparent; border-radius: 12px; background: transparent; color: var(--ms-text); font: inherit; font-size: 0.85rem; text-align: left; cursor: pointer; }
+    .filter-option { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 6px 10px; border: 1px solid transparent; border-radius: 12px; background: transparent; color: var(--ms-text); font: inherit; font-size: 0.98rem; text-align: left; cursor: pointer; }
     .filter-option.is-active { border-color: color-mix(in srgb, var(--ms-primary) 35%, var(--ms-line)); background: var(--ms-primary-soft); color: var(--ms-primary-strong); font-weight: 700; }
     .filter-check { flex: none; width: 23px; height: 23px; display: grid; place-items: center; border: 1px solid var(--ms-line); border-radius: 50%; color: transparent; }
     .filter-option.is-active .filter-check { border-color: var(--ms-primary); background: var(--ms-primary); color: var(--ms-ink); }
     .filter-check mat-icon { font-size: 15px; width: 15px; height: 15px; }
-    .filter-count { margin-left: auto; min-width: 24px; height: 24px; padding: 0 7px; display: inline-grid; place-items: center; border-radius: 999px; background: var(--ms-canvas); color: var(--ms-text-muted); font-size: 0.68rem; font-weight: 700; }
+    .filter-count { margin-left: auto; min-width: 24px; height: 24px; padding: 0 7px; display: inline-grid; place-items: center; border-radius: 999px; background: var(--ms-canvas); color: var(--ms-text-muted); font-size: 0.8rem; font-weight: 700; }
     .filter-option.is-active .filter-count { background: var(--ms-surface); color: var(--ms-primary-strong); }
     .sheet-note { display: flex; align-items: flex-start; gap: 5px; margin: 0; color: var(--ms-text-muted); font-size: 0.71rem; line-height: 1.45; }
     .sheet-note mat-icon { flex: none; margin-top: 1px; font-size: 15px; width: 15px; height: 15px; }

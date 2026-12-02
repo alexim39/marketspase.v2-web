@@ -101,7 +101,7 @@
 .hero-eyebrow {
   margin: 0;
   color: rgba(255, 255, 255, 0.66);
-  font-size: 0.65rem;
+  font-size: 0.74rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -120,7 +120,7 @@
   max-width: 38ch;
   margin: 8px 0 0;
   color: rgba(255, 255, 255, 0.72);
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   line-height: 1.5;
 }
 
@@ -139,7 +139,7 @@
   min-height: 40px;
   padding: 0 6px;
   border-radius: 9px;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
@@ -189,7 +189,7 @@
 }
 
 .hero-stat strong {
-  font-size: 1.05rem;
+  font-size: 1.12rem;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
   line-height: 1.2;
@@ -197,7 +197,7 @@
 
 .hero-stat span {
   color: rgba(255, 255, 255, 0.58);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 750;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -226,7 +226,7 @@
 .eyebrow {
   margin: 0;
   color: var(--ms-primary-strong);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -237,14 +237,14 @@
 .tools-card h2 {
   margin: 2px 0 0;
   font-family: var(--ms-font-display);
-  font-size: 0.95rem;
+  font-size: 1.04rem;
   letter-spacing: -0.025em;
 }
 
 .panel-sub {
   margin: 2px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
 }
 
 .panel-link,
@@ -254,7 +254,7 @@
   gap: 2px;
   min-height: 30px;
   color: var(--ms-primary-strong);
-  font-size: 0.59rem;
+  font-size: 0.72rem;
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
@@ -276,7 +276,7 @@
   border-radius: 999px;
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 800;
 }
 
@@ -306,7 +306,7 @@
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
   font: inherit;
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   font-weight: 650;
   cursor: pointer;
 }
@@ -326,7 +326,7 @@
   border-radius: 999px;
   background: var(--ms-surface);
   color: var(--ms-text-muted);
-  font-size: 0.52rem;
+  font-size: 0.62rem;
   font-weight: 800;
 }
 
@@ -392,14 +392,14 @@
 
 .follow-copy span {
   color: var(--ms-text-muted);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
 }
 
 .follow-badge {
   flex: none;
   padding: 2px 6px;
   border-radius: 999px;
-  font-size: 0.52rem;
+  font-size: 0.62rem;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -431,13 +431,13 @@
 
 .queue-empty strong {
   display: block;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
 }
 
 .queue-empty p {
   margin: 2px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.63rem;
+  font-size: 0.74rem;
   line-height: 1.45;
 }
 
@@ -473,7 +473,7 @@
 .stage-label {
   overflow: hidden;
   color: var(--ms-text-muted);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -504,7 +504,7 @@
 .stage-fill--closed { background: var(--ms-error); }
 
 .stage-row strong {
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -543,7 +543,7 @@
   background: transparent;
   color: var(--ms-text);
   font: inherit;
-  font-size: 1rem;
+  font-size: 1.12rem;
 }
 
 .book-search input::placeholder {
@@ -599,7 +599,7 @@
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
   font: inherit;
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 650;
   cursor: pointer;
 }
@@ -619,7 +619,7 @@
   border-radius: 999px;
   background: var(--ms-surface);
   color: var(--ms-text-muted);
-  font-size: 0.49rem;
+  font-size: 0.6rem;
   font-weight: 800;
 }
 
@@ -635,7 +635,7 @@
   gap: 6px;
   margin: 5px 1px 0;
   color: var(--ms-text-muted);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
 }
 
 .reset-link {
@@ -644,7 +644,7 @@
   background: transparent;
   color: var(--ms-primary-strong);
   font: inherit;
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -660,7 +660,7 @@
   width: 100%;
   min-height: 42px;
   margin-top: 8px;
-  font-size: 0.64rem;
+  font-size: 0.74rem;
 }
 
 /* ── Empty states ──────────────────────────────────────────────────────── */
@@ -701,7 +701,7 @@
 .state-card h2 {
   margin: 0;
   font-family: var(--ms-font-display);
-  font-size: 0.92rem;
+  font-size: 1.04rem;
   letter-spacing: -0.02em;
 }
 
@@ -710,7 +710,7 @@
   max-width: 30em;
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   line-height: 1.45;
 }
 
@@ -730,7 +730,7 @@
   border-radius: 10px;
   background: var(--ms-error-soft);
   color: var(--ms-error);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
 }
 
 .inline-alert mat-icon {
@@ -750,7 +750,7 @@
   background: transparent;
   color: var(--ms-error);
   font: inherit;
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 750;
   cursor: pointer;
 }
@@ -803,13 +803,13 @@
 }
 
 .tool-list strong {
-  font-size: 0.7rem;
+  font-size: 0.8rem;
 }
 
 .tool-list small {
   overflow: hidden;
   color: var(--ms-text-muted);
-  font-size: 0.57rem;
+  font-size: 0.72rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

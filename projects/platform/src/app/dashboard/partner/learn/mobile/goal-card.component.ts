@@ -39,14 +39,14 @@ import { GOAL_KIND_LABELS, Goal } from '../../../../core/goals/goal.models';
     .goal-icon mat-icon { font-size: 20px; width: 20px; height: 20px; }
     .goal-copy { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
     .goal-top { display: flex; align-items: flex-start; gap: 6px; }
-    .goal-top strong { display: -webkit-box; overflow: hidden; flex: 1; font-size: 0.84rem; line-height: 1.3; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-    .goal-state { flex: none; padding: 2px 7px; border-radius: 999px; background: var(--ms-success-soft); color: var(--ms-success); font-size: 0.59rem; font-weight: 800; white-space: nowrap; }
+    .goal-top strong { display: -webkit-box; overflow: hidden; flex: 1; font-size: 0.98rem; line-height: 1.3; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    .goal-state { flex: none; padding: 2px 7px; border-radius: 999px; background: var(--ms-success-soft); color: var(--ms-success); font-size: 0.72rem; font-weight: 800; white-space: nowrap; }
     .goal-state.is-behind { background: var(--ms-warning-soft); color: var(--ms-warning); }
-    .goal-kind { overflow: hidden; color: var(--ms-text-muted); font-size: 0.66rem; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+    .goal-kind { overflow: hidden; color: var(--ms-text-muted); font-size: 0.74rem; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
     .goal-bar { display: block; height: 5px; margin-top: 2px; overflow: hidden; border-radius: 999px; background: var(--ms-line); }
     .goal-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--ms-success); transition: width 200ms ease; }
     .goal-bar > span.is-behind { background: var(--ms-warning); }
-    .goal-meta { color: var(--ms-text-muted); font-size: 0.63rem; line-height: 1.35; }
+    .goal-meta { color: var(--ms-text-muted); font-size: 0.74rem; line-height: 1.35; }
     .goal-chev { flex: none; margin-top: 8px; color: var(--ms-text-muted); font-size: 18px; width: 18px; height: 18px; }
   `],
 })

@@ -105,7 +105,7 @@
   background: rgba(255, 255, 255, 0.12);
   color: #fff;
   font-family: var(--ms-font-display);
-  font-size: 1.5rem;
+  font-size: 1.6rem;
   font-weight: 800;
 }
 
@@ -127,11 +127,10 @@
   gap: 8px;
   flex-wrap: wrap;
 }
-
 .hero-name-row h1 {
   margin: 0;
   font-family: var(--ms-font-display);
-  font-size: clamp(1.55rem, 2.7vw, 2.1rem);
+  font-size: clamp(2rem, 2.8vw, 2.55rem);
   letter-spacing: -0.04em;
   line-height: 1.05;
 }
@@ -142,7 +141,7 @@
   gap: 4px;
   padding: 3px 8px;
   border-radius: 999px;
-  font-size: 0.52rem;
+  font-size: 0.62rem;
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -176,7 +175,7 @@
   margin-top: 3px;
   overflow: hidden;
   color: rgba(255, 255, 255, 0.62);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   text-decoration: none;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -186,7 +185,7 @@
   max-width: 60ch;
   margin: 5px 0 0;
   color: rgba(255, 255, 255, 0.74);
-  font-size: 0.78rem;
+  font-size: 0.9rem;
   line-height: 1.5;
 }
 
@@ -205,7 +204,7 @@
   padding: 0 13px;
   border-radius: 10px;
   font: inherit;
-  font-size: 0.69rem;
+  font-size: 0.8rem;
   font-weight: 750;
   text-decoration: none;
   cursor: pointer;
@@ -267,7 +266,7 @@
 }
 
 .hero-stat strong {
-  font-size: 1.2rem;
+  font-size: 1.3rem;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
   line-height: 1.15;
@@ -275,7 +274,7 @@
 
 .hero-stat span {
   color: rgba(255, 255, 255, 0.54);
-  font-size: 0.53rem;
+  font-size: 0.66rem;
   font-weight: 750;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -310,7 +309,7 @@
   background: transparent;
   color: var(--ms-text-muted);
   font: inherit;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 650;
   cursor: pointer;
 }
@@ -340,7 +339,7 @@
   border-radius: 999px;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.53rem;
+  font-size: 0.66rem;
   font-weight: 800;
 }
 
@@ -374,7 +373,7 @@
 
 .state-card h1 {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 1.18rem;
   letter-spacing: -0.025em;
 }
 
@@ -382,7 +381,7 @@
   max-width: 42em;
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.78rem;
+  font-size: 0.9rem;
   line-height: 1.5;
 }
 

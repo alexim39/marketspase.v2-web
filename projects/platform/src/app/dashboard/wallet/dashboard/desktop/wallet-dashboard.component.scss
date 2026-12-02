@@ -34,7 +34,7 @@
 .eyebrow {
   display: inline-block;
   color: var(--ms-primary-strong);
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -43,7 +43,7 @@
   margin: 5px 0 0;
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: clamp(1.7rem, 2.8vw, 2.3rem);
+  font-size: clamp(2rem, 2.8vw, 2.55rem);
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 1.05;
@@ -52,7 +52,7 @@
   max-width: 58em;
   margin: 7px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.84rem;
+  font-size: 0.98rem;
   line-height: 1.5;
 }
 
@@ -63,7 +63,7 @@
   gap: 4px;
   margin-right: 2px;
   color: var(--ms-text-muted);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   font-variant-numeric: tabular-nums;
 }
 .sync-note mat-icon { width: 14px; height: 14px; font-size: 14px; }
@@ -94,7 +94,7 @@
   border-radius: 10px;
   background: var(--ms-error-soft);
   color: var(--ms-error);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
 }
 .sync-error mat-icon { width: 15px; height: 15px; flex: none; font-size: 15px; }
 .sync-error span { min-width: 0; flex: 1; }
@@ -106,7 +106,7 @@
   color: currentColor;
   cursor: pointer;
   font: inherit;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 750;
 }
 
@@ -143,8 +143,8 @@
 }
 .holder { display: flex; min-width: 0; align-items: center; gap: 9px; }
 .holder > div { display: flex; min-width: 0; flex-direction: column; gap: 1px; }
-.holder strong { overflow: hidden; color: #fff; font-size: 0.8rem; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
-.holder span { overflow: hidden; color: rgba(255, 255, 255, 0.55); font-size: 0.62rem; text-overflow: ellipsis; white-space: nowrap; }
+.holder strong { overflow: hidden; color: #fff; font-size: 0.9rem; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+.holder span { overflow: hidden; color: rgba(255, 255, 255, 0.55); font-size: 0.74rem; text-overflow: ellipsis; white-space: nowrap; }
 .eye-btn {
   display: inline-grid;
   width: 34px;
@@ -164,7 +164,7 @@
 .balance-main { display: flex; flex-direction: column; gap: 2px; }
 .balance-label {
   color: rgba(255, 255, 255, 0.68);
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -184,7 +184,7 @@
   gap: 5px;
   margin-top: 3px;
   color: #a7f3d0;
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   font-weight: 750;
 }
 .balance-status i {
@@ -203,11 +203,11 @@
   border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
 .balance-flow > div { display: flex; min-width: 0; flex-direction: column; gap: 1px; }
-.balance-flow span { color: rgba(255, 255, 255, 0.52); font-size: 0.59rem; }
+.balance-flow span { color: rgba(255, 255, 255, 0.52); font-size: 0.72rem; }
 .balance-flow strong {
   overflow: hidden;
   color: #fff;
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
   font-weight: 750;
   text-overflow: ellipsis;
@@ -269,7 +269,7 @@
   margin: 1px 0 0;
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: 1rem;
+  font-size: 1.12rem;
   font-weight: 800;
   letter-spacing: -0.025em;
 }
@@ -280,7 +280,7 @@
   gap: 2px;
   padding: 3px 0;
   color: var(--ms-primary-strong);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   font-weight: 750;
   text-decoration: none;
   white-space: nowrap;
@@ -307,15 +307,15 @@
   font-size: 0.73rem;
   font-weight: 650;
 }
-.snapshot-list dt small { color: var(--ms-text-muted); font-size: 0.59rem; font-weight: 400; }
-.snapshot-list dd { margin: 0; color: var(--ms-text); font-size: 0.8rem; font-variant-numeric: tabular-nums; font-weight: 750; white-space: nowrap; }
+.snapshot-list dt small { color: var(--ms-text-muted); font-size: 0.72rem; font-weight: 400; }
+.snapshot-list dd { margin: 0; color: var(--ms-text); font-size: 0.9rem; font-variant-numeric: tabular-nums; font-weight: 750; white-space: nowrap; }
 
 .release-progress { display: flex; flex-direction: column; gap: 5px; }
-.progress-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--ms-text-muted); font-size: 0.62rem; }
-.progress-head strong { color: var(--ms-text); font-size: 0.68rem; font-variant-numeric: tabular-nums; }
+.progress-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--ms-text-muted); font-size: 0.74rem; }
+.progress-head strong { color: var(--ms-text); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
 .progress-track { height: 6px; overflow: hidden; border-radius: 999px; background: var(--ms-canvas); }
 .progress-track > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--ms-primary), #2dd4bf); transition: width 300ms ease; }
-.release-progress small { color: var(--ms-text-muted); font-size: 0.59rem; }
+.release-progress small { color: var(--ms-text-muted); font-size: 0.72rem; }
 
 .snapshot-link {
   display: inline-flex;
@@ -325,7 +325,7 @@
   padding-top: 8px;
   border-top: 1px dashed var(--ms-line);
   color: var(--ms-primary-strong);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   font-weight: 750;
   text-decoration: none;
 }
@@ -370,7 +370,7 @@
 .tool-icon.tone-info { background: var(--ms-canvas); color: var(--ms-text-muted); }
 .tool-card > div { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 1px; }
 .tool-card strong { color: var(--ms-text); font-size: 0.72rem; font-weight: 750; }
-.tool-card small { overflow: hidden; color: var(--ms-text-muted); font-size: 0.59rem; text-overflow: ellipsis; white-space: nowrap; }
+.tool-card small { overflow: hidden; color: var(--ms-text-muted); font-size: 0.72rem; text-overflow: ellipsis; white-space: nowrap; }
 .tool-card .chev { width: 15px; height: 15px; flex: none; color: var(--ms-text-muted); font-size: 15px; }
 
 /* ── Content ───────────────────────────────────────────────────────────── */
@@ -421,9 +421,9 @@
 .tx-icon.is-credit { background: var(--ms-success-soft); color: var(--ms-success); }
 .tx-icon mat-icon { width: 16px; height: 16px; font-size: 16px; }
 .tx-main { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 1px; }
-.tx-main strong { overflow: hidden; color: var(--ms-text); font-size: 0.76rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.tx-main small { overflow: hidden; color: var(--ms-text-muted); font-size: 0.6rem; text-overflow: ellipsis; white-space: nowrap; }
-.tx-amount { flex: none; color: var(--ms-error); font-size: 0.76rem; font-variant-numeric: tabular-nums; font-weight: 750; white-space: nowrap; }
+.tx-main strong { overflow: hidden; color: var(--ms-text); font-size: 0.9rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.tx-main small { overflow: hidden; color: var(--ms-text-muted); font-size: 0.72rem; text-overflow: ellipsis; white-space: nowrap; }
+.tx-amount { flex: none; color: var(--ms-error); font-size: 0.9rem; font-variant-numeric: tabular-nums; font-weight: 750; white-space: nowrap; }
 .tx-amount.is-credit { color: var(--ms-success); }
 .tx-row .chev { width: 15px; height: 15px; flex: none; color: var(--ms-text-muted); font-size: 15px; }
 
@@ -451,14 +451,14 @@
 .health-copy strong {
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: 1.5rem;
+  font-size: 1.6rem;
   font-variant-numeric: tabular-nums;
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 1.05;
 }
-.health-copy span { color: var(--ms-text-muted); font-size: 0.66rem; line-height: 1.4; }
-.health-copy small { color: var(--ms-text-muted); font-size: 0.59rem; }
+.health-copy span { color: var(--ms-text-muted); font-size: 0.74rem; line-height: 1.4; }
+.health-copy small { color: var(--ms-text-muted); font-size: 0.72rem; }
 .health-link {
   display: inline-flex;
   align-items: center;
@@ -467,7 +467,7 @@
   padding-top: 8px;
   border-top: 1px dashed var(--ms-line);
   color: var(--ms-primary-strong);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   font-weight: 750;
   text-decoration: none;
 }
@@ -483,8 +483,8 @@
   color: var(--ms-primary-strong);
 }
 .guide-icon mat-icon { width: 17px; height: 17px; font-size: 17px; }
-.guide-card h2 { margin: 1px 0 4px; color: var(--ms-text); font-family: var(--ms-font-display); font-size: 1rem; font-weight: 800; letter-spacing: -0.02em; }
-.guide-card p { margin: 0; color: var(--ms-text-muted); font-size: 0.68rem; line-height: 1.55; }
+.guide-card h2 { margin: 1px 0 4px; color: var(--ms-text); font-family: var(--ms-font-display); font-size: 1.12rem; font-weight: 800; letter-spacing: -0.02em; }
+.guide-card p { margin: 0; color: var(--ms-text-muted); font-size: 0.8rem; line-height: 1.55; }
 .guide-link {
   display: inline-flex;
   align-items: center;
@@ -497,7 +497,7 @@
   color: var(--ms-primary-strong);
   cursor: pointer;
   font: inherit;
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   font-weight: 750;
 }
 .guide-link mat-icon { width: 12px; height: 12px; font-size: 12px; }
@@ -514,14 +514,14 @@
 }
 .withdraw-icon mat-icon { width: 16px; height: 16px; font-size: 16px; }
 .withdraw-card strong { color: var(--ms-text); font-size: 0.75rem; }
-.withdraw-card p { margin: 0; color: var(--ms-text-muted); font-size: 0.65rem; line-height: 1.45; }
+.withdraw-card p { margin: 0; color: var(--ms-text-muted); font-size: 0.74rem; line-height: 1.45; }
 .withdraw-card a {
   display: inline-flex;
   align-items: center;
   gap: 3px;
   margin-top: 1px;
   color: var(--ms-primary-strong);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 750;
   text-decoration: none;
 }
@@ -537,10 +537,10 @@
   background: var(--ms-surface);
   color: var(--ms-text);
   font: inherit;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 700;
 }
-.cancel-link { padding: 8px; color: var(--ms-primary-strong); font-size: 0.7rem; font-weight: 700; text-decoration: none; }
+.cancel-link { padding: 8px; color: var(--ms-primary-strong); font-size: 0.8rem; font-weight: 700; text-decoration: none; }
 
 button:focus-visible,
 a:focus-visible {
@@ -556,7 +556,7 @@ a:focus-visible {
 
 @media (max-width: 720px) {
   .wallet-page { gap: 12px; }
-  .page-intro h1 { font-size: 1.7rem; }
+.page-intro h1 { font-size: clamp(2rem, 2.8vw, 2.55rem); }
   .actions-strip { grid-template-columns: minmax(0, 1fr); }
   .balance-card { padding: 20px; border-radius: 20px; }
   .balance-flow { grid-template-columns: repeat(3, minmax(0, 1fr)); }

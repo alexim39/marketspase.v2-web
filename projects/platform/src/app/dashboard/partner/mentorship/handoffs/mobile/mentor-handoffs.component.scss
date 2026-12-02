@@ -81,7 +81,7 @@
 .pulse-tile strong {
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: 1rem;
+  font-size: 1.12rem;
   font-variant-numeric: tabular-nums;
   font-weight: 800;
   letter-spacing: -0.03em;
@@ -90,7 +90,7 @@
 
 .pulse-tile > div > span {
   color: var(--ms-text-muted);
-  font-size: 0.54rem;
+  font-size: 0.66rem;
   font-weight: 650;
   white-space: nowrap;
 }
@@ -98,7 +98,7 @@
 .pulse-tile small {
   overflow: hidden;
   color: var(--ms-text-muted);
-  font-size: 0.49rem;
+  font-size: 0.6rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -138,7 +138,7 @@
 .eyebrow {
   display: block;
   color: var(--ms-text-muted);
-  font-size: 0.52rem;
+  font-size: 0.62rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -148,7 +148,7 @@
   margin: 1px 0 0;
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: 0.88rem;
+  font-size: 1.02rem;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
@@ -159,7 +159,7 @@
   border-radius: 999px;
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
-  font-size: 0.53rem;
+  font-size: 0.66rem;
   font-weight: 800;
 }
 
@@ -179,7 +179,7 @@
   border-radius: 8px;
   background: var(--ms-surface);
   color: var(--ms-text-muted);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 650;
 }
 
@@ -191,7 +191,7 @@
   border-radius: 50%;
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
-  font-size: 0.52rem;
+  font-size: 0.62rem;
   font-weight: 800;
 }
 
@@ -223,7 +223,7 @@
   color: var(--ms-text-muted);
   cursor: pointer;
   font: inherit;
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   font-weight: 650;
 }
 
@@ -236,7 +236,7 @@
 .filter-total {
   flex: none;
   color: var(--ms-text-muted);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -253,14 +253,14 @@
   margin: 0;
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: 0.95rem;
+  font-size: 1.04rem;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
 
 .list-head span {
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
 }
 
 .task-list {
@@ -279,7 +279,7 @@
 
 .list-footer span {
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
 }
 
 .load-more {
@@ -295,7 +295,7 @@
   color: var(--ms-primary-strong);
   cursor: pointer;
   font: inherit;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 750;
 }
 
@@ -310,7 +310,7 @@
   gap: 6px;
   padding: 9px 10px;
   border-radius: 11px;
-  font-size: 0.63rem;
+  font-size: 0.74rem;
 }
 
 .error-banner {
@@ -345,7 +345,7 @@
   color: currentColor;
   cursor: pointer;
   font: inherit;
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 750;
 }
 
@@ -377,7 +377,7 @@
 }
 
 .empty-icon mat-icon { width: 23px; height: 23px; font-size: 23px; }
-.empty-card h3 { margin: 0; color: var(--ms-text); font-size: 0.95rem; }
+.empty-card h3 { margin: 0; color: var(--ms-text); font-size: 1.04rem; }
 .empty-card p { max-width: 30em; margin: 0; color: var(--ms-text-muted); font-size: 0.72rem; line-height: 1.5; }
 
 .empty-cta {
@@ -393,7 +393,7 @@
   color: var(--ms-ink);
   cursor: pointer;
   font: inherit;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 750;
   text-decoration: none;
 }
@@ -465,7 +465,7 @@ a:focus-visible {
 @media (max-width: 340px) {
   .pulse-icon { display: none; }
   .pulse-tile { padding: 8px; }
-  .filter-btn { font-size: 0.61rem; padding: 0 4px; }
+  .filter-btn { font-size: 0.72rem; padding: 0 4px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

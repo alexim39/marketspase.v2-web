@@ -11,7 +11,7 @@
 .eyebrow {
   margin: 0;
   color: var(--ms-primary-strong);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 800;
   letter-spacing: 0.11em;
   text-transform: uppercase;
@@ -27,19 +27,19 @@
 
 .section-head h2 {
   margin: 2px 0 0;
-  font-size: 1.05rem;
+  font-size: 1.12rem;
   letter-spacing: -0.025em;
 }
 
 .meta {
   margin: 3px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
 }
 
 .section-head > a {
   min-height: 40px;
-  font-size: 0.66rem;
+  font-size: 0.74rem;
 }
 
 .section-head > a mat-icon {
@@ -96,14 +96,14 @@
 }
 
 .receipt-stat strong {
-  font-size: 1.02rem;
+  font-size: 1.12rem;
   font-variant-numeric: tabular-nums;
   line-height: 1.15;
 }
 
 .receipt-stat span {
   color: var(--ms-text-muted);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 650;
 }
 
@@ -152,19 +152,19 @@
 }
 
 .receipt-copy strong {
-  font-size: 0.76rem;
+  font-size: 0.9rem;
 }
 
 .receipt-copy span {
   color: var(--ms-text-muted);
-  font-size: 0.61rem;
+  font-size: 0.72rem;
 }
 
 .status-chip {
   flex: none;
   padding: 2px 7px;
   border-radius: 999px;
-  font-size: 0.5rem;
+  font-size: 0.62rem;
   font-weight: 800;
   text-transform: uppercase;
 }
@@ -200,7 +200,7 @@
 .item-name {
   overflow: hidden;
   color: var(--ms-text);
-  font-size: 0.67rem;
+  font-size: 0.8rem;
   line-height: 1.4;
   text-overflow: ellipsis;
 }
@@ -208,7 +208,7 @@
 .item-price {
   flex: none;
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -219,7 +219,7 @@
 .confirm-btn {
   width: 100%;
   min-height: 40px;
-  font-size: 0.66rem;
+  font-size: 0.74rem;
 }
 
 .confirm-btn mat-icon {
@@ -235,7 +235,7 @@
   gap: 4px;
   margin: 0;
   color: var(--ms-success);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   font-weight: 600;
 }
 
@@ -266,7 +266,7 @@
 .empty h3 {
   margin: 0;
   font-family: var(--ms-font-display);
-  font-size: 0.95rem;
+  font-size: 1.04rem;
   letter-spacing: -0.02em;
 }
 
@@ -281,7 +281,7 @@
 .empty a {
   min-height: 40px;
   margin-top: 3px;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
 }
 
 @media (max-width: 1100px) {

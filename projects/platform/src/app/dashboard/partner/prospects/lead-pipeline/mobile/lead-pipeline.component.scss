@@ -69,7 +69,7 @@
 
 .hero-kicker {
   color: #c7d2fe;
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -79,7 +79,7 @@
   margin: 13px 0 0;
   color: #fff;
   font-family: var(--ms-font-display);
-  font-size: 1.5rem;
+  font-size: 1.6rem;
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 1.08;
@@ -89,7 +89,7 @@
   margin: 7px 0 0;
   max-width: 34ch;
   color: rgba(255, 255, 255, 0.66);
-  font-size: 0.76rem;
+  font-size: 0.9rem;
   line-height: 1.45;
 }
 
@@ -109,7 +109,7 @@
   gap: 5px;
   padding: 0 8px;
   border-radius: 13px;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 800;
   text-decoration: none;
   white-space: nowrap;
@@ -151,7 +151,7 @@
   color: rgba(255, 255, 255, 0.58);
   cursor: pointer;
   font: inherit;
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   font-weight: 650;
   text-decoration: none;
 }
@@ -179,21 +179,21 @@
 
 .hero-stats strong {
   color: #fff;
-  font-size: 1.08rem;
+  font-size: 1.18rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
 .hero-stats span {
   color: rgba(255, 255, 255, 0.52);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
 }
 
 /* ── Shared cards ──────────────────────────────────────────────────────── */
 .eyebrow {
   margin: 0 0 2px;
   color: var(--ms-primary-strong);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -278,7 +278,7 @@
 
 .panel-head h3 {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 1.02rem;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
@@ -286,7 +286,7 @@
 .panel-head p:last-child {
   margin: 3px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   line-height: 1.4;
 }
 
@@ -310,7 +310,7 @@
 .member-avatar {
   display: inline-flex;
   flex: none;
-  font-size: 0.94rem;
+  font-size: 1.04rem;
 }
 
 .member-copy {
@@ -332,7 +332,7 @@
 .member-copy span {
   overflow: hidden;
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -348,7 +348,7 @@
   border-radius: 9px;
   background: var(--ms-surface);
   color: var(--ms-primary-strong);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 700;
   text-decoration: none;
 }
@@ -397,13 +397,13 @@
 
 .converted-copy strong {
   color: var(--ms-success);
-  font-size: 0.76rem;
+  font-size: 0.9rem;
   font-weight: 800;
 }
 
 .converted-copy > span {
   color: var(--ms-text-muted);
-  font-size: 0.65rem;
+  font-size: 0.74rem;
   line-height: 1.4;
 }
 
@@ -428,7 +428,7 @@
   color: var(--ms-text);
   cursor: pointer;
   font: inherit;
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 700;
 }
 
@@ -475,7 +475,7 @@
 .queue-head h3 {
   margin: 0;
   font-family: var(--ms-font-display);
-  font-size: 1rem;
+  font-size: 1.12rem;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
@@ -518,7 +518,7 @@
   background: transparent;
   color: var(--ms-text);
   font-family: inherit;
-  font-size: 0.88rem;
+  font-size: 1.02rem;
 }
 
 .search-box input::placeholder {
@@ -559,7 +559,7 @@
   color: var(--ms-text-muted);
   cursor: pointer;
   font: inherit;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 800;
 }
 
@@ -605,7 +605,7 @@
   color: var(--ms-text-muted);
   cursor: pointer;
   font: inherit;
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   font-weight: 650;
   white-space: nowrap;
 }
@@ -618,7 +618,7 @@
   border-radius: 999px;
   background: var(--ms-surface-3);
   color: var(--ms-text-muted);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   font-weight: 800;
 }
 
@@ -663,7 +663,7 @@
 .lead-avatar {
   display: inline-flex;
   flex: none;
-  font-size: 0.92rem;
+  font-size: 1.04rem;
 }
 
 .lead-identity {
@@ -684,7 +684,7 @@
 .lead-name {
   overflow: hidden;
   color: var(--ms-text);
-  font-size: 0.83rem;
+  font-size: 0.98rem;
   font-weight: 800;
   text-decoration: none;
   text-overflow: ellipsis;
@@ -698,7 +698,7 @@
 .lead-stage {
   flex: none;
   padding: 2px 7px !important;
-  font-size: 0.55rem !important;
+  font-size: 0.66rem !important;
   white-space: nowrap;
 }
 
@@ -716,7 +716,7 @@
   gap: 3px;
   overflow: hidden;
   color: var(--ms-text-muted);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -748,7 +748,7 @@
   border-radius: 999px;
   background: var(--ms-surface);
   color: var(--ms-text-muted);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   font-weight: 650;
   white-space: nowrap;
 }
@@ -820,7 +820,7 @@
   color: #fff;
   cursor: pointer;
   font: inherit;
-  font-size: 0.67rem;
+  font-size: 0.8rem;
   font-weight: 750;
 }
 
@@ -845,7 +845,7 @@
   border-radius: 11px;
   background: var(--ms-surface);
   color: var(--ms-text);
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   font-weight: 700;
   text-decoration: none;
 }
@@ -874,7 +874,7 @@
   border-radius: 10px;
   background: var(--ms-success-soft);
   color: var(--ms-success);
-  font-size: 0.63rem;
+  font-size: 0.74rem;
   line-height: 1.4;
 }
 
@@ -896,7 +896,7 @@
   border-radius: 8px;
   cursor: pointer;
   font: inherit;
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 750;
 }
 
@@ -933,14 +933,14 @@
 
 .empty-card h3 {
   margin: 2px 0 0;
-  font-size: 0.9rem;
+  font-size: 1.02rem;
 }
 
 .empty-card p {
   max-width: 28ch;
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   line-height: 1.45;
 }
 
@@ -958,7 +958,7 @@
   color: var(--ms-primary-strong);
   cursor: pointer;
   font: inherit;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 750;
   text-decoration: none;
 }
@@ -1009,13 +1009,13 @@
 }
 
 .page-copy strong {
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   font-weight: 750;
 }
 
 .page-copy small {
   color: var(--ms-text-muted);
-  font-size: 0.59rem;
+  font-size: 0.72rem;
 }
 
 button:focus-visible,

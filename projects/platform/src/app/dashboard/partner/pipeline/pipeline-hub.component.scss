@@ -37,7 +37,7 @@
 .eyebrow {
   margin: 0;
   color: var(--ms-primary-strong);
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.11em;
   text-transform: uppercase;
@@ -54,11 +54,10 @@
 .head-copy {
   min-width: 0;
 }
-
 .page-head h1 {
   margin: 3px 0 4px;
   font-family: var(--ms-font-display);
-  font-size: clamp(1.7rem, 3vw, 2.2rem);
+  font-size: clamp(1.85rem, 3.4vw, 2.55rem);
   letter-spacing: -0.035em;
   line-height: 1.05;
 }
@@ -67,7 +66,7 @@
   max-width: 64em;
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.78rem;
+  font-size: 0.9rem;
   line-height: 1.55;
 }
 
@@ -81,7 +80,7 @@
 .head-actions a,
 .head-actions button {
   min-height: 40px;
-  font-size: 0.67rem;
+  font-size: 0.8rem;
 }
 
 .head-actions mat-icon {
@@ -93,7 +92,7 @@
 
 .refreshing {
   color: var(--ms-text-muted);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
 }
 
 /* ── Metrics ───────────────────────────────────────────────────────────── */
@@ -154,7 +153,7 @@
 
 .metric-copy > span {
   color: var(--ms-text-muted);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -163,7 +162,7 @@
 .metric-copy strong {
   margin-top: 1px;
   font-family: var(--ms-font-display);
-  font-size: 1.25rem;
+  font-size: 1.3rem;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.025em;
   line-height: 1.15;
@@ -172,7 +171,7 @@
 .metric-copy small {
   overflow: hidden;
   color: var(--ms-text-muted);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -242,14 +241,14 @@
 
 .queue-head h2 {
   margin: 2px 0 0;
-  font-size: 0.96rem;
+  font-size: 1.04rem;
   letter-spacing: -0.02em;
 }
 
 .queue-head p:last-child {
   margin: 2px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
 }
 
 .queue-count {
@@ -261,7 +260,7 @@
   border-radius: 999px;
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 800;
 }
 
@@ -286,7 +285,7 @@
   background: transparent;
   color: var(--ms-text-muted);
   font: inherit;
-  font-size: 0.59rem;
+  font-size: 0.72rem;
   font-weight: 650;
   cursor: pointer;
 }
@@ -305,7 +304,7 @@
   border-radius: 999px;
   background: var(--ms-surface);
   color: var(--ms-text-muted);
-  font-size: 0.48rem;
+  font-size: 0.6rem;
   font-weight: 800;
 }
 
@@ -346,7 +345,7 @@
   background: transparent;
   color: var(--ms-text);
   font: inherit;
-  font-size: 0.65rem;
+  font-size: 0.74rem;
 }
 
 .queue-search input::placeholder {
@@ -368,7 +367,7 @@
   background: var(--ms-surface);
   color: var(--ms-text-muted);
   font: inherit;
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   box-shadow: 0 1px 0 var(--ms-line);
 }
 
@@ -423,7 +422,7 @@
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
   font: inherit;
-  font-size: 0.53rem;
+  font-size: 0.66rem;
   font-weight: 650;
   cursor: pointer;
 }
@@ -445,7 +444,7 @@
   border-radius: 999px;
   background: var(--ms-surface);
   color: var(--ms-text-muted);
-  font-size: 0.47rem;
+  font-size: 0.6rem;
   font-weight: 800;
 }
 
@@ -462,7 +461,7 @@
   gap: 6px;
   margin: 0 1px;
   color: var(--ms-text-muted);
-  font-size: 0.54rem;
+  font-size: 0.66rem;
 }
 
 .queue-meta button {
@@ -471,7 +470,7 @@
   background: transparent;
   color: var(--ms-primary-strong);
   font: inherit;
-  font-size: 0.54rem;
+  font-size: 0.66rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -520,7 +519,7 @@
 .row-avatar {
   display: inline-flex;
   flex: none;
-  font-size: 0.95rem;
+  font-size: 1.04rem;
 }
 
 .row-copy {
@@ -539,7 +538,7 @@
 
 .row-top strong {
   overflow: hidden;
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -547,7 +546,7 @@
 .stage-chip {
   padding: 1px 5px;
   border-radius: 999px;
-  font-size: 0.45rem;
+  font-size: 0.6rem;
   font-weight: 800;
   letter-spacing: 0.03em;
   white-space: nowrap;
@@ -571,7 +570,7 @@
 .row-meta {
   overflow: hidden;
   color: var(--ms-text-muted);
-  font-size: 0.52rem;
+  font-size: 0.62rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -585,7 +584,7 @@
 .reminder-label {
   padding: 1px 5px;
   border-radius: 999px;
-  font-size: 0.46rem;
+  font-size: 0.6rem;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -596,7 +595,7 @@
 
 .row-muted {
   color: var(--ms-text-soft);
-  font-size: 0.48rem;
+  font-size: 0.6rem;
 }
 
 .row-chevron {
@@ -659,21 +658,21 @@
 
 .follow-copy strong {
   overflow: hidden;
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .follow-copy span {
   color: var(--ms-text-muted);
-  font-size: 0.53rem;
+  font-size: 0.66rem;
 }
 
 .follow-badge {
   flex: none;
   padding: 2px 6px;
   border-radius: 999px;
-  font-size: 0.49rem;
+  font-size: 0.6rem;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -714,7 +713,7 @@
   max-width: 340px;
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   line-height: 1.4;
 }
 
@@ -722,7 +721,7 @@
 .queue-empty button {
   min-height: 32px;
   margin-top: 2px;
-  font-size: 0.58rem;
+  font-size: 0.72rem;
 }
 
 /* ── Inspector pane ────────────────────────────────────────────────────── */
@@ -770,7 +769,7 @@
 .state-card h2 {
   margin: 0;
   font-family: var(--ms-font-display);
-  font-size: 1.05rem;
+  font-size: 1.12rem;
   letter-spacing: -0.02em;
 }
 
@@ -778,13 +777,13 @@
   max-width: 46em;
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   line-height: 1.5;
 }
 
 .state-card button {
   min-height: 40px;
-  font-size: 0.64rem;
+  font-size: 0.74rem;
 }
 
 .inline-error {
@@ -796,7 +795,7 @@
   border-radius: 10px;
   background: var(--ms-error-soft);
   color: var(--ms-error);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
 }
 
 .inline-error mat-icon {
@@ -816,7 +815,7 @@
   background: transparent;
   color: var(--ms-error);
   font: inherit;
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 750;
   cursor: pointer;
 }

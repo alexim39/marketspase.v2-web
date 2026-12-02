@@ -18,7 +18,7 @@
   max-width: 190px;
   padding: 4px 8px;
   border-radius: 999px;
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   font-weight: 750;
   line-height: 1.35;
   white-space: normal;
@@ -75,20 +75,20 @@
 
 .donut-hole strong {
   font-family: var(--ms-font-display);
-  font-size: 1.55rem;
+  font-size: 1.6rem;
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 
 .donut-hole span {
   color: var(--ms-text-muted);
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.07em;
   text-transform: uppercase;
 }
 
-.donut-hole small { color: var(--ms-text-muted); font-size: 0.64rem; }
+.donut-hole small { color: var(--ms-text-muted); font-size: 0.74rem; }
 
 .donut-meta {
   display: flex;
@@ -96,10 +96,10 @@
   flex-wrap: wrap;
   justify-content: center;
   color: var(--ms-text-muted);
-  font-size: 0.57rem;
+  font-size: 0.72rem;
 }
 
-.donut-meta strong { color: var(--ms-text); font-size: 0.62rem; }
+.donut-meta strong { color: var(--ms-text); font-size: 0.74rem; }
 
 .momentum {
   display: flex;
@@ -113,14 +113,14 @@
 
 .momentum-head span {
   color: var(--ms-text-muted);
-  font-size: 0.59rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
-.momentum-head strong { font-size: 0.9rem; font-variant-numeric: tabular-nums; }
-.momentum-head small { color: var(--ms-success); font-size: 0.62rem; font-weight: 800; }
+.momentum-head strong { font-size: 1.02rem; font-variant-numeric: tabular-nums; }
+.momentum-head small { color: var(--ms-success); font-size: 0.74rem; font-weight: 800; }
 .momentum-head small.is-down { color: var(--ms-error); }
 
 .bar-pair { display: flex; flex-direction: column; gap: 4px; }
@@ -133,7 +133,7 @@
   justify-content: space-between;
   gap: 8px;
   color: var(--ms-text-muted);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
 }
 
 .ask-ora {
@@ -143,7 +143,7 @@
   gap: 4px;
   align-self: flex-start;
   color: var(--ms-primary-strong);
-  font-size: 0.63rem;
+  font-size: 0.74rem;
   font-weight: 750;
   text-decoration: none;
 }
@@ -177,8 +177,8 @@
 .empty-icon mat-icon { width: 20px; height: 20px; font-size: 20px; }
 .pulse-empty > div { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 2px; }
 .pulse-empty strong { color: var(--ms-text); font-size: 0.72rem; }
-.pulse-empty span { font-size: 0.64rem; line-height: 1.45; }
-.pulse-empty a { flex: none; color: var(--ms-primary-strong); font-size: 0.64rem; font-weight: 750; text-decoration: none; }
+.pulse-empty span { font-size: 0.74rem; line-height: 1.45; }
+.pulse-empty a { flex: none; color: var(--ms-primary-strong); font-size: 0.74rem; font-weight: 750; text-decoration: none; }
 
 @media (max-width: 760px) {
   .pulse-body { grid-template-columns: minmax(0, 1fr); gap: 16px; }

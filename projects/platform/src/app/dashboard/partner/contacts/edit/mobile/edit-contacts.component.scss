@@ -51,7 +51,7 @@
 .hero-avatar {
   display: inline-flex;
   flex: none;
-  font-size: 1.125rem;
+  font-size: 1.18rem;
 }
 
 .hero-presence {
@@ -60,7 +60,7 @@
   gap: 4px;
   margin-top: 1px;
   color: #a7f3d0;
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 700;
 }
 
@@ -85,7 +85,7 @@
   align-items: center;
   gap: 5px;
   color: #a7f3d0;
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -112,7 +112,7 @@
   margin: 0;
   color: #fff;
   font-family: var(--ms-font-display);
-  font-size: 1.2rem;
+  font-size: 1.3rem;
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.15;
@@ -123,7 +123,7 @@
 .hero-meta {
   overflow: hidden;
   color: rgba(255, 255, 255, 0.62);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -139,7 +139,7 @@
   border-radius: var(--ms-radius-pill);
   background: rgba(255, 255, 255, 0.09);
   color: #e0e7ff;
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 800;
 }
 
@@ -163,7 +163,7 @@
   padding-top: 12px;
   border-top: 1px solid rgba(255, 255, 255, 0.12);
   color: rgba(255, 255, 255, 0.55);
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   line-height: 1.4;
 }
 
@@ -213,7 +213,7 @@
   margin: 0;
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: 0.98rem;
+  font-size: 1.04rem;
   font-weight: 750;
   letter-spacing: -0.02em;
   line-height: 1.25;
@@ -263,7 +263,7 @@
 
 .field-label {
   color: var(--ms-text-muted);
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.075em;
   text-transform: uppercase;
@@ -271,7 +271,7 @@
 
 .field-label em {
   margin-left: 2px;
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-style: normal;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -281,7 +281,7 @@
 
 .field-error {
   color: var(--ms-error);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 700;
   text-align: right;
 }
@@ -289,7 +289,7 @@
 .field-hint,
 .field-count {
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
 }
 
 .field-hint {
@@ -320,7 +320,7 @@
   background: transparent;
   color: var(--ms-text);
   font-family: inherit;
-  font-size: 0.96rem;
+  font-size: 1.04rem;
   line-height: 1.35;
 }
 
@@ -333,7 +333,7 @@
 .field textarea {
   min-height: 104px;
   padding-top: 4px;
-  font-size: 0.9rem;
+  font-size: 1.02rem;
   line-height: 1.5;
   resize: vertical;
 }
@@ -385,7 +385,7 @@
   color: var(--ms-text);
   cursor: pointer;
   font: inherit;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 650;
   line-height: 1.2;
 }
@@ -476,7 +476,7 @@
   width: auto;
   flex: 1;
   min-height: 30px;
-  font-size: 1rem;
+  font-size: 1.12rem;
 }
 
 .clear-time {
@@ -500,7 +500,7 @@
 
 .time-chip {
   min-height: 32px;
-  font-size: 0.66rem;
+  font-size: 0.74rem;
 }
 
 .time-chip mat-icon {
@@ -566,13 +566,13 @@
 }
 
 .consent-copy strong {
-  font-size: 0.82rem;
+  font-size: 0.98rem;
   font-weight: 800;
 }
 
 .consent-copy span {
   color: var(--ms-text-muted);
-  font-size: 0.69rem;
+  font-size: 0.8rem;
   line-height: 1.4;
 }
 
@@ -611,7 +611,7 @@
   gap: 6px;
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   line-height: 1.4;
 }
 
@@ -656,13 +656,13 @@
 
 .state-card h2 {
   margin: 0;
-  font-size: 1.02rem;
+  font-size: 1.12rem;
 }
 
 .state-card p {
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.78rem;
+  font-size: 0.9rem;
   line-height: 1.45;
 }
 
@@ -703,7 +703,7 @@
   border-radius: 13px;
   cursor: pointer;
   font: inherit;
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   font-weight: 800;
 }
 
@@ -787,13 +787,13 @@
 
 .discard-sheet h2 {
   margin: 12px 0 4px;
-  font-size: 1.06rem;
+  font-size: 1.18rem;
 }
 
 .discard-sheet p {
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.78rem;
+  font-size: 0.9rem;
   line-height: 1.5;
 }
 
@@ -833,11 +833,11 @@ a:focus-visible {
   }
 
   .hero-avatar {
-    font-size: 1rem;
+    font-size: 1.12rem;
   }
 
   .hero-copy h2 {
-    font-size: 1.08rem;
+    font-size: 1.18rem;
   }
 
   .priority-badge {

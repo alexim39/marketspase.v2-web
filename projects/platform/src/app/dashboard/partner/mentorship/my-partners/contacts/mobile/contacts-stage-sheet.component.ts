@@ -100,7 +100,7 @@ import { CONTACT_STATUSES } from '../contacts.service';
     .eyebrow {
       margin: 0;
       color: var(--ms-primary-strong);
-      font-size: 0.58rem;
+      font-size: 0.72rem;
       font-weight: 800;
       letter-spacing: 0.11em;
       text-transform: uppercase;
@@ -109,7 +109,7 @@ import { CONTACT_STATUSES } from '../contacts.service';
     .stage-head h2 {
       margin: 2px 0 0;
       font-family: var(--ms-font-display);
-      font-size: 1.08rem;
+      font-size: 1.18rem;
       letter-spacing: -0.03em;
     }
 
@@ -162,7 +162,7 @@ import { CONTACT_STATUSES } from '../contacts.service';
       background: transparent;
       color: var(--ms-text);
       font: inherit;
-      font-size: 0.82rem;
+      font-size: 0.98rem;
     }
 
     .clear-btn {
@@ -202,7 +202,7 @@ import { CONTACT_STATUSES } from '../contacts.service';
       background: transparent;
       color: var(--ms-text);
       font: inherit;
-      font-size: 0.82rem;
+      font-size: 0.98rem;
       text-align: left;
       cursor: pointer;
     }
@@ -248,7 +248,7 @@ import { CONTACT_STATUSES } from '../contacts.service';
     }
 
     .stage-empty mat-icon { width: 28px; height: 28px; font-size: 28px; }
-    .stage-empty p { margin: 0; font-size: 0.78rem; }
+    .stage-empty p { margin: 0; font-size: 0.9rem; }
     .stage-empty button { min-height: 40px; border: 0; background: transparent; color: var(--ms-primary-strong); font: inherit; font-size: 0.75rem; font-weight: 750; }
 
     .sheet-note {
@@ -259,7 +259,7 @@ import { CONTACT_STATUSES } from '../contacts.service';
       padding: 10px 16px calc(14px + var(--ms-safe-bottom));
       border-top: 1px solid var(--ms-line);
       color: var(--ms-text-muted);
-      font-size: 0.7rem;
+      font-size: 0.8rem;
       line-height: 1.45;
     }
 

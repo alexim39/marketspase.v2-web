@@ -60,7 +60,7 @@
   gap: 4px;
   margin: 0;
   color: var(--ms-primary-strong);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -71,12 +71,11 @@
   height: 14px;
   font-size: 14px;
 }
-
 .head-copy h1 {
   margin: 3px 0 0;
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: clamp(1.8rem, 2.6vw, 2.25rem);
+  font-size: clamp(2rem, 2.8vw, 2.55rem);
   font-weight: 700;
   letter-spacing: -0.045em;
   line-height: 1.04;
@@ -86,7 +85,7 @@
   max-width: 70ch;
   margin: 5px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.82rem;
+  font-size: 0.98rem;
   line-height: 1.52;
 }
 
@@ -161,7 +160,7 @@
 
 .ring-core strong {
   font-family: var(--ms-font-display);
-  font-size: 1.62rem;
+  font-size: 1.75rem;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.04em;
   line-height: 1.05;
@@ -169,7 +168,7 @@
 
 .ring-core small {
   color: rgba(255, 255, 255, 0.56);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   font-weight: 650;
 }
 
@@ -184,7 +183,7 @@
 .hero-eyebrow {
   margin: 0;
   color: rgba(255, 255, 255, 0.6);
-  font-size: 0.57rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -192,7 +191,7 @@
 
 .hero-count {
   font-family: var(--ms-font-display);
-  font-size: 1.35rem;
+  font-size: 1.45rem;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.035em;
   line-height: 1.15;
@@ -200,14 +199,14 @@
 
 .hero-count small {
   color: rgba(255, 255, 255, 0.68);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0;
 }
 
 .hero-state {
   color: rgba(255, 255, 255, 0.68);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -227,7 +226,7 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.1);
   color: rgba(255, 255, 255, 0.86);
-  font-size: 0.57rem;
+  font-size: 0.72rem;
   font-weight: 700;
 }
 
@@ -250,7 +249,7 @@
 .hero-next-kicker {
   margin: 0;
   color: rgba(255, 255, 255, 0.6);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -312,7 +311,7 @@
 .rail-head h2 {
   margin: 2px 0 0;
   font-family: var(--ms-font-display);
-  font-size: 1rem;
+  font-size: 1.12rem;
   letter-spacing: -0.025em;
 }
 
@@ -325,7 +324,7 @@
   border-radius: 999px;
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
@@ -359,7 +358,7 @@
   background: transparent;
   color: var(--ms-text-muted);
   font: inherit;
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -378,7 +377,7 @@
   border-radius: 999px;
   background: var(--ms-surface);
   color: var(--ms-text-muted);
-  font-size: 0.5rem;
+  font-size: 0.62rem;
   font-weight: 800;
 }
 
@@ -429,7 +428,7 @@
   border-radius: 50%;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 800;
 }
 
@@ -467,7 +466,7 @@
 .step-copy strong {
   display: -webkit-box;
   overflow: hidden;
-  font-size: 0.69rem;
+  font-size: 0.8rem;
   font-weight: 650;
   line-height: 1.3;
   white-space: normal;
@@ -477,7 +476,7 @@
 
 .step-copy small {
   color: var(--ms-text-muted);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
 }
 
 .step-row.is-selected .step-copy strong {
@@ -512,7 +511,7 @@
 
 .rail-empty p {
   margin: 0;
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   line-height: 1.4;
 }
 
@@ -568,7 +567,7 @@
   gap: 6px;
   flex-wrap: wrap;
   color: var(--ms-text-muted);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -581,7 +580,7 @@
   border-radius: 999px;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.52rem;
+  font-size: 0.62rem;
   font-weight: 800;
   letter-spacing: 0;
   text-transform: none;
@@ -600,7 +599,7 @@
 .detail-heading h2 {
   margin: 4px 0 0;
   font-family: var(--ms-font-display);
-  font-size: 1.5rem;
+  font-size: 1.6rem;
   letter-spacing: -0.03em;
   line-height: 1.15;
 }
@@ -609,7 +608,7 @@
   max-width: 72ch;
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.82rem;
+  font-size: 0.98rem;
   line-height: 1.55;
 }
 
@@ -642,13 +641,13 @@
 
 .unlock-card strong {
   display: block;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
 }
 
 .unlock-card p {
   margin: 2px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   line-height: 1.45;
 }
 
@@ -667,7 +666,7 @@
   align-items: center;
   gap: 3px;
   color: var(--ms-primary-strong);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   font-weight: 700;
 }
 
@@ -682,7 +681,7 @@
   align-items: center;
   gap: 3px;
   color: var(--ms-success);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 700;
 }
 
@@ -699,7 +698,7 @@
   align-items: center;
   gap: 4px;
   color: var(--ms-text-muted);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   line-height: 1.4;
 }
 
@@ -728,12 +727,12 @@
 .detail-empty h2 {
   margin: 0;
   font-family: var(--ms-font-display);
-  font-size: 1rem;
+  font-size: 1.12rem;
 }
 
 .detail-empty p {
   margin: 0;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
 }
 
 /* ── Summary rail ──────────────────────────────────────────────────────── */
@@ -763,7 +762,7 @@
   gap: 10px;
   padding: 7px 0;
   border-top: 1px solid var(--ms-line);
-  font-size: 0.67rem;
+  font-size: 0.8rem;
 }
 
 .summary-lines > div:first-child {
@@ -783,7 +782,7 @@
 .summary-note {
   margin: 8px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.59rem;
+  font-size: 0.72rem;
   line-height: 1.45;
 }
 
@@ -812,7 +811,7 @@
 .support-card > p {
   margin: 7px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   line-height: 1.5;
 }
 
@@ -833,7 +832,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 12px 14px;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 700;
   list-style: none;
   cursor: pointer;
@@ -869,7 +868,7 @@
   margin: 0;
   padding: 0 14px 12px 30px;
   color: var(--ms-text-muted);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   line-height: 1.5;
 }
 

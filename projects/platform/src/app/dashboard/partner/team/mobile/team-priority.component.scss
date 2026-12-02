@@ -16,18 +16,18 @@
 .section-head h2 {
   margin: 2px 0 0;
   font-family: var(--ms-font-display);
-  font-size: 1.02rem;
+  font-size: 1.12rem;
   letter-spacing: -0.02em;
 }
 
 .section-head p:not(.eyebrow) {
   margin: 3px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   line-height: 1.45;
 }
 
-.section-head .secondary-btn { min-height: 40px; font-size: 0.62rem; }
+.section-head .secondary-btn { min-height: 40px; font-size: 0.74rem; }
 
 .toolbar-card {
   display: flex;
@@ -68,7 +68,7 @@
   background: transparent;
   color: var(--ms-text);
   font: inherit;
-  font-size: 0.82rem;
+  font-size: 0.98rem;
 }
 .search-box input::placeholder { color: var(--ms-text-muted); }
 
@@ -118,7 +118,7 @@
   background: transparent;
   color: var(--ms-text);
   font: inherit;
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   font-weight: 700;
 }
 
@@ -153,7 +153,7 @@
   background: var(--ms-surface);
   color: var(--ms-text-muted);
   font: inherit;
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -167,7 +167,7 @@
   border-radius: 999px;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.53rem;
+  font-size: 0.66rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -182,7 +182,7 @@
   background: transparent;
   color: var(--ms-text-muted);
   font: inherit;
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 700;
   text-decoration: underline;
   cursor: pointer;
@@ -213,7 +213,7 @@
 .card-avatar {
   display: inline-flex;
   flex: none;
-  font-size: 1rem;
+  font-size: 1.12rem;
 }
 
 .member-identity { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 2px; }
@@ -228,7 +228,7 @@
 
 .name-row strong {
   overflow: hidden;
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -237,12 +237,12 @@
 .joined {
   overflow: hidden;
   color: var(--ms-text-muted);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.joined { color: var(--ms-text-soft); font-size: 0.56rem; }
+.joined { color: var(--ms-text-soft); font-size: 0.72rem; }
 
 .open-icon {
   display: grid;
@@ -269,20 +269,20 @@
 
 .next-action span {
   color: var(--ms-text-muted);
-  font-size: 0.53rem;
+  font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
-.next-action strong { font-size: 0.67rem; line-height: 1.35; }
+.next-action strong { font-size: 0.8rem; line-height: 1.35; }
 
 .training-row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 
 .training-label {
   margin-right: 2px;
   color: var(--ms-text-muted);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -297,14 +297,14 @@
   border-radius: 6px;
   background: var(--ms-canvas);
   color: var(--ms-text-soft);
-  font-size: 0.52rem;
+  font-size: 0.62rem;
   font-weight: 750;
 }
 
 .training-stamp.done { border-color: color-mix(in srgb, var(--ms-success) 24%, var(--ms-line)); background: var(--ms-success-soft); color: var(--ms-success); }
 .training-stamp mat-icon { width: 11px; height: 11px; font-size: 11px; }
 
-.training-count { margin-left: auto; color: var(--ms-text-muted); font-size: 0.56rem; font-variant-numeric: tabular-nums; }
+.training-count { margin-left: auto; color: var(--ms-text-muted); font-size: 0.72rem; font-variant-numeric: tabular-nums; }
 
 .member-actions {
   display: grid;
@@ -315,7 +315,7 @@
 }
 
 .member-actions .primary-btn,
-.member-actions .secondary-btn { min-height: 40px; font-size: 0.61rem; text-decoration: none; }
+.member-actions .secondary-btn { min-height: 40px; font-size: 0.72rem; text-decoration: none; }
 
 /* ── Empty states ──────────────────────────────────────────────────────── */
 .empty-card {
@@ -341,10 +341,10 @@
 }
 
 .empty-icon mat-icon { width: 26px; height: 26px; font-size: 26px; }
-.empty-card h3 { margin: 0; font-size: 0.9rem; }
-.empty-card p { max-width: 30em; margin: 0; color: var(--ms-text-muted); font-size: 0.67rem; line-height: 1.5; }
+.empty-card h3 { margin: 0; font-size: 1.02rem; }
+.empty-card p { max-width: 30em; margin: 0; color: var(--ms-text-muted); font-size: 0.8rem; line-height: 1.5; }
 .empty-actions { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 3px; }
-.empty-actions .primary-btn, .empty-actions .secondary-btn { min-height: 42px; font-size: 0.61rem; text-decoration: none; }
+.empty-actions .primary-btn, .empty-actions .secondary-btn { min-height: 42px; font-size: 0.72rem; text-decoration: none; }
 
 @media (max-width: 359px) {
   .sort-control { width: 98px; }

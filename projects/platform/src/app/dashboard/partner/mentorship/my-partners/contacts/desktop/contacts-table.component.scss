@@ -41,7 +41,7 @@
   border-bottom: 1px solid var(--ms-line);
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.54rem;
+  font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -93,7 +93,7 @@
 
 .name-row strong {
   overflow: hidden;
-  font-size: 0.76rem;
+  font-size: 0.9rem;
   text-overflow: ellipsis;
   text-transform: capitalize;
   white-space: nowrap;
@@ -107,7 +107,7 @@
   border-radius: 999px;
   background: var(--ms-error-soft);
   color: var(--ms-error);
-  font-size: 0.51rem;
+  font-size: 0.62rem;
   font-weight: 750;
 }
 
@@ -119,7 +119,7 @@
   gap: 8px;
   flex-wrap: wrap;
   color: var(--ms-text-muted);
-  font-size: 0.61rem;
+  font-size: 0.72rem;
 }
 
 .contact-line > span {
@@ -149,7 +149,7 @@
   gap: 2px;
   padding: 1px 6px;
   border-radius: 999px;
-  font-size: 0.52rem;
+  font-size: 0.62rem;
   font-weight: 700;
 }
 
@@ -164,13 +164,13 @@
 .activity-cell strong {
   overflow: hidden;
   color: var(--ms-text);
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   font-weight: 650;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.activity-cell small { color: var(--ms-text-muted); font-size: 0.57rem; }
+.activity-cell small { color: var(--ms-text-muted); font-size: 0.72rem; }
 
 .actions-cell { display: flex; justify-content: flex-end; }
 
@@ -185,7 +185,7 @@
   background: transparent;
   color: var(--ms-primary-strong);
   font: inherit;
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   font-weight: 750;
   cursor: pointer;
 }
@@ -205,7 +205,7 @@
   background: var(--ms-surface);
 }
 
-.page-summary { color: var(--ms-text-muted); font-size: 0.62rem; }
+.page-summary { color: var(--ms-text-muted); font-size: 0.74rem; }
 .page-summary strong { color: var(--ms-text); font-weight: 700; }
 
 .page-size {
@@ -213,7 +213,7 @@
   align-items: center;
   gap: 5px;
   color: var(--ms-text-muted);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
 }
 
 .select-control {
@@ -236,7 +236,7 @@
   background: transparent;
   color: var(--ms-text);
   font: inherit;
-  font-size: 0.62rem;
+  font-size: 0.74rem;
 }
 
 .select-control--sm mat-icon {
@@ -262,7 +262,7 @@
   background: transparent;
   color: var(--ms-text-muted);
   font: inherit;
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   font-weight: 700;
   cursor: pointer;
 }

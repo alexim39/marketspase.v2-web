@@ -83,7 +83,7 @@
 .hero-avatar {
   display: inline-flex;
   flex: none;
-  font-size: 1.35rem;
+  font-size: 1.45rem;
 }
 
 .hero-copy {
@@ -102,7 +102,7 @@
   align-items: center;
   gap: 5px;
   color: #a7f3d0;
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -125,7 +125,7 @@
   border-radius: 999px;
   background: rgba(251, 191, 36, 0.12);
   color: #fde68a;
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 700;
 }
 
@@ -141,11 +141,10 @@
   gap: 9px;
   flex-wrap: wrap;
 }
-
 .hero-name-row h1 {
   margin: 0;
   font-family: var(--ms-font-display);
-  font-size: clamp(1.65rem, 2.7vw, 2.2rem);
+  font-size: clamp(2rem, 2.8vw, 2.55rem);
   letter-spacing: -0.045em;
   line-height: 1.05;
 }
@@ -158,7 +157,7 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.09);
   color: #e0e7ff;
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   font-weight: 750;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -184,7 +183,7 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.08);
   color: rgba(255, 255, 255, 0.74);
-  font-size: 0.57rem;
+  font-size: 0.72rem;
   font-weight: 650;
 }
 
@@ -204,7 +203,7 @@
   padding: 0 13px;
   border-radius: 10px;
   font: inherit;
-  font-size: 0.69rem;
+  font-size: 0.8rem;
   font-weight: 750;
   cursor: pointer;
 }
@@ -275,7 +274,7 @@
 .hero-stat:hover { background: rgba(255, 255, 255, 0.06); }
 
 .hero-stat strong {
-  font-size: 1.28rem;
+  font-size: 1.3rem;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.025em;
   line-height: 1.15;
@@ -284,7 +283,7 @@
 .hero-stat span {
   overflow: hidden;
   color: rgba(255, 255, 255, 0.54);
-  font-size: 0.54rem;
+  font-size: 0.66rem;
   font-weight: 750;
   letter-spacing: 0.06em;
   text-overflow: ellipsis;
@@ -321,7 +320,7 @@
   background: transparent;
   color: var(--ms-text-muted);
   font: inherit;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 650;
   cursor: pointer;
 }
@@ -351,7 +350,7 @@
   border-radius: 999px;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.53rem;
+  font-size: 0.66rem;
   font-weight: 800;
 }
 
@@ -399,7 +398,7 @@
   background: var(--ms-surface);
   color: var(--ms-error);
   font: inherit;
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   font-weight: 750;
   cursor: pointer;
 }
@@ -416,7 +415,7 @@
   background: var(--ms-surface);
   color: var(--ms-text);
   font: inherit;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 750;
   cursor: pointer;
 }
@@ -439,7 +438,7 @@
   flex-wrap: wrap;
   padding: 0 2px;
   color: var(--ms-text-muted);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
 }
 
 .spin { animation: spin 0.9s linear infinite; }

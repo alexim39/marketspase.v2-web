@@ -3,8 +3,8 @@
 :host { display: block; }
 
 .section-head { padding: 0 2px; }
-.section-head h2 { margin: 2px 0 0; font-family: var(--ms-font-display); font-size: 1.08rem; letter-spacing: -0.025em; }
-.section-head p:not(.eyebrow) { margin: 3px 0 0; color: var(--ms-text-muted); font-size: 0.65rem; line-height: 1.45; }
+.section-head h2 { margin: 2px 0 0; font-family: var(--ms-font-display); font-size: 1.18rem; letter-spacing: -0.025em; }
+.section-head p:not(.eyebrow) { margin: 3px 0 0; color: var(--ms-text-muted); font-size: 0.74rem; line-height: 1.45; }
 
 .action-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 
@@ -29,8 +29,8 @@
 .action-btn:active { border-color: var(--ms-primary); background: var(--ms-surface); }
 .action-btn > mat-icon { width: 18px; height: 18px; color: var(--ms-primary-strong); font-size: 18px; }
 .action-btn > span { display: flex; min-width: 0; flex-direction: column; gap: 1px; }
-.action-btn strong { font-size: 0.64rem; }
-.action-btn small { color: var(--ms-text-muted); font-size: 0.52rem; line-height: 1.3; }
+.action-btn strong { font-size: 0.74rem; }
+.action-btn small { color: var(--ms-text-muted); font-size: 0.62rem; line-height: 1.3; }
 
 .tool-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 
@@ -68,8 +68,8 @@
 
 .tool .chev { position: absolute; top: 11px; right: 8px; width: 15px; height: 15px; font-size: 15px; }
 .tool-copy { display: flex; min-width: 0; flex-direction: column; gap: 1px; }
-.tool-copy strong { font-size: 0.66rem; line-height: 1.3; }
-.tool-copy small { display: -webkit-box; overflow: hidden; color: var(--ms-text-muted); font-size: 0.54rem; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.tool-copy strong { font-size: 0.74rem; line-height: 1.3; }
+.tool-copy small { display: -webkit-box; overflow: hidden; color: var(--ms-text-muted); font-size: 0.66rem; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 
 @media (max-width: 359px) {
   .action-grid, .tool-grid { grid-template-columns: minmax(0, 1fr); }

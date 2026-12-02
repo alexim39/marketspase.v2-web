@@ -37,7 +37,7 @@
 .eyebrow {
   margin: 0;
   color: var(--ms-primary-strong);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 800;
   letter-spacing: 0.11em;
   text-transform: uppercase;
@@ -54,11 +54,10 @@
 .head-copy {
   min-width: 0;
 }
-
 .page-head h1 {
   margin: 3px 0 4px;
   font-family: var(--ms-font-display);
-  font-size: clamp(1.7rem, 3vw, 2.2rem);
+  font-size: clamp(2rem, 2.8vw, 2.55rem);
   letter-spacing: -0.035em;
   line-height: 1.05;
 }
@@ -67,7 +66,7 @@
   max-width: 62em;
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.78rem;
+  font-size: 0.9rem;
   line-height: 1.55;
 }
 
@@ -81,7 +80,7 @@
 .head-actions a,
 .head-actions button {
   min-height: 40px;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
 }
 
 .head-actions mat-icon {
@@ -96,7 +95,7 @@
   align-items: center;
   gap: 5px;
   color: var(--ms-text-muted);
-  font-size: 0.59rem;
+  font-size: 0.72rem;
   font-weight: 650;
 }
 
@@ -158,7 +157,7 @@
 
 .metric-label {
   color: var(--ms-text-muted);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.075em;
   text-transform: uppercase;
@@ -168,7 +167,7 @@
   margin-top: 1px;
   overflow: hidden;
   font-family: var(--ms-font-display);
-  font-size: 1.05rem;
+  font-size: 1.12rem;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.025em;
   line-height: 1.25;
@@ -180,7 +179,7 @@
   overflow: hidden;
   margin-top: 1px;
   color: var(--ms-text-muted);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -243,14 +242,14 @@
 
 .board-head h2 {
   margin: 2px 0 0;
-  font-size: 0.96rem;
+  font-size: 1.04rem;
   letter-spacing: -0.02em;
 }
 
 .board-meta {
   margin: 2px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
 }
 
 .board-meta span {
@@ -266,7 +265,7 @@
   border-radius: 999px;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.57rem;
+  font-size: 0.72rem;
   font-weight: 750;
   white-space: nowrap;
 }
@@ -323,7 +322,7 @@
   background: transparent;
   color: var(--ms-text);
   font: inherit;
-  font-size: 0.67rem;
+  font-size: 0.8rem;
 }
 
 .search-box input::placeholder {
@@ -345,7 +344,7 @@
   background: var(--ms-surface);
   color: var(--ms-text-muted);
   font: inherit;
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   box-shadow: 0 1px 0 var(--ms-line);
 }
 
@@ -384,7 +383,7 @@
   background: transparent;
   color: var(--ms-text);
   font: inherit;
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   cursor: pointer;
 }
 
@@ -411,7 +410,7 @@
   background: transparent;
   color: var(--ms-text-muted);
   font: inherit;
-  font-size: 0.57rem;
+  font-size: 0.72rem;
   font-weight: 650;
   cursor: pointer;
   transition: background 130ms ease, color 130ms ease;
@@ -435,7 +434,7 @@
   border-radius: 999px;
   background: var(--ms-surface);
   color: var(--ms-text-muted);
-  font-size: 0.49rem;
+  font-size: 0.6rem;
   font-weight: 800;
 }
 
@@ -530,7 +529,7 @@
   border-radius: 5px;
   background: color-mix(in srgb, var(--ms-surface) 88%, transparent);
   color: var(--ms-text);
-  font-size: 0.48rem;
+  font-size: 0.6rem;
   font-weight: 800;
 }
 
@@ -556,7 +555,7 @@
 .row-status {
   padding: 1px 5px;
   border-radius: 999px;
-  font-size: 0.46rem;
+  font-size: 0.6rem;
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -573,7 +572,7 @@
   border-radius: 999px;
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
-  font-size: 0.46rem;
+  font-size: 0.6rem;
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -582,7 +581,7 @@
 .row-product {
   overflow: hidden;
   color: var(--ms-text-muted);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -593,7 +592,7 @@
 
 .row-meta {
   color: var(--ms-text-soft);
-  font-size: 0.53rem;
+  font-size: 0.66rem;
 }
 
 .row-money {
@@ -606,14 +605,14 @@
 
 .row-money > span {
   color: var(--ms-text-soft);
-  font-size: 0.46rem;
+  font-size: 0.6rem;
   font-weight: 750;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
 .row-money strong {
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -622,7 +621,7 @@
   overflow: hidden;
   max-width: 100px;
   color: var(--ms-text-muted);
-  font-size: 0.48rem;
+  font-size: 0.6rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -665,21 +664,21 @@
 
 .board-empty h3 {
   margin: 0;
-  font-size: 0.8rem;
+  font-size: 0.9rem;
 }
 
 .board-empty p {
   max-width: 32em;
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   line-height: 1.45;
 }
 
 .board-empty button {
   min-height: 34px;
   margin-top: 2px;
-  font-size: 0.61rem;
+  font-size: 0.72rem;
 }
 
 /* ── Detail pane ───────────────────────────────────────────────────────── */
@@ -726,7 +725,7 @@
 .detail-empty h2 {
   margin: 1px 0 0;
   font-family: var(--ms-font-display);
-  font-size: 0.95rem;
+  font-size: 1.04rem;
   letter-spacing: -0.02em;
 }
 
@@ -734,7 +733,7 @@
   max-width: 32em;
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   line-height: 1.5;
 }
 
@@ -769,7 +768,7 @@
 .empty-state h2 {
   margin: 0;
   font-family: var(--ms-font-display);
-  font-size: 1.15rem;
+  font-size: 1.18rem;
   letter-spacing: -0.025em;
 }
 
@@ -794,7 +793,7 @@
 .state-actions a,
 .state-actions button {
   min-height: 40px;
-  font-size: 0.66rem;
+  font-size: 0.74rem;
 }
 
 .empty-visual {
@@ -836,12 +835,12 @@
 }
 
 .empty-steps strong {
-  font-size: 0.66rem;
+  font-size: 0.74rem;
 }
 
 .empty-steps span {
   color: var(--ms-text-muted);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   line-height: 1.35;
 }
 
@@ -854,7 +853,7 @@
   border-radius: 10px;
   background: var(--ms-error-soft);
   color: var(--ms-error);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
 }
 
 .inline-error mat-icon {
@@ -874,7 +873,7 @@
   background: transparent;
   color: var(--ms-error);
   font: inherit;
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   font-weight: 750;
   cursor: pointer;
 }

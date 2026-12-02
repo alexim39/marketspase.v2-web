@@ -73,7 +73,7 @@
   gap: 4px;
   margin: 0;
   color: var(--ms-primary-strong);
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -84,12 +84,11 @@
   height: 14px;
   font-size: 14px;
 }
-
 .head-copy h1 {
   margin: 3px 0 0;
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: clamp(1.75rem, 2.6vw, 2.2rem);
+  font-size: clamp(1.85rem, 3.4vw, 2.55rem);
   font-weight: 700;
   letter-spacing: -0.045em;
   line-height: 1.04;
@@ -99,7 +98,7 @@
   max-width: 68ch;
   margin: 5px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.82rem;
+  font-size: 0.98rem;
   line-height: 1.52;
 }
 
@@ -110,7 +109,7 @@
   flex-wrap: wrap;
   margin-top: 8px;
   color: var(--ms-text-muted);
-  font-size: 0.69rem;
+  font-size: 0.8rem;
 }
 
 .head-meta strong {
@@ -149,7 +148,7 @@
   border-radius: 999px;
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
-  font-size: 0.57rem;
+  font-size: 0.72rem;
   font-weight: 800;
 }
 
@@ -279,7 +278,7 @@
   background: transparent;
   color: var(--ms-text);
   font: inherit;
-  font-size: 0.78rem;
+  font-size: 0.9rem;
 }
 
 .search-box input::placeholder {
@@ -302,7 +301,7 @@
   background: var(--ms-surface);
   color: var(--ms-text-muted);
   font-family: var(--ms-font-mono);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   line-height: 1;
 }
 
@@ -351,7 +350,7 @@
   background: transparent;
   color: var(--ms-text-muted);
   font: inherit;
-  font-size: 0.69rem;
+  font-size: 0.8rem;
   font-weight: 650;
   white-space: nowrap;
   cursor: pointer;
@@ -366,7 +365,7 @@
   border-radius: 999px;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
@@ -414,7 +413,7 @@
   background: transparent;
   color: var(--ms-text);
   font: inherit;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 650;
   cursor: pointer;
 }
@@ -526,7 +525,7 @@
   border-radius: 7px;
   background: rgba(7, 7, 12, 0.66);
   color: #fff;
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 750;
   backdrop-filter: blur(7px);
 }
@@ -563,7 +562,7 @@
   justify-content: space-between;
   gap: 8px;
   color: rgba(255, 255, 255, 0.8);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 650;
   pointer-events: none;
 }
@@ -618,7 +617,7 @@
   gap: 6px;
   flex-wrap: wrap;
   color: var(--ms-text-muted);
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   font-weight: 600;
 }
 
@@ -636,7 +635,7 @@
   max-width: 76ch;
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   line-height: 1.55;
 }
 
@@ -684,7 +683,7 @@
   margin: 2px 0 0;
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: 1.04rem;
+  font-size: 1.12rem;
   font-weight: 700;
   letter-spacing: -0.03em;
 }
@@ -698,7 +697,7 @@
   border-radius: 999px;
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
-  font-size: 0.59rem;
+  font-size: 0.72rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
@@ -708,7 +707,7 @@
   padding: 0 14px 10px;
   border-bottom: 1px solid var(--ms-line);
   color: var(--ms-text-muted);
-  font-size: 0.66rem;
+  font-size: 0.74rem;
 }
 
 .queue-list {
@@ -805,7 +804,7 @@
   align-items: center;
   gap: 4px;
   color: var(--ms-primary-strong);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.055em;
   text-transform: uppercase;
@@ -824,7 +823,7 @@
 
 .queue-sub {
   color: var(--ms-text-muted);
-  font-size: 0.59rem;
+  font-size: 0.72rem;
 }
 
 .queue-item.is-active .queue-sub {
@@ -840,7 +839,7 @@
 .queue-num {
   color: var(--ms-text-muted);
   font-family: var(--ms-font-mono);
-  font-size: 0.59rem;
+  font-size: 0.72rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -869,7 +868,7 @@
   padding: 8px 12px;
   border-top: 1px solid var(--ms-line);
   color: var(--ms-text-muted);
-  font-size: 0.57rem;
+  font-size: 0.72rem;
   font-weight: 600;
 }
 
@@ -909,7 +908,7 @@
   margin: 2px 0 0;
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: 1.18rem;
+  font-size: 1.3rem;
   font-weight: 700;
   letter-spacing: -0.025em;
 }
@@ -918,7 +917,7 @@
   max-width: 44em;
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   line-height: 1.5;
 }
 

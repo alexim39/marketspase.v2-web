@@ -91,9 +91,9 @@ export interface ImagePreviewData {
       border-bottom: 1px solid var(--ms-line);
     }
     .preview-kicker { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-    .kicker { color: var(--ms-primary-strong); font-size: 0.63rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+    .kicker { color: var(--ms-primary-strong); font-size: 0.74rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
     .platforms { display: flex; flex-wrap: wrap; gap: 4px; }
-    .platforms span { color: var(--ms-text-muted); font-size: 0.66rem; }
+    .platforms span { color: var(--ms-text-muted); font-size: 0.74rem; }
     .platforms span + span::before { content: '·'; margin-right: 4px; }
 
     .close-btn {
@@ -145,7 +145,7 @@ export interface ImagePreviewData {
       flex-direction: column;
       gap: 8px;
       color: var(--ms-text-muted);
-      font-size: 0.78rem;
+      font-size: 0.9rem;
     }
     .image-fallback mat-icon { width: 30px; height: 30px; font-size: 30px; }
 
@@ -172,7 +172,7 @@ export interface ImagePreviewData {
       color: var(--ms-primary-strong);
       cursor: pointer;
       font: inherit;
-      font-size: 0.68rem;
+      font-size: 0.8rem;
       font-weight: 750;
     }
     .hint {
@@ -181,7 +181,7 @@ export interface ImagePreviewData {
       gap: 5px;
       margin: 9px 0 0;
       color: var(--ms-text-muted);
-      font-size: 0.67rem;
+      font-size: 0.8rem;
       line-height: 1.5;
     }
     .hint mat-icon { width: 14px; height: 14px; flex: none; font-size: 14px; }
@@ -224,7 +224,7 @@ export interface ImagePreviewData {
       .image-stage, .image-stage img { max-height: 44vh; }
       .preview-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px 16px calc(14px + var(--ms-safe-bottom)); gap: 6px; }
       .primary { grid-column: 1 / -1; }
-      .whatsapp, .ghost { min-height: 42px; font-size: 0.7rem; }
+      .whatsapp, .ghost { min-height: 42px; font-size: 0.8rem; }
     }
   `],
 })

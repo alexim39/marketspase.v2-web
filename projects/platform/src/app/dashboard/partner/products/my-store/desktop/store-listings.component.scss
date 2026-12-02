@@ -11,7 +11,7 @@
 .eyebrow {
   margin: 0;
   color: var(--ms-primary-strong);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 800;
   letter-spacing: 0.11em;
   text-transform: uppercase;
@@ -27,19 +27,19 @@
 
 .section-head h2 {
   margin: 2px 0 0;
-  font-size: 1.05rem;
+  font-size: 1.12rem;
   letter-spacing: -0.025em;
 }
 
 .meta {
   margin: 3px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
 }
 
 .section-head > a {
   min-height: 40px;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
 }
 
 .section-head > a mat-icon {
@@ -91,7 +91,7 @@
   background: transparent;
   color: var(--ms-text);
   font: inherit;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
 }
 
 .listing-search input::placeholder {
@@ -138,7 +138,7 @@
   background: var(--ms-surface);
   color: var(--ms-text-muted);
   font: inherit;
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 650;
   white-space: nowrap;
   cursor: pointer;
@@ -158,7 +158,7 @@
   border-radius: 999px;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.51rem;
+  font-size: 0.62rem;
   font-weight: 800;
 }
 
@@ -194,7 +194,7 @@
 
 .table-head span {
   color: var(--ms-text-muted);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -261,7 +261,7 @@
 .product-copy small {
   overflow: hidden;
   color: var(--ms-text-muted);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -273,7 +273,7 @@
 .status-chip {
   padding: 2px 7px;
   border-radius: 999px;
-  font-size: 0.51rem;
+  font-size: 0.62rem;
   font-weight: 800;
   text-transform: uppercase;
 }
@@ -300,13 +300,13 @@
 }
 
 .stock-cell strong {
-  font-size: 0.78rem;
+  font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
 }
 
 .stock-cell small {
   color: var(--ms-text-muted);
-  font-size: 0.53rem;
+  font-size: 0.66rem;
 }
 
 .stock-cell.is-out strong,
@@ -340,7 +340,7 @@
 
 .price-input > span {
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 700;
 }
 
@@ -352,7 +352,7 @@
   background: transparent;
   color: var(--ms-text);
   font: inherit;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -370,14 +370,14 @@
 .price-cell button {
   min-height: 38px;
   padding: 0 8px;
-  font-size: 0.59rem;
+  font-size: 0.72rem;
 }
 
 .action-cell button {
   width: 100%;
   min-height: 38px;
   padding: 0 8px;
-  font-size: 0.61rem;
+  font-size: 0.72rem;
 }
 
 .action-cell mat-icon {
@@ -408,7 +408,7 @@
 .empty h3 {
   margin: 0;
   font-family: var(--ms-font-display);
-  font-size: 0.95rem;
+  font-size: 1.04rem;
   letter-spacing: -0.02em;
 }
 
@@ -432,13 +432,13 @@
 .empty-actions button,
 .empty > button {
   min-height: 40px;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
 }
 
 .filter-note {
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
 }
 
 .filter-note button {

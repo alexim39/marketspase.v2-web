@@ -13,7 +13,7 @@
 .eyebrow {
   margin: 0;
   color: var(--ms-primary-strong);
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -99,7 +99,7 @@
   background: transparent;
   color: var(--ms-text);
   font: inherit;
-  font-size: 0.8rem;
+  font-size: 0.9rem;
 }
 
 .store-search input::placeholder {
@@ -140,7 +140,7 @@
   background: var(--ms-surface);
   color: var(--ms-text);
   font: inherit;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -228,7 +228,7 @@
   background: var(--ms-surface);
   color: var(--ms-text-muted);
   font: inherit;
-  font-size: 0.67rem;
+  font-size: 0.8rem;
   font-weight: 650;
   white-space: nowrap;
   cursor: pointer;
@@ -248,7 +248,7 @@
   border-radius: 999px;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.53rem;
+  font-size: 0.66rem;
   font-weight: 800;
 }
 
@@ -283,14 +283,14 @@
 
 .results-head h2 {
   margin: 2px 0 0;
-  font-size: 1.12rem;
+  font-size: 1.18rem;
   letter-spacing: -0.025em;
 }
 
 .results-meta {
   margin: 3px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
 }
 
 .reset-filters {
@@ -304,7 +304,7 @@
   background: var(--ms-surface);
   color: var(--ms-text-muted);
   font: inherit;
-  font-size: 0.67rem;
+  font-size: 0.8rem;
   font-weight: 650;
   white-space: nowrap;
   cursor: pointer;
@@ -383,7 +383,7 @@
   z-index: 2;
   padding: 3px 7px;
   border-radius: 999px;
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 800;
   line-height: 1.25;
   backdrop-filter: blur(8px);
@@ -440,12 +440,12 @@
 
 .stock-chip {
   padding: 2px 7px;
-  font-size: 0.56rem;
+  font-size: 0.72rem;
 }
 
 .card-body h3 {
   margin: 0;
-  font-size: 0.82rem;
+  font-size: 0.98rem;
   letter-spacing: -0.01em;
   line-height: 1.28;
 }
@@ -465,7 +465,7 @@
   margin: 0;
   overflow: hidden;
   color: var(--ms-text-muted);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   line-height: 1.42;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -489,7 +489,7 @@
 
 .price {
   overflow: hidden;
-  font-size: 0.87rem;
+  font-size: 1.02rem;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.015em;
   line-height: 1.2;
@@ -499,13 +499,13 @@
 
 .price small {
   color: var(--ms-text-muted);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 600;
 }
 
 .price--request {
   color: var(--ms-text-muted);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   line-height: 1.3;
   white-space: normal;
 }
@@ -515,7 +515,7 @@
   min-height: 36px;
   padding: 0 11px;
   border-radius: 9px;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   white-space: nowrap;
 }
 
@@ -561,7 +561,7 @@
 
 .card-stepper strong {
   min-width: 19px;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
@@ -592,7 +592,7 @@
 }
 
 .product-grid.is-list .card-body h3 {
-  font-size: 0.94rem;
+  font-size: 1.04rem;
 }
 
 .product-grid.is-list .card-summary {
@@ -639,13 +639,13 @@
 
 .support-head strong {
   display: block;
-  font-size: 0.76rem;
+  font-size: 0.9rem;
 }
 
 .support-head p {
   margin: 2px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   line-height: 1.45;
 }
 
@@ -658,7 +658,7 @@
 .support-actions a {
   min-height: 34px;
   padding: 0 9px;
-  font-size: 0.65rem;
+  font-size: 0.74rem;
 }
 
 /* ── States ─────────────────────────────────────────────────────────────── */
@@ -685,7 +685,7 @@
 
 .state-card h2 {
   margin: 0;
-  font-size: 1.02rem;
+  font-size: 1.12rem;
   letter-spacing: -0.02em;
 }
 
@@ -693,7 +693,7 @@
   max-width: 44em;
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.76rem;
+  font-size: 0.9rem;
   line-height: 1.5;
 }
 

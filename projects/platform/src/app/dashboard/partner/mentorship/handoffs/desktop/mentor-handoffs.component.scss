@@ -57,7 +57,7 @@
 .hero-mark mat-icon { width: 18px; height: 18px; font-size: 18px; }
 .hero-kicker {
   color: #c7d2fe;
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -69,7 +69,7 @@
   border-radius: 999px;
   background: rgba(251, 191, 36, 0.12);
   color: #fde68a;
-  font-size: 0.54rem;
+  font-size: 0.66rem;
   font-weight: 800;
 }
 
@@ -92,13 +92,12 @@
 
 .spin { animation: spin 900ms linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-
 .handoffs-hero h1 {
   max-width: 18ch;
   margin: 13px 0 0;
   color: #fff;
   font-family: var(--ms-font-display);
-  font-size: clamp(1.8rem, 3vw, 2.45rem);
+  font-size: clamp(2rem, 2.8vw, 2.55rem);
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 1.05;
@@ -108,7 +107,7 @@
   max-width: 60ch;
   margin: 8px 0 0;
   color: rgba(255, 255, 255, 0.68);
-  font-size: 0.82rem;
+  font-size: 0.98rem;
   line-height: 1.5;
 }
 
@@ -155,7 +154,7 @@
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 6px;
   color: rgba(255, 255, 255, 0.62);
-  font-size: 0.53rem;
+  font-size: 0.66rem;
   font-weight: 650;
 }
 
@@ -167,7 +166,7 @@
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.1);
   color: #e0e7ff;
-  font-size: 0.5rem;
+  font-size: 0.62rem;
   font-weight: 800;
 }
 
@@ -219,14 +218,14 @@
 .metric-tile strong {
   color: #fff;
   font-family: var(--ms-font-display);
-  font-size: 1.1rem;
+  font-size: 1.18rem;
   font-variant-numeric: tabular-nums;
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.1;
 }
-.metric-tile span { color: rgba(255, 255, 255, 0.58); font-size: 0.54rem; font-weight: 650; }
-.metric-tile small { overflow: hidden; color: rgba(255, 255, 255, 0.38); font-size: 0.5rem; text-overflow: ellipsis; white-space: nowrap; }
+.metric-tile span { color: rgba(255, 255, 255, 0.58); font-size: 0.66rem; font-weight: 650; }
+.metric-tile small { overflow: hidden; color: rgba(255, 255, 255, 0.38); font-size: 0.62rem; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ── Banners ───────────────────────────────────────────────────────────── */
 .error-banner,
@@ -236,7 +235,7 @@
   gap: 7px;
   padding: 9px 11px;
   border-radius: 11px;
-  font-size: 0.64rem;
+  font-size: 0.74rem;
 }
 
 .error-banner { border: 1px solid color-mix(in srgb, var(--ms-error) 28%, var(--ms-line)); background: var(--ms-error-soft); color: var(--ms-error); }
@@ -254,7 +253,7 @@
   color: currentColor;
   cursor: pointer;
   font: inherit;
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 750;
 }
 .notice-banner button { display: inline-grid; place-items: center; }
@@ -289,7 +288,7 @@
 .eyebrow {
   display: block;
   color: var(--ms-text-muted);
-  font-size: 0.53rem;
+  font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -298,7 +297,7 @@
   margin: 1px 0 0;
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: 1rem;
+  font-size: 1.12rem;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
@@ -312,7 +311,7 @@
   border-radius: 999px;
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   font-weight: 800;
 }
 
@@ -347,7 +346,7 @@
   background: transparent;
   color: var(--ms-text);
   font: inherit;
-  font-size: 0.65rem;
+  font-size: 0.74rem;
 }
 .search-box input::placeholder { color: var(--ms-text-muted); }
 
@@ -384,7 +383,7 @@
   color: var(--ms-text-muted);
   cursor: pointer;
   font: inherit;
-  font-size: 0.57rem;
+  font-size: 0.72rem;
   font-weight: 650;
 }
 
@@ -396,7 +395,7 @@
   color: var(--ms-primary-strong);
   cursor: pointer;
   font: inherit;
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 700;
 }
 
@@ -410,7 +409,7 @@
   flex-wrap: wrap;
   padding-top: 2px;
 }
-.list-footer > span { color: var(--ms-text-muted); font-size: 0.56rem; }
+.list-footer > span { color: var(--ms-text-muted); font-size: 0.72rem; }
 
 .load-more {
   display: inline-flex;
@@ -424,7 +423,7 @@
   color: var(--ms-primary-strong);
   cursor: pointer;
   font: inherit;
-  font-size: 0.57rem;
+  font-size: 0.72rem;
   font-weight: 700;
 }
 .load-more:disabled { cursor: default; opacity: 0.55; }
@@ -452,8 +451,8 @@
   color: var(--ms-primary-strong);
 }
 .empty-icon mat-icon { width: 21px; height: 21px; font-size: 21px; }
-.empty-card h3 { margin: 0; color: var(--ms-text); font-size: 0.86rem; }
-.empty-card p { max-width: 38em; margin: 0; color: var(--ms-text-muted); font-size: 0.63rem; line-height: 1.5; }
+.empty-card h3 { margin: 0; color: var(--ms-text); font-size: 1.02rem; }
+.empty-card p { max-width: 38em; margin: 0; color: var(--ms-text-muted); font-size: 0.74rem; line-height: 1.5; }
 
 .empty-btn {
   display: inline-flex;
@@ -468,7 +467,7 @@
   color: var(--ms-ink);
   cursor: pointer;
   font: inherit;
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 750;
   text-decoration: none;
 }
@@ -507,8 +506,8 @@
   color: var(--ms-primary-strong);
 }
 .inspector-icon mat-icon { width: 23px; height: 23px; font-size: 23px; }
-.detail-pane--empty h2 { margin: 0; color: var(--ms-text); font-family: var(--ms-font-display); font-size: 1.05rem; font-weight: 800; letter-spacing: -0.03em; }
-.detail-pane--empty p { max-width: 34em; margin: 0; color: var(--ms-text-muted); font-size: 0.65rem; line-height: 1.5; }
+.detail-pane--empty h2 { margin: 0; color: var(--ms-text); font-family: var(--ms-font-display); font-size: 1.12rem; font-weight: 800; letter-spacing: -0.03em; }
+.detail-pane--empty p { max-width: 34em; margin: 0; color: var(--ms-text-muted); font-size: 0.74rem; line-height: 1.5; }
 
 .inspector-hints {
   display: flex;
@@ -525,7 +524,7 @@
   border-radius: 999px;
   background: var(--ms-surface);
   color: var(--ms-text-muted);
-  font-size: 0.52rem;
+  font-size: 0.62rem;
   font-weight: 650;
 }
 .inspector-hints mat-icon { width: 11px; height: 11px; font-size: 11px; }
@@ -542,14 +541,14 @@
   background: var(--ms-surface);
   color: var(--ms-text);
   font: inherit;
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   font-weight: 700;
 }
 
 .cancel-link {
   padding: 8px;
   color: var(--ms-primary-strong);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 700;
   text-decoration: none;
 }

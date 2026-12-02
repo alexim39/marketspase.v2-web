@@ -42,7 +42,7 @@
   background: transparent;
   color: var(--ms-text);
   font: inherit;
-  font-size: 0.76rem;
+  font-size: 0.9rem;
 }
 .search-shell input::placeholder { color: var(--ms-text-muted); }
 .clear-search {
@@ -63,7 +63,7 @@
 .toolbar-count {
   flex: none;
   color: var(--ms-text-muted);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -80,7 +80,7 @@
   color: var(--ms-text-muted);
   cursor: pointer;
   font: inherit;
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   font-weight: 700;
 }
 .shuffle-btn:hover { border-color: var(--ms-primary); color: var(--ms-primary-strong); }
@@ -119,13 +119,13 @@
   color: var(--ms-text-muted);
   cursor: pointer;
   font: inherit;
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 650;
   white-space: nowrap;
 }
 .filter-chip span {
   color: var(--ms-text-muted);
-  font-size: 0.54rem;
+  font-size: 0.66rem;
   font-variant-numeric: tabular-nums;
 }
 .filter-chip:hover { border-color: var(--ms-line-strong); color: var(--ms-text); }
@@ -153,7 +153,7 @@
   gap: 3px;
   margin-right: 2px;
   color: var(--ms-text-muted);
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   font-weight: 700;
 }
 .filter-caption mat-icon { width: 13px; height: 13px; font-size: 13px; }
@@ -171,7 +171,7 @@
   color: var(--ms-text);
   cursor: pointer;
   font: inherit;
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -184,7 +184,7 @@
   color: var(--ms-primary-strong);
   cursor: pointer;
   font: inherit;
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 700;
 }
 
@@ -255,7 +255,7 @@
   background: rgba(255, 255, 255, 0.18);
   font-size: 17px;
 }
-.image-overlay span { font-size: 0.62rem; font-weight: 700; }
+.image-overlay span { font-size: 0.74rem; font-weight: 700; }
 .image-button:hover .image-overlay,
 .image-button:focus-visible .image-overlay { opacity: 1; }
 
@@ -273,7 +273,7 @@
   -webkit-line-clamp: 2;
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: 0.82rem;
+  font-size: 0.98rem;
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1.25;
@@ -293,7 +293,7 @@
 }
 .platform-tags span {
   color: var(--ms-text-muted);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   white-space: nowrap;
 }
 .platform-tags span + span::before {
@@ -319,7 +319,7 @@
   color: var(--ms-text);
   cursor: pointer;
   font: inherit;
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   font-weight: 700;
 }
 .download-btn:hover { border-color: var(--ms-primary); color: var(--ms-primary-strong); }
@@ -347,7 +347,7 @@
   gap: 4px;
   margin: 2px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
 }
 .image-footnote mat-icon { width: 13px; height: 13px; font-size: 13px; }
 
@@ -373,8 +373,8 @@
   color: var(--ms-primary-strong);
 }
 .empty-icon mat-icon { width: 23px; height: 23px; font-size: 23px; }
-.empty-state h3 { margin: 0; color: var(--ms-text); font-size: 1rem; }
-.empty-state p { max-width: 36em; margin: 0; color: var(--ms-text-muted); font-size: 0.76rem; line-height: 1.55; }
+.empty-state h3 { margin: 0; color: var(--ms-text); font-size: 1.12rem; }
+.empty-state p { max-width: 36em; margin: 0; color: var(--ms-text-muted); font-size: 0.9rem; line-height: 1.55; }
 .clear-empty {
   display: inline-flex;
   min-height: 38px;
@@ -387,7 +387,7 @@
   color: var(--ms-ink);
   cursor: pointer;
   font: inherit;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 750;
 }
 
@@ -405,7 +405,7 @@
 .image-library.is-mobile .filter-chip {
   min-height: 38px;
   flex: none;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
 }
 .image-library.is-mobile .image-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -413,13 +413,13 @@
 }
 .image-library.is-mobile .image-button { border-radius: 12px; }
 .image-library.is-mobile .image-overlay { display: none; }
-.image-library.is-mobile .image-info h3 { font-size: 0.78rem; }
+.image-library.is-mobile .image-info h3 { font-size: 0.9rem; }
 .image-library.is-mobile .download-btn {
   min-height: 40px;
   flex: 0 0 40px;
   width: 40px;
   padding: 0;
-  font-size: 0.66rem;
+  font-size: 0.74rem;
 }
 .image-library.is-mobile .download-btn span { display: none; }
 .image-library.is-mobile .image-actions { gap: 4px; }

@@ -30,7 +30,7 @@
 .member-avatar {
   display: inline-flex;
   flex: none;
-  font-size: 0.82rem;
+  font-size: 0.98rem;
 }
 
 .member-copy {
@@ -51,7 +51,7 @@
 
 .member-name-row strong {
   overflow: hidden;
-  font-size: 0.76rem;
+  font-size: 0.9rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -59,7 +59,7 @@
 .member-meta {
   overflow: hidden;
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -76,7 +76,7 @@
   border-radius: 5px;
   background: var(--ms-canvas);
   color: var(--ms-text-soft);
-  font-size: 0.46rem;
+  font-size: 0.6rem;
   font-weight: 800;
   letter-spacing: 0.04em;
 }
@@ -109,8 +109,8 @@
 }
 
 .empty-icon mat-icon { width: 19px; height: 19px; font-size: 19px; }
-.empty-row strong { display: block; font-size: 0.7rem; }
-.empty-row p { margin: 2px 0 0; color: var(--ms-text-muted); font-size: 0.62rem; line-height: 1.45; }
+.empty-row strong { display: block; font-size: 0.8rem; }
+.empty-row p { margin: 2px 0 0; color: var(--ms-text-muted); font-size: 0.74rem; line-height: 1.45; }
 
 /* ── Coach note ────────────────────────────────────────────────────────── */
 .note-card { gap: 9px; background: color-mix(in srgb, var(--ms-warning-soft) 36%, var(--ms-surface)); }
@@ -121,7 +121,7 @@
   gap: 6px;
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   line-height: 1.5;
 }
 
@@ -172,8 +172,8 @@
 
 .shortcut .chev { position: absolute; top: 11px; right: 8px; width: 15px; height: 15px; font-size: 15px; }
 .shortcut-copy { display: flex; min-width: 0; flex-direction: column; gap: 1px; }
-.shortcut-copy strong { font-size: 0.67rem; line-height: 1.3; }
-.shortcut-copy small { display: -webkit-box; overflow: hidden; color: var(--ms-text-muted); font-size: 0.54rem; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.shortcut-copy strong { font-size: 0.8rem; line-height: 1.3; }
+.shortcut-copy small { display: -webkit-box; overflow: hidden; color: var(--ms-text-muted); font-size: 0.66rem; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 
 /* ── Flow ──────────────────────────────────────────────────────────────── */
 .flow-card { gap: 11px; }
@@ -198,12 +198,12 @@
   border-radius: 50%;
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
-  font-size: 0.59rem;
+  font-size: 0.72rem;
   font-weight: 800;
 }
 
-.flow strong { display: block; font-size: 0.69rem; }
-.flow p { margin: 2px 0 0; color: var(--ms-text-muted); font-size: 0.62rem; line-height: 1.45; }
+.flow strong { display: block; font-size: 0.8rem; }
+.flow p { margin: 2px 0 0; color: var(--ms-text-muted); font-size: 0.74rem; line-height: 1.45; }
 
 @media (max-width: 359px) {
   .shortcut-grid { grid-template-columns: minmax(0, 1fr); }

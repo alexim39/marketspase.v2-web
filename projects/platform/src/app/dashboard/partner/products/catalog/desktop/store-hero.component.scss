@@ -63,17 +63,16 @@
 .hero-eyebrow {
   margin: 0;
   color: rgba(255, 255, 255, 0.64);
-  font-size: 0.63rem;
+  font-size: 0.74rem;
   font-weight: 800;
   letter-spacing: 0.13em;
   text-transform: uppercase;
 }
-
 .hero-main h1 {
   max-width: 16ch;
   margin: 14px 0 0;
   font-family: var(--ms-font-display);
-  font-size: clamp(1.9rem, 3vw, 2.6rem);
+  font-size: clamp(2rem, 2.8vw, 2.55rem);
   letter-spacing: -0.045em;
   line-height: 1.02;
 }
@@ -82,7 +81,7 @@
   max-width: 54ch;
   margin: 10px 0 0;
   color: rgba(255, 255, 255, 0.7);
-  font-size: 0.84rem;
+  font-size: 0.98rem;
   line-height: 1.6;
 }
 
@@ -101,7 +100,7 @@
   padding: 0 16px;
   border-radius: 12px;
   font: inherit;
-  font-size: 0.78rem;
+  font-size: 0.9rem;
   font-weight: 750;
   text-decoration: none;
   cursor: pointer;
@@ -152,7 +151,7 @@
 }
 
 .hero-stats strong {
-  font-size: 1.12rem;
+  font-size: 1.18rem;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
   line-height: 1.15;
@@ -160,7 +159,7 @@
 
 .hero-stats span {
   color: rgba(255, 255, 255, 0.52);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 750;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -230,7 +229,7 @@ a.spotlight:hover {
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.92);
   color: #171428;
-  font-size: 0.53rem;
+  font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -265,7 +264,7 @@ a.spotlight:hover {
 .spotlight-copy small {
   overflow: hidden;
   color: rgba(255, 255, 255, 0.52);
-  font-size: 0.52rem;
+  font-size: 0.62rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-overflow: ellipsis;
@@ -279,7 +278,7 @@ a.spotlight:hover {
   overflow: hidden;
   color: #fff;
   font-family: var(--ms-font-display);
-  font-size: 0.92rem;
+  font-size: 1.04rem;
   letter-spacing: -0.02em;
   line-height: 1.2;
   -webkit-box-orient: vertical;
@@ -288,7 +287,7 @@ a.spotlight:hover {
 
 .spotlight-price {
   margin-top: 5px;
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
   font-weight: 750;
 }
@@ -298,7 +297,7 @@ a.spotlight:hover {
   margin-top: 4px;
   overflow: hidden;
   color: rgba(255, 255, 255, 0.58);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   line-height: 1.42;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -311,7 +310,7 @@ a.spotlight:hover {
   margin-top: auto;
   padding-top: 7px;
   color: rgba(255, 255, 255, 0.7);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 700;
 }
 
@@ -342,7 +341,7 @@ a.spotlight:hover {
 
 .spotlight--loading strong {
   color: rgba(255, 255, 255, 0.62);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 650;
 }
 
@@ -355,12 +354,12 @@ a.spotlight:hover {
 
 .spotlight--empty strong {
   font-family: var(--ms-font-display);
-  font-size: 0.9rem;
+  font-size: 1.02rem;
 }
 
 .spotlight--empty span {
   color: rgba(255, 255, 255, 0.58);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   line-height: 1.45;
 }
 
@@ -370,14 +369,13 @@ a.spotlight:hover {
     gap: 16px;
     padding: 20px;
   }
-
-  .hero-main h1 {
+.hero-main h1 {
     max-width: 18ch;
-    font-size: clamp(1.55rem, 3vw, 2.1rem);
+    font-size: clamp(2rem, 2.8vw, 2.55rem);
   }
 
   .hero-subtitle {
-    font-size: 0.78rem;
+    font-size: 0.9rem;
   }
 
   .hero-stats {

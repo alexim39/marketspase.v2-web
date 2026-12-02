@@ -36,7 +36,7 @@
   flex: none;
   place-items: center;
   border-radius: 50%;
-  font-size: 0.82rem;
+  font-size: 0.98rem;
   font-weight: 800;
 }
 
@@ -64,7 +64,7 @@
   overflow: hidden;
   max-width: 100%;
   color: var(--ms-text);
-  font-size: 0.86rem;
+  font-size: 1.02rem;
   font-weight: 750;
   text-overflow: ellipsis;
   text-transform: capitalize;
@@ -76,7 +76,7 @@
   flex-wrap: wrap;
   gap: 2px 8px;
   color: var(--ms-text-muted);
-  font-size: 0.66rem;
+  font-size: 0.74rem;
 }
 
 .contact-line > span {
@@ -140,7 +140,7 @@
 
 .card-stats small {
   color: var(--ms-text-muted);
-  font-size: 0.53rem;
+  font-size: 0.66rem;
   font-weight: 650;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -161,7 +161,7 @@
   gap: 2px;
   padding: 2px 6px;
   border-radius: 999px;
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 750;
   white-space: nowrap;
 }
@@ -184,6 +184,6 @@
 .consent-chip mat-icon { width: 10px; height: 10px; font-size: 10px; }
 
 @media (max-width: 340px) {
-  .name-line strong { font-size: 0.8rem; }
-  .card-stats strong { font-size: 0.66rem; }
+  .name-line strong { font-size: 0.9rem; }
+  .card-stats strong { font-size: 0.74rem; }
 }

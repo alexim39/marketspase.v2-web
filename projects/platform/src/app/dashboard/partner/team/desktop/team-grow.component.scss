@@ -5,12 +5,12 @@
 .grow-page { display: flex; flex-direction: column; gap: 12px; }
 
 .section-head { padding: 0 2px; }
-.section-head h2 { margin: 2px 0 0; font-family: var(--ms-font-display); font-size: 1.18rem; letter-spacing: -0.03em; }
-.section-head p:not(.eyebrow) { margin: 4px 0 0; color: var(--ms-text-muted); font-size: 0.68rem; line-height: 1.45; }
+.section-head h2 { margin: 2px 0 0; font-family: var(--ms-font-display); font-size: 1.3rem; letter-spacing: -0.03em; }
+.section-head p:not(.eyebrow) { margin: 4px 0 0; color: var(--ms-text-muted); font-size: 0.8rem; line-height: 1.45; }
 
 .surface-card { padding: 18px; }
-.card-head h2 { font-size: 0.98rem; }
-.card-head p:not(.eyebrow) { max-width: 46em; font-size: 0.68rem; }
+.card-head h2 { font-size: 1.04rem; }
+.card-head p:not(.eyebrow) { max-width: 46em; font-size: 0.8rem; }
 
 .tools-card { gap: 12px; }
 
@@ -52,7 +52,7 @@
 
 .tool-copy { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
 .tool-copy strong { font-size: 0.72rem; }
-.tool-copy small { display: -webkit-box; overflow: hidden; color: var(--ms-text-muted); font-size: 0.6rem; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.tool-copy small { display: -webkit-box; overflow: hidden; color: var(--ms-text-muted); font-size: 0.72rem; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 
 .grow-grid {
   display: grid;
@@ -85,12 +85,12 @@
   border-radius: 50%;
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   font-weight: 800;
 }
 
 .flow strong { display: block; font-size: 0.72rem; }
-.flow p { margin: 3px 0 0; color: var(--ms-text-muted); font-size: 0.63rem; line-height: 1.45; }
+.flow p { margin: 3px 0 0; color: var(--ms-text-muted); font-size: 0.74rem; line-height: 1.45; }
 
 .ora-card {
   align-items: flex-start;
@@ -111,9 +111,9 @@
 }
 
 .ora-icon mat-icon { width: 21px; height: 21px; font-size: 21px; }
-.ora-card h2 { margin: 2px 0 0; font-size: 1rem; }
-.ora-card p:not(.eyebrow) { margin: 3px 0 0; color: var(--ms-text-muted); font-size: 0.66rem; line-height: 1.45; }
-.ora-card .secondary-btn { margin-top: auto; align-self: flex-start; min-height: 38px; font-size: 0.64rem; text-decoration: none; }
+.ora-card h2 { margin: 2px 0 0; font-size: 1.12rem; }
+.ora-card p:not(.eyebrow) { margin: 3px 0 0; color: var(--ms-text-muted); font-size: 0.74rem; line-height: 1.45; }
+.ora-card .secondary-btn { margin-top: auto; align-self: flex-start; min-height: 38px; font-size: 0.74rem; text-decoration: none; }
 
 .ora-foot {
   display: flex;
@@ -123,7 +123,7 @@
   padding-top: 10px;
   border-top: 1px solid var(--ms-line);
   color: var(--ms-text-muted);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
 }
 
 @media (max-width: 1180px) {

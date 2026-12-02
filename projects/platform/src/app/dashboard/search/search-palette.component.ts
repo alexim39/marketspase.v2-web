@@ -321,7 +321,7 @@ function pushRecent(row: PaletteRow): void {
       background: transparent;
       color: var(--ms-text);
       font: inherit;
-      font-size: 1rem;
+      font-size: 1.12rem;
       font-weight: 500;
     }
 
@@ -357,7 +357,7 @@ function pushRecent(row: PaletteRow): void {
       background: var(--ms-canvas);
       color: var(--ms-text-muted);
       font: inherit;
-      font-size: 0.6875rem;
+      font-size: 0.8rem;
       font-weight: 700;
       line-height: 1;
       white-space: nowrap;
@@ -435,9 +435,9 @@ function pushRecent(row: PaletteRow): void {
     }
 
     .sec-icon mat-icon { width: 14px; height: 14px; margin: 0; font-size: 14px; }
-    .sec-title { color: var(--ms-text); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
-    .sec-count { display: inline-grid; min-width: 18px; height: 18px; padding: 0 5px; place-items: center; border-radius: 999px; background: var(--ms-canvas); color: var(--ms-text-muted); font-size: 0.625rem; font-weight: 800; }
-    .sec-more { display: inline-flex; min-height: 30px; align-items: center; gap: 2px; margin-left: auto; padding: 0 4px; border-radius: 7px; color: var(--ms-text-muted); font-size: 0.68rem; font-weight: 700; text-decoration: none; }
+    .sec-title { color: var(--ms-text); font-size: 0.8rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+    .sec-count { display: inline-grid; min-width: 18px; height: 18px; padding: 0 5px; place-items: center; border-radius: 999px; background: var(--ms-canvas); color: var(--ms-text-muted); font-size: 0.74rem; font-weight: 800; }
+    .sec-more { display: inline-flex; min-height: 30px; align-items: center; gap: 2px; margin-left: auto; padding: 0 4px; border-radius: 7px; color: var(--ms-text-muted); font-size: 0.8rem; font-weight: 700; text-decoration: none; }
     .sec-more:hover { color: var(--ms-primary-strong); }
     .sec-more mat-icon { width: 14px; height: 14px; margin: 0; font-size: 14px; }
 
@@ -489,7 +489,7 @@ function pushRecent(row: PaletteRow): void {
     .row-icon.tone-community { background: var(--ms-success-soft); color: var(--ms-success); }
 
     .row-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 1px; }
-    .row-copy strong { overflow: hidden; color: var(--ms-text); font-size: 0.86rem; font-weight: 650; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+    .row-copy strong { overflow: hidden; color: var(--ms-text); font-size: 1.02rem; font-weight: 650; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
     .row-copy mark { background: transparent; color: inherit; font-weight: 800; text-decoration: underline; text-decoration-color: var(--ms-primary); text-underline-offset: 2px; }
     .row-copy .muted { overflow: hidden; color: var(--ms-text-muted); font-size: 0.72rem; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
     .row-go { width: 17px; height: 17px; flex: none; margin: 0 0 0 auto; color: var(--ms-primary-strong); font-size: 17px; opacity: 0.35; transition: opacity 130ms ease, transform 130ms ease; }
@@ -499,8 +499,8 @@ function pushRecent(row: PaletteRow): void {
     .palette-empty { display: flex; align-items: center; flex-direction: column; gap: 6px; padding: 38px 20px 34px; text-align: center; }
     .palette-empty-icon { display: grid; width: 58px; height: 58px; place-items: center; border-radius: 50%; background: radial-gradient(circle at 30% 25%, var(--ms-primary-soft), var(--ms-surface-3)); color: var(--ms-primary-strong); }
     .palette-empty-icon mat-icon { width: 27px; height: 27px; font-size: 27px; }
-    .palette-empty strong { color: var(--ms-text); font-size: 0.95rem; font-weight: 800; letter-spacing: -0.02em; }
-    .palette-empty p { max-width: 32em; margin: 0; color: var(--ms-text-muted); font-size: 0.8rem; line-height: 1.5; }
+    .palette-empty strong { color: var(--ms-text); font-size: 1.04rem; font-weight: 800; letter-spacing: -0.02em; }
+    .palette-empty p { max-width: 32em; margin: 0; color: var(--ms-text-muted); font-size: 0.9rem; line-height: 1.5; }
     .palette-empty-actions { display: flex; gap: 6px; margin-top: 6px; }
     .empty-action { min-height: 38px; padding: 0 12px; border: 1px solid var(--ms-line); border-radius: 9px; background: var(--ms-surface); color: var(--ms-text); font: inherit; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
     .empty-action:hover { border-color: var(--ms-primary); color: var(--ms-primary-strong); }
@@ -512,7 +512,7 @@ function pushRecent(row: PaletteRow): void {
     .palette-error button { border: 0; background: transparent; color: inherit; font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; }
 
     /* Footer ------------------------------------------------------------ */
-    .palette-foot { display: flex; flex: none; align-items: center; gap: 10px; padding: 8px 14px; border-top: 1px solid var(--ms-line); background: var(--ms-surface-2); font-size: 0.68rem; color: var(--ms-text-muted); }
+    .palette-foot { display: flex; flex: none; align-items: center; gap: 10px; padding: 8px 14px; border-top: 1px solid var(--ms-line); background: var(--ms-surface-2); font-size: 0.8rem; color: var(--ms-text-muted); }
     .hint-keys { display: flex; align-items: center; gap: 12px; }
     .hint-keys span { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
     .palette-count { margin-left: auto; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -549,7 +549,7 @@ function pushRecent(row: PaletteRow): void {
       .palette-search-row { gap: 6px; }
       .palette-search { min-height: 48px; padding: 0 6px 0 8px; border-radius: 13px; }
       .palette-search-icon { width: 28px; height: 28px; }
-      .palette-input { height: 46px; font-size: 1rem; }
+      .palette-input { height: 46px; font-size: 1.12rem; }
       .palette-esc { display: none; }
 
       .palette-cancel {
@@ -562,7 +562,7 @@ function pushRecent(row: PaletteRow): void {
         background: transparent;
         color: var(--ms-primary-strong);
         font: inherit;
-        font-size: 0.82rem;
+        font-size: 0.98rem;
         font-weight: 750;
         cursor: pointer;
       }
@@ -570,17 +570,17 @@ function pushRecent(row: PaletteRow): void {
       .palette-scopes { flex-wrap: nowrap; margin: 8px 0 0; padding: 0; }
       .scope-full { display: none; }
       .scope-short { display: inline; }
-      .scope-chip { min-width: 0; min-height: 36px; flex: 1; justify-content: center; gap: 4px; padding: 0 4px; font-size: 0.7rem; white-space: nowrap; }
+      .scope-chip { min-width: 0; min-height: 36px; flex: 1; justify-content: center; gap: 4px; padding: 0 4px; font-size: 0.8rem; white-space: nowrap; }
 
       .palette-body { padding: 4px 8px calc(10px + var(--ms-safe-bottom)); }
 
       .sec-head { position: sticky; top: 0; z-index: 2; padding: 7px 8px 6px; }
-      .sec-title { font-size: 0.66rem; }
+      .sec-title { font-size: 0.74rem; }
       .row-hit { min-height: 64px; padding: 9px 10px; }
       .row-icon { width: 40px; height: 40px; border-radius: 12px; }
       .row-icon mat-icon { width: 21px; height: 21px; font-size: 21px; }
-      .row-copy strong { font-size: 0.9rem; }
-      .row-copy .muted { font-size: 0.78rem; }
+      .row-copy strong { font-size: 1.02rem; }
+      .row-copy .muted { font-size: 0.9rem; }
 
       .palette-foot { justify-content: center; padding: 8px 12px calc(8px + var(--ms-safe-bottom)); }
       .hint-keys { display: none; }

@@ -23,7 +23,7 @@
   gap: 6px;
   margin: 0 0 5px;
   color: var(--ms-primary-strong);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.11em;
   text-transform: uppercase;
@@ -40,7 +40,7 @@
 .settings-intro h2 {
   margin: 0;
   font-family: var(--ms-font-display);
-  font-size: 1.22rem;
+  font-size: 1.3rem;
   font-weight: 800;
   letter-spacing: -0.03em;
 }
@@ -48,7 +48,7 @@
 .settings-intro p:last-child {
   margin: 4px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   line-height: 1.45;
 }
 
@@ -63,7 +63,7 @@
   border-radius: 11px;
   background: var(--ms-surface);
   color: var(--ms-primary-strong);
-  font-size: 0.67rem;
+  font-size: 0.8rem;
   font-weight: 700;
   text-decoration: none;
 }
@@ -112,7 +112,7 @@
   display: block;
   margin-bottom: 2px;
   color: var(--ms-text-muted);
-  font-size: 0.59rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -122,7 +122,7 @@
   margin: 0;
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: 0.98rem;
+  font-size: 1.04rem;
   font-weight: 750;
   letter-spacing: -0.02em;
 }
@@ -130,7 +130,7 @@
 .section-head p {
   margin: 3px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.69rem;
+  font-size: 0.8rem;
   line-height: 1.4;
 }
 
@@ -166,7 +166,7 @@
 
 .field-label {
   color: var(--ms-text-muted);
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.075em;
   text-transform: uppercase;
@@ -174,7 +174,7 @@
 
 .field-count {
   color: var(--ms-text-muted);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
 }
 
 .input-shell {
@@ -194,7 +194,7 @@
 .input-prefix {
   flex: none;
   color: var(--ms-text-muted);
-  font-size: 0.95rem;
+  font-size: 1.04rem;
   font-weight: 700;
 }
 
@@ -208,7 +208,7 @@
   background: transparent;
   color: var(--ms-text);
   font-family: inherit;
-  font-size: 0.96rem;
+  font-size: 1.04rem;
   line-height: 1.35;
 }
 
@@ -221,7 +221,7 @@
 .field textarea {
   min-height: 86px;
   padding-top: 3px;
-  font-size: 0.9rem;
+  font-size: 1.02rem;
   line-height: 1.5;
   resize: vertical;
 }
@@ -262,7 +262,7 @@
   align-items: center;
   gap: 4px;
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
 }
 
 .banner-placeholder mat-icon {
@@ -292,7 +292,7 @@
   color: #fff;
   cursor: pointer;
   font: inherit;
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 650;
 }
 
@@ -352,13 +352,13 @@
 }
 
 .logo-copy strong {
-  font-size: 0.76rem;
+  font-size: 0.9rem;
   font-weight: 750;
 }
 
 .logo-copy span {
   color: var(--ms-text-muted);
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   line-height: 1.4;
 }
 
@@ -377,7 +377,7 @@
   color: var(--ms-text);
   cursor: pointer;
   font: inherit;
-  font-size: 0.63rem;
+  font-size: 0.74rem;
   font-weight: 650;
 }
 
@@ -442,13 +442,13 @@
 }
 
 .toggle-copy strong {
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   font-weight: 800;
 }
 
 .toggle-copy small {
   color: var(--ms-text-muted);
-  font-size: 0.67rem;
+  font-size: 0.8rem;
   line-height: 1.4;
 }
 
@@ -486,7 +486,7 @@
   gap: 6px;
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   line-height: 1.45;
 }
 

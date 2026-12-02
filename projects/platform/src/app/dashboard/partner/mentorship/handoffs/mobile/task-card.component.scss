@@ -32,7 +32,7 @@
 .member-avatar {
   display: inline-flex;
   flex: none;
-  font-size: 0.85rem;
+  font-size: 0.98rem;
 }
 
 .member-copy {
@@ -54,7 +54,7 @@
   overflow: hidden;
   max-width: 100%;
   color: var(--ms-text);
-  font-size: 0.85rem;
+  font-size: 0.98rem;
   font-weight: 750;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -67,7 +67,7 @@
   gap: 2px;
   padding: 2px 6px;
   border-radius: 999px;
-  font-size: 0.53rem;
+  font-size: 0.66rem;
   font-weight: 750;
   white-space: nowrap;
 }
@@ -80,7 +80,7 @@
 .member-meta {
   overflow: hidden;
   color: var(--ms-text-muted);
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -109,7 +109,7 @@
   flex-wrap: wrap;
   gap: 3px 10px;
   color: var(--ms-text-muted);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
 }
 
 .meta-row > span {
@@ -135,7 +135,7 @@
 
 .source {
   color: var(--ms-text-muted);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 650;
 }
 
@@ -144,7 +144,7 @@
   align-items: center;
   gap: 2px;
   color: var(--ms-primary-strong);
-  font-size: 0.59rem;
+  font-size: 0.72rem;
   font-weight: 800;
 }
 
@@ -156,5 +156,5 @@ button:focus-visible {
 }
 
 @media (max-width: 340px) {
-  .name-line strong { font-size: 0.8rem; }
+  .name-line strong { font-size: 0.9rem; }
 }

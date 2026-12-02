@@ -52,16 +52,16 @@ import { CourseSummary } from '../../../../core/training/training.models';
     .cert-badge mat-icon { font-size: 13px; width: 13px; height: 13px; }
     .course-copy { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
     .course-top { display: flex; align-items: flex-start; gap: 6px; }
-    .course-top strong { display: -webkit-box; overflow: hidden; flex: 1; font-size: 0.86rem; line-height: 1.3; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-    .course-status { flex: none; padding: 2px 7px; border-radius: 999px; font-size: 0.59rem; font-weight: 800; white-space: nowrap; }
+    .course-top strong { display: -webkit-box; overflow: hidden; flex: 1; font-size: 1.02rem; line-height: 1.3; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    .course-status { flex: none; padding: 2px 7px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; white-space: nowrap; }
     .course-status--ok { background: var(--ms-success-soft); color: var(--ms-success); }
     .course-status--info { background: var(--ms-primary-soft); color: var(--ms-primary-strong); }
     .course-status--muted { background: var(--ms-canvas); color: var(--ms-text-muted); }
-    .course-tagline { display: -webkit-box; overflow: hidden; color: var(--ms-text-muted); font-size: 0.69rem; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    .course-tagline { display: -webkit-box; overflow: hidden; color: var(--ms-text-muted); font-size: 0.8rem; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
     .course-bar { display: block; height: 5px; overflow: hidden; border-radius: 999px; background: var(--ms-line); }
     .course-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--ms-primary); transition: width 200ms ease; }
-    .course-meta { color: var(--ms-text-muted); font-size: 0.63rem; line-height: 1.35; }
-    .course-cta { display: inline-flex; align-items: center; gap: 2px; margin-top: 1px; color: var(--ms-primary-strong); font-size: 0.68rem; font-weight: 800; }
+    .course-meta { color: var(--ms-text-muted); font-size: 0.74rem; line-height: 1.35; }
+    .course-cta { display: inline-flex; align-items: center; gap: 2px; margin-top: 1px; color: var(--ms-primary-strong); font-size: 0.8rem; font-weight: 800; }
     .course-cta mat-icon { font-size: 15px; width: 15px; height: 15px; }
   `],
 })

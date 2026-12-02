@@ -19,7 +19,7 @@ mat-form-field.form-field {
 mat-form-field.form-field::before {
   content: attr(data-label);
   color: var(--ms-text-muted);
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.075em;
   line-height: 1.2;
@@ -88,7 +88,7 @@ mat-form-field.form-field ::ng-deep .mat-mdc-input-element {
   padding: 2px 0;
   color: var(--ms-text);
   font-family: inherit;
-  font-size: 0.9rem;
+  font-size: 1.02rem;
   line-height: 1.4;
 }
 
@@ -103,13 +103,13 @@ mat-form-field.form-field ::ng-deep .mat-mdc-input-element::placeholder {
 }
 
 mat-form-field.form-field ::ng-deep .mat-mdc-select-trigger {
-  font-size: 0.9rem;
+  font-size: 1.02rem;
   line-height: 1.4;
 }
 
 mat-form-field.form-field ::ng-deep .mat-mdc-select-value-text,
 mat-form-field.form-field ::ng-deep .mat-mdc-select-placeholder {
-  font-size: 0.9rem;
+  font-size: 1.02rem;
 }
 
 mat-form-field.form-field ::ng-deep .mat-mdc-form-field-icon-suffix {
@@ -124,13 +124,13 @@ mat-form-field.form-field ::ng-deep .mat-mdc-form-field-error-wrapper {
 
 mat-form-field.form-field ::ng-deep .mat-mdc-form-field-hint {
   color: var(--ms-text-muted);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   line-height: 1.4;
 }
 
 mat-form-field.form-field ::ng-deep .mat-mdc-form-field-error {
   color: var(--ms-error);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   line-height: 1.4;
 }
 

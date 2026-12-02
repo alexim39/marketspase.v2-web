@@ -29,7 +29,7 @@
 .inspector-avatar {
   display: inline-flex;
   flex: none;
-  font-size: 0.95rem;
+  font-size: 1.04rem;
 }
 
 .identity-copy {
@@ -53,7 +53,7 @@
   border-radius: 999px;
   background: var(--ms-surface);
   color: var(--ms-text-muted);
-  font-size: 0.5rem;
+  font-size: 0.62rem;
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -62,7 +62,7 @@
 .stage-pill {
   padding: 2px 6px;
   border-radius: 999px;
-  font-size: 0.5rem;
+  font-size: 0.62rem;
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -83,7 +83,7 @@
   border-radius: 999px;
   background: var(--ms-warning-soft);
   color: var(--ms-warning);
-  font-size: 0.5rem;
+  font-size: 0.62rem;
   font-weight: 800;
   text-transform: uppercase;
 }
@@ -98,7 +98,7 @@
   margin: 1px 0 0;
   overflow: hidden;
   font-family: var(--ms-font-display);
-  font-size: 1.18rem;
+  font-size: 1.3rem;
   letter-spacing: -0.03em;
   line-height: 1.15;
   text-overflow: ellipsis;
@@ -108,7 +108,7 @@
 .identity-copy p {
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
 }
 
 .close-btn {
@@ -144,7 +144,7 @@
   align-items: center;
   gap: 3px;
   color: var(--ms-text-muted);
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   text-decoration: none;
   overflow-wrap: anywhere;
 }
@@ -177,7 +177,7 @@
   border-radius: 8px;
   background: var(--ms-surface);
   color: var(--ms-text-muted);
-  font-size: 0.57rem;
+  font-size: 0.72rem;
   font-weight: 700;
   text-decoration: none;
 }
@@ -210,7 +210,7 @@
   border-radius: 8px;
   background: var(--ms-error-soft);
   color: var(--ms-error);
-  font-size: 0.59rem;
+  font-size: 0.72rem;
   line-height: 1.4;
 }
 
@@ -238,7 +238,7 @@
   background: transparent;
   color: var(--ms-error);
   font: inherit;
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 750;
   cursor: pointer;
 }
@@ -253,7 +253,7 @@
 .eyebrow {
   margin: 0;
   color: var(--ms-primary-strong);
-  font-size: 0.54rem;
+  font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -261,13 +261,13 @@
 
 .section-head h3 {
   margin: 2px 0 0;
-  font-size: 0.83rem;
+  font-size: 0.98rem;
   letter-spacing: -0.02em;
 }
 
 .section-note {
   color: var(--ms-text-muted);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
 }
 
 /* ── Stage ─────────────────────────────────────────────────────────────── */
@@ -305,7 +305,7 @@
   justify-content: space-between;
   gap: 8px;
   color: var(--ms-text-muted);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
 }
 
 .stage-foot .stage-done {
@@ -321,7 +321,7 @@
   border-radius: 8px;
   background: var(--ms-error-soft);
   color: var(--ms-error);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   line-height: 1.4;
 }
 
@@ -372,12 +372,12 @@
 }
 
 .reminder-card strong {
-  font-size: 0.64rem;
+  font-size: 0.74rem;
 }
 
 .reminder-card span {
   color: var(--ms-text-muted);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
 }
 
 /* ── Facts ─────────────────────────────────────────────────────────────── */
@@ -399,14 +399,14 @@
 
 .facts-grid span {
   color: var(--ms-text-muted);
-  font-size: 0.5rem;
+  font-size: 0.62rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 
 .facts-grid strong {
   overflow-wrap: anywhere;
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   line-height: 1.35;
 }
 
@@ -423,7 +423,7 @@
   border-radius: 8px;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
 }
 
 .activity-empty {
@@ -450,12 +450,12 @@
 }
 
 .activity-empty strong {
-  font-size: 0.62rem;
+  font-size: 0.74rem;
 }
 
 .activity-empty span {
   color: var(--ms-text-muted);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   line-height: 1.4;
 }
 
@@ -516,20 +516,20 @@
 }
 
 .activity-top strong {
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   text-transform: capitalize;
 }
 
 .activity-date {
   margin-left: auto;
   color: var(--ms-text-soft);
-  font-size: 0.5rem;
+  font-size: 0.62rem;
 }
 
 .mini-chip {
   padding: 1px 5px;
   border-radius: 999px;
-  font-size: 0.47rem;
+  font-size: 0.6rem;
   font-weight: 800;
 }
 
@@ -547,7 +547,7 @@
   overflow: hidden;
   margin: 1px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   line-height: 1.4;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -563,7 +563,7 @@
 .notes-section p:last-child {
   margin: 3px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   line-height: 1.45;
   white-space: pre-wrap;
 }
@@ -578,7 +578,7 @@
 
 .inspector-actions a {
   min-height: 38px;
-  font-size: 0.6rem;
+  font-size: 0.72rem;
 }
 
 /* ── Empty ─────────────────────────────────────────────────────────────── */
@@ -613,7 +613,7 @@
 .inspector-empty h2 {
   margin: 1px 0 0;
   font-family: var(--ms-font-display);
-  font-size: 0.95rem;
+  font-size: 1.04rem;
   letter-spacing: -0.02em;
 }
 
@@ -621,7 +621,7 @@
   max-width: 32em;
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   line-height: 1.45;
 }
 

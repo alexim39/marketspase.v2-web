@@ -51,7 +51,7 @@
   overflow: hidden;
   max-width: 100%;
   color: var(--ms-text);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 750;
   text-overflow: ellipsis;
   text-transform: capitalize;
@@ -66,7 +66,7 @@
   gap: 2px;
   padding: 2px 6px;
   border-radius: 999px;
-  font-size: 0.51rem;
+  font-size: 0.62rem;
   font-weight: 750;
   white-space: nowrap;
 }
@@ -83,7 +83,7 @@
   gap: 1px 8px;
   overflow: hidden;
   color: var(--ms-text-muted);
-  font-size: 0.54rem;
+  font-size: 0.66rem;
 }
 
 .contact-line > span {
@@ -125,7 +125,7 @@
 .row-metrics strong {
   overflow: hidden;
   color: var(--ms-text);
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   font-variant-numeric: tabular-nums;
   font-weight: 800;
   text-overflow: ellipsis;
@@ -134,7 +134,7 @@
 
 .row-metrics small {
   color: var(--ms-text-muted);
-  font-size: 0.47rem;
+  font-size: 0.6rem;
   font-weight: 650;
   letter-spacing: 0.04em;
   text-transform: uppercase;

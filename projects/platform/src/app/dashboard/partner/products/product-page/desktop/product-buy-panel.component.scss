@@ -23,7 +23,7 @@
   align-items: center;
   gap: 5px;
   color: var(--ms-text-muted);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -51,7 +51,7 @@
   border-radius: 999px;
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 800;
   text-decoration: none;
 }
@@ -65,7 +65,7 @@
 .stock-chip {
   padding: 3px 8px;
   border-radius: 999px;
-  font-size: 0.57rem;
+  font-size: 0.72rem;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -100,7 +100,7 @@
 
 .category {
   color: var(--ms-primary-strong);
-  font-size: 0.59rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.11em;
   text-transform: uppercase;
@@ -114,7 +114,7 @@
   border-radius: 999px;
   background: var(--ms-warning-soft);
   color: var(--ms-warning);
-  font-size: 0.51rem;
+  font-size: 0.62rem;
   font-weight: 800;
   text-transform: uppercase;
 }
@@ -124,11 +124,10 @@
   height: 10px;
   font-size: 10px;
 }
-
 .buy-panel h1 {
   margin: 0;
   font-family: var(--ms-font-display);
-  font-size: clamp(1.6rem, 2.5vw, 2.2rem);
+  font-size: clamp(2rem, 2.8vw, 2.55rem);
   letter-spacing: -0.04em;
   line-height: 1.06;
 }
@@ -136,13 +135,13 @@
 .summary {
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.81rem;
+  font-size: 0.98rem;
   line-height: 1.55;
 }
 
 .sku {
   color: var(--ms-text-muted);
-  font-size: 0.57rem;
+  font-size: 0.72rem;
   letter-spacing: 0.05em;
 }
 
@@ -172,12 +171,12 @@
 
 .price span {
   color: var(--ms-text-muted);
-  font-size: 0.57rem;
+  font-size: 0.72rem;
 }
 
 .price--request {
   color: var(--ms-text-muted);
-  font-size: 1rem;
+  font-size: 1.12rem;
 }
 
 .cart-pill {
@@ -189,7 +188,7 @@
   border-radius: 999px;
   background: var(--ms-success-soft);
   color: var(--ms-success);
-  font-size: 0.57rem;
+  font-size: 0.72rem;
   font-weight: 750;
   text-decoration: none;
 }
@@ -224,12 +223,12 @@
 }
 
 .qty-copy strong {
-  font-size: 0.69rem;
+  font-size: 0.8rem;
 }
 
 .qty-copy span {
   color: var(--ms-text-muted);
-  font-size: 0.57rem;
+  font-size: 0.72rem;
 }
 
 .stepper {
@@ -271,7 +270,7 @@
 
 .stepper strong {
   min-width: 23px;
-  font-size: 0.76rem;
+  font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
@@ -287,12 +286,12 @@
 
 .total-row span {
   color: var(--ms-text-muted);
-  font-size: 0.63rem;
+  font-size: 0.74rem;
   font-weight: 650;
 }
 
 .total-row strong {
-  font-size: 1.02rem;
+  font-size: 1.12rem;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
 }
@@ -323,7 +322,7 @@
   flex-wrap: wrap;
   margin: 0;
   color: var(--ms-success);
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   font-weight: 600;
 }
 
@@ -364,7 +363,7 @@
 .unavailable p {
   margin: 2px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.63rem;
+  font-size: 0.74rem;
   line-height: 1.45;
 }
 
@@ -388,7 +387,7 @@
   align-items: center;
   gap: 5px;
   color: var(--ms-text-muted);
-  font-size: 0.63rem;
+  font-size: 0.74rem;
 }
 
 .assurance mat-icon {
@@ -409,7 +408,7 @@
 .panel-actions button,
 .panel-actions a {
   min-height: 34px;
-  font-size: 0.65rem;
+  font-size: 0.74rem;
 }
 
 .panel-actions mat-icon {
@@ -449,12 +448,12 @@
 }
 
 .resale-banner strong {
-  font-size: 0.69rem;
+  font-size: 0.8rem;
 }
 
 .resale-banner small {
   color: var(--ms-text-muted);
-  font-size: 0.59rem;
+  font-size: 0.72rem;
   line-height: 1.4;
 }
 

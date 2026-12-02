@@ -39,7 +39,7 @@
 .card-avatar {
   display: inline-flex;
   flex: none;
-  font-size: 0.9rem;
+  font-size: 1.02rem;
 }
 
 .card-copy {
@@ -53,7 +53,7 @@
 .card-name {
   overflow: hidden;
   color: var(--ms-text);
-  font-size: 0.69rem;
+  font-size: 0.8rem;
   font-weight: 750;
   text-decoration: none;
   text-overflow: ellipsis;
@@ -70,7 +70,7 @@
   align-items: center;
   gap: 2px;
   color: var(--ms-text-muted);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -126,7 +126,7 @@
   border-radius: 6px;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.51rem;
+  font-size: 0.62rem;
   font-weight: 650;
 }
 
@@ -159,7 +159,7 @@
   gap: 3px;
   padding: 2px 6px;
   border-radius: 999px;
-  font-size: 0.53rem;
+  font-size: 0.66rem;
   font-weight: 750;
 }
 
@@ -209,7 +209,7 @@
   color: var(--ms-text);
   cursor: pointer;
   font: inherit;
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -238,7 +238,7 @@
   align-items: center;
   gap: 3px;
   color: var(--ms-text-muted);
-  font-size: 0.52rem;
+  font-size: 0.62rem;
 }
 
 .card-closed-note mat-icon {
@@ -255,7 +255,7 @@
   gap: 1px;
   padding: 0 4px;
   color: var(--ms-primary-strong);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 750;
   text-decoration: none;
 }

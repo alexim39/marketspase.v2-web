@@ -68,7 +68,7 @@
   background: color-mix(in srgb, var(--ms-surface) 90%, transparent);
   border: 1px solid var(--ms-line);
   color: var(--ms-text);
-  font-size: 0.45rem;
+  font-size: 0.6rem;
   font-weight: 750;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -113,7 +113,7 @@
 .stock-chip {
   padding: 1px 5px;
   border-radius: 999px;
-  font-size: 0.45rem;
+  font-size: 0.6rem;
   font-weight: 800;
   text-transform: uppercase;
 }
@@ -143,7 +143,7 @@
   align-items: center;
   gap: 1px;
   color: var(--ms-primary-strong);
-  font-size: 0.45rem;
+  font-size: 0.6rem;
   font-weight: 800;
   text-transform: uppercase;
 }
@@ -156,7 +156,7 @@
 
 .stock-copy h3 {
   margin: 0;
-  font-size: 0.76rem;
+  font-size: 0.9rem;
   line-height: 1.28;
 }
 
@@ -170,7 +170,7 @@
   margin: 0;
   overflow: hidden;
   color: var(--ms-text-muted);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   line-height: 1.4;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -182,7 +182,7 @@
   gap: 2px;
   margin-top: 2px;
   color: var(--ms-primary-strong);
-  font-size: 0.5rem;
+  font-size: 0.62rem;
   font-weight: 750;
 }
 
@@ -212,7 +212,7 @@
 
 .price-grid span {
   color: var(--ms-text-muted);
-  font-size: 0.47rem;
+  font-size: 0.6rem;
   font-weight: 700;
   letter-spacing: 0.035em;
   text-transform: uppercase;
@@ -232,7 +232,7 @@
   gap: 4px;
   flex-wrap: wrap;
   min-height: 18px;
-  font-size: 0.58rem;
+  font-size: 0.72rem;
 }
 
 .margin-row > span:first-child {
@@ -241,18 +241,18 @@
 
 .margin-row strong {
   color: var(--ms-success);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
 }
 
 .margin-row strong small {
   color: var(--ms-success);
-  font-size: 0.53rem;
+  font-size: 0.66rem;
 }
 
 .margin-warn {
   color: var(--ms-warning);
-  font-size: 0.53rem;
+  font-size: 0.66rem;
   line-height: 1.35;
 }
 
@@ -265,7 +265,7 @@
   border-radius: 999px;
   background: var(--ms-success-soft);
   color: var(--ms-success);
-  font-size: 0.48rem;
+  font-size: 0.6rem;
   font-weight: 750;
 }
 
@@ -285,7 +285,7 @@
 .add-btn {
   flex: 1;
   min-height: 44px;
-  font-size: 0.63rem;
+  font-size: 0.74rem;
 }
 
 .add-btn mat-icon {

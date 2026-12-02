@@ -34,14 +34,14 @@
 }
 
 .title-row > strong {
-  font-size: 0.92rem;
+  font-size: 1.04rem;
   letter-spacing: -0.01em;
 }
 
 .status-chip {
   padding: 2px 7px;
   border-radius: 999px;
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -73,7 +73,7 @@
   border: 1px solid color-mix(in srgb, var(--ms-primary) 28%, transparent);
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -83,7 +83,7 @@
   display: block;
   margin-top: 3px;
   color: var(--ms-text-muted);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
 }
 
 .order-total {
@@ -96,14 +96,14 @@
 
 .order-total span {
   color: var(--ms-text-muted);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 750;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
 .order-total strong {
-  font-size: 0.98rem;
+  font-size: 1.04rem;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
 }
@@ -169,14 +169,14 @@
 
 .preview-copy strong {
   overflow: hidden;
-  font-size: 0.82rem;
+  font-size: 0.98rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .preview-copy span {
   color: var(--ms-text-muted);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
 }
 
 /* ── Timeline ──────────────────────────────────────────────────────────── */
@@ -232,7 +232,7 @@
 
 .step-copy strong {
   color: var(--ms-text-muted);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   line-height: 1.25;
 }
 
@@ -242,7 +242,7 @@
 
 .step-copy small {
   color: var(--ms-text-soft);
-  font-size: 0.61rem;
+  font-size: 0.72rem;
 }
 
 .timeline-line {
@@ -348,25 +348,25 @@
 
 .item-copy strong {
   overflow: hidden;
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .item-copy span {
   color: var(--ms-text-muted);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
 }
 
 .item-copy small {
   color: var(--ms-primary-strong);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 750;
 }
 
 .item-total {
   flex: none;
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -385,7 +385,7 @@
   justify-content: space-between;
   gap: 8px;
   color: var(--ms-text-muted);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -394,7 +394,7 @@
   padding-top: 6px;
   border-top: 1px solid var(--ms-line);
   color: var(--ms-text) !important;
-  font-size: 0.82rem !important;
+  font-size: 0.98rem !important;
 }
 
 .shipping-block {
@@ -406,7 +406,7 @@
 .eyebrow {
   margin: 0;
   color: var(--ms-primary-strong);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -415,7 +415,7 @@
 .shipping-block > strong {
   display: block;
   margin-top: 2px;
-  font-size: 0.8rem;
+  font-size: 0.9rem;
 }
 
 .shipping-block p {
@@ -444,17 +444,17 @@
 
 .resale-margin span {
   color: var(--ms-text-muted);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
 }
 
 .resale-margin span small {
   display: block;
-  font-size: 0.6rem;
+  font-size: 0.72rem;
 }
 
 .resale-margin strong {
   color: var(--ms-success);
-  font-size: 0.84rem;
+  font-size: 0.98rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -471,7 +471,7 @@
 .reorder-btn {
   flex: 1;
   min-height: 46px;
-  font-size: 0.76rem;
+  font-size: 0.9rem;
 }
 
 .reorder-btn mat-icon {
@@ -501,7 +501,7 @@
   flex-basis: 100%;
   min-height: 42px;
   color: var(--ms-text-muted);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 650;
   text-decoration: none;
 }

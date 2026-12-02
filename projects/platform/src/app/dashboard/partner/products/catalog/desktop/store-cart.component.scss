@@ -9,7 +9,7 @@
 .eyebrow {
   margin: 0;
   color: var(--ms-primary-strong);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -32,7 +32,7 @@
 
 .cart-head h2 {
   margin: 2px 0 0;
-  font-size: 0.98rem;
+  font-size: 1.04rem;
   letter-spacing: -0.02em;
 }
 
@@ -82,21 +82,21 @@
 }
 
 .cart-empty strong {
-  font-size: 0.76rem;
+  font-size: 0.9rem;
 }
 
 .cart-empty p {
   max-width: 24em;
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.63rem;
+  font-size: 0.74rem;
   line-height: 1.45;
 }
 
 .cart-empty button {
   min-height: 36px;
   margin-top: 3px;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
 }
 
 .cart-lines {
@@ -159,7 +159,7 @@
 .cart-line-name {
   overflow: hidden;
   color: var(--ms-text);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 650;
   line-height: 1.25;
   text-decoration: none;
@@ -173,7 +173,7 @@
 
 .cart-unit {
   color: var(--ms-text-muted);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
 }
 
 .cart-qty {
@@ -207,7 +207,7 @@
 
 .cart-qty span {
   min-width: 20px;
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   font-variant-numeric: tabular-nums;
   font-weight: 750;
   text-align: center;
@@ -215,7 +215,7 @@
 
 .cart-line-total {
   color: var(--ms-text);
-  font-size: 0.67rem;
+  font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
   font-weight: 750;
   white-space: nowrap;
@@ -238,12 +238,12 @@
 
 .summary-row span {
   color: var(--ms-text-muted);
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   font-weight: 600;
 }
 
 .summary-row strong {
-  font-size: 0.98rem;
+  font-size: 1.04rem;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
 }
@@ -254,7 +254,7 @@
   gap: 4px;
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.57rem;
+  font-size: 0.72rem;
   line-height: 1.4;
 }
 
@@ -280,7 +280,7 @@
 .orders-link {
   width: 100%;
   min-height: 34px;
-  font-size: 0.67rem;
+  font-size: 0.8rem;
 }
 
 .orders-link mat-icon {

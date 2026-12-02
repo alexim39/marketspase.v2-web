@@ -91,27 +91,27 @@ const COLORS = ['#667eea', '#7c83f2', '#8e95f5', '#a0adf3', '#b4baf7', '#9ca3af'
       flex-wrap: wrap;
       margin-bottom: 14px;
     }
-    .eyebrow { margin: 0; color: var(--ms-primary-strong); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
-    .funnel-head h2 { margin: 4px 0 4px; font-size: 1.08rem; letter-spacing: -0.02em; }
-    .funnel-head p { margin: 0; color: var(--ms-text-muted); font-size: 0.78rem; line-height: 1.45; }
-    .rate-chip { flex: none; padding: 5px 10px; border-radius: 999px; background: var(--ms-success-soft); color: var(--ms-success); font-size: 0.7rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .eyebrow { margin: 0; color: var(--ms-primary-strong); font-size: 0.8rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+    .funnel-head h2 { margin: 4px 0 4px; font-size: 1.18rem; letter-spacing: -0.02em; }
+    .funnel-head p { margin: 0; color: var(--ms-text-muted); font-size: 0.9rem; line-height: 1.45; }
+    .rate-chip { flex: none; padding: 5px 10px; border-radius: 999px; background: var(--ms-success-soft); color: var(--ms-success); font-size: 0.8rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 
     .funnel { display: flex; flex-direction: column; gap: 10px; }
     .step { display: flex; flex-direction: column; gap: 4px; }
     .step-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-    .stage { color: var(--ms-text); font-size: 0.8rem; font-weight: 650; }
-    .step-head strong { font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+    .stage { color: var(--ms-text); font-size: 0.9rem; font-weight: 650; }
+    .step-head strong { font-size: 0.98rem; font-variant-numeric: tabular-nums; }
     .track { height: 10px; border-radius: 999px; background: var(--ms-canvas); overflow: hidden; }
     .track span { display: block; height: 100%; min-width: 3px; border-radius: inherit; transition: width 240ms ease; }
-    .step-meta { display: flex; gap: 10px; flex-wrap: wrap; color: var(--ms-text-muted); font-size: 0.66rem; }
+    .step-meta { display: flex; gap: 10px; flex-wrap: wrap; color: var(--ms-text-muted); font-size: 0.74rem; }
     .drop { color: var(--ms-warning); }
     .funnel-empty { display: flex; align-items: center; gap: 12px; padding: 16px; border: 1px dashed var(--ms-line); border-radius: var(--ms-radius-lg); color: var(--ms-text-muted); flex-wrap: wrap; }
     .funnel-empty > mat-icon { flex: none; width: 38px; height: 38px; padding: 8px; box-sizing: border-box; border-radius: 10px; background: var(--ms-primary-soft); color: var(--ms-primary-strong); }
     .funnel-empty > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
-    .funnel-empty strong { color: var(--ms-text); font-size: 0.84rem; }
+    .funnel-empty strong { color: var(--ms-text); font-size: 0.98rem; }
     .funnel-empty span { font-size: 0.72rem; line-height: 1.45; }
     .funnel-empty a { flex: none; }
-    .funnel-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; padding-top: 11px; border-top: 1px solid var(--ms-line); color: var(--ms-text-muted); font-size: 0.68rem; }
+    .funnel-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; padding-top: 11px; border-top: 1px solid var(--ms-line); color: var(--ms-text-muted); font-size: 0.8rem; }
     .funnel-foot a { color: var(--ms-primary-strong); font-weight: 700; text-decoration: none; }
     .funnel-foot a:hover { text-decoration: underline; }
 

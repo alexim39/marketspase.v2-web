@@ -102,7 +102,7 @@
 .pulse-tile strong {
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: 1.02rem;
+  font-size: 1.12rem;
   font-variant-numeric: tabular-nums;
   font-weight: 800;
   letter-spacing: -0.03em;
@@ -111,7 +111,7 @@
 
 .pulse-tile span:last-child {
   color: var(--ms-text-muted);
-  font-size: 0.54rem;
+  font-size: 0.66rem;
   font-weight: 650;
   white-space: nowrap;
 }
@@ -149,7 +149,7 @@
   background: transparent;
   color: var(--ms-text);
   font: inherit;
-  font-size: 0.76rem;
+  font-size: 0.9rem;
 }
 
 .search-bar input::placeholder {
@@ -185,7 +185,7 @@
   border-radius: 10px;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
 }
 
 .filter-note mat-icon {
@@ -208,7 +208,7 @@
   color: var(--ms-primary-strong);
   cursor: pointer;
   font: inherit;
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 750;
 }
 
@@ -280,7 +280,7 @@
   border-radius: 999px;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-variant-numeric: tabular-nums;
   font-weight: 800;
 }
@@ -305,7 +305,7 @@
 .eyebrow {
   margin: 0;
   color: var(--ms-primary-strong);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -318,7 +318,7 @@
   margin: 2px 0 3px;
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: 1.35rem;
+  font-size: 1.45rem;
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.15;
@@ -333,7 +333,7 @@
   border-radius: 999px;
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   font-variant-numeric: tabular-nums;
   font-weight: 800;
 }
@@ -414,7 +414,7 @@
   margin: 0;
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: 1.1rem;
+  font-size: 1.18rem;
   font-weight: 800;
   letter-spacing: -0.03em;
 }
@@ -431,7 +431,7 @@
 .empty-stage h3 {
   margin: 0;
   color: var(--ms-text);
-  font-size: 0.95rem;
+  font-size: 1.04rem;
   font-weight: 750;
 }
 
@@ -448,7 +448,7 @@
   color: #fff;
   cursor: pointer;
   font: inherit;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 750;
   text-decoration: none;
 }
@@ -496,12 +496,12 @@
 
 .converted-copy strong {
   color: var(--ms-text);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
 }
 
 .converted-copy span {
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   line-height: 1.4;
 }
 
@@ -514,7 +514,7 @@
   background: var(--ms-surface);
   color: var(--ms-text-soft);
   font-family: var(--ms-font-mono);
-  font-size: 0.53rem;
+  font-size: 0.66rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -538,7 +538,7 @@
   color: var(--ms-text);
   cursor: pointer;
   font: inherit;
-  font-size: 0.57rem;
+  font-size: 0.72rem;
   font-weight: 700;
 }
 
@@ -607,7 +607,7 @@
 .sheet-avatar {
   display: inline-flex;
   flex: none;
-  font-size: 0.85rem;
+  font-size: 0.98rem;
 }
 
 .sheet-id {
@@ -621,14 +621,14 @@
 .sheet-id strong {
   overflow: hidden;
   color: var(--ms-text);
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .sheet-id span {
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
 }
 
 .icon-btn {
@@ -697,12 +697,12 @@
 }
 
 .sheet-stage-copy strong {
-  font-size: 0.78rem;
+  font-size: 0.9rem;
 }
 
 .sheet-stage-copy small {
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   line-height: 1.35;
 }
 
@@ -722,7 +722,7 @@
   border-radius: 999px;
   background: var(--ms-surface);
   color: var(--ms-primary-strong);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -734,7 +734,7 @@
   gap: 5px;
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.65rem;
+  font-size: 0.74rem;
   line-height: 1.45;
 }
 
@@ -775,7 +775,7 @@
   margin: 0;
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: 1.15rem;
+  font-size: 1.18rem;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
@@ -784,7 +784,7 @@
   max-width: 34em;
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.76rem;
+  font-size: 0.9rem;
   line-height: 1.55;
 }
 
@@ -869,7 +869,7 @@ input:focus-visible {
   }
 
   .pulse-tile span:last-child {
-    font-size: 0.62rem;
+    font-size: 0.74rem;
   }
 
   .lead-cards {
@@ -881,7 +881,7 @@ input:focus-visible {
 
 @media (max-width: 340px) {
   .stage-tab {
-    font-size: 0.68rem;
+    font-size: 0.8rem;
   }
 
 }

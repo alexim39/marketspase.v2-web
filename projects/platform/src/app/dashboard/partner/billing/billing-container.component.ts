@@ -123,7 +123,7 @@ const EMPTY_TRANSACTIONS: TransactionInterface = { message: '', data: [] };
     .state-link {
       padding: 9px;
       color: var(--ms-primary-strong);
-      font-size: 0.7rem;
+      font-size: 0.8rem;
       font-weight: 700;
       text-decoration: none;
     }

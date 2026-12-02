@@ -113,7 +113,7 @@ import type { PresenceStatus } from '../../../../core/presence/presence.service'
 
     .post-author strong {
       overflow: hidden;
-      font-size: 0.79rem;
+      font-size: 0.9rem;
       font-weight: 700;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -121,7 +121,7 @@ import type { PresenceStatus } from '../../../../core/presence/presence.service'
 
     .post-author span {
       color: var(--ms-text-muted);
-      font-size: 0.64rem;
+      font-size: 0.74rem;
     }
 
     .pinned-chip,
@@ -132,7 +132,7 @@ import type { PresenceStatus } from '../../../../core/presence/presence.service'
       flex: none;
       padding: 3px 7px;
       border-radius: 999px;
-      font-size: 0.58rem;
+      font-size: 0.72rem;
       font-weight: 750;
       letter-spacing: 0.02em;
       white-space: nowrap;
@@ -189,7 +189,7 @@ import type { PresenceStatus } from '../../../../core/presence/presence.service'
     }
 
     .post-title {
-      font-size: 0.91rem;
+      font-size: 1.04rem;
       line-height: 1.35;
     }
 
@@ -198,7 +198,7 @@ import type { PresenceStatus } from '../../../../core/presence/presence.service'
       overflow: hidden;
       margin: 0;
       color: var(--ms-text-muted);
-      font-size: 0.78rem;
+      font-size: 0.9rem;
       line-height: 1.5;
       -webkit-box-orient: vertical;
       -webkit-line-clamp: 3;
@@ -211,7 +211,7 @@ import type { PresenceStatus } from '../../../../core/presence/presence.service'
       padding-top: 7px;
       border-top: 1px solid var(--ms-line);
       color: var(--ms-text-muted);
-      font-size: 0.67rem;
+      font-size: 0.8rem;
     }
 
     .post-foot span {

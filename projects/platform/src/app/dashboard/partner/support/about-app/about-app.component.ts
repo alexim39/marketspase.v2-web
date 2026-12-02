@@ -92,30 +92,30 @@ styles: [`
     .about-page { display: flex; flex-direction: column; gap: 0.9em; padding-bottom: 2em; }
     .hero { padding: 1.6em 1.4em; }
     .eyebrow {
-      margin: 0 0 0.4em; font-size: 0.78rem; font-weight: 700;
+      margin: 0 0 0.4em; font-size: 0.9rem; font-weight: 700;
       text-transform: uppercase; letter-spacing: 0.08em; color: var(--ms-primary-strong);
     }
-    .hero h1 { margin: 0 0 0.5em; font-size: 1.7rem; line-height: 1.25; }
-    .lede { margin: 0; line-height: 1.65; font-size: 1.02rem; }
+.hero h1 { margin: 0 0 0.5em; font-size: clamp(1.85rem, 3.4vw, 2.55rem); line-height: 1.25; }
+    .lede { margin: 0; line-height: 1.65; font-size: 1.12rem; }
     .card { padding: 1.2em 1.2em; }
-    .card h2 { margin: 0 0 0.5em; font-size: 1.15rem; }
+    .card h2 { margin: 0 0 0.5em; font-size: 1.18rem; }
     .card p { margin: 0 0 0.7em; line-height: 1.65; }
     .card p:last-child { margin-bottom: 0; }
     .highlights { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 0.9em; }
     .highlight-card { padding: 1.2em 1.1em; display: flex; flex-direction: column; gap: 0.45em; }
     .highlight-card mat-icon { color: var(--ms-primary-strong); font-size: 1.9rem; width: auto; height: auto; }
-    .highlight-card h2 { margin: 0; font-size: 1.05rem; }
-    .highlight-card p { margin: 0; color: var(--ms-text-muted); line-height: 1.6; font-size: 0.95rem; }
+    .highlight-card h2 { margin: 0; font-size: 1.12rem; }
+    .highlight-card p { margin: 0; color: var(--ms-text-muted); line-height: 1.6; font-size: 1.04rem; }
     .cta { padding: 1.2em; display: flex; align-items: center; gap: 1em; flex-wrap: wrap; }
-    .cta h2 { margin: 0 0 0.2em; font-size: 1.15rem; }
+    .cta h2 { margin: 0 0 0.2em; font-size: 1.18rem; }
     .cta p { margin: 0; }
     .cta .spacer { flex: 1; }
     .cta-actions { display: flex; gap: 0.6em; flex-wrap: wrap; }
     .cta-actions button { min-height: 44px; }
     footer { text-align: center; padding-top: 0.6em; border-top: 1px solid var(--ms-line); }
-    footer p { margin: 0; font-size: 0.85rem; color: var(--ms-text-muted); }
+    footer p { margin: 0; font-size: 0.98rem; color: var(--ms-text-muted); }
     @media (max-width: 600px) {
-      .hero h1 { font-size: 1.4rem; }
+.hero h1 { font-size: clamp(1.85rem, 3.4vw, 2.55rem); }
       .cta-actions { width: 100%; }
       .cta-actions button { flex: 1; }
     }

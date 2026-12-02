@@ -28,7 +28,7 @@
 .eyebrow {
   display: inline-block;
   color: var(--ms-primary-strong);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -43,7 +43,7 @@
   border-radius: 10px;
   background: var(--ms-error-soft);
   color: var(--ms-error);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
 }
 .sync-error mat-icon { width: 15px; height: 15px; flex: none; font-size: 15px; }
 .sync-error span { min-width: 0; flex: 1; }
@@ -55,7 +55,7 @@
   color: currentColor;
   cursor: pointer;
   font: inherit;
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   font-weight: 750;
 }
 
@@ -92,12 +92,12 @@
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.12);
   color: #e0e7ff;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 800;
 }
 .holder > div { display: flex; min-width: 0; flex-direction: column; gap: 1px; }
-.holder strong { overflow: hidden; color: #fff; font-size: 0.76rem; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
-.holder span { overflow: hidden; color: rgba(255, 255, 255, 0.55); font-size: 0.62rem; text-overflow: ellipsis; white-space: nowrap; }
+.holder strong { overflow: hidden; color: #fff; font-size: 0.9rem; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+.holder span { overflow: hidden; color: rgba(255, 255, 255, 0.55); font-size: 0.74rem; text-overflow: ellipsis; white-space: nowrap; }
 .payout-badge {
   display: inline-flex;
   flex: none;
@@ -108,7 +108,7 @@
   border-radius: 999px;
   background: rgba(16, 185, 129, 0.14);
   color: #a7f3d0;
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   font-weight: 750;
   white-space: nowrap;
 }
@@ -128,7 +128,7 @@
 .balance-main { display: flex; flex-direction: column; gap: 2px; }
 .balance-label {
   color: rgba(255, 255, 255, 0.66);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -148,7 +148,7 @@
   gap: 5px;
   margin-top: 2px;
   color: #a7f3d0;
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   font-weight: 750;
 }
 .balance-status i {
@@ -176,17 +176,17 @@
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.05);
 }
-.balance-split span { color: rgba(255, 255, 255, 0.5); font-size: 0.58rem; font-weight: 650; }
+.balance-split span { color: rgba(255, 255, 255, 0.5); font-size: 0.72rem; font-weight: 650; }
 .balance-split strong {
   overflow: hidden;
   color: #fff;
-  font-size: 0.78rem;
+  font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
   font-weight: 750;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.balance-split small { color: rgba(255, 255, 255, 0.42); font-size: 0.53rem; }
+.balance-split small { color: rgba(255, 255, 255, 0.42); font-size: 0.66rem; }
 
 .withdraw-cta {
   display: inline-flex;
@@ -200,7 +200,7 @@
   color: #211d49;
   cursor: pointer;
   font: inherit;
-  font-size: 0.78rem;
+  font-size: 0.9rem;
   font-weight: 800;
 }
 .withdraw-cta:active { transform: scale(0.99); background: #eef0ff; }
@@ -219,7 +219,7 @@
   align-items: center;
   gap: 3px;
   color: rgba(255, 255, 255, 0.48);
-  font-size: 0.54rem;
+  font-size: 0.66rem;
   white-space: nowrap;
 }
 .balance-foot mat-icon { width: 11px; height: 11px; font-size: 11px; }
@@ -251,7 +251,7 @@
   color: var(--ms-text);
   cursor: pointer;
   font: inherit;
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 700;
   text-decoration: none;
 }
@@ -301,7 +301,7 @@
 .setup-icon mat-icon { width: 18px; height: 18px; font-size: 18px; }
 .setup-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 1px; }
 .setup-copy strong { font-size: 0.73rem; }
-.setup-copy small { color: var(--ms-text-muted); font-size: 0.61rem; }
+.setup-copy small { color: var(--ms-text-muted); font-size: 0.72rem; }
 .setup-chev { flex: none; width: 18px; height: 18px; font-size: 18px; color: var(--ms-primary-strong); }
 
 /* ── Cards ─────────────────────────────────────────────────────────────── */
@@ -324,7 +324,7 @@
   margin: 3px 0 0;
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: 0.95rem;
+  font-size: 1.04rem;
   font-weight: 800;
   letter-spacing: -0.025em;
 }
@@ -335,7 +335,7 @@
   gap: 1px;
   padding-top: 2px;
   color: var(--ms-primary-strong);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   font-weight: 750;
   text-decoration: none;
 }
@@ -346,7 +346,7 @@
   border-radius: 999px;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
@@ -386,14 +386,14 @@
   border-radius: 10px;
   background: var(--ms-ink);
   color: var(--ms-ink-text);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 800;
   letter-spacing: 0.04em;
 }
 .account-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 1px; }
 .account-copy strong { overflow: hidden; font-size: 0.73rem; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
-.account-copy > span { overflow: hidden; color: var(--ms-text-muted); font-size: 0.62rem; text-overflow: ellipsis; white-space: nowrap; }
-.account-copy .verified-line { display: inline-flex; align-items: center; gap: 2px; color: var(--ms-success); font-size: 0.56rem; font-weight: 700; }
+.account-copy > span { overflow: hidden; color: var(--ms-text-muted); font-size: 0.74rem; text-overflow: ellipsis; white-space: nowrap; }
+.account-copy .verified-line { display: inline-flex; align-items: center; gap: 2px; color: var(--ms-success); font-size: 0.72rem; font-weight: 700; }
 .verified-line mat-icon { width: 11px; height: 11px; font-size: 11px; }
 .account-chev { flex: none; width: 17px; height: 17px; font-size: 17px; color: var(--ms-text-muted); }
 .account-remove {
@@ -426,7 +426,7 @@
   color: var(--ms-primary-strong);
   cursor: pointer;
   font: inherit;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 750;
 }
 .add-account:active { background: var(--ms-primary-soft); }
@@ -450,8 +450,8 @@
   color: var(--ms-primary-strong);
 }
 .empty-icon mat-icon { width: 21px; height: 21px; font-size: 21px; }
-.accounts-empty h3 { margin: 2px 0 0; color: var(--ms-text); font-size: 0.78rem; }
-.accounts-empty p { max-width: 30em; margin: 0; color: var(--ms-text-muted); font-size: 0.64rem; line-height: 1.45; }
+.accounts-empty h3 { margin: 2px 0 0; color: var(--ms-text); font-size: 0.9rem; }
+.accounts-empty p { max-width: 30em; margin: 0; color: var(--ms-text-muted); font-size: 0.74rem; line-height: 1.45; }
 .empty-cta {
   display: inline-flex;
   min-height: 40px;
@@ -465,7 +465,7 @@
   color: var(--ms-ink-text);
   cursor: pointer;
   font: inherit;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 750;
 }
 .empty-cta mat-icon { width: 15px; height: 15px; font-size: 15px; }
@@ -478,7 +478,7 @@
   padding-top: 9px;
   border-top: 1px solid var(--ms-line);
   color: var(--ms-text-muted);
-  font-size: 0.57rem;
+  font-size: 0.72rem;
   line-height: 1.4;
 }
 .section-note mat-icon { flex: none; width: 12px; height: 12px; margin-top: 1px; font-size: 12px; }
@@ -489,7 +489,7 @@
 .summary-chip {
   padding: 3px 7px;
   border-radius: 999px;
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   font-weight: 750;
   white-space: nowrap;
 }
@@ -521,8 +521,8 @@
 }
 .trust-icon mat-icon { width: 20px; height: 20px; font-size: 20px; }
 .trust-copy { min-width: 0; }
-.trust-copy h2 { margin: 3px 0 0; color: var(--ms-text); font-family: var(--ms-font-display); font-size: 0.9rem; font-weight: 800; letter-spacing: -0.025em; }
-.trust-copy p { margin: 3px 0 0; color: var(--ms-text-muted); font-size: 0.63rem; line-height: 1.45; }
+.trust-copy h2 { margin: 3px 0 0; color: var(--ms-text); font-family: var(--ms-font-display); font-size: 1.02rem; font-weight: 800; letter-spacing: -0.025em; }
+.trust-copy p { margin: 3px 0 0; color: var(--ms-text-muted); font-size: 0.74rem; line-height: 1.45; }
 .trust-link {
   display: inline-flex;
   grid-column: 1 / -1;
@@ -537,7 +537,7 @@
   color: var(--ms-text);
   cursor: pointer;
   font: inherit;
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   font-weight: 750;
 }
 .trust-link:active { border-color: var(--ms-primary); color: var(--ms-primary-strong); }
@@ -549,7 +549,7 @@
   gap: 4px;
   padding: 4px 4px 0;
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
 }
 .support-row mat-icon { width: 15px; height: 15px; font-size: 15px; }
 .support-row a { color: var(--ms-primary-strong); font-weight: 750; text-decoration: none; }

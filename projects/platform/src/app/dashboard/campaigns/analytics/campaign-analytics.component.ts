@@ -247,7 +247,7 @@ import { ApiError, userError } from '../../../core/http/api-error';
       gap: 6px;
       margin-bottom: 10px;
       color: rgba(255, 255, 255, .68);
-      font-size: .7rem;
+      font-size: 0.8rem;
       font-weight: 800;
       letter-spacing: .1em;
       text-transform: uppercase;
@@ -270,7 +270,7 @@ import { ApiError, userError } from '../../../core/http/api-error';
       padding: 4px 10px;
       background: rgba(255, 255, 255, .1);
       color: rgba(255, 255, 255, .82);
-      font-size: .7rem;
+      font-size: 0.8rem;
       font-weight: 800;
       letter-spacing: .06em;
       text-transform: uppercase;
@@ -297,7 +297,7 @@ import { ApiError, userError } from '../../../core/http/api-error';
       flex-wrap: wrap;
       margin: 10px 0 0;
       color: rgba(255, 255, 255, .62);
-      font-size: .84rem;
+      font-size: 0.98rem;
     }
     .hero-actions { display: flex; align-items: center; gap: 8px; flex: none; }
     .copy-btn, .icon-btn {
@@ -310,7 +310,7 @@ import { ApiError, userError } from '../../../core/http/api-error';
       background: rgba(255, 255, 255, .08);
       color: #fff;
       font: inherit;
-      font-size: .8rem;
+      font-size: 0.9rem;
       font-weight: 700;
       cursor: pointer;
       transition: background .15s ease, border-color .15s ease;
@@ -363,7 +363,7 @@ import { ApiError, userError } from '../../../core/http/api-error';
     .stat-copy { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
     .stat-label {
       color: var(--ms-text-muted);
-      font-size: .68rem;
+      font-size: 0.8rem;
       font-weight: 800;
       letter-spacing: .07em;
       text-transform: uppercase;
@@ -372,13 +372,13 @@ import { ApiError, userError } from '../../../core/http/api-error';
     .stat-copy strong.stat-date {
       max-width: 100%;
       overflow: hidden;
-      font-size: .95rem;
+      font-size: 1.04rem;
       line-height: 1.3;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .stat-copy strong em { color: var(--ms-text-muted); font-size: .8rem; font-style: normal; font-weight: 700; }
-    .stat-copy small { color: var(--ms-text-muted); font-size: .76rem; line-height: 1.35; }
+    .stat-copy strong em { color: var(--ms-text-muted); font-size: 0.9rem; font-style: normal; font-weight: 700; }
+    .stat-copy small { color: var(--ms-text-muted); font-size: 0.9rem; line-height: 1.35; }
     .stat-bar {
       display: block;
       height: 5px;
@@ -412,7 +412,7 @@ import { ApiError, userError } from '../../../core/http/api-error';
       color: #fff;
     }
     .insight-icon mat-icon { font-size: 17px; width: 17px; height: 17px; }
-    .insight-card p { margin: 4px 0 0; color: var(--ms-text); font-size: .86rem; line-height: 1.5; }
+    .insight-card p { margin: 4px 0 0; color: var(--ms-text); font-size: 1.02rem; line-height: 1.5; }
 
     .charts-grid { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); gap: 16px; }
     .chart-card {
@@ -424,10 +424,10 @@ import { ApiError, userError } from '../../../core/http/api-error';
       box-shadow: var(--ms-shadow-sm);
     }
     .chart-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
-    .chart-head h3 { margin: 2px 0 0; font-size: 1rem; }
+    .chart-head h3 { margin: 2px 0 0; font-size: 1.12rem; }
     .chart-eyebrow {
       color: var(--ms-text-muted);
-      font-size: .64rem;
+      font-size: 0.74rem;
       font-weight: 800;
       letter-spacing: .09em;
       text-transform: uppercase;
@@ -439,7 +439,7 @@ import { ApiError, userError } from '../../../core/http/api-error';
       padding: 4px 9px;
       background: var(--ms-canvas);
       color: var(--ms-text-muted);
-      font-size: .68rem;
+      font-size: 0.8rem;
       font-weight: 700;
     }
     .chart { width: 100%; height: 268px; }
@@ -474,7 +474,7 @@ import { ApiError, userError } from '../../../core/http/api-error';
       gap: 8px;
       padding: 0 2px;
       color: var(--ms-text-muted);
-      font-size: .75rem;
+      font-size: 0.75rem;
       line-height: 1.5;
     }
     .data-note mat-icon { flex: none; font-size: 16px; width: 16px; height: 16px; margin-top: 1px; color: var(--ms-success); }

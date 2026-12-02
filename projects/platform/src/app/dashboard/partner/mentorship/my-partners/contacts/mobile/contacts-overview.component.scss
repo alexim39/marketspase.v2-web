@@ -67,7 +67,7 @@
   margin: 2px 0 0;
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: 0.9rem;
+  font-size: 1.02rem;
   letter-spacing: -0.02em;
   line-height: 1.25;
 }
@@ -75,7 +75,7 @@
 .health-copy p:not(.eyebrow) {
   margin: 3px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   line-height: 1.45;
 }
 
@@ -104,14 +104,14 @@
 
 .health-metrics strong {
   color: var(--ms-text);
-  font-size: 0.86rem;
+  font-size: 1.02rem;
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
 }
 
 .health-metrics small {
   color: var(--ms-text-muted);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -167,7 +167,7 @@
 .preview-name-row strong {
   overflow: hidden;
   color: var(--ms-text);
-  font-size: 0.76rem;
+  font-size: 0.9rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -175,7 +175,7 @@
 .preview-meta {
   overflow: hidden;
   color: var(--ms-text-muted);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -203,7 +203,7 @@
 
 .preview-empty-icon mat-icon { width: 19px; height: 19px; font-size: 19px; }
 .preview-empty strong { display: block; font-size: 0.72rem; }
-.preview-empty p { margin: 2px 0 0; color: var(--ms-text-muted); font-size: 0.62rem; line-height: 1.45; }
+.preview-empty p { margin: 2px 0 0; color: var(--ms-text-muted); font-size: 0.74rem; line-height: 1.45; }
 
 .preview-loading {
   display: flex;
@@ -275,7 +275,7 @@
 
 .shortcut-copy strong {
   overflow: hidden;
-  font-size: 0.67rem;
+  font-size: 0.8rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -283,7 +283,7 @@
 .shortcut-copy small {
   overflow: hidden;
   color: var(--ms-text-muted);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -319,12 +319,12 @@
   border-radius: 50%;
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
-  font-size: 0.59rem;
+  font-size: 0.72rem;
   font-weight: 800;
 }
 
-.flow strong { display: block; color: var(--ms-text); font-size: 0.69rem; }
-.flow p { margin: 2px 0 0; color: var(--ms-text-muted); font-size: 0.62rem; line-height: 1.45; }
+.flow strong { display: block; color: var(--ms-text); font-size: 0.8rem; }
+.flow p { margin: 2px 0 0; color: var(--ms-text-muted); font-size: 0.74rem; line-height: 1.45; }
 
 @keyframes shimmer { to { background-position: -120% 0; } }
 

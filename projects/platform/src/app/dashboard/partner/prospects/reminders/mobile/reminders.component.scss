@@ -69,7 +69,7 @@
 
 .hero-kicker {
   color: #c7d2fe;
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -82,7 +82,7 @@
   border-radius: var(--ms-radius-pill);
   background: rgba(248, 113, 113, 0.14);
   color: #fecaca;
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   font-weight: 800;
 }
 
@@ -90,7 +90,7 @@
   margin: 13px 0 0;
   color: #fff;
   font-family: var(--ms-font-display);
-  font-size: 1.5rem;
+  font-size: 1.6rem;
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 1.08;
@@ -100,7 +100,7 @@
   margin: 7px 0 0;
   max-width: 34ch;
   color: rgba(255, 255, 255, 0.66);
-  font-size: 0.76rem;
+  font-size: 0.9rem;
   line-height: 1.45;
 }
 
@@ -134,14 +134,14 @@
 
 .hero-stats strong {
   color: #fff;
-  font-size: 1.08rem;
+  font-size: 1.18rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
 .hero-stats span {
   color: rgba(255, 255, 255, 0.52);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
 }
 
 /* ── Focus ─────────────────────────────────────────────────────────────── */
@@ -186,7 +186,7 @@
 
 .focus-kicker {
   color: var(--ms-error);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -199,7 +199,7 @@
 .focus-due {
   margin-left: auto;
   color: var(--ms-error);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 800;
 }
 
@@ -210,7 +210,7 @@
 .focus-card h2 {
   margin: 10px 0 0;
   font-family: var(--ms-font-display);
-  font-size: 1.15rem;
+  font-size: 1.18rem;
   font-weight: 800;
   letter-spacing: -0.03em;
 }
@@ -275,7 +275,7 @@
 .eyebrow {
   margin: 0 0 2px;
   color: var(--ms-primary-strong);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -284,7 +284,7 @@
 .queue-head h3 {
   margin: 0;
   font-family: var(--ms-font-display);
-  font-size: 1rem;
+  font-size: 1.12rem;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
@@ -334,7 +334,7 @@
   background: transparent;
   color: var(--ms-text);
   font-family: inherit;
-  font-size: 0.88rem;
+  font-size: 1.02rem;
 }
 
 .search-box input::placeholder {
@@ -385,7 +385,7 @@
   color: var(--ms-text-muted);
   cursor: pointer;
   font: inherit;
-  font-size: 0.65rem;
+  font-size: 0.74rem;
   font-weight: 650;
   white-space: nowrap;
 }
@@ -398,7 +398,7 @@
   border-radius: 999px;
   background: var(--ms-surface-3);
   color: var(--ms-text-muted);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 800;
 }
 
@@ -471,14 +471,14 @@
 
 .bucket-head h4 {
   margin: 0;
-  font-size: 0.78rem;
+  font-size: 0.9rem;
   font-weight: 750;
 }
 
 .bucket-head p {
   margin: 1px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
 }
 
 .bucket-count {
@@ -487,7 +487,7 @@
   border-radius: 999px;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 800;
 }
 
@@ -517,7 +517,7 @@
 .reminder-avatar {
   display: inline-flex;
   flex: none;
-  font-size: 0.9rem;
+  font-size: 1.02rem;
 }
 
 .reminder-copy {
@@ -531,7 +531,7 @@
 .reminder-copy strong {
   overflow: hidden;
   color: var(--ms-text);
-  font-size: 0.77rem;
+  font-size: 0.9rem;
   font-weight: 800;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -540,7 +540,7 @@
 .reminder-meta {
   overflow: hidden;
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -554,7 +554,7 @@
 
 .reminder-stage {
   padding: 1px 6px !important;
-  font-size: 0.51rem !important;
+  font-size: 0.62rem !important;
 }
 
 .tag {
@@ -566,7 +566,7 @@
   border-radius: 999px;
   background: var(--ms-surface);
   color: var(--ms-text-muted);
-  font-size: 0.53rem;
+  font-size: 0.66rem;
   font-weight: 650;
   white-space: nowrap;
 }
@@ -589,7 +589,7 @@
   border-radius: 999px;
   background: var(--ms-surface);
   color: var(--ms-text-muted);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -618,7 +618,7 @@
   gap: 5px;
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   line-height: 1.4;
 }
 
@@ -645,14 +645,14 @@
 
 .empty-card h3 {
   margin: 2px 0 0;
-  font-size: 0.92rem;
+  font-size: 1.04rem;
 }
 
 .empty-card p {
   max-width: 30ch;
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   line-height: 1.45;
 }
 
@@ -682,7 +682,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 10px;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 750;
   text-decoration: none;
 }
@@ -744,6 +744,6 @@ a:focus-visible {
   }
 
   .hero-stats span {
-    font-size: 0.54rem;
+    font-size: 0.66rem;
   }
 }

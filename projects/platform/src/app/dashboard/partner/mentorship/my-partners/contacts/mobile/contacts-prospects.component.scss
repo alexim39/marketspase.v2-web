@@ -21,7 +21,7 @@
   font-size: 17px;
 }
 
-.privacy-note p { margin: 0; color: var(--ms-text-muted); font-size: 0.65rem; line-height: 1.45; }
+.privacy-note p { margin: 0; color: var(--ms-text-muted); font-size: 0.74rem; line-height: 1.45; }
 .privacy-note strong { color: var(--ms-text); }
 
 .list-toolbar {
@@ -71,7 +71,7 @@
   background: transparent;
   color: var(--ms-text);
   font: inherit;
-  font-size: 0.82rem;
+  font-size: 0.98rem;
 }
 
 .search-box input::placeholder { color: var(--ms-text-muted); }
@@ -148,7 +148,7 @@
   background: var(--ms-surface);
   color: var(--ms-text-muted);
   font: inherit;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
   scroll-snap-align: start;
@@ -163,7 +163,7 @@
   border-radius: 999px;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -187,10 +187,10 @@
   border-radius: 12px;
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
-  font-size: 0.67rem;
+  font-size: 0.8rem;
 }
 
-.select-row strong { font-size: 0.78rem; }
+.select-row strong { font-size: 0.9rem; }
 .select-row > span { flex: 1; }
 
 .select-row button {
@@ -201,7 +201,7 @@
   background: var(--ms-surface);
   color: var(--ms-primary-strong);
   font: inherit;
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   font-weight: 750;
   cursor: pointer;
 }
@@ -223,7 +223,7 @@
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
   font: inherit;
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -237,7 +237,7 @@
   background: transparent;
   color: var(--ms-text-muted);
   font: inherit;
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 700;
   text-decoration: underline;
   cursor: pointer;
@@ -255,11 +255,11 @@
   margin: 2px 0 0;
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: 0.98rem;
+  font-size: 1.04rem;
   letter-spacing: -0.02em;
 }
 
-.list-head > span { flex: none; color: var(--ms-text-muted); font-size: 0.65rem; font-weight: 650; }
+.list-head > span { flex: none; color: var(--ms-text-muted); font-size: 0.74rem; font-weight: 650; }
 
 .loading-strip {
   position: relative;
@@ -352,7 +352,7 @@
 .name-row strong {
   overflow: hidden;
   color: var(--ms-text);
-  font-size: 0.82rem;
+  font-size: 0.98rem;
   font-weight: 750;
   text-transform: capitalize;
   text-overflow: ellipsis;
@@ -365,7 +365,7 @@
   flex-direction: column;
   gap: 1px;
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
 }
 
 .contact-line > span {
@@ -401,7 +401,7 @@
   gap: 2px;
   padding: 2px 6px;
   border-radius: 999px;
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -411,7 +411,7 @@
 .stuck-chip mat-icon { width: 11px; height: 11px; font-size: 11px; }
 .no-consent { background: var(--ms-error-soft); color: var(--ms-error); }
 .no-consent mat-icon { width: 11px; height: 11px; font-size: 11px; }
-.touch-label { color: var(--ms-text-muted); font-size: 0.58rem; }
+.touch-label { color: var(--ms-text-muted); font-size: 0.72rem; }
 
 .card-main > .chev { margin-top: 13px; }
 
@@ -447,8 +447,8 @@
   text-align: center;
 }
 
-.page-copy strong { color: var(--ms-text); font-size: 0.68rem; }
-.page-copy small { color: var(--ms-text-muted); font-size: 0.57rem; }
+.page-copy strong { color: var(--ms-text); font-size: 0.8rem; }
+.page-copy small { color: var(--ms-text-muted); font-size: 0.72rem; }
 
 .empty-card {
   display: flex;
@@ -473,8 +473,8 @@
 }
 
 .empty-icon mat-icon { width: 27px; height: 27px; font-size: 27px; }
-.empty-card h3 { margin: 0; color: var(--ms-text); font-size: 0.94rem; }
-.empty-card p { max-width: 30em; margin: 0; color: var(--ms-text-muted); font-size: 0.69rem; line-height: 1.5; }
+.empty-card h3 { margin: 0; color: var(--ms-text); font-size: 1.04rem; }
+.empty-card p { max-width: 30em; margin: 0; color: var(--ms-text-muted); font-size: 0.8rem; line-height: 1.5; }
 
 .empty-actions {
   display: grid;

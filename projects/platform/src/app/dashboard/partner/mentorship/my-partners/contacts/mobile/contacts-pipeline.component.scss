@@ -34,8 +34,8 @@
 .focus-icon mat-icon { width: 19px; height: 19px; font-size: 19px; }
 
 .focus-copy { min-width: 0; flex: 1; }
-.focus-copy h2 { margin: 2px 0 0; color: var(--ms-text); font-family: var(--ms-font-display); font-size: 0.9rem; letter-spacing: -0.02em; }
-.focus-copy p:not(.eyebrow) { margin: 3px 0 0; color: var(--ms-text-muted); font-size: 0.64rem; line-height: 1.45; }
+.focus-copy h2 { margin: 2px 0 0; color: var(--ms-text); font-family: var(--ms-font-display); font-size: 1.02rem; letter-spacing: -0.02em; }
+.focus-copy p:not(.eyebrow) { margin: 3px 0 0; color: var(--ms-text-muted); font-size: 0.74rem; line-height: 1.45; }
 
 .focus-btn {
   display: inline-flex;
@@ -50,7 +50,7 @@
   background: transparent;
   color: var(--ms-primary-strong);
   font: inherit;
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   font-weight: 750;
   cursor: pointer;
 }
@@ -100,9 +100,9 @@
 .segment-card--ok .segment-icon { background: var(--ms-success-soft); color: var(--ms-success); }
 .segment-card--muted .segment-icon { background: var(--ms-canvas); color: var(--ms-text-muted); }
 
-.segment-card > strong { font-size: 1.2rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
-.segment-label { color: var(--ms-text); font-size: 0.68rem; font-weight: 700; }
-.segment-card small { color: var(--ms-text-muted); font-size: 0.59rem; line-height: 1.35; }
+.segment-card > strong { font-size: 1.3rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.segment-label { color: var(--ms-text); font-size: 0.8rem; font-weight: 700; }
+.segment-card small { color: var(--ms-text-muted); font-size: 0.72rem; line-height: 1.35; }
 
 .segment-link {
   display: inline-flex;
@@ -111,7 +111,7 @@
   margin-top: auto;
   padding-top: 5px;
   color: var(--ms-primary-strong);
-  font-size: 0.59rem;
+  font-size: 0.72rem;
   font-weight: 750;
 }
 
@@ -137,7 +137,7 @@
   border-radius: 999px;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.57rem;
+  font-size: 0.72rem;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -159,7 +159,7 @@
   border-radius: 10px;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   line-height: 1.45;
 }
 

@@ -49,7 +49,7 @@
 .status-chip {
   padding: 2px 7px;
   border-radius: 999px;
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -66,7 +66,7 @@
   border-radius: 999px;
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -83,7 +83,7 @@
   margin: 0;
   overflow-wrap: anywhere;
   font-family: var(--ms-font-display);
-  font-size: 1.12rem;
+  font-size: 1.18rem;
   letter-spacing: -0.025em;
   line-height: 1.2;
 }
@@ -121,7 +121,7 @@
   flex-wrap: wrap;
   margin: 3px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.61rem;
+  font-size: 0.72rem;
 }
 
 .placed-line mat-icon {
@@ -212,7 +212,7 @@
 .status-banner p {
   margin: 2px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   line-height: 1.45;
 }
 
@@ -274,7 +274,7 @@
 
 .timeline-copy strong {
   color: var(--ms-text-muted);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   line-height: 1.25;
   white-space: nowrap;
 }
@@ -287,7 +287,7 @@
 
 .timeline-copy small {
   color: var(--ms-text-soft);
-  font-size: 0.52rem;
+  font-size: 0.62rem;
   white-space: nowrap;
 }
 
@@ -323,7 +323,7 @@
 .eyebrow {
   margin: 0;
   color: var(--ms-primary-strong);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -331,7 +331,7 @@
 
 .section-head h3 {
   margin: 2px 0 0;
-  font-size: 0.82rem;
+  font-size: 0.98rem;
   letter-spacing: -0.015em;
 }
 
@@ -340,7 +340,7 @@
   align-items: center;
   gap: 3px;
   color: var(--ms-text-muted);
-  font-size: 0.53rem;
+  font-size: 0.66rem;
 }
 
 .section-note mat-icon {
@@ -424,12 +424,12 @@
 
 .item-copy span {
   color: var(--ms-text-muted);
-  font-size: 0.59rem;
+  font-size: 0.72rem;
 }
 
 .item-copy small {
   color: var(--ms-primary-strong);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 700;
 }
 
@@ -455,7 +455,7 @@
   justify-content: space-between;
   gap: 10px;
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -464,11 +464,11 @@
   padding-top: 7px;
   border-top: 1px solid var(--ms-line);
   color: var(--ms-text) !important;
-  font-size: 0.8rem !important;
+  font-size: 0.9rem !important;
 }
 
 .totals-grand strong {
-  font-size: 0.88rem;
+  font-size: 1.02rem;
   letter-spacing: -0.02em;
 }
 
@@ -478,7 +478,7 @@
   gap: 3px;
   margin: 3px 0 0;
   color: var(--ms-text-soft);
-  font-size: 0.53rem;
+  font-size: 0.66rem;
 }
 
 .paid-note mat-icon {
@@ -498,7 +498,7 @@
 .delivery-lines p {
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -549,12 +549,12 @@
 
 .resale-card span {
   color: var(--ms-text-muted);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
 }
 
 .resale-card strong {
   color: var(--ms-success);
-  font-size: 0.95rem;
+  font-size: 1.04rem;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
 }
@@ -562,7 +562,7 @@
 .resale-card p {
   margin: 1px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   line-height: 1.4;
 }
 
@@ -577,7 +577,7 @@
 
 .detail-actions button {
   min-height: 40px;
-  font-size: 0.65rem;
+  font-size: 0.74rem;
 }
 
 .detail-actions mat-icon {
@@ -595,7 +595,7 @@
   justify-self: start;
   min-height: 30px;
   color: var(--ms-text-muted);
-  font-size: 0.59rem;
+  font-size: 0.72rem;
   font-weight: 650;
   text-decoration: none;
 }
@@ -630,10 +630,10 @@
   }
 
   .timeline-copy strong {
-    font-size: 0.62rem;
+    font-size: 0.74rem;
   }
 
   .timeline-copy small {
-    font-size: 0.55rem;
+    font-size: 0.66rem;
   }
 }

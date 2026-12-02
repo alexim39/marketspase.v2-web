@@ -109,7 +109,7 @@ export interface LiveCirclePerson {
       align-items: center;
       gap: 5px;
       color: #c7d2fe;
-      font-size: 0.6rem;
+      font-size: 0.72rem;
       font-weight: 800;
       letter-spacing: 0.1em;
       text-transform: uppercase;
@@ -131,7 +131,7 @@ export interface LiveCirclePerson {
     .live-copy strong {
       overflow: hidden;
       color: #f8f7ff;
-      font-size: 0.82rem;
+      font-size: 0.98rem;
       line-height: 1.3;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -140,7 +140,7 @@ export interface LiveCirclePerson {
     .live-copy small {
       overflow: hidden;
       color: rgba(246, 244, 255, 0.64);
-      font-size: 0.68rem;
+      font-size: 0.8rem;
       line-height: 1.35;
       text-overflow: ellipsis;
       white-space: nowrap;

@@ -19,7 +19,7 @@
 .eyebrow {
   margin: 0;
   color: var(--ms-primary-strong);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -28,14 +28,14 @@
 .calc-head h2 {
   margin: 2px 0 0;
   font-family: var(--ms-font-display);
-  font-size: 0.95rem;
+  font-size: 1.04rem;
   letter-spacing: -0.025em;
 }
 
 .calc-head p {
   margin: 2px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   line-height: 1.4;
 }
 
@@ -64,7 +64,7 @@
 
 .field > span:first-child {
   color: var(--ms-text-muted);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 650;
 }
 
@@ -83,7 +83,7 @@
   background: var(--ms-canvas);
   color: var(--ms-text);
   font: inherit;
-  font-size: 1rem;
+  font-size: 1.12rem;
 }
 
 .select-wrap select:focus {
@@ -141,7 +141,7 @@
   background: transparent;
   color: var(--ms-text);
   font: inherit;
-  font-size: 1rem;
+  font-size: 1.12rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -195,7 +195,7 @@
 
 .stepper strong {
   min-width: 24px;
-  font-size: 0.78rem;
+  font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
@@ -210,7 +210,7 @@
 
 .suggested-row span {
   color: var(--ms-text-muted);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
 }
 
 .suggested-row button {
@@ -219,7 +219,7 @@
   background: transparent;
   color: var(--ms-primary-strong);
   font: inherit;
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   font-weight: 750;
   cursor: pointer;
 }
@@ -249,7 +249,7 @@
 
 .calc-result span {
   color: var(--ms-text-muted);
-  font-size: 0.49rem;
+  font-size: 0.6rem;
   font-weight: 750;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -257,7 +257,7 @@
 
 .calc-result strong {
   overflow: hidden;
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
   text-overflow: ellipsis;
@@ -270,13 +270,13 @@
 
 .calc-result small {
   color: var(--ms-text-muted);
-  font-size: 0.48rem;
+  font-size: 0.6rem;
 }
 
 .hint {
   margin: 0;
   color: var(--ms-warning);
-  font-size: 0.57rem;
+  font-size: 0.72rem;
   line-height: 1.4;
 }
 

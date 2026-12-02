@@ -54,7 +54,7 @@ a:focus-visible {
   display: block;
   margin-bottom: 1px;
   color: var(--ms-text-muted);
-  font-size: 0.54rem;
+  font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.075em;
   text-transform: uppercase;
@@ -64,7 +64,7 @@ a:focus-visible {
   margin: 0;
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: 0.94rem;
+  font-size: 1.04rem;
   font-weight: 750;
   letter-spacing: -0.02em;
 }
@@ -72,7 +72,7 @@ a:focus-visible {
 .section-head p {
   margin: 2px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   line-height: 1.4;
 }
 
@@ -86,7 +86,7 @@ a:focus-visible {
   border-radius: 999px;
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 800;
 }
 
@@ -101,7 +101,7 @@ a:focus-visible {
 .wallet-line strong {
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: 1.35rem;
+  font-size: 1.45rem;
   font-variant-numeric: tabular-nums;
   font-weight: 800;
   letter-spacing: -0.03em;
@@ -109,7 +109,7 @@ a:focus-visible {
 
 .wallet-line span {
   color: var(--ms-text-muted);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
 }
 
 .wallet-meta {
@@ -124,7 +124,7 @@ a:focus-visible {
   border-radius: 999px;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.54rem;
+  font-size: 0.66rem;
   font-weight: 650;
 }
 
@@ -154,7 +154,7 @@ a:focus-visible {
   border-radius: 7px;
   background: var(--ms-error-soft);
   color: var(--ms-error);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 800;
 }
 
@@ -173,7 +173,7 @@ a:focus-visible {
 
 .tx-main strong {
   color: var(--ms-text);
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   font-variant-numeric: tabular-nums;
   font-weight: 750;
 }
@@ -181,7 +181,7 @@ a:focus-visible {
 .tx-main small {
   overflow: hidden;
   color: var(--ms-text-muted);
-  font-size: 0.54rem;
+  font-size: 0.66rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -189,7 +189,7 @@ a:focus-visible {
 .tx-date {
   flex: none;
   color: var(--ms-text-muted);
-  font-size: 0.54rem;
+  font-size: 0.66rem;
 }
 
 
@@ -202,7 +202,7 @@ a:focus-visible {
 .detail-label {
   margin-bottom: 3px;
   color: var(--ms-text-muted);
-  font-size: 0.52rem;
+  font-size: 0.62rem;
   font-weight: 800;
   letter-spacing: 0.075em;
   text-transform: uppercase;
@@ -220,14 +220,14 @@ a:focus-visible {
 .detail-row > span {
   flex: none;
   color: var(--ms-text-muted);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
 }
 
 .detail-row strong,
 .detail-row a {
   overflow: hidden;
   color: var(--ms-text);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 650;
   text-align: right;
   text-overflow: ellipsis;
@@ -268,7 +268,7 @@ a:focus-visible {
 
 .upline-row small {
   color: var(--ms-text-muted);
-  font-size: 0.52rem;
+  font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -277,7 +277,7 @@ a:focus-visible {
 .upline-row strong {
   overflow: hidden;
   color: var(--ms-text);
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -285,7 +285,7 @@ a:focus-visible {
 .upline-row em {
   overflow: hidden;
   color: var(--ms-text-muted);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   font-style: normal;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -299,7 +299,7 @@ a:focus-visible {
   border-radius: 9px;
   background: var(--ms-error-soft);
   color: var(--ms-error);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   line-height: 1.4;
 }
 
@@ -322,7 +322,7 @@ a:focus-visible {
   border-radius: 11px;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   line-height: 1.4;
 }
 

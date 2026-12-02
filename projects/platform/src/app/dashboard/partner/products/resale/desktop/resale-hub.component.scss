@@ -36,7 +36,7 @@
 .eyebrow {
   margin: 0;
   color: var(--ms-primary-strong);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 800;
   letter-spacing: 0.11em;
   text-transform: uppercase;
@@ -50,11 +50,10 @@
   gap: 14px;
   flex-wrap: wrap;
 }
-
 .page-head h1 {
   margin: 3px 0 4px;
   font-family: var(--ms-font-display);
-  font-size: clamp(1.7rem, 3vw, 2.2rem);
+  font-size: clamp(2rem, 2.8vw, 2.55rem);
   letter-spacing: -0.035em;
   line-height: 1.05;
 }
@@ -63,7 +62,7 @@
   max-width: 56em;
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.78rem;
+  font-size: 0.9rem;
   line-height: 1.55;
 }
 
@@ -76,7 +75,7 @@
 .head-actions a,
 .head-actions button {
   min-height: 42px;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
 }
 
 .head-actions mat-icon {
@@ -133,7 +132,7 @@
 .hero-eyebrow {
   margin: 0;
   color: rgba(255, 255, 255, 0.6);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -171,7 +170,7 @@
   padding: 0 12px;
   border-radius: 10px;
   font: inherit;
-  font-size: 0.67rem;
+  font-size: 0.8rem;
   font-weight: 750;
   cursor: pointer;
 }
@@ -204,7 +203,7 @@
   gap: 3px;
   margin-left: 2px;
   color: rgba(255, 255, 255, 0.62);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 650;
   text-decoration: none;
 }
@@ -231,7 +230,7 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.07);
   color: rgba(255, 255, 255, 0.72);
-  font-size: 0.52rem;
+  font-size: 0.62rem;
   font-weight: 650;
 }
 
@@ -263,7 +262,7 @@
 
 .hero-stat strong {
   font-family: var(--ms-font-display);
-  font-size: 1.5rem;
+  font-size: 1.6rem;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.03em;
   line-height: 1.1;
@@ -271,7 +270,7 @@
 
 .hero-stat span {
   color: rgba(255, 255, 255, 0.52);
-  font-size: 0.53rem;
+  font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-align: right;
@@ -301,19 +300,19 @@
   border-radius: 50%;
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 800;
 }
 
 .how-strip strong {
   display: block;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
 }
 
 .how-strip p {
   margin: 1px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.59rem;
+  font-size: 0.72rem;
   line-height: 1.4;
 }
 
@@ -360,14 +359,14 @@
 
 .catalog-head h2 {
   margin: 2px 0 0;
-  font-size: 1rem;
+  font-size: 1.12rem;
   letter-spacing: -0.025em;
 }
 
 .catalog-meta {
   margin: 2px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
 }
 
 .catalog-tools {
@@ -410,7 +409,7 @@
   background: transparent;
   color: var(--ms-text);
   font: inherit;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
 }
 
 .catalog-search input::placeholder {
@@ -452,7 +451,7 @@
   background: var(--ms-surface);
   color: var(--ms-text);
   font: inherit;
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   font-weight: 650;
   white-space: nowrap;
   cursor: pointer;
@@ -499,7 +498,7 @@
   background: var(--ms-surface);
   color: var(--ms-text-muted);
   font: inherit;
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   font-weight: 650;
   white-space: nowrap;
   cursor: pointer;
@@ -519,7 +518,7 @@
   border-radius: 999px;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.48rem;
+  font-size: 0.6rem;
   font-weight: 800;
 }
 
@@ -555,7 +554,7 @@
 
 .table-head span {
   color: var(--ms-text-muted);
-  font-size: 0.51rem;
+  font-size: 0.62rem;
   font-weight: 800;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -645,7 +644,7 @@
 .product-name {
   overflow: hidden;
   color: var(--ms-text);
-  font-size: 0.69rem;
+  font-size: 0.8rem;
   font-weight: 700;
   text-decoration: none;
   text-overflow: ellipsis;
@@ -662,13 +661,13 @@
   gap: 4px;
   flex-wrap: wrap;
   color: var(--ms-text-muted);
-  font-size: 0.53rem;
+  font-size: 0.66rem;
 }
 
 .stock-chip {
   padding: 1px 5px;
   border-radius: 999px;
-  font-size: 0.45rem;
+  font-size: 0.6rem;
   font-weight: 800;
   text-transform: uppercase;
 }
@@ -698,7 +697,7 @@
   align-items: center;
   gap: 1px;
   color: var(--ms-primary-strong);
-  font-size: 0.46rem;
+  font-size: 0.6rem;
   font-weight: 800;
   text-transform: uppercase;
 }
@@ -716,7 +715,7 @@
   width: fit-content;
   margin-top: 1px;
   color: var(--ms-success);
-  font-size: 0.49rem;
+  font-size: 0.6rem;
   font-weight: 750;
 }
 
@@ -738,7 +737,7 @@
 .cell-label {
   display: none;
   color: var(--ms-text-muted);
-  font-size: 0.49rem;
+  font-size: 0.6rem;
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -747,7 +746,7 @@
 .retail-cell strong,
 .margin-cell strong {
   overflow: hidden;
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   font-variant-numeric: tabular-nums;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -759,12 +758,12 @@
 
 .margin-cell strong small {
   color: var(--ms-success);
-  font-size: 0.52rem;
+  font-size: 0.62rem;
 }
 
 .margin-warn {
   color: var(--ms-warning);
-  font-size: 0.5rem;
+  font-size: 0.62rem;
   line-height: 1.3;
 }
 
@@ -778,7 +777,7 @@
   flex: 1;
   min-height: 34px;
   padding: 0 6px;
-  font-size: 0.57rem;
+  font-size: 0.72rem;
 }
 
 .add-btn mat-icon {
@@ -837,7 +836,7 @@
 
 .state-card h2 {
   margin: 0;
-  font-size: 1rem;
+  font-size: 1.12rem;
   letter-spacing: -0.02em;
 }
 
@@ -873,7 +872,7 @@
 
 .help-strip h2 {
   margin: 2px 0 0;
-  font-size: 0.92rem;
+  font-size: 1.04rem;
   letter-spacing: -0.02em;
 }
 
@@ -881,7 +880,7 @@
   max-width: 58em;
   margin: 3px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.65rem;
+  font-size: 0.74rem;
   line-height: 1.45;
 }
 
@@ -893,7 +892,7 @@
 
 .help-actions a {
   min-height: 36px;
-  font-size: 0.64rem;
+  font-size: 0.74rem;
 }
 
 /* ── Responsive ─────────────────────────────────────────────────────────── */

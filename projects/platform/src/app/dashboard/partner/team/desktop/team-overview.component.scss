@@ -16,8 +16,8 @@
 }
 
 .surface-card { padding: 18px; }
-.card-head h2 { font-size: 0.98rem; }
-.card-head p:not(.eyebrow) { max-width: 46em; font-size: 0.68rem; }
+.card-head h2 { font-size: 1.04rem; }
+.card-head p:not(.eyebrow) { max-width: 46em; font-size: 0.8rem; }
 
 /* ── Priority ──────────────────────────────────────────────────────────── */
 .priority-card { gap: 12px; min-height: 100%; }
@@ -27,7 +27,7 @@
 .priority-avatar {
   display: inline-flex;
   flex: none;
-  font-size: 0.82rem;
+  font-size: 0.98rem;
 }
 
 .priority-row {
@@ -67,7 +67,7 @@
 .priority-meta {
   overflow: hidden;
   color: var(--ms-text-muted);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -83,7 +83,7 @@
   border-radius: 5px;
   background: var(--ms-canvas);
   color: var(--ms-text-soft);
-  font-size: 0.47rem;
+  font-size: 0.6rem;
   font-weight: 800;
 }
 
@@ -117,7 +117,7 @@
 
 .empty-icon mat-icon { width: 19px; height: 19px; font-size: 19px; }
 .priority-empty strong { display: block; font-size: 0.72rem; }
-.priority-empty p { margin: 2px 0 0; color: var(--ms-text-muted); font-size: 0.64rem; line-height: 1.45; }
+.priority-empty p { margin: 2px 0 0; color: var(--ms-text-muted); font-size: 0.74rem; line-height: 1.45; }
 
 .priority-foot {
   display: flex;
@@ -129,7 +129,7 @@
   padding-top: 9px;
   border-top: 1px solid var(--ms-line);
   color: var(--ms-text-muted);
-  font-size: 0.61rem;
+  font-size: 0.72rem;
 }
 
 .priority-foot strong { color: var(--ms-text); }
@@ -140,7 +140,7 @@
   background: transparent;
   color: var(--ms-primary-strong);
   font: inherit;
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   font-weight: 750;
   cursor: pointer;
 }
@@ -189,7 +189,7 @@
 
 .shortcut-copy { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
 .shortcut-copy strong { overflow: hidden; font-size: 0.71rem; text-overflow: ellipsis; white-space: nowrap; }
-.shortcut-copy small { display: -webkit-box; overflow: hidden; color: var(--ms-text-muted); font-size: 0.6rem; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.shortcut-copy small { display: -webkit-box; overflow: hidden; color: var(--ms-text-muted); font-size: 0.72rem; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 
 /* ── Bottom grid ───────────────────────────────────────────────────────── */
 .bottom-grid {
@@ -237,10 +237,10 @@
   list-style: none;
 }
 
-.recommendations li { display: flex; align-items: flex-start; gap: 6px; color: var(--ms-text-muted); font-size: 0.66rem; line-height: 1.45; }
+.recommendations li { display: flex; align-items: flex-start; gap: 6px; color: var(--ms-text-muted); font-size: 0.74rem; line-height: 1.45; }
 .recommendations mat-icon { width: 15px; height: 15px; flex: none; margin-top: 1px; color: var(--ms-warning); font-size: 15px; }
-.muted { margin: 0; color: var(--ms-text-muted); font-size: 0.66rem; line-height: 1.45; }
-.note-card .secondary-btn { align-self: flex-start; min-height: 38px; font-size: 0.64rem; }
+.muted { margin: 0; color: var(--ms-text-muted); font-size: 0.74rem; line-height: 1.45; }
+.note-card .secondary-btn { align-self: flex-start; min-height: 38px; font-size: 0.74rem; }
 
 /* ── Flow ──────────────────────────────────────────────────────────────── */
 .flow-card { gap: 14px; }
@@ -268,12 +268,12 @@
   border-radius: 50%;
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   font-weight: 800;
 }
 
 .flow strong { display: block; font-size: 0.72rem; }
-.flow p { margin: 3px 0 0; color: var(--ms-text-muted); font-size: 0.63rem; line-height: 1.45; }
+.flow p { margin: 3px 0 0; color: var(--ms-text-muted); font-size: 0.74rem; line-height: 1.45; }
 
 @media (max-width: 1180px) {
   .overview-grid { grid-template-columns: minmax(0, 1fr); }

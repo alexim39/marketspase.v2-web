@@ -97,7 +97,7 @@ styles: [`
         .toolbar { display: flex; gap: 0.75em; flex-wrap: wrap; align-items: center; padding: 0.75em 0; }
         .toolbar mat-form-field { flex: 1; min-width: 200px; }
         .filter-row { display: flex; gap: 0.4em; flex-wrap: wrap; }
-        .filter-btn { border: 1px solid var(--ms-line); background: transparent; border-radius: 999px; padding: 0.5em 1em; min-height: 44px; cursor: pointer; color: inherit; font: inherit; font-size: 0.85rem; }
+        .filter-btn { border: 1px solid var(--ms-line); background: transparent; border-radius: 999px; padding: 0.5em 1em; min-height: 44px; cursor: pointer; color: inherit; font: inherit; font-size: 0.98rem; }
         .filter-btn--active { border-color: var(--ms-primary); background: var(--ms-primary-soft); font-weight: 700; }
 
         .no-campaign {

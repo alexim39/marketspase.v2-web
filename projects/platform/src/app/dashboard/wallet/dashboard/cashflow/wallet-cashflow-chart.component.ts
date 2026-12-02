@@ -95,9 +95,9 @@ const weekStart = (date: Date): Date => {
       flex-wrap: wrap;
       margin-bottom: 10px;
     }
-    .eyebrow { margin: 0; color: var(--ms-primary-strong); font-size: 0.6875rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
-    .cashflow-head h2 { margin: 4px 0 5px; font-size: 1.08rem; letter-spacing: -0.02em; }
-    .cashflow-head p { margin: 0; color: var(--ms-text-muted); font-size: 0.8rem; line-height: 1.5; }
+    .eyebrow { margin: 0; color: var(--ms-primary-strong); font-size: 0.8rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+    .cashflow-head h2 { margin: 4px 0 5px; font-size: 1.18rem; letter-spacing: -0.02em; }
+    .cashflow-head p { margin: 0; color: var(--ms-text-muted); font-size: 0.9rem; line-height: 1.5; }
 
     .net-chip {
       flex: none;
@@ -143,7 +143,7 @@ const weekStart = (date: Date): Date => {
     }
     .empty > mat-icon { flex: none; width: 42px; height: 42px; padding: 9px; box-sizing: border-box; border-radius: 12px; background: var(--ms-primary-soft); color: var(--ms-primary-strong); }
     .empty > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
-    .empty strong { color: var(--ms-text); font-size: 0.9rem; }
+    .empty strong { color: var(--ms-text); font-size: 1.02rem; }
     .empty span { font-size: 0.75rem; line-height: 1.45; }
     .empty a { flex: none; }
 

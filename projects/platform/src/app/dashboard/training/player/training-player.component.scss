@@ -79,7 +79,7 @@
   text-shadow: 0 2px 14px rgba(0, 0, 0, .4);
 }
 .facade-copy strong { font-size: clamp(1rem, 2.4vw, 1.35rem); }
-.facade-copy small { color: rgba(255, 255, 255, .78); font-size: .8rem; }
+.facade-copy small { color: rgba(255, 255, 255, .78); font-size: 0.9rem; }
 
 .player-message {
   position: absolute;
@@ -113,7 +113,7 @@
   border-radius: 999px;
   background: rgba(0, 0, 0, .66);
   color: #fff;
-  font-size: .72rem;
+  font-size: 0.72rem;
   font-weight: 800;
   backdrop-filter: blur(5px);
 }
@@ -130,7 +130,7 @@
   border-top: 1px solid rgba(255, 255, 255, .06);
 }
 .player-controls button { color: #fff; }
-.cc-label { font-size: .7rem; font-weight: 900; letter-spacing: .04em; }
+.cc-label { font-size: 0.8rem; font-weight: 900; letter-spacing: .04em; }
 .control-progress {
   display: flex;
   align-items: center;
@@ -141,7 +141,7 @@
 }
 .control-progress mat-progress-bar { flex: 1; }
 .control-progress span {
-  font-size: .69rem;
+  font-size: 0.8rem;
   color: rgba(255, 255, 255, .7);
   font-variant-numeric: tabular-nums;
 }
@@ -149,7 +149,7 @@
   margin: 0;
   padding: 10px 13px 13px;
   color: rgba(255, 255, 255, .52);
-  font-size: .72rem;
+  font-size: 0.72rem;
   line-height: 1.45;
 }
 
@@ -158,7 +158,7 @@
   .play-orb { width: 64px; height: 64px; }
   .play-orb mat-icon { font-size: 36px; width: 36px; height: 36px; }
   .facade-copy { left: 14px; right: 14px; bottom: 14px; }
-  .facade-copy small { font-size: .72rem; }
+  .facade-copy small { font-size: 0.72rem; }
   .player-controls { gap: 1px; padding: 5px; }
-  .player-note { font-size: .69rem; }
+  .player-note { font-size: 0.8rem; }
 }

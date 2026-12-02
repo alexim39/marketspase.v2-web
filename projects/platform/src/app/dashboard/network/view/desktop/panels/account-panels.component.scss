@@ -50,7 +50,7 @@ a:focus-visible {
 .eyebrow {
   display: block;
   color: var(--ms-text-muted);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -60,7 +60,7 @@ a:focus-visible {
   margin: 1px 0 0;
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: 0.98rem;
+  font-size: 1.04rem;
   font-weight: 750;
   letter-spacing: -0.02em;
 }
@@ -68,7 +68,7 @@ a:focus-visible {
 .panel-head p {
   margin: 3px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   line-height: 1.4;
 }
 
@@ -82,7 +82,7 @@ a:focus-visible {
   border-radius: 999px;
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 800;
 }
 
@@ -96,7 +96,7 @@ a:focus-visible {
   border-radius: 10px;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.63rem;
+  font-size: 0.74rem;
   line-height: 1.4;
 }
 
@@ -145,14 +145,14 @@ a:focus-visible {
 
 .goal-title small {
   color: var(--ms-text-muted);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   text-transform: capitalize;
 }
 
 .goal-percent {
   flex: none;
   color: var(--ms-primary-strong);
-  font-size: 0.65rem;
+  font-size: 0.74rem;
   font-variant-numeric: tabular-nums;
   font-weight: 800;
 }
@@ -177,7 +177,7 @@ a:focus-visible {
   align-items: center;
   gap: 3px 10px;
   color: var(--ms-text-muted);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -215,13 +215,13 @@ a:focus-visible {
 
 .wallet-total span {
   color: var(--ms-text-muted);
-  font-size: 0.57rem;
+  font-size: 0.72rem;
 }
 
 .wallet-total strong {
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: 1.4rem;
+  font-size: 1.45rem;
   font-variant-numeric: tabular-nums;
   font-weight: 800;
   letter-spacing: -0.03em;
@@ -241,7 +241,7 @@ a:focus-visible {
 
 .money-facts span {
   color: var(--ms-text-muted);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
 }
 
 .money-facts strong {
@@ -268,7 +268,7 @@ a:focus-visible {
 .tx-head {
   padding: 5px 0;
   color: var(--ms-text-muted);
-  font-size: 0.53rem;
+  font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.055em;
   text-transform: uppercase;
@@ -278,7 +278,7 @@ a:focus-visible {
   padding: 8px 0;
   border-top: 1px solid var(--ms-line);
   color: var(--ms-text-soft);
-  font-size: 0.61rem;
+  font-size: 0.72rem;
 }
 
 .tx-kind {
@@ -331,13 +331,13 @@ a:focus-visible {
 .facts-grid span {
   flex: none;
   color: var(--ms-text-muted);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
 }
 
 .facts-grid strong {
   overflow: hidden;
   color: var(--ms-text);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   font-weight: 650;
   text-align: right;
   text-overflow: ellipsis;
@@ -363,7 +363,7 @@ a:focus-visible {
   border-radius: 9px;
   background: var(--ms-error-soft);
   color: var(--ms-error);
-  font-size: 0.63rem;
+  font-size: 0.74rem;
   line-height: 1.4;
 }
 
@@ -394,13 +394,13 @@ a:focus-visible {
 
 .subhead strong {
   color: var(--ms-text);
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   font-weight: 750;
 }
 
 .subhead span {
   color: var(--ms-text-muted);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
 }
 
 .stuck-list {
@@ -431,14 +431,14 @@ a:focus-visible {
 .stuck-main strong {
   overflow: hidden;
   color: var(--ms-text);
-  font-size: 0.69rem;
+  font-size: 0.8rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .stuck-main small {
   color: var(--ms-text-muted);
-  font-size: 0.57rem;
+  font-size: 0.72rem;
 }
 
 .stuck-chip {
@@ -447,7 +447,7 @@ a:focus-visible {
   border-radius: 999px;
   background: var(--ms-error-soft);
   color: var(--ms-error);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 800;
 }
 
@@ -467,7 +467,7 @@ a:focus-visible {
 .stage-row > span:first-child {
   overflow: hidden;
   color: var(--ms-text-soft);
-  font-size: 0.59rem;
+  font-size: 0.72rem;
   font-weight: 650;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -489,7 +489,7 @@ a:focus-visible {
 
 .stage-row strong {
   color: var(--ms-text);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-variant-numeric: tabular-nums;
   font-weight: 800;
 }

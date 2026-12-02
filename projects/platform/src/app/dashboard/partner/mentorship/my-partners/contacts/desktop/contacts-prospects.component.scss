@@ -29,7 +29,7 @@
 .title-row h2 {
   margin: 2px 0 0;
   font-family: var(--ms-font-display);
-  font-size: 1.18rem;
+  font-size: 1.3rem;
   letter-spacing: -0.03em;
 }
 
@@ -42,14 +42,14 @@
   border-radius: 999px;
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 800;
 }
 
 .meta {
   margin: 4px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   line-height: 1.45;
 }
 
@@ -60,7 +60,7 @@
   flex-wrap: wrap;
 }
 
-.head-actions .secondary-btn { min-height: 38px; font-size: 0.65rem; }
+.head-actions .secondary-btn { min-height: 38px; font-size: 0.74rem; }
 
 .privacy-pill {
   display: inline-flex;
@@ -72,7 +72,7 @@
   border-radius: 999px;
   background: var(--ms-warning-soft);
   color: var(--ms-warning);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 750;
 }
 
@@ -97,8 +97,8 @@
   font-size: 18px;
 }
 
-.privacy-banner strong { display: block; color: var(--ms-text); font-size: 0.7rem; }
-.privacy-banner span { display: block; margin-top: 2px; color: var(--ms-text-muted); font-size: 0.65rem; line-height: 1.45; }
+.privacy-banner strong { display: block; color: var(--ms-text); font-size: 0.8rem; }
+.privacy-banner span { display: block; margin-top: 2px; color: var(--ms-text-muted); font-size: 0.74rem; line-height: 1.45; }
 
 /* ── Filter toolbar ────────────────────────────────────────────────────── */
 .toolbar-card {
@@ -172,7 +172,7 @@
 
 .filter-field > span:first-child {
   color: var(--ms-text-muted);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -198,7 +198,7 @@
   background: transparent;
   color: var(--ms-text);
   font: inherit;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 650;
 }
 
@@ -223,7 +223,7 @@
   background: var(--ms-surface);
   color: var(--ms-text);
   font: inherit;
-  font-size: 0.65rem;
+  font-size: 0.74rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -248,7 +248,7 @@
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
   font: inherit;
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -262,7 +262,7 @@
   border-radius: 999px;
   background: var(--ms-surface);
   color: var(--ms-text-muted);
-  font-size: 0.57rem;
+  font-size: 0.72rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -294,7 +294,7 @@
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
   font: inherit;
-  font-size: 0.59rem;
+  font-size: 0.72rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -307,7 +307,7 @@
   background: transparent;
   color: var(--ms-text-muted);
   font: inherit;
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 700;
   text-decoration: underline;
   cursor: pointer;
@@ -337,8 +337,8 @@
   color: var(--ms-primary-strong);
 }
 
-.bulk-count strong { font-size: 1rem; }
-.bulk-count span { font-size: 0.62rem; font-weight: 700; }
+.bulk-count strong { font-size: 1.12rem; }
+.bulk-count span { font-size: 0.74rem; font-weight: 700; }
 
 .bulk-stage {
   position: relative;
@@ -367,7 +367,7 @@
   background: transparent;
   color: var(--ms-text);
   font: inherit;
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   font-weight: 650;
 }
 
@@ -381,9 +381,9 @@
   pointer-events: none;
 }
 
-.bulk-apply { min-height: 38px; font-size: 0.64rem; }
+.bulk-apply { min-height: 38px; font-size: 0.74rem; }
 .bulk-divider { width: 1px; height: 24px; background: color-mix(in srgb, var(--ms-primary) 24%, transparent); }
-.bulk-bar .secondary-btn { min-height: 38px; font-size: 0.62rem; }
+.bulk-bar .secondary-btn { min-height: 38px; font-size: 0.74rem; }
 .bulk-bar .clear-btn { border-color: transparent; background: transparent; color: var(--ms-primary-strong); }
 
 /* ── Empty ─────────────────────────────────────────────────────────────── */
@@ -404,7 +404,7 @@
 }
 
 .empty-icon mat-icon { width: 27px; height: 27px; font-size: 27px; }
-.empty h3 { margin: 2px 0 0; font-size: 1rem; }
+.empty h3 { margin: 2px 0 0; font-size: 1.12rem; }
 .empty p { max-width: 46em; margin: 0; color: var(--ms-text-muted); font-size: 0.72rem; line-height: 1.5; }
 .empty-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 3px; }
 

@@ -54,16 +54,16 @@ import { CurrentWeeklyVideo, WeeklyVideoPublic } from '../../../../core/weekly-v
     .video-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0.04) 20%, rgba(0, 0, 0, 0.62) 100%); }
     .play-badge { position: absolute; inset: 0; width: 54px; height: 54px; margin: auto; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, 0.94); color: #101018; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); }
     .play-badge mat-icon { margin-left: 2px; font-size: 30px; width: 30px; height: 30px; }
-    .video-duration { position: absolute; right: 10px; bottom: 10px; padding: 3px 7px; border-radius: 6px; background: rgba(0, 0, 0, 0.72); color: #fff; font-size: 0.68rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .video-duration { position: absolute; right: 10px; bottom: 10px; padding: 3px 7px; border-radius: 6px; background: rgba(0, 0, 0, 0.72); color: #fff; font-size: 0.8rem; font-weight: 700; font-variant-numeric: tabular-nums; }
     .video-progress { position: absolute; right: 0; bottom: 0; left: 0; height: 3px; background: rgba(255, 255, 255, 0.3); }
     .video-progress > span { display: block; height: 100%; background: var(--ms-primary); }
     .video-body { display: flex; flex-direction: column; gap: 3px; padding: 11px 12px 12px; }
     .video-kicker { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .eyebrow { margin: 0; color: var(--ms-primary-strong); font-size: 0.64rem; font-weight: 800; letter-spacing: 0.13em; text-transform: uppercase; }
-    .streak { display: inline-flex; align-items: center; gap: 2px; padding: 2px 7px; border-radius: 999px; background: var(--ms-warning-soft); color: var(--ms-warning); font-size: 0.62rem; font-weight: 750; white-space: nowrap; }
+    .eyebrow { margin: 0; color: var(--ms-primary-strong); font-size: 0.74rem; font-weight: 800; letter-spacing: 0.13em; text-transform: uppercase; }
+    .streak { display: inline-flex; align-items: center; gap: 2px; padding: 2px 7px; border-radius: 999px; background: var(--ms-warning-soft); color: var(--ms-warning); font-size: 0.74rem; font-weight: 750; white-space: nowrap; }
     .streak mat-icon { font-size: 13px; width: 13px; height: 13px; }
-    .video-body strong { display: -webkit-box; overflow: hidden; font-size: 1rem; line-height: 1.3; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-    .video-meta { overflow: hidden; color: var(--ms-text-muted); font-size: 0.7rem; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+    .video-body strong { display: -webkit-box; overflow: hidden; font-size: 1.12rem; line-height: 1.3; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    .video-meta { overflow: hidden; color: var(--ms-text-muted); font-size: 0.8rem; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
     .video-cta { display: inline-flex; align-items: center; gap: 2px; margin-top: 2px; color: var(--ms-primary-strong); font-size: 0.74rem; font-weight: 800; }
     .video-cta mat-icon { font-size: 16px; width: 16px; height: 16px; }
   `],

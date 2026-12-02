@@ -104,7 +104,7 @@
   margin: 0;
   overflow: hidden;
   font-family: var(--ms-font-display);
-  font-size: 1.18rem;
+  font-size: 1.3rem;
   letter-spacing: -0.03em;
   line-height: 1.15;
   text-overflow: ellipsis;
@@ -117,7 +117,7 @@
   gap: 3px;
   padding: 2px 7px;
   border-radius: 999px;
-  font-size: 0.5rem;
+  font-size: 0.62rem;
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -150,7 +150,7 @@
   margin-top: 2px;
   overflow: hidden;
   color: rgba(255, 255, 255, 0.62);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   text-decoration: none;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -161,7 +161,7 @@
   margin: 5px 0 0;
   overflow: hidden;
   color: rgba(255, 255, 255, 0.72);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   line-height: 1.45;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -182,7 +182,7 @@
   padding: 0 13px;
   border-radius: 10px;
   font: inherit;
-  font-size: 0.69rem;
+  font-size: 0.8rem;
   font-weight: 750;
   text-decoration: none;
   cursor: pointer;
@@ -225,7 +225,7 @@
   background: transparent;
   color: rgba(255, 255, 255, 0.62);
   font: inherit;
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 650;
   cursor: pointer;
 }
@@ -269,7 +269,7 @@
 }
 
 .hero-stat strong {
-  font-size: 1.1rem;
+  font-size: 1.18rem;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
   line-height: 1.15;
@@ -277,7 +277,7 @@
 
 .hero-stat span {
   color: rgba(255, 255, 255, 0.52);
-  font-size: 0.5rem;
+  font-size: 0.62rem;
   font-weight: 750;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -308,7 +308,7 @@
   background: transparent;
   color: var(--ms-text-muted);
   font: inherit;
-  font-size: 0.57rem;
+  font-size: 0.72rem;
   font-weight: 650;
   cursor: pointer;
 }
@@ -348,7 +348,7 @@
 .state-card h2 {
   margin: 0;
   font-family: var(--ms-font-display);
-  font-size: 0.98rem;
+  font-size: 1.04rem;
   letter-spacing: -0.02em;
 }
 
@@ -356,7 +356,7 @@
   max-width: 30em;
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   line-height: 1.45;
 }
 
@@ -377,7 +377,7 @@
   border-radius: 11px;
   background: var(--ms-error-soft);
   color: var(--ms-error);
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   line-height: 1.4;
 }
 

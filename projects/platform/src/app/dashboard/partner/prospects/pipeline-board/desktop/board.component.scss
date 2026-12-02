@@ -82,7 +82,7 @@
 
 .hero-kicker {
   color: #c7d2fe;
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -94,7 +94,7 @@
   border-radius: 999px;
   background: rgba(52, 211, 153, 0.12);
   color: #a7f3d0;
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 800;
 }
 
@@ -136,13 +136,12 @@
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
-
 .board-hero h1 {
   margin: 13px 0 0;
   max-width: 18ch;
   color: #fff;
   font-family: var(--ms-font-display);
-  font-size: clamp(1.8rem, 3vw, 2.45rem);
+  font-size: clamp(2rem, 2.8vw, 2.55rem);
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 1.05;
@@ -152,7 +151,7 @@
   max-width: 58ch;
   margin: 8px 0 0;
   color: rgba(255, 255, 255, 0.68);
-  font-size: 0.82rem;
+  font-size: 0.98rem;
   line-height: 1.5;
 }
 
@@ -268,7 +267,7 @@
 .metric-tile strong {
   color: #fff;
   font-family: var(--ms-font-display);
-  font-size: 1.2rem;
+  font-size: 1.3rem;
   font-variant-numeric: tabular-nums;
   font-weight: 800;
   letter-spacing: -0.03em;
@@ -278,7 +277,7 @@
 .metric-tile span:last-child {
   overflow: hidden;
   color: rgba(255, 255, 255, 0.55);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   font-weight: 650;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -341,7 +340,7 @@
 
 .banner-copy span {
   color: var(--ms-text-muted);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   line-height: 1.4;
 }
 
@@ -355,7 +354,7 @@
   background: var(--ms-surface);
   color: var(--ms-text-soft);
   font-family: var(--ms-font-mono);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -379,7 +378,7 @@
   padding: 0 10px;
   border-radius: 9px;
   font: inherit;
-  font-size: 0.63rem;
+  font-size: 0.74rem;
   font-weight: 700;
   text-decoration: none;
 }
@@ -467,7 +466,7 @@
 .eyebrow {
   margin: 0;
   color: var(--ms-primary-strong);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.11em;
   text-transform: uppercase;
@@ -477,7 +476,7 @@
   margin: 0;
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: 1.35rem;
+  font-size: 1.45rem;
   font-weight: 800;
   letter-spacing: -0.03em;
 }
@@ -549,7 +548,7 @@
   background: transparent;
   color: var(--ms-text);
   font: inherit;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
 }
 
 .search-box input::placeholder {
@@ -589,7 +588,7 @@
   color: var(--ms-text-muted);
   cursor: pointer;
   font: inherit;
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 700;
 }
 
@@ -608,7 +607,7 @@
   border-radius: 999px;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 800;
 }
 
@@ -640,7 +639,7 @@
   gap: 3px;
   margin-left: auto;
   color: var(--ms-text-muted);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   white-space: nowrap;
 }
 
@@ -672,14 +671,14 @@
   color: var(--ms-text-muted);
   cursor: pointer;
   font: inherit;
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   font-weight: 650;
   white-space: nowrap;
 }
 
 .stage-jump b {
   color: var(--ms-text);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -725,12 +724,12 @@
 
 .filter-empty strong {
   color: var(--ms-text);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
 }
 
 .filter-empty span {
   color: var(--ms-text-muted);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
 }
 
 /* ── Board ─────────────────────────────────────────────────────────────── */
@@ -804,7 +803,7 @@
 .column-title strong {
   overflow: hidden;
   color: var(--ms-text);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 750;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -812,7 +811,7 @@
 
 .column-title span {
   color: var(--ms-text-muted);
-  font-size: 0.54rem;
+  font-size: 0.66rem;
 }
 
 .column-stuck {
@@ -821,7 +820,7 @@
   border-radius: 999px;
   background: var(--ms-error-soft);
   color: var(--ms-error);
-  font-size: 0.51rem;
+  font-size: 0.62rem;
   font-weight: 800;
 }
 
@@ -835,7 +834,7 @@
   border-radius: 999px;
   background: var(--ms-canvas);
   color: var(--ms-text);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-variant-numeric: tabular-nums;
   font-weight: 800;
 }
@@ -864,7 +863,7 @@
   border: 1px dashed var(--ms-line);
   border-radius: 9px;
   color: var(--ms-text-muted);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   text-align: center;
 }
 
@@ -903,7 +902,7 @@
 .cancel-link {
   padding: 8px;
   color: var(--ms-primary-strong);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 700;
   text-decoration: none;
 }

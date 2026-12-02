@@ -96,7 +96,7 @@
   align-items: center;
   gap: 4px;
   color: #a7f3d0;
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -115,7 +115,7 @@
   margin: 1px 0 0;
   color: #fff;
   font-family: var(--ms-font-display);
-  font-size: 1.28rem;
+  font-size: 1.3rem;
   font-weight: 800;
   letter-spacing: -0.035em;
   line-height: 1.1;
@@ -124,7 +124,7 @@
 .hero-copy p {
   margin: 3px 0 0;
   color: rgba(255, 255, 255, 0.66);
-  font-size: 0.67rem;
+  font-size: 0.8rem;
   line-height: 1.4;
 }
 
@@ -144,7 +144,7 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.08);
   color: rgba(255, 255, 255, 0.74);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   font-weight: 650;
 }
 
@@ -168,7 +168,7 @@
   padding: 0 10px;
   border-radius: 11px;
   font: inherit;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 750;
   text-decoration: none;
   cursor: pointer;
@@ -206,11 +206,11 @@
 
 .hero-stat + .hero-stat { border-left: 1px solid rgba(255, 255, 255, 0.12); }
 .hero-stat:active { background: rgba(255, 255, 255, 0.06); }
-.hero-stat strong { font-size: 1.05rem; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; line-height: 1.15; }
+.hero-stat strong { font-size: 1.12rem; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; line-height: 1.15; }
 .hero-stat span {
   overflow: hidden;
   color: rgba(255, 255, 255, 0.54);
-  font-size: 0.49rem;
+  font-size: 0.6rem;
   font-weight: 750;
   letter-spacing: 0.05em;
   text-overflow: ellipsis;
@@ -245,7 +245,7 @@
   background: transparent;
   color: var(--ms-text-muted);
   font: inherit;
-  font-size: 0.57rem;
+  font-size: 0.72rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -265,7 +265,7 @@
   border-radius: 999px;
   background: var(--ms-error);
   color: #fff;
-  font-size: 0.47rem;
+  font-size: 0.6rem;
   font-weight: 800;
 }
 
@@ -283,7 +283,7 @@
 }
 
 .inline-alert mat-icon { width: 18px; height: 18px; flex: none; font-size: 18px; }
-.inline-alert p { min-width: 140px; flex: 1; margin: 0; color: var(--ms-text); font-size: 0.67rem; line-height: 1.45; }
+.inline-alert p { min-width: 140px; flex: 1; margin: 0; color: var(--ms-text); font-size: 0.8rem; line-height: 1.45; }
 
 .inline-alert button {
   min-height: 36px;
@@ -293,7 +293,7 @@
   background: var(--ms-surface);
   color: var(--ms-error);
   font: inherit;
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   font-weight: 750;
   cursor: pointer;
 }
@@ -309,7 +309,7 @@
 .team-foot {
   padding: 2px 4px 6px;
   color: var(--ms-text-muted);
-  font-size: 0.57rem;
+  font-size: 0.72rem;
   text-align: center;
 }
 
@@ -318,9 +318,9 @@
 @keyframes spin { to { transform: rotate(360deg); } }
 
 @media (max-width: 359px) {
-  .hero-copy h2 { font-size: 1.14rem; }
-  .hero-btn { font-size: 0.63rem; }
-  .hero-stat span { font-size: 0.45rem; }
+  .hero-copy h2 { font-size: 1.18rem; }
+  .hero-btn { font-size: 0.74rem; }
+  .hero-stat span { font-size: 0.6rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

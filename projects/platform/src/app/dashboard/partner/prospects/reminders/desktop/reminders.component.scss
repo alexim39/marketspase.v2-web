@@ -71,7 +71,7 @@
 
 .hero-kicker {
   color: #c7d2fe;
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -83,7 +83,7 @@
   border-radius: var(--ms-radius-pill);
   background: rgba(248, 113, 113, 0.14);
   color: #fecaca;
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   font-weight: 800;
 }
 
@@ -118,12 +118,11 @@
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
-
 .reminder-hero h1 {
   margin: 13px 0 0;
   color: #fff;
   font-family: var(--ms-font-display);
-  font-size: clamp(1.85rem, 3vw, 2.45rem);
+  font-size: clamp(2rem, 2.8vw, 2.55rem);
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 1.05;
@@ -133,7 +132,7 @@
   max-width: 60ch;
   margin: 9px 0 0;
   color: rgba(255, 255, 255, 0.68);
-  font-size: 0.86rem;
+  font-size: 1.02rem;
   line-height: 1.5;
 }
 
@@ -153,7 +152,7 @@
   gap: 6px;
   padding: 0 14px;
   border-radius: 12px;
-  font-size: 0.77rem;
+  font-size: 0.9rem;
   font-weight: 750;
   text-decoration: none;
 }
@@ -206,7 +205,7 @@
 
 .hero-stats strong {
   color: #fff;
-  font-size: 1.35rem;
+  font-size: 1.45rem;
   font-weight: 800;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
@@ -214,13 +213,13 @@
 
 .hero-stats span {
   color: rgba(255, 255, 255, 0.62);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 650;
 }
 
 .hero-stats small {
   color: rgba(255, 255, 255, 0.42);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
 }
 
 /* ── Focus ─────────────────────────────────────────────────────────────── */
@@ -243,7 +242,7 @@
 .focus-avatar {
   display: inline-flex;
   flex: none;
-  font-size: 1.18rem;
+  font-size: 1.3rem;
 }
 
 .focus-copy {
@@ -254,7 +253,7 @@
 .eyebrow {
   margin: 0 0 3px;
   color: var(--ms-error);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -268,7 +267,7 @@
   margin: 0;
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: 1.1rem;
+  font-size: 1.18rem;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
@@ -286,7 +285,7 @@
   border-radius: 999px;
   background: var(--ms-error-soft);
   color: var(--ms-error);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   font-weight: 800;
 }
 
@@ -310,7 +309,7 @@
   justify-content: center;
   padding: 0 12px;
   border-radius: 10px;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 750;
   text-decoration: none;
 }
@@ -374,7 +373,7 @@
   background: transparent;
   color: var(--ms-text);
   font-family: inherit;
-  font-size: 0.82rem;
+  font-size: 0.98rem;
 }
 
 .search-box input::placeholder {
@@ -418,7 +417,7 @@
   color: var(--ms-text-muted);
   cursor: pointer;
   font: inherit;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 650;
 }
 
@@ -430,7 +429,7 @@
   border-radius: 999px;
   background: var(--ms-surface-3);
   color: var(--ms-text-muted);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 800;
 }
 
@@ -507,7 +506,7 @@
   margin: 0;
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: 0.88rem;
+  font-size: 1.02rem;
   font-weight: 750;
   letter-spacing: -0.02em;
 }
@@ -515,7 +514,7 @@
 .bucket-head p {
   margin: 1px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
 }
 
 .bucket-count {
@@ -524,7 +523,7 @@
   border-radius: 999px;
   background: var(--ms-surface);
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 800;
 }
 
@@ -554,7 +553,7 @@
 .reminder-avatar {
   display: inline-flex;
   flex: none;
-  font-size: 0.9rem;
+  font-size: 1.02rem;
 }
 
 .reminder-copy {
@@ -568,7 +567,7 @@
 .reminder-copy strong {
   overflow: hidden;
   color: var(--ms-text);
-  font-size: 0.78rem;
+  font-size: 0.9rem;
   font-weight: 800;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -577,7 +576,7 @@
 .reminder-meta {
   overflow: hidden;
   color: var(--ms-text-muted);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -591,7 +590,7 @@
 
 .reminder-stage {
   padding: 1px 6px !important;
-  font-size: 0.52rem !important;
+  font-size: 0.62rem !important;
 }
 
 .tag {
@@ -603,7 +602,7 @@
   border-radius: 999px;
   background: var(--ms-surface);
   color: var(--ms-text-muted);
-  font-size: 0.54rem;
+  font-size: 0.66rem;
   font-weight: 650;
   white-space: nowrap;
 }
@@ -626,7 +625,7 @@
   border-radius: 999px;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -647,7 +646,7 @@
   align-items: center;
   gap: 1px;
   color: var(--ms-primary-strong);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 700;
 }
 
@@ -663,7 +662,7 @@
   gap: 5px;
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   line-height: 1.4;
 }
 
@@ -692,7 +691,7 @@
   margin: 2px 0 0;
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: 1.05rem;
+  font-size: 1.12rem;
   font-weight: 750;
 }
 

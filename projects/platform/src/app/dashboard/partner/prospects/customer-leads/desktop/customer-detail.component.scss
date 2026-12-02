@@ -35,7 +35,7 @@
   border-radius: 50%;
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
-  font-size: 0.95rem;
+  font-size: 1.04rem;
   font-weight: 800;
 }
 
@@ -63,7 +63,7 @@
   margin: 0;
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: 1.15rem;
+  font-size: 1.18rem;
   font-weight: 800;
   letter-spacing: -0.03em;
   text-transform: capitalize;
@@ -84,7 +84,7 @@
   gap: 3px;
   padding: 3px 8px;
   border-radius: 999px;
-  font-size: 0.57rem;
+  font-size: 0.72rem;
   font-weight: 750;
   white-space: nowrap;
 }
@@ -117,7 +117,7 @@
   align-items: center;
   gap: 3px;
   color: var(--ms-text-muted);
-  font-size: 0.63rem;
+  font-size: 0.74rem;
   text-decoration: none;
 }
 
@@ -171,7 +171,7 @@
   color: var(--ms-text);
   cursor: pointer;
   font: inherit;
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   font-weight: 700;
   text-decoration: none;
 }
@@ -198,7 +198,7 @@
   border-radius: 9px;
   background: var(--ms-warning-soft);
   color: var(--ms-warning);
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   line-height: 1.45;
 }
 
@@ -210,7 +210,7 @@
   border-radius: 999px;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   font-weight: 650;
 }
 
@@ -233,7 +233,7 @@
 
 .stats span {
   color: var(--ms-text-muted);
-  font-size: 0.52rem;
+  font-size: 0.62rem;
   font-weight: 650;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -243,7 +243,7 @@
   overflow: hidden;
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: 0.9rem;
+  font-size: 1.02rem;
   font-variant-numeric: tabular-nums;
   font-weight: 800;
   text-overflow: ellipsis;
@@ -267,7 +267,7 @@
   gap: 4px;
   margin: 0 0 5px;
   color: var(--ms-text-muted);
-  font-size: 0.57rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -280,7 +280,7 @@
 .info-card p {
   margin: 0 0 3px;
   color: var(--ms-text);
-  font-size: 0.67rem;
+  font-size: 0.8rem;
   line-height: 1.5;
 }
 
@@ -291,7 +291,7 @@
   border-radius: 0 7px 7px 0;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.63rem;
+  font-size: 0.74rem;
   line-height: 1.45;
 }
 
@@ -314,8 +314,8 @@
 }
 
 .timeline li:first-child { padding-top: 0; border-top: 0; }
-.timeline span { color: var(--ms-text-muted); font-size: 0.57rem; }
-.timeline strong { color: var(--ms-text); font-size: 0.6rem; font-weight: 650; text-align: right; }
+.timeline span { color: var(--ms-text-muted); font-size: 0.72rem; }
+.timeline strong { color: var(--ms-text); font-size: 0.72rem; font-weight: 650; text-align: right; }
 
 .retention-card {
   display: flex;
@@ -341,8 +341,8 @@
 .retention-icon mat-icon { width: 16px; height: 16px; font-size: 16px; }
 .retention-card > div { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 1px; }
 .retention-card h3 { margin-bottom: 1px; }
-.retention-card p { margin: 0; color: var(--ms-text); font-size: 0.64rem; line-height: 1.45; }
-.retention-card small { color: var(--ms-text-muted); font-size: 0.55rem; }
+.retention-card p { margin: 0; color: var(--ms-text); font-size: 0.74rem; line-height: 1.45; }
+.retention-card small { color: var(--ms-text-muted); font-size: 0.66rem; }
 
 .retention-action {
   display: inline-flex;
@@ -354,7 +354,7 @@
   border-radius: 7px;
   background: var(--ms-surface);
   color: var(--ms-primary-strong);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   font-weight: 750;
   text-decoration: none;
 }
@@ -371,7 +371,7 @@
   background: var(--ms-surface);
 }
 
-.form-head p { margin: 0; color: var(--ms-text-muted); font-size: 0.59rem; line-height: 1.4; }
+.form-head p { margin: 0; color: var(--ms-text-muted); font-size: 0.72rem; line-height: 1.4; }
 .status-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
 .status-option {
   min-height: 34px;
@@ -382,7 +382,7 @@
   color: var(--ms-text-muted);
   cursor: pointer;
   font: inherit;
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   font-weight: 700;
 }
 
@@ -406,7 +406,7 @@
   background: var(--ms-canvas);
   color: var(--ms-text);
   font: inherit;
-  font-size: 0.65rem;
+  font-size: 0.74rem;
   line-height: 1.45;
 }
 
@@ -423,13 +423,13 @@
   margin-top: 1px;
 }
 
-.notes-hint { color: var(--ms-text-muted); font-size: 0.53rem; }
+.notes-hint { color: var(--ms-text-muted); font-size: 0.66rem; }
 .notice {
   display: inline-flex;
   align-items: center;
   gap: 2px;
   color: var(--ms-success);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 650;
 }
 
@@ -448,7 +448,7 @@
   color: var(--ms-ink);
   cursor: pointer;
   font: inherit;
-  font-size: 0.63rem;
+  font-size: 0.74rem;
   font-weight: 800;
 }
 

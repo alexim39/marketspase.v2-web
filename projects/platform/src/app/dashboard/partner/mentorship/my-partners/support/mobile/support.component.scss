@@ -45,7 +45,7 @@
 .partner-avatar {
   display: inline-flex;
   flex: none;
-  font-size: 0.95rem;
+  font-size: 1.04rem;
 }
 
 .hero-copy {
@@ -61,7 +61,7 @@
   align-items: center;
   gap: 4px;
   color: #a7f3d0;
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -81,7 +81,7 @@
   margin: 0;
   color: #fff;
   font-family: var(--ms-font-display);
-  font-size: 1.18rem;
+  font-size: 1.3rem;
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.15;
@@ -92,7 +92,7 @@
 .hero-handle {
   overflow: hidden;
   color: rgba(255, 255, 255, 0.6);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -107,7 +107,7 @@
   border-radius: 999px;
   background: rgba(248, 113, 113, 0.14);
   color: #fecaca;
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 800;
 }
 
@@ -130,7 +130,7 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.08);
   color: rgba(255, 255, 255, 0.72);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   font-weight: 650;
 }
 
@@ -155,7 +155,7 @@
   color: #e0e7ff;
   cursor: pointer;
   font: inherit;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 750;
   text-decoration: none;
 }
@@ -205,14 +205,14 @@
 
 .risk-banner span {
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   line-height: 1.35;
 }
 
 .risk-banner a {
   flex: none;
   color: var(--ms-error);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 750;
   text-decoration: none;
 }
@@ -264,7 +264,7 @@
 .stat-card strong {
   grid-area: value;
   color: var(--ms-text);
-  font-size: 1.08rem;
+  font-size: 1.18rem;
   font-weight: 800;
   line-height: 1.1;
 }
@@ -272,14 +272,14 @@
 .stat-card > span:not(.stat-icon) {
   grid-area: label;
   color: var(--ms-text);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   font-weight: 700;
 }
 
 .stat-card small {
   grid-area: detail;
   color: var(--ms-text-muted);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
 }
 
 /* ── Cards ─────────────────────────────────────────────────────────────── */
@@ -326,7 +326,7 @@
   display: block;
   margin-bottom: 1px;
   color: var(--ms-text-muted);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -336,7 +336,7 @@
   margin: 0;
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: 0.94rem;
+  font-size: 1.04rem;
   font-weight: 750;
   letter-spacing: -0.02em;
 }
@@ -344,7 +344,7 @@
 .section-head p {
   margin: 2px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.63rem;
+  font-size: 0.74rem;
   line-height: 1.4;
 }
 
@@ -357,7 +357,7 @@
   border-radius: 50%;
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 800;
 }
 
@@ -394,7 +394,7 @@
   border-radius: 8px;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 650;
 }
 
@@ -415,7 +415,7 @@
   flex-wrap: wrap;
   gap: 3px 10px;
   color: var(--ms-text-muted);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
 }
 
 .playbook-meta strong {
@@ -433,14 +433,14 @@
 
 .next-action > span {
   color: var(--ms-text-muted);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 .next-action strong {
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   line-height: 1.35;
 }
 
@@ -448,7 +448,7 @@
   align-self: flex-start;
   margin-top: 2px;
   color: var(--ms-primary-strong);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 700;
   text-decoration: none;
 }
@@ -456,7 +456,7 @@
 .track-pill {
   flex: none;
   color: var(--ms-text-muted);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 650;
 }
 
@@ -498,7 +498,7 @@
 
 .stamp strong {
   color: var(--ms-text);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
 }
 
 .stamp.is-done strong {
@@ -506,7 +506,7 @@
 }
 
 .stamp small {
-  font-size: 0.58rem;
+  font-size: 0.72rem;
 }
 
 .goal-list {
@@ -530,14 +530,14 @@
 
 .goal-head strong {
   overflow: hidden;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .goal-head span {
   color: var(--ms-primary-strong);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 800;
 }
 
@@ -557,7 +557,7 @@
 
 .goal-row small {
   color: var(--ms-text-muted);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   text-transform: capitalize;
 }
 
@@ -590,14 +590,14 @@
 
 .stuck-row strong {
   overflow: hidden;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .stuck-row small {
   color: var(--ms-text-muted);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
 }
 
 .stuck-chip {
@@ -606,7 +606,7 @@
   border-radius: 999px;
   background: var(--ms-error-soft);
   color: var(--ms-error);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 800;
 }
 
@@ -627,7 +627,7 @@
   border-radius: 11px;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.65rem;
+  font-size: 0.74rem;
 }
 
 .empty-row mat-icon {
@@ -656,14 +656,14 @@
 
 .detail-row > span {
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
 }
 
 .detail-row strong,
 .detail-row a {
   overflow: hidden;
   color: var(--ms-text);
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   font-weight: 650;
   text-align: right;
   text-overflow: ellipsis;
@@ -684,7 +684,7 @@
   border-radius: 9px;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   line-height: 1.4;
 }
 
@@ -709,7 +709,7 @@
   color: var(--ms-text);
   cursor: pointer;
   font: inherit;
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   font-weight: 700;
 }
 
@@ -734,7 +734,7 @@
   gap: 8px;
   padding: 3px 4px;
   color: var(--ms-text-muted);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
 }
 
 .all-partners {
@@ -743,7 +743,7 @@
   align-items: center;
   gap: 3px;
   color: var(--ms-primary-strong);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   font-weight: 750;
   text-decoration: none;
 }
@@ -789,6 +789,6 @@ a:focus-visible {
   }
 
   .quick-btn {
-    font-size: 0.64rem;
+    font-size: 0.74rem;
   }
 }

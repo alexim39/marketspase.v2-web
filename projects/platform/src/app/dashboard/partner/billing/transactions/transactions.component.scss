@@ -32,7 +32,7 @@
   background: transparent;
   color: var(--ms-text);
   font: inherit;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
 }
 .tx-search input::placeholder { color: var(--ms-text-muted); }
 .tx-search input::-webkit-search-cancel-button { display: none; }
@@ -65,7 +65,7 @@
   color: var(--ms-text-muted);
   cursor: pointer;
   font: inherit;
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -94,7 +94,7 @@
   color: var(--ms-text-muted);
   cursor: pointer;
   font: inherit;
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -103,7 +103,7 @@
   border-radius: 999px;
   background: var(--ms-surface);
   color: var(--ms-text-muted);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-variant-numeric: tabular-nums;
 }
 .tx-filters button.is-active {
@@ -126,7 +126,7 @@
   border-bottom: 1px solid var(--ms-line);
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -154,17 +154,17 @@
 .tx-icon.is-credit { background: var(--ms-success-soft); color: var(--ms-success); }
 .tx-icon.is-debit { background: var(--ms-warning-soft); color: var(--ms-warning); }
 .tx-cell-main > div { display: flex; min-width: 0; flex-direction: column; gap: 1px; }
-.tx-cell-main strong { overflow: hidden; color: var(--ms-text); font-size: 0.76rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.tx-cell-main strong { overflow: hidden; color: var(--ms-text); font-size: 0.9rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .tx-cell-main small {
   overflow: hidden;
   color: var(--ms-text-muted);
   font-family: var(--ms-font-mono);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.tx-date { color: var(--ms-text-muted); font-size: 0.68rem; white-space: nowrap; }
-.tx-amount { color: var(--ms-text); font-size: 0.76rem; font-variant-numeric: tabular-nums; font-weight: 800; white-space: nowrap; }
+.tx-date { color: var(--ms-text-muted); font-size: 0.8rem; white-space: nowrap; }
+.tx-amount { color: var(--ms-text); font-size: 0.9rem; font-variant-numeric: tabular-nums; font-weight: 800; white-space: nowrap; }
 .tx-amount.is-credit { color: var(--ms-success); }
 .row-action {
   display: inline-grid;
@@ -186,7 +186,7 @@
   align-items: center;
   padding: 3px 7px;
   border-radius: 999px;
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.03em;
   text-transform: uppercase;
@@ -228,7 +228,7 @@
   justify-content: space-between;
   gap: 6px;
   color: var(--ms-text-muted);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
 }
 .tx-card-meta > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tx-card-foot {
@@ -244,7 +244,7 @@
   overflow: hidden;
   color: var(--ms-text-muted);
   font-family: var(--ms-font-mono);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -257,7 +257,7 @@
   gap: 8px;
   padding-top: 10px;
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   flex-wrap: wrap;
 }
 .tx-pager > div { display: flex; align-items: center; gap: 3px; }
@@ -298,8 +298,8 @@
   color: var(--ms-primary-strong);
 }
 .empty-icon mat-icon { width: 22px; height: 22px; font-size: 22px; }
-.tx-empty h3 { margin: 2px 0 0; color: var(--ms-text); font-size: 0.82rem; }
-.tx-empty p { max-width: 32em; margin: 0; font-size: 0.68rem; line-height: 1.45; }
+.tx-empty h3 { margin: 2px 0 0; color: var(--ms-text); font-size: 0.98rem; }
+.tx-empty p { max-width: 32em; margin: 0; font-size: 0.8rem; line-height: 1.45; }
 .tx-reset {
   min-height: 34px;
   margin-top: 4px;
@@ -310,7 +310,7 @@
   color: var(--ms-text);
   cursor: pointer;
   font: inherit;
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   font-weight: 700;
 }
 

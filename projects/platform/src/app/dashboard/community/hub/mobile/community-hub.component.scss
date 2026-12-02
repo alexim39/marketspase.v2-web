@@ -45,7 +45,7 @@
   flex: 1;
   min-width: 0;
   color: var(--ms-primary-strong);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   font-weight: 800;
   letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -64,12 +64,11 @@
   z-index: 1;
   padding: 0 2px;
 }
-
 .hero-title h1 {
   margin: 0;
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: clamp(1.9rem, 7vw, 2.35rem);
+  font-size: clamp(1.85rem, 7vw, 2.25rem);
   font-weight: 700;
   letter-spacing: -0.045em;
   line-height: 1.04;
@@ -79,7 +78,7 @@
   max-width: 34em;
   margin: 6px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.83rem;
+  font-size: 0.98rem;
   line-height: 1.48;
 }
 
@@ -153,7 +152,7 @@
   align-items: center;
   gap: 5px;
   color: #c7d2fe;
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -175,7 +174,7 @@
 .presence-copy strong {
   overflow: hidden;
   color: #f8f7ff;
-  font-size: 0.84rem;
+  font-size: 0.98rem;
   line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -184,7 +183,7 @@
 .presence-copy small {
   overflow: hidden;
   color: rgba(246, 244, 255, 0.66);
-  font-size: 0.67rem;
+  font-size: 0.8rem;
   line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -304,14 +303,14 @@
 }
 
 .quick-copy strong {
-  font-size: 0.79rem;
+  font-size: 0.9rem;
   font-weight: 700;
 }
 
 .quick-copy span {
   overflow: hidden;
   color: var(--ms-text-muted);
-  font-size: 0.65rem;
+  font-size: 0.74rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -326,7 +325,7 @@
   border-radius: 999px;
   background: var(--ms-primary);
   color: var(--ms-ink-text);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
@@ -349,7 +348,7 @@
 .section-eyebrow {
   margin: 0 0 2px;
   color: var(--ms-primary-strong);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.11em;
   text-transform: uppercase;
@@ -359,7 +358,7 @@
   margin: 0;
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: 1.02rem;
+  font-size: 1.12rem;
   letter-spacing: -0.025em;
 }
 
@@ -374,7 +373,7 @@
   border-radius: 999px;
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.03em;
   text-transform: uppercase;
@@ -386,7 +385,7 @@
   gap: 1px;
   min-height: 40px;
   color: var(--ms-primary-strong);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 700;
   text-decoration: none;
 }
@@ -440,7 +439,7 @@
 
 .feed-author strong {
   overflow: hidden;
-  font-size: 0.79rem;
+  font-size: 0.9rem;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -448,7 +447,7 @@
 
 .feed-author span {
   color: var(--ms-text-muted);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
 }
 
 .kind-chip {
@@ -460,7 +459,7 @@
   border-radius: 999px;
   background: var(--ms-surface-3);
   color: var(--ms-text-soft);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 750;
   letter-spacing: 0.02em;
 }
@@ -500,7 +499,7 @@
 }
 
 .feed-title {
-  font-size: 0.86rem;
+  font-size: 1.02rem;
   line-height: 1.35;
 }
 
@@ -509,7 +508,7 @@
   overflow: hidden;
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.77rem;
+  font-size: 0.9rem;
   line-height: 1.5;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
@@ -522,7 +521,7 @@
   padding-top: 7px;
   border-top: 1px solid var(--ms-line);
   color: var(--ms-text-muted);
-  font-size: 0.67rem;
+  font-size: 0.8rem;
 }
 
 .feed-foot span {
@@ -598,7 +597,7 @@
 }
 
 .date-tile span {
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -606,7 +605,7 @@
 
 .date-tile strong {
   font-family: var(--ms-font-display);
-  font-size: 1.16rem;
+  font-size: 1.3rem;
   line-height: 1.1;
 }
 
@@ -620,7 +619,7 @@
 }
 
 .event-when > span {
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 650;
 }
 
@@ -630,7 +629,7 @@
   gap: 2px;
   overflow: hidden;
   color: var(--ms-text-muted);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -647,12 +646,12 @@
   border-radius: 999px;
   background: var(--ms-surface-3);
   color: var(--ms-text-muted);
-  font-size: 0.57rem;
+  font-size: 0.72rem;
   font-weight: 750;
 }
 
 .event-title {
-  font-size: 0.86rem;
+  font-size: 1.02rem;
   line-height: 1.35;
 }
 
@@ -664,7 +663,7 @@
   padding-top: 7px;
   border-top: 1px solid var(--ms-line);
   color: var(--ms-text-muted);
-  font-size: 0.65rem;
+  font-size: 0.74rem;
 }
 
 .event-foot async-avatar {
@@ -734,7 +733,7 @@
 
 .message-top strong {
   overflow: hidden;
-  font-size: 0.79rem;
+  font-size: 0.9rem;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -743,7 +742,7 @@
 .message-top time {
   flex: none;
   color: var(--ms-text-muted);
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -804,7 +803,7 @@
 
 .empty-card h3 {
   margin: 2px 0 0;
-  font-size: 0.88rem;
+  font-size: 1.02rem;
 }
 
 .empty-card p {
@@ -841,7 +840,7 @@
 }
 
 .error-card strong {
-  font-size: 0.79rem;
+  font-size: 0.9rem;
 }
 
 .error-card p {
@@ -870,9 +869,8 @@
   .presence-copy small {
     white-space: normal;
   }
-
-  .hero-title h1 {
-    font-size: 1.75rem;
+.hero-title h1 {
+    font-size: clamp(1.85rem, 7vw, 2.25rem);
   }
 
   .quick-card {
@@ -896,7 +894,7 @@
   }
 
   .quick-copy span {
-    font-size: 0.61rem;
+    font-size: 0.72rem;
   }
 
   .quick-badge {
@@ -906,7 +904,7 @@
     min-width: 18px;
     height: 18px;
     padding: 0 4px;
-    font-size: 0.54rem;
+    font-size: 0.66rem;
   }
 }
 

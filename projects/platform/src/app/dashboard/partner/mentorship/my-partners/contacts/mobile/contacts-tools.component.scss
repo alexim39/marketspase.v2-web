@@ -28,10 +28,10 @@
   border-radius: 11px;
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
-  font-size: 0.65rem;
+  font-size: 0.74rem;
 }
 
-.selection-summary strong { font-size: 0.82rem; }
+.selection-summary strong { font-size: 0.98rem; }
 
 .selection-summary button {
   min-height: 30px;
@@ -40,7 +40,7 @@
   background: transparent;
   color: var(--ms-primary-strong);
   font: inherit;
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   font-weight: 750;
   text-decoration: underline;
   cursor: pointer;
@@ -98,8 +98,8 @@
   gap: 1px;
 }
 
-.tool-row strong { color: var(--ms-text); font-size: 0.7rem; }
-.tool-row small { color: var(--ms-text-muted); font-size: 0.57rem; }
+.tool-row strong { color: var(--ms-text); font-size: 0.8rem; }
+.tool-row small { color: var(--ms-text-muted); font-size: 0.72rem; }
 
 .row-chev { width: 16px; height: 16px; flex: none; color: var(--ms-text-muted); font-size: 16px; }
 
@@ -108,7 +108,7 @@
 .page-foot {
   padding: 2px 4px 8px;
   color: var(--ms-text-muted);
-  font-size: 0.57rem;
+  font-size: 0.72rem;
   text-align: center;
 }
 

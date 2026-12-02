@@ -362,15 +362,15 @@ export interface WithdrawDialogData {
     .balance-strip { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 0 28px 16px; }
     .balance-main { display: flex; flex-direction: column; gap: 2px; }
     .balance-main span { color: var(--ms-text-muted); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
-    .balance-main strong { font-size: 1.7rem; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+    .balance-main strong { font-size: 1.75rem; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
     .bonus-note { display: flex; align-items: flex-start; gap: 6px; margin: 0; max-width: 46ch; padding: 8px 10px; border-radius: 10px; background: var(--ms-warning-soft); color: var(--ms-warning); font-size: 0.75rem; line-height: 1.45; }
     .bonus-note mat-icon { flex: none; font-size: 16px; width: 16px; height: 16px; }
     .withdraw-body { padding: 0 28px 24px; overflow-y: auto; }
     .withdraw-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr); gap: 24px; align-items: start; }
     .destination-panel { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
     .section-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-    .section-head h3 { margin: 4px 0 0; font-size: 1.05rem; }
-    .count-pill { flex: none; padding: 4px 10px; border-radius: 999px; background: var(--ms-primary-soft); color: var(--ms-primary-strong); font-size: 0.7rem; font-weight: 800; white-space: nowrap; }
+    .section-head h3 { margin: 4px 0 0; font-size: 1.12rem; }
+    .count-pill { flex: none; padding: 4px 10px; border-radius: 999px; background: var(--ms-primary-soft); color: var(--ms-primary-strong); font-size: 0.8rem; font-weight: 800; white-space: nowrap; }
     .saved-list { display: flex; flex-direction: column; gap: 10px; }
     .saved-card { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--ms-line); border-radius: 12px; background: var(--ms-surface); cursor: pointer; transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease; }
     .saved-card:hover { border-color: var(--ms-primary); transform: translateY(-1px); }
@@ -378,8 +378,8 @@ export interface WithdrawDialogData {
     .bank-icon { flex: none; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--ms-canvas); color: var(--ms-primary-strong); }
     .saved-card.selected .bank-icon { background: var(--ms-primary); color: #fff; }
     .saved-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
-    .saved-copy strong { font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .saved-copy span { color: var(--ms-text-muted); font-size: 0.78rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .saved-copy strong { font-size: 1.02rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .saved-copy span { color: var(--ms-text-muted); font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .radio-mark { flex: none; color: var(--ms-text-muted); }
     .saved-card.selected .radio-mark { color: var(--ms-primary); }
     .remove-btn { flex: none; color: var(--ms-text-muted); }
@@ -387,27 +387,27 @@ export interface WithdrawDialogData {
     .new-card { border-style: dashed; }
     .new-card.selected { border-style: solid; }
     .account-form { display: grid; gap: 12px; margin-top: 4px; }
-    .lookup { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--ms-line); border-radius: 10px; background: var(--ms-canvas); color: var(--ms-text-muted); font-size: 0.8rem; }
+    .lookup { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--ms-line); border-radius: 10px; background: var(--ms-canvas); color: var(--ms-text-muted); font-size: 0.9rem; }
     .resolved { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border: 1px solid color-mix(in srgb, var(--ms-success) 28%, var(--ms-line)); border-radius: 10px; background: var(--ms-success-soft); color: var(--ms-success); }
     .resolved mat-icon { flex: none; }
     .resolved div { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-    .resolved strong { font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .resolved span { font-size: 0.76rem; opacity: 0.9; }
+    .resolved strong { font-size: 1.02rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .resolved span { font-size: 0.9rem; opacity: 0.9; }
     .save-row { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--ms-line); border-radius: 10px; background: var(--ms-canvas); }
-    .toggle-hint { margin: 0; color: var(--ms-text-muted); font-size: 0.76rem; line-height: 1.4; }
-    .saved-note { display: flex; align-items: center; gap: 6px; margin: 0; padding: 9px 12px; border-radius: 10px; background: var(--ms-success-soft); color: var(--ms-success); font-size: 0.8rem; }
+    .toggle-hint { margin: 0; color: var(--ms-text-muted); font-size: 0.9rem; line-height: 1.4; }
+    .saved-note { display: flex; align-items: center; gap: 6px; margin: 0; padding: 9px 12px; border-radius: 10px; background: var(--ms-success-soft); color: var(--ms-success); font-size: 0.9rem; }
     .saved-note mat-icon { font-size: 17px; width: 17px; height: 17px; }
     .amount-panel { min-width: 0; }
     .amount-card { display: flex; flex-direction: column; gap: 14px; padding: 20px; border: 1px solid var(--ms-line); border-radius: 16px; background: var(--ms-canvas); position: sticky; top: 0; }
     .amount-field { width: 100%; }
     .quick-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-    .quick-row button { border: 1px solid var(--ms-line); background: var(--ms-surface); border-radius: 999px; min-height: 36px; padding: 6px 10px; cursor: pointer; font: inherit; font-size: 0.8rem; font-weight: 600; color: var(--ms-text); transition: border-color 0.15s ease, background 0.15s ease; }
+    .quick-row button { border: 1px solid var(--ms-line); background: var(--ms-surface); border-radius: 999px; min-height: 36px; padding: 6px 10px; cursor: pointer; font: inherit; font-size: 0.9rem; font-weight: 600; color: var(--ms-text); transition: border-color 0.15s ease, background 0.15s ease; }
     .quick-row button:hover { border-color: var(--ms-primary); background: var(--ms-primary-soft); }
     .summary { margin: 0; display: flex; flex-direction: column; gap: 8px; }
-    .summary div { display: flex; justify-content: space-between; gap: 12px; font-size: 0.85rem; }
+    .summary div { display: flex; justify-content: space-between; gap: 12px; font-size: 0.98rem; }
     .summary dt { color: var(--ms-text-muted); }
     .summary dd { margin: 0; text-align: right; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .summary .total { padding-top: 8px; border-top: 1px solid var(--ms-line); font-size: 1rem; }
+    .summary .total { padding-top: 8px; border-top: 1px solid var(--ms-line); font-size: 1.12rem; }
     .cta { width: 100%; min-height: 48px; }
     .secure-note { display: flex; align-items: flex-start; gap: 6px; margin: 0; color: var(--ms-text-muted); font-size: 0.72rem; line-height: 1.4; }
     .secure-note mat-icon { flex: none; font-size: 15px; width: 15px; height: 15px; }
@@ -415,15 +415,15 @@ export interface WithdrawDialogData {
     .review-card { width: min(100%, 560px); display: flex; flex-direction: column; gap: 14px; }
     .review-card h3 { margin: 4px 0 0; }
     .review-list { margin: 0; display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--ms-line); border-radius: 12px; background: var(--ms-canvas); }
-    .review-list div { display: flex; justify-content: space-between; gap: 16px; font-size: 0.9rem; }
+    .review-list div { display: flex; justify-content: space-between; gap: 16px; font-size: 1.02rem; }
     .review-list dt { color: var(--ms-text-muted); }
     .review-list dd { margin: 0; text-align: right; font-weight: 600; }
-    .review-list .total { padding-top: 10px; border-top: 1px solid var(--ms-line); font-size: 1.05rem; }
+    .review-list .total { padding-top: 10px; border-top: 1px solid var(--ms-line); font-size: 1.12rem; }
     .review-actions { display: flex; justify-content: flex-end; gap: 8px; }
     .confirm-password { width: 100%; }
-    .error { margin: 0; color: var(--ms-error); font-size: 0.8rem; line-height: 1.45; }
-    .eyebrow { margin: 0; color: var(--ms-primary-strong); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
-    .muted { margin: 0; color: var(--ms-text-muted); font-size: 0.82rem; line-height: 1.5; }
+    .error { margin: 0; color: var(--ms-error); font-size: 0.9rem; line-height: 1.45; }
+    .eyebrow { margin: 0; color: var(--ms-primary-strong); font-size: 0.8rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+    .muted { margin: 0; color: var(--ms-text-muted); font-size: 0.98rem; line-height: 1.5; }
     .small { font-size: 0.72rem; }
 
     /* ── Field-card form language (matches the store editor) ───────────── */
@@ -434,13 +434,13 @@ export interface WithdrawDialogData {
     .wfield:focus-within { border-color: var(--ms-primary); background: var(--ms-surface); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ms-primary) 12%, transparent); }
     .wfield.has-error { border-color: var(--ms-error); }
     .wfield-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-    .wfield-label { color: var(--ms-text-muted); font-size: 0.61rem; font-weight: 800; letter-spacing: 0.075em; text-transform: uppercase; }
-    .wfield-hint, .wfield-help { color: var(--ms-text-muted); font-size: 0.6rem; line-height: 1.4; }
+    .wfield-label { color: var(--ms-text-muted); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.075em; text-transform: uppercase; }
+    .wfield-hint, .wfield-help { color: var(--ms-text-muted); font-size: 0.72rem; line-height: 1.4; }
     .wfield-hint { flex: none; font-variant-numeric: tabular-nums; }
-    .wfield-error { color: var(--ms-error); font-size: 0.6rem; line-height: 1.4; }
+    .wfield-error { color: var(--ms-error); font-size: 0.72rem; line-height: 1.4; }
     .winput-shell { display: flex; min-height: 22px; align-items: center; gap: 7px; }
     .winput-shell > mat-icon { width: 17px; height: 17px; flex: none; color: var(--ms-text-muted); font-size: 17px; }
-    .winput-shell input { width: 100%; min-width: 0; padding: 2px 0; border: 0; outline: 0; background: transparent; color: var(--ms-text); font: inherit; font-size: 0.9rem; line-height: 1.4; }
+    .winput-shell input { width: 100%; min-width: 0; padding: 2px 0; border: 0; outline: 0; background: transparent; color: var(--ms-text); font: inherit; font-size: 1.02rem; line-height: 1.4; }
     .winput-shell input::placeholder { color: color-mix(in srgb, var(--ms-text-muted) 70%, transparent); }
     .wselect-chevron { margin-left: -4px; pointer-events: none; }
     .wfield-action { display: grid; width: 28px; height: 28px; flex: none; place-items: center; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--ms-text-muted); cursor: pointer; }
@@ -448,8 +448,8 @@ export interface WithdrawDialogData {
     .wfield-action mat-icon { width: 17px !important; height: 17px !important; margin: 0; font-size: 17px !important; color: inherit; }
     .wfield--amount { background: var(--ms-surface); }
     .wamount-shell { gap: 5px; }
-    .wcurrency { flex: none; color: var(--ms-text); font-family: var(--ms-font-display); font-size: 1.1rem; font-weight: 750; }
-    .wfield--amount input { font-size: 1.25rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .wcurrency { flex: none; color: var(--ms-text); font-family: var(--ms-font-display); font-size: 1.18rem; font-weight: 750; }
+    .wfield--amount input { font-size: 1.3rem; font-weight: 750; font-variant-numeric: tabular-nums; }
     .amount-card .wfield { background: var(--ms-surface); }
     .wsave-card { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--ms-line); border-radius: 13px; background: var(--ms-canvas); color: var(--ms-text); cursor: pointer; }
     .wsave-card.is-on { border-color: var(--ms-primary); background: var(--ms-primary-soft); }
@@ -458,8 +458,8 @@ export interface WithdrawDialogData {
     .wsave-icon { display: grid; width: 30px; height: 30px; flex: none; place-items: center; border-radius: 9px; background: var(--ms-surface); color: var(--ms-primary-strong); }
     .wsave-icon mat-icon { width: 16px; height: 16px; font-size: 16px; }
     .wsave-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 1px; }
-    .wsave-copy strong { font-size: 0.66rem; font-weight: 750; }
-    .wsave-copy small { color: var(--ms-text-muted); font-size: 0.58rem; line-height: 1.35; }
+    .wsave-copy strong { font-size: 0.74rem; font-weight: 750; }
+    .wsave-copy small { color: var(--ms-text-muted); font-size: 0.72rem; line-height: 1.35; }
     .wswitch { position: relative; width: 40px; height: 23px; flex: none; border-radius: 999px; background: color-mix(in srgb, var(--ms-text-muted) 30%, transparent); }
     .wswitch span { position: absolute; top: 3px; left: 3px; width: 17px; height: 17px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(9, 9, 11, 0.22); }
     .wsave-card.is-on .wswitch { background: var(--ms-primary); }
@@ -467,7 +467,7 @@ export interface WithdrawDialogData {
     .remove-btn { display: grid; width: 30px; height: 30px; flex: none; place-items: center; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--ms-text-muted); cursor: pointer; }
     .remove-btn:hover { background: var(--ms-error-soft); color: var(--ms-error); }
     .remove-btn mat-icon { width: 17px; height: 17px; font-size: 17px; }
-    .primary-btn, .secondary-btn { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; gap: 5px; padding: 0 13px; border-radius: 11px; font: inherit; font-size: 0.68rem; font-weight: 800; cursor: pointer; }
+    .primary-btn, .secondary-btn { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; gap: 5px; padding: 0 13px; border-radius: 11px; font: inherit; font-size: 0.8rem; font-weight: 800; cursor: pointer; }
     .primary-btn { border: 0; background: linear-gradient(135deg, var(--ms-primary), var(--ms-primary-strong)); color: var(--ms-ink); box-shadow: 0 9px 20px color-mix(in srgb, var(--ms-primary) 22%, transparent); }
     .secondary-btn { border: 1px solid var(--ms-line); background: var(--ms-surface); color: var(--ms-text); }
     .primary-btn:disabled, .secondary-btn:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }

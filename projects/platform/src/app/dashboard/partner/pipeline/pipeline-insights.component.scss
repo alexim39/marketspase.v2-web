@@ -28,7 +28,7 @@
 .eyebrow {
   margin: 0;
   color: var(--ms-primary-strong);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -36,14 +36,14 @@
 
 .panel-head h2 {
   margin: 2px 0 0;
-  font-size: 0.92rem;
+  font-size: 1.04rem;
   letter-spacing: -0.02em;
 }
 
 .panel-sub {
   margin: 2px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
 }
 
 .count-pill {
@@ -55,7 +55,7 @@
   border-radius: 999px;
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 800;
 }
 
@@ -100,13 +100,13 @@
   overflow: hidden;
   width: 100%;
   color: var(--ms-text-muted);
-  font-size: 0.52rem;
+  font-size: 0.62rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .stage-card strong {
-  font-size: 1.02rem;
+  font-size: 1.12rem;
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
 }
@@ -135,7 +135,7 @@
 
 .stage-card small {
   color: var(--ms-text-soft);
-  font-size: 0.48rem;
+  font-size: 0.6rem;
 }
 
 .tool-list {
@@ -185,13 +185,13 @@
 }
 
 .tool-list strong {
-  font-size: 0.64rem;
+  font-size: 0.74rem;
 }
 
 .tool-list small {
   overflow: hidden;
   color: var(--ms-text-muted);
-  font-size: 0.52rem;
+  font-size: 0.62rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

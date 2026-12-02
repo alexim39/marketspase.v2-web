@@ -27,7 +27,7 @@
 .card-avatar {
   display: inline-flex;
   flex: none;
-  font-size: 0.86rem;
+  font-size: 1.02rem;
 }
 
 .card-id {
@@ -41,7 +41,7 @@
 .card-name {
   overflow: hidden;
   color: var(--ms-text);
-  font-size: 0.85rem;
+  font-size: 0.98rem;
   font-weight: 750;
   text-decoration: none;
   text-overflow: ellipsis;
@@ -59,7 +59,7 @@
   gap: 3px;
   overflow: hidden;
   color: var(--ms-text-muted);
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -73,7 +73,7 @@
 
 .card-email {
   color: var(--ms-text-soft);
-  font-size: 0.63rem;
+  font-size: 0.74rem;
 }
 
 .card-meta {
@@ -90,7 +90,7 @@
   border-radius: 7px;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   font-weight: 650;
 }
 
@@ -123,7 +123,7 @@
   gap: 3px;
   padding: 2px 7px;
   border-radius: 999px;
-  font-size: 0.57rem;
+  font-size: 0.72rem;
   font-weight: 750;
 }
 
@@ -164,7 +164,7 @@
   color: var(--ms-primary-strong);
   cursor: pointer;
   font: inherit;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 750;
 }
 
@@ -212,7 +212,7 @@
   color: var(--ms-text);
   cursor: pointer;
   font: inherit;
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 700;
   text-decoration: none;
 }

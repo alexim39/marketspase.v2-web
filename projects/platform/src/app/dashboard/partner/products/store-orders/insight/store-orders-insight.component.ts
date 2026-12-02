@@ -105,11 +105,11 @@ const weekStart = (date: Date): Date => {
       flex-wrap: wrap;
       margin-bottom: 14px;
     }
-    .eyebrow { margin: 0; color: var(--ms-primary-strong); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
-    .insight-head h2 { margin: 4px 0 4px; font-size: 1.08rem; letter-spacing: -0.02em; }
-    .insight-head p { margin: 0; color: var(--ms-text-muted); font-size: 0.78rem; line-height: 1.45; }
-    .revenue { flex: none; padding: 6px 10px; border-radius: 10px; background: var(--ms-primary-soft); color: var(--ms-primary-strong); font-size: 0.9rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-    .revenue small { display: block; font-size: 0.58rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; opacity: 0.8; }
+    .eyebrow { margin: 0; color: var(--ms-primary-strong); font-size: 0.8rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+    .insight-head h2 { margin: 4px 0 4px; font-size: 1.18rem; letter-spacing: -0.02em; }
+    .insight-head p { margin: 0; color: var(--ms-text-muted); font-size: 0.9rem; line-height: 1.45; }
+    .revenue { flex: none; padding: 6px 10px; border-radius: 10px; background: var(--ms-primary-soft); color: var(--ms-primary-strong); font-size: 1.02rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .revenue small { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; opacity: 0.8; }
 
     .insight-body {
       display: grid;
@@ -121,15 +121,15 @@ const weekStart = (date: Date): Date => {
     .week-bars { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; height: 150px; padding: 8px 2px 0; border-bottom: 1px solid var(--ms-line); }
     .week { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; }
     .week .bar { display: block; width: 100%; max-width: 34px; min-height: 3px; border-radius: 5px 5px 0 0; background: linear-gradient(180deg, var(--ms-primary), color-mix(in srgb, var(--ms-primary) 58%, transparent)); transition: height 240ms ease; }
-    .week small { color: var(--ms-text-muted); font-size: 0.6rem; white-space: nowrap; }
+    .week small { color: var(--ms-text-muted); font-size: 0.72rem; white-space: nowrap; }
     .no-sales { display: flex; align-items: center; gap: 10px; min-height: 120px; padding: 16px; border: 1px dashed var(--ms-line); border-radius: var(--ms-radius-lg); color: var(--ms-text-muted); }
     .no-sales > mat-icon { flex: none; width: 38px; height: 38px; padding: 8px; box-sizing: border-box; border-radius: 10px; background: var(--ms-primary-soft); color: var(--ms-primary-strong); }
     .no-sales > div { display: flex; flex-direction: column; gap: 2px; }
-    .no-sales strong { color: var(--ms-text); font-size: 0.84rem; }
+    .no-sales strong { color: var(--ms-text); font-size: 0.98rem; }
     .no-sales span { font-size: 0.72rem; line-height: 1.45; }
 
     .status-side { display: flex; flex-direction: column; gap: 2px; }
-    .status-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--ms-line); font-size: 0.76rem; }
+    .status-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--ms-line); font-size: 0.9rem; }
     .status-row:first-child { border-top: 0; }
     .status-row span:nth-child(2) { flex: 1; color: var(--ms-text-muted); }
     .status-row strong { font-variant-numeric: tabular-nums; }
@@ -138,13 +138,13 @@ const weekStart = (date: Date): Date => {
     .dot--ok { background: var(--ms-success); }
     .dot--info { background: var(--ms-info); }
     .dot--bad { background: var(--ms-error); }
-    .status-side a { margin-top: 8px; color: var(--ms-primary-strong); font-size: 0.7rem; font-weight: 700; text-decoration: none; }
+    .status-side a { margin-top: 8px; color: var(--ms-primary-strong); font-size: 0.8rem; font-weight: 700; text-decoration: none; }
     .status-side a:hover { text-decoration: underline; }
 
     .insight-empty { display: flex; align-items: center; gap: 12px; padding: 16px; border: 1px dashed var(--ms-line); border-radius: var(--ms-radius-lg); color: var(--ms-text-muted); flex-wrap: wrap; }
     .insight-empty > mat-icon { flex: none; width: 38px; height: 38px; padding: 8px; box-sizing: border-box; border-radius: 10px; background: var(--ms-primary-soft); color: var(--ms-primary-strong); }
     .insight-empty > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
-    .insight-empty strong { color: var(--ms-text); font-size: 0.84rem; }
+    .insight-empty strong { color: var(--ms-text); font-size: 0.98rem; }
     .insight-empty span { font-size: 0.72rem; line-height: 1.45; }
     .insight-empty a { flex: none; }
 

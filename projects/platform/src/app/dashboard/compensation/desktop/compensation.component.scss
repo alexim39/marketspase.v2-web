@@ -26,16 +26,16 @@
 .hero-content, .hero-rank { position: relative; z-index: 1; }
 .hero-content { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
 .hero-main { display: flex; min-width: 0; flex-direction: column; gap: 0; flex: 1 1 560px; }
-.hero-kicker { display: inline-flex; align-items: center; gap: 5px; color: #c7d2fe; font-size: 0.58rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+.hero-kicker { display: inline-flex; align-items: center; gap: 5px; color: #c7d2fe; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
 .hero-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08); }
-.hero-main h1 { margin: 4px 0 0; font-family: var(--ms-font-display); font-size: clamp(1.65rem, 2.7vw, 2.2rem); letter-spacing: -0.045em; line-height: 1.05; }
+.hero-main h1 { margin: 4px 0 0; font-family: var(--ms-font-display); font-size: clamp(2rem, 2.8vw, 2.55rem); letter-spacing: -0.045em; line-height: 1.05; }
 .hero-subtitle { max-width: 62em; margin: 6px 0 0; color: rgba(255, 255, 255, 0.66); font-size: 0.72rem; line-height: 1.45; }
-.hero-label { display: block; margin-top: 16px; color: rgba(255, 255, 255, 0.55); font-size: 0.54rem; font-weight: 750; letter-spacing: 0.07em; text-transform: uppercase; }
+.hero-label { display: block; margin-top: 16px; color: rgba(255, 255, 255, 0.55); font-size: 0.66rem; font-weight: 750; letter-spacing: 0.07em; text-transform: uppercase; }
 .hero-value { display: block; margin-top: 2px; color: #fff; font-family: var(--ms-font-display); font-size: clamp(2.2rem, 4.2vw, 3.2rem); font-weight: 800; letter-spacing: -0.045em; line-height: 1; font-variant-numeric: tabular-nums; }
 .hero-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
-.hero-chips span { padding: 3px 8px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px; background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.74); font-size: 0.55rem; font-weight: 650; }
+.hero-chips span { padding: 3px 8px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px; background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.74); font-size: 0.66rem; font-weight: 650; }
 .hero-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
-.hero-btn { display: inline-flex; min-height: 40px; align-items: center; gap: 5px; padding: 0 12px; border-radius: 10px; font: inherit; font-size: 0.67rem; font-weight: 750; text-decoration: none; cursor: pointer; }
+.hero-btn { display: inline-flex; min-height: 40px; align-items: center; gap: 5px; padding: 0 12px; border-radius: 10px; font: inherit; font-size: 0.8rem; font-weight: 750; text-decoration: none; cursor: pointer; }
 .hero-btn mat-icon { width: 16px; height: 16px; font-size: 16px; }
 .hero-btn--light { border: 0; background: rgba(255, 255, 255, 0.95); color: #171428; }
 .hero-btn--light:hover { background: #fff; }
@@ -44,32 +44,32 @@
 
 .hero-stats { display: flex; min-width: 300px; flex: 0 1 360px; flex-direction: column; gap: 6px; }
 .hero-stats > div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 10px 13px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 10px; background: rgba(255, 255, 255, 0.08); }
-.hero-stats span { color: rgba(255, 255, 255, 0.62); font-size: 0.58rem; font-weight: 650; }
-.hero-stats strong { color: #fff; font-size: 0.82rem; font-variant-numeric: tabular-nums; text-align: right; }
+.hero-stats span { color: rgba(255, 255, 255, 0.62); font-size: 0.72rem; font-weight: 650; }
+.hero-stats strong { color: #fff; font-size: 0.98rem; font-variant-numeric: tabular-nums; text-align: right; }
 
 .hero-rank { display: grid; grid-template-columns: 260px minmax(0, 1fr); align-items: center; gap: 16px; margin-top: 17px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.13); }
 .rank-copy { display: flex; min-width: 0; flex-direction: column; gap: 1px; }
-.rank-copy > span { color: rgba(255, 255, 255, 0.66); font-size: 0.56rem; font-weight: 750; letter-spacing: 0.05em; text-transform: uppercase; }
-.rank-copy > strong { color: #fff; font-family: var(--ms-font-display); font-size: 1.22rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
-.rank-copy > small { color: rgba(255, 255, 255, 0.5); font-size: 0.54rem; }
+.rank-copy > span { color: rgba(255, 255, 255, 0.66); font-size: 0.72rem; font-weight: 750; letter-spacing: 0.05em; text-transform: uppercase; }
+.rank-copy > strong { color: #fff; font-family: var(--ms-font-display); font-size: 1.3rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.rank-copy > small { color: rgba(255, 255, 255, 0.5); font-size: 0.66rem; }
 .rank-track { height: 8px; overflow: hidden; border-radius: 999px; background: rgba(255, 255, 255, 0.16); }
 .rank-track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--ms-primary-strong), var(--ms-primary-bright)); transition: width 300ms ease; }
 
 .workspace-tabs { position: sticky; top: 72px; z-index: 14; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 5px; border: 1px solid var(--ms-line); border-radius: 14px; background: color-mix(in srgb, var(--ms-surface) 94%, transparent); box-shadow: var(--ms-shadow-sm); backdrop-filter: saturate(160%) blur(16px); scroll-margin-top: 82px; }
-.workspace-tabs button { display: flex; min-height: 42px; align-items: center; justify-content: center; gap: 6px; padding: 0 10px; border: 0; border-radius: 10px; background: transparent; color: var(--ms-text-muted); font: inherit; font-size: 0.7rem; font-weight: 650; cursor: pointer; }
+.workspace-tabs button { display: flex; min-height: 42px; align-items: center; justify-content: center; gap: 6px; padding: 0 10px; border: 0; border-radius: 10px; background: transparent; color: var(--ms-text-muted); font: inherit; font-size: 0.8rem; font-weight: 650; cursor: pointer; }
 .workspace-tabs button:hover { background: var(--ms-surface-3); color: var(--ms-text); }
 .workspace-tabs button.active { background: var(--ms-primary-soft); color: var(--ms-primary-strong); }
 .workspace-tabs mat-icon { width: 18px; height: 18px; font-size: 18px; }
-.tab-count { display: inline-grid; min-width: 19px; height: 19px; padding: 0 5px; place-items: center; border-radius: 999px; background: var(--ms-canvas); color: var(--ms-text-muted); font-size: 0.53rem; font-weight: 800; }
+.tab-count { display: inline-grid; min-width: 19px; height: 19px; padding: 0 5px; place-items: center; border-radius: 999px; background: var(--ms-canvas); color: var(--ms-text-muted); font-size: 0.66rem; font-weight: 800; }
 .workspace-tabs button.active .tab-count { background: var(--ms-primary); color: var(--ms-ink-text); }
 .tab-count--warm { background: var(--ms-warning-soft); color: var(--ms-warning); }
 
 .inline-alert { display: flex; align-items: center; gap: 8px; padding: 10px 13px; border: 1px solid color-mix(in srgb, var(--ms-error) 28%, var(--ms-line)); border-radius: 12px; background: var(--ms-error-soft); color: var(--ms-error); }
 .inline-alert > mat-icon { width: 18px; height: 18px; flex: none; font-size: 18px; }
 .inline-alert span { flex: 1; color: var(--ms-text); font-size: 0.72rem; line-height: 1.45; }
-.inline-alert button { min-height: 34px; padding: 0 10px; border: 1px solid color-mix(in srgb, var(--ms-error) 30%, transparent); border-radius: 8px; background: var(--ms-surface); color: var(--ms-error); font: inherit; font-size: 0.64rem; font-weight: 750; cursor: pointer; }
+.inline-alert button { min-height: 34px; padding: 0 10px; border: 1px solid color-mix(in srgb, var(--ms-error) 30%, transparent); border-radius: 8px; background: var(--ms-surface); color: var(--ms-error); font: inherit; font-size: 0.74rem; font-weight: 750; cursor: pointer; }
 .cancel-link { padding: 10px; color: var(--ms-primary-strong); font-size: 0.72rem; font-weight: 700; text-decoration: none; }
-.board-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 0 2px; color: var(--ms-text-muted); font-size: 0.6rem; }
+.board-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 0 2px; color: var(--ms-text-muted); font-size: 0.72rem; }
 
 @media (max-width: 1180px) {
   .comp-hero { padding: 20px; }

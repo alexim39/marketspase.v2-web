@@ -5,13 +5,13 @@
 .tools-page { display: flex; flex-direction: column; gap: 12px; }
 
 .section-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 0 2px; }
-.section-head h2 { margin: 2px 0 0; font-family: var(--ms-font-display); font-size: 1.18rem; letter-spacing: -0.03em; }
-.section-head p:not(.eyebrow) { margin: 4px 0 0; color: var(--ms-text-muted); font-size: 0.68rem; line-height: 1.45; }
-.section-head .secondary-btn { min-height: 38px; font-size: 0.65rem; }
+.section-head h2 { margin: 2px 0 0; font-family: var(--ms-font-display); font-size: 1.3rem; letter-spacing: -0.03em; }
+.section-head p:not(.eyebrow) { margin: 4px 0 0; color: var(--ms-text-muted); font-size: 0.8rem; line-height: 1.45; }
+.section-head .secondary-btn { min-height: 38px; font-size: 0.74rem; }
 
 .surface-card { padding: 18px; }
-.card-head h2 { font-size: 0.98rem; }
-.card-head p:not(.eyebrow) { max-width: 46em; font-size: 0.68rem; }
+.card-head h2 { font-size: 1.04rem; }
+.card-head p:not(.eyebrow) { max-width: 46em; font-size: 0.8rem; }
 
 .board-actions { gap: 12px; }
 .action-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
@@ -42,7 +42,7 @@
 
 .action-copy { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
 .action-copy strong { overflow: hidden; font-size: 0.71rem; text-overflow: ellipsis; white-space: nowrap; }
-.action-copy small { display: -webkit-box; overflow: hidden; color: var(--ms-text-muted); font-size: 0.6rem; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.action-copy small { display: -webkit-box; overflow: hidden; color: var(--ms-text-muted); font-size: 0.72rem; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 
 .tool-card { gap: 12px; }
 .tool-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
@@ -57,7 +57,7 @@
 
 .tool-copy { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
 .tool-copy strong { font-size: 0.72rem; }
-.tool-copy small { display: -webkit-box; overflow: hidden; color: var(--ms-text-muted); font-size: 0.6rem; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.tool-copy small { display: -webkit-box; overflow: hidden; color: var(--ms-text-muted); font-size: 0.72rem; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 
 .spin { animation: spin 0.9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }

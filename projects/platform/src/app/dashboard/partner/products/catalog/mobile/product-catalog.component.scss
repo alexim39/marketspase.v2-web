@@ -45,7 +45,7 @@
   border-radius: 999px;
   background: var(--ms-primary);
   color: var(--ms-ink-text);
-  font-size: 0.5rem;
+  font-size: 0.62rem;
   font-weight: 800;
 }
 
@@ -71,7 +71,7 @@
 .store-hero .eyebrow {
   margin: 0;
   color: rgba(255, 255, 255, 0.62);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -88,7 +88,7 @@
 .store-hero p {
   margin: 4px 0 0;
   color: rgba(255, 255, 255, 0.72);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   line-height: 1.4;
 }
 
@@ -108,7 +108,7 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.1);
   color: rgba(255, 255, 255, 0.85);
-  font-size: 0.53rem;
+  font-size: 0.66rem;
   font-weight: 700;
 }
 
@@ -182,7 +182,7 @@
 
 .search-pill input::placeholder {
   color: var(--ms-text-muted);
-  font-size: 0.76rem;
+  font-size: 0.9rem;
 }
 
 .search-pill input::-webkit-search-cancel-button {
@@ -257,7 +257,7 @@
   background: var(--ms-surface);
   color: var(--ms-text-muted);
   font: inherit;
-  font-size: 0.65rem;
+  font-size: 0.74rem;
   font-weight: 650;
   white-space: nowrap;
   cursor: pointer;
@@ -272,7 +272,7 @@
   border-radius: 999px;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.52rem;
+  font-size: 0.62rem;
   font-weight: 800;
 }
 
@@ -299,7 +299,7 @@
 .results-head .eyebrow {
   margin: 0 0 2px;
   color: var(--ms-primary-strong);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -308,7 +308,7 @@
 .results-head h2 {
   margin: 0;
   font-family: var(--ms-font-display);
-  font-size: 0.98rem;
+  font-size: 1.04rem;
   letter-spacing: -0.025em;
 }
 
@@ -319,7 +319,7 @@
   flex: none;
   padding-bottom: 2px;
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
 }
 
 .clear-filters {
@@ -328,7 +328,7 @@
   background: transparent;
   color: var(--ms-primary-strong);
   font: inherit;
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 750;
   cursor: pointer;
 }
@@ -389,7 +389,7 @@
   gap: 2px;
   padding: 2px 6px;
   border-radius: 999px;
-  font-size: 0.49rem;
+  font-size: 0.6rem;
   font-weight: 800;
   line-height: 1.4;
 }
@@ -441,7 +441,7 @@
 .product-copy small {
   overflow: hidden;
   color: var(--ms-primary-strong);
-  font-size: 0.53rem;
+  font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-overflow: ellipsis;
@@ -477,7 +477,7 @@
 
 .price {
   overflow: hidden;
-  font-size: 0.76rem;
+  font-size: 0.9rem;
   font-weight: 750;
   font-variant-numeric: tabular-nums;
   text-overflow: ellipsis;
@@ -485,7 +485,7 @@
 }
 
 .stock {
-  font-size: 0.53rem;
+  font-size: 0.66rem;
   font-weight: 650;
 }
 
@@ -536,7 +536,7 @@
   border-radius: 999px;
   background: var(--ms-success);
   color: #06220f;
-  font-size: 0.49rem;
+  font-size: 0.6rem;
   font-weight: 800;
 }
 
@@ -569,7 +569,7 @@
 
 .state-card strong {
   font-family: var(--ms-font-display);
-  font-size: 0.92rem;
+  font-size: 1.04rem;
   letter-spacing: -0.02em;
 }
 
@@ -577,7 +577,7 @@
   max-width: 30em;
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   line-height: 1.45;
 }
 

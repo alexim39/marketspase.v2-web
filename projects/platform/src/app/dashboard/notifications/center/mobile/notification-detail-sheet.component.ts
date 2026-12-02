@@ -115,18 +115,18 @@ export type NotificationSheetAction =
     .notif-icon--bad { background: var(--ms-error-soft); color: var(--ms-error); }
     .notif-icon--neutral { background: var(--ms-canvas); color: var(--ms-text-muted); }
     .sheet-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-    .sheet-kicker { display: flex; align-items: center; gap: 6px; color: var(--ms-text-muted); font-size: 0.62rem; }
-    .kind-chip { display: inline-flex; align-items: center; padding: 2px 6px; border-radius: 999px; font-size: 0.58rem; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap; }
+    .sheet-kicker { display: flex; align-items: center; gap: 6px; color: var(--ms-text-muted); font-size: 0.74rem; }
+    .kind-chip { display: inline-flex; align-items: center; padding: 2px 6px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap; }
     .kind-chip--info { background: var(--ms-info-soft); color: var(--ms-info); }
     .kind-chip--warn { background: var(--ms-warning-soft); color: var(--ms-warning); }
     .kind-chip--ok { background: var(--ms-success-soft); color: var(--ms-success); }
     .kind-chip--purple { background: var(--ms-primary-soft); color: var(--ms-primary-strong); }
     .kind-chip--bad { background: var(--ms-error-soft); color: var(--ms-error); }
     .kind-chip--neutral { background: var(--ms-canvas); color: var(--ms-text-muted); }
-    .sheet-title h2 { margin: 0; font-size: 1.02rem; line-height: 1.3; letter-spacing: -0.01em; }
-    .sheet-body { margin: 0; color: var(--ms-text-soft); font-size: 0.84rem; line-height: 1.55; white-space: pre-line; }
+    .sheet-title h2 { margin: 0; font-size: 1.12rem; line-height: 1.3; letter-spacing: -0.01em; }
+    .sheet-body { margin: 0; color: var(--ms-text-soft); font-size: 0.98rem; line-height: 1.55; white-space: pre-line; }
     .sheet-meta { display: flex; flex-wrap: wrap; gap: 5px; }
-    .sheet-meta span { padding: 3px 8px; border-radius: 999px; background: var(--ms-canvas); color: var(--ms-text-muted); font-size: 0.62rem; font-weight: 650; }
+    .sheet-meta span { padding: 3px 8px; border-radius: 999px; background: var(--ms-canvas); color: var(--ms-text-muted); font-size: 0.74rem; font-weight: 650; }
     .primary-action { width: 100%; min-height: 48px; }
     .primary-action mat-icon { margin-right: 4px; }
     .sheet-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }

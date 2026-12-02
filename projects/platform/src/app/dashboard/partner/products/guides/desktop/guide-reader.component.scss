@@ -67,7 +67,7 @@
 
 .guide-category {
   color: #c7d2fe;
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -75,7 +75,7 @@
 
 .dot {
   color: rgba(255, 255, 255, 0.35);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
 }
 
 .guide-time {
@@ -83,7 +83,7 @@
   align-items: center;
   gap: 3px;
   color: rgba(255, 255, 255, 0.58);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
 }
 
 .guide-time mat-icon {
@@ -105,7 +105,7 @@
   max-width: 52ch;
   margin: 7px 0 0;
   color: rgba(255, 255, 255, 0.7);
-  font-size: 0.76rem;
+  font-size: 0.9rem;
   line-height: 1.5;
 }
 
@@ -133,7 +133,7 @@
 .eyebrow {
   margin: 0;
   color: var(--ms-primary-strong);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -142,7 +142,7 @@
 .section-head h3,
 .next-step h3 {
   margin: 2px 0 0;
-  font-size: 0.98rem;
+  font-size: 1.04rem;
   letter-spacing: -0.02em;
 }
 
@@ -152,7 +152,7 @@
   border-radius: 999px;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -198,7 +198,7 @@
   border-radius: 50%;
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   font-weight: 800;
 }
 
@@ -209,7 +209,7 @@
 
 .step-copy h4 {
   margin: 0;
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   letter-spacing: -0.01em;
   line-height: 1.35;
 }
@@ -252,14 +252,14 @@
 
 .tip-card strong {
   display: block;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
 }
 
 .tip-card p {
   max-width: 66ch;
   margin: 2px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   line-height: 1.5;
 }
 
@@ -280,13 +280,13 @@
   max-width: 46ch;
   margin: 2px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   line-height: 1.4;
 }
 
 .next-step a {
   min-height: 40px;
-  font-size: 0.64rem;
+  font-size: 0.74rem;
 }
 
 .next-step a mat-icon {
@@ -319,12 +319,12 @@
 }
 
 .feedback-copy strong {
-  font-size: 0.7rem;
+  font-size: 0.8rem;
 }
 
 .feedback-copy span {
   color: var(--ms-text-muted);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
 }
 
 .feedback-actions {
@@ -334,7 +334,7 @@
 
 .feedback-actions button {
   min-height: 34px;
-  font-size: 0.6rem;
+  font-size: 0.72rem;
 }
 
 .feedback-actions mat-icon {
@@ -349,7 +349,7 @@
   align-items: center;
   gap: 4px;
   color: var(--ms-success);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   font-weight: 700;
 }
 
@@ -416,12 +416,12 @@
 
 .pager-btn small {
   color: var(--ms-text-muted);
-  font-size: 0.53rem;
+  font-size: 0.66rem;
 }
 
 .pager-btn strong {
   overflow: hidden;
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -485,14 +485,14 @@
 
 .related-copy strong {
   overflow: hidden;
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .related-copy small {
   color: var(--ms-text-muted);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
 }
 
 .related-grid button > mat-icon {

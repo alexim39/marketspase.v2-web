@@ -135,7 +135,7 @@ import {
     .eyebrow {
       margin: 0;
       color: var(--ms-primary-strong);
-      font-size: 0.58rem;
+      font-size: 0.72rem;
       font-weight: 800;
       letter-spacing: 0.11em;
       text-transform: uppercase;
@@ -144,7 +144,7 @@ import {
     .filter-head h2 {
       margin: 2px 0 0;
       font-family: var(--ms-font-display);
-      font-size: 1.12rem;
+      font-size: 1.18rem;
       letter-spacing: -0.03em;
     }
 
@@ -168,7 +168,7 @@ import {
     .field-label,
     .filter-group legend {
       color: var(--ms-text-muted);
-      font-size: 0.61rem;
+      font-size: 0.72rem;
       font-weight: 800;
       letter-spacing: 0.09em;
       text-transform: uppercase;
@@ -194,7 +194,7 @@ import {
       background: transparent;
       color: var(--ms-text);
       font: inherit;
-      font-size: 0.84rem;
+      font-size: 0.98rem;
       font-weight: 650;
     }
 
@@ -268,7 +268,7 @@ import {
       background: var(--ms-surface);
       color: var(--ms-text);
       font: inherit;
-      font-size: 0.8rem;
+      font-size: 0.9rem;
       text-align: left;
       cursor: pointer;
     }
@@ -333,7 +333,7 @@ import {
       gap: 5px;
       margin: 0;
       color: var(--ms-text-muted);
-      font-size: 0.7rem;
+      font-size: 0.8rem;
       line-height: 1.45;
     }
 
@@ -364,7 +364,7 @@ import {
       gap: 5px;
       border-radius: 13px;
       font: inherit;
-      font-size: 0.78rem;
+      font-size: 0.9rem;
       font-weight: 800;
       cursor: pointer;
     }

@@ -90,7 +90,7 @@
   border-radius: 999px;
   background: rgba(52, 211, 153, 0.12);
   color: #a7f3d0;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -127,13 +127,12 @@
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
-
 .partners-hero h1 {
   max-width: 18ch;
   margin: 14px 0 0;
   color: #fff;
   font-family: var(--ms-font-display);
-  font-size: clamp(1.85rem, 3vw, 2.5rem);
+  font-size: clamp(2rem, 2.8vw, 2.55rem);
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 1.05;
@@ -143,7 +142,7 @@
   max-width: 60ch;
   margin: 9px 0 0;
   color: rgba(255, 255, 255, 0.7);
-  font-size: 0.86rem;
+  font-size: 1.02rem;
   line-height: 1.55;
 }
 
@@ -163,7 +162,7 @@
   gap: 5px;
   padding: 0 13px;
   border-radius: 10px;
-  font-size: 0.76rem;
+  font-size: 0.9rem;
   font-weight: 750;
   text-decoration: none;
 }
@@ -204,7 +203,7 @@
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 7px;
   color: rgba(255, 255, 255, 0.68);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 650;
 }
 
@@ -216,7 +215,7 @@
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.1);
   color: #e0e7ff;
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 800;
 }
 
@@ -293,7 +292,7 @@
 .metric-tile strong {
   color: #fff;
   font-family: var(--ms-font-display);
-  font-size: 1.22rem;
+  font-size: 1.3rem;
   font-variant-numeric: tabular-nums;
   font-weight: 800;
   letter-spacing: -0.03em;
@@ -302,14 +301,14 @@
 
 .metric-tile span {
   color: rgba(255, 255, 255, 0.6);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 650;
 }
 
 .metric-tile small {
   overflow: hidden;
   color: rgba(255, 255, 255, 0.42);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -347,7 +346,7 @@
   color: currentColor;
   cursor: pointer;
   font: inherit;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 750;
 }
 
@@ -377,7 +376,7 @@
 .eyebrow {
   display: block;
   color: var(--ms-text-muted);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -387,7 +386,7 @@
   margin: 1px 0 0;
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: 1.1rem;
+  font-size: 1.18rem;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
@@ -411,7 +410,7 @@
   color: var(--ms-text-muted);
   cursor: pointer;
   font: inherit;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 700;
 }
 
@@ -512,7 +511,7 @@
   color: var(--ms-text-muted);
   cursor: pointer;
   font: inherit;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 650;
   white-space: nowrap;
 }
@@ -537,7 +536,7 @@
   border-radius: 999px;
   background: var(--ms-surface);
   color: var(--ms-text-muted);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 800;
 }
 
@@ -553,7 +552,7 @@
   color: var(--ms-primary-strong);
   cursor: pointer;
   font: inherit;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 700;
 }
 
@@ -597,7 +596,7 @@
 
 .pager > span {
   color: var(--ms-text-muted);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
 }
 
 .pager > div {
@@ -617,7 +616,7 @@
   color: var(--ms-text);
   cursor: pointer;
   font: inherit;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 700;
 }
 
@@ -663,14 +662,14 @@
 .empty-card h3 {
   margin: 0;
   color: var(--ms-text);
-  font-size: 1rem;
+  font-size: 1.12rem;
 }
 
 .empty-card p {
   max-width: 40em;
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.78rem;
+  font-size: 0.9rem;
   line-height: 1.55;
 }
 
@@ -687,7 +686,7 @@
   color: var(--ms-ink);
   cursor: pointer;
   font: inherit;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 750;
   text-decoration: none;
 }

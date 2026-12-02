@@ -46,12 +46,11 @@ display: flex;
 .page-title {
   min-width: 0;
 }
-
 .page-title h1 {
   margin: 1px 0 3px;
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: clamp(1.55rem, 2.2vw, 2rem);
+  font-size: clamp(2rem, 2.8vw, 2.55rem);
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 1.1;
@@ -60,13 +59,13 @@ display: flex;
 .page-title p {
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.76rem;
+  font-size: 0.9rem;
 }
 
 .eyebrow {
   display: block;
   color: var(--ms-text-muted);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -94,7 +93,7 @@ display: flex;
   color: var(--ms-text);
   cursor: pointer;
   font: inherit;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 700;
   text-decoration: none;
 }
@@ -182,7 +181,7 @@ display: flex;
   align-items: center;
   gap: 4px;
   color: #99f6e4;
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -226,7 +225,7 @@ display: flex;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.08);
   color: rgba(255, 255, 255, 0.76);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -265,7 +264,7 @@ display: flex;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.08);
   color: rgba(255, 255, 255, 0.72);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 650;
 }
 
@@ -355,13 +354,13 @@ display: flex;
 .hero-summary span {
   margin-top: 6px;
   color: rgba(255, 255, 255, 0.66);
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   font-weight: 650;
 }
 
 .hero-summary small {
   color: rgba(255, 255, 255, 0.4);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
 }
 
 /* ── Risk ──────────────────────────────────────────────────────────────── */
@@ -407,7 +406,7 @@ display: flex;
 
 .risk-copy span {
   color: var(--ms-text-muted);
-  font-size: 0.65rem;
+  font-size: 0.74rem;
 }
 
 .risk-chips {
@@ -423,7 +422,7 @@ display: flex;
   border-radius: 999px;
   background: var(--ms-surface);
   color: var(--ms-warning);
-  font-size: 0.57rem;
+  font-size: 0.72rem;
   font-weight: 700;
 }
 
@@ -487,7 +486,7 @@ display: flex;
   margin: 1px 0 0;
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: 0.98rem;
+  font-size: 1.04rem;
   font-weight: 750;
   letter-spacing: -0.02em;
 }
@@ -495,7 +494,7 @@ display: flex;
 .panel-head p {
   margin: 3px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   line-height: 1.4;
 }
 
@@ -509,7 +508,7 @@ display: flex;
   border-radius: 999px;
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 800;
 }
 
@@ -519,7 +518,7 @@ display: flex;
   border-radius: 999px;
   background: var(--ms-success-soft);
   color: var(--ms-success);
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   font-weight: 800;
 }
 
@@ -553,7 +552,7 @@ display: flex;
 .funnel-summary strong {
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: 1.2rem;
+  font-size: 1.3rem;
   font-variant-numeric: tabular-nums;
   font-weight: 800;
   line-height: 1;
@@ -561,7 +560,7 @@ display: flex;
 
 .funnel-summary span {
   color: var(--ms-text-muted);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
 }
 
 .funnel-summary > mat-icon {
@@ -597,7 +596,7 @@ display: flex;
 .funnel-stage {
   overflow: hidden;
   color: var(--ms-text-soft);
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   font-weight: 650;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -619,14 +618,14 @@ display: flex;
 
 .funnel-row strong {
   color: var(--ms-text);
-  font-size: 0.65rem;
+  font-size: 0.74rem;
   font-variant-numeric: tabular-nums;
   font-weight: 800;
 }
 
 .funnel-row small {
   color: var(--ms-text-muted);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   text-align: right;
 }
 
@@ -648,13 +647,13 @@ display: flex;
 
 .metric-card > span {
   color: var(--ms-text-muted);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   font-weight: 650;
 }
 
 .metric-card strong {
   color: var(--ms-text);
-  font-size: 0.95rem;
+  font-size: 1.04rem;
   font-variant-numeric: tabular-nums;
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -665,7 +664,7 @@ display: flex;
   align-items: center;
   gap: 2px;
   color: var(--ms-success);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 650;
 }
 
@@ -708,7 +707,7 @@ display: flex;
 .team-stats strong {
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: 1.15rem;
+  font-size: 1.18rem;
   font-variant-numeric: tabular-nums;
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -716,7 +715,7 @@ display: flex;
 
 .team-stats span {
   color: var(--ms-text-muted);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
 }
 
 .health-panel {
@@ -739,7 +738,7 @@ display: flex;
 
 .health-copy span {
   color: var(--ms-text-muted);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 650;
 }
 
@@ -767,7 +766,7 @@ display: flex;
 .health-panel p {
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.57rem;
+  font-size: 0.72rem;
   line-height: 1.4;
 }
 
@@ -782,7 +781,7 @@ display: flex;
   border-radius: 10px;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.63rem;
+  font-size: 0.74rem;
   line-height: 1.4;
 }
 
@@ -800,7 +799,7 @@ display: flex;
   gap: 10px;
   padding: 3px 4px;
   color: var(--ms-text-muted);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
 }
 
 .dossier-foot > span {
@@ -822,7 +821,7 @@ display: flex;
   color: var(--ms-primary-strong);
   cursor: pointer;
   font: inherit;
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   font-weight: 700;
 }
 

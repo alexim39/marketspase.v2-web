@@ -58,7 +58,7 @@ import { StoredNotificationItem } from '../../../../core/notifications/notificat
     .unread-dot { position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; border: 2px solid var(--ms-surface); border-radius: 50%; background: var(--ms-primary); }
     .notif-copy { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
     .notif-top { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
-    .kind-chip, .urgent-chip, .priority-chip { display: inline-flex; align-items: center; padding: 2px 6px; border-radius: 999px; font-size: 0.58rem; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap; }
+    .kind-chip, .urgent-chip, .priority-chip { display: inline-flex; align-items: center; padding: 2px 6px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap; }
     .kind-chip--info { background: var(--ms-info-soft); color: var(--ms-info); }
     .kind-chip--warn { background: var(--ms-warning-soft); color: var(--ms-warning); }
     .kind-chip--ok { background: var(--ms-success-soft); color: var(--ms-success); }
@@ -68,10 +68,10 @@ import { StoredNotificationItem } from '../../../../core/notifications/notificat
     .urgent-chip { background: var(--ms-error-soft); color: var(--ms-error); }
     .priority-chip--critical, .priority-chip--high { background: var(--ms-error-soft); color: var(--ms-error); }
     .priority-chip--medium { background: var(--ms-warning-soft); color: var(--ms-warning); }
-    .notif-time { margin-left: auto; color: var(--ms-text-muted); font-size: 0.62rem; white-space: nowrap; }
-    .notif-copy strong { display: -webkit-box; overflow: hidden; margin-top: 1px; font-size: 0.86rem; line-height: 1.3; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    .notif-time { margin-left: auto; color: var(--ms-text-muted); font-size: 0.74rem; white-space: nowrap; }
+    .notif-copy strong { display: -webkit-box; overflow: hidden; margin-top: 1px; font-size: 1.02rem; line-height: 1.3; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
     .notif-body { display: -webkit-box; overflow: hidden; color: var(--ms-text-muted); font-size: 0.72rem; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-    .notif-meta { overflow: hidden; color: var(--ms-text-muted); font-size: 0.63rem; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+    .notif-meta { overflow: hidden; color: var(--ms-text-muted); font-size: 0.74rem; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
     .notif-chev { flex: none; margin-top: 9px; color: var(--ms-text-muted); font-size: 19px; width: 19px; height: 19px; }
   `],
 })

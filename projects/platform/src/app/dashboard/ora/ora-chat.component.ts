@@ -282,9 +282,9 @@ interface ChatMsg extends OraMessage {
     .oc-avatar { display: inline-grid; width: 38px; height: 38px; flex: none; place-items: center; border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 12px; background: linear-gradient(135deg, #34d399, #818cf8); color: #0b0a1c; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.24); }
     .oc-avatar mat-icon { width: 21px; height: 21px; font-size: 21px; }
     .oc-identity { display: flex; min-width: 0; flex-direction: column; gap: 0; }
-    .oc-identity strong { color: #fff; font-family: var(--ms-font-display); font-size: 0.78rem; font-weight: 800; letter-spacing: -0.01em; }
-    .oc-identity small { overflow: hidden; color: rgba(255, 255, 255, 0.58); font-size: 0.5rem; text-overflow: ellipsis; white-space: nowrap; }
-    .oc-live { display: inline-flex; align-items: center; gap: 4px; margin-left: 2px; padding: 2px 6px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.72); font-size: 0.46rem; font-weight: 750; white-space: nowrap; }
+    .oc-identity strong { color: #fff; font-family: var(--ms-font-display); font-size: 0.9rem; font-weight: 800; letter-spacing: -0.01em; }
+    .oc-identity small { overflow: hidden; color: rgba(255, 255, 255, 0.58); font-size: 0.62rem; text-overflow: ellipsis; white-space: nowrap; }
+    .oc-live { display: inline-flex; align-items: center; gap: 4px; margin-left: 2px; padding: 2px 6px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.72); font-size: 0.6rem; font-weight: 750; white-space: nowrap; }
     .oc-live i { width: 5px; height: 5px; border-radius: 50%; background: #34d399; }
     .spacer { flex: 1; }
     .oc-head-actions { display: flex; align-items: center; gap: 1px; }
@@ -294,13 +294,13 @@ interface ChatMsg extends OraMessage {
     .oc-icon-btn--danger:hover { background: rgba(248, 113, 113, 0.16); color: #fecaca; }
 
     .oc-history-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 11px 12px 6px; border-bottom: 1px solid var(--ms-line); }
-    .eyebrow { display: inline-block; color: var(--ms-primary-strong); font-size: 0.48rem; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; }
-    .oc-history-head h2 { margin: 1px 0 0; color: var(--ms-text); font-family: var(--ms-font-display); font-size: 0.9rem; font-weight: 800; letter-spacing: -0.02em; }
-    .oc-new-btn { display: inline-flex; min-height: 30px; align-items: center; gap: 2px; padding: 0 8px; border: 1px solid var(--ms-line); border-radius: 8px; background: var(--ms-surface); color: var(--ms-text); font: inherit; font-size: 0.52rem; font-weight: 750; cursor: pointer; }
+    .eyebrow { display: inline-block; color: var(--ms-primary-strong); font-size: 0.6rem; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; }
+    .oc-history-head h2 { margin: 1px 0 0; color: var(--ms-text); font-family: var(--ms-font-display); font-size: 1.02rem; font-weight: 800; letter-spacing: -0.02em; }
+    .oc-new-btn { display: inline-flex; min-height: 30px; align-items: center; gap: 2px; padding: 0 8px; border: 1px solid var(--ms-line); border-radius: 8px; background: var(--ms-surface); color: var(--ms-text); font: inherit; font-size: 0.62rem; font-weight: 750; cursor: pointer; }
     .oc-new-btn mat-icon { width: 13px; height: 13px; font-size: 13px; }
     .oc-search { display: flex; align-items: center; gap: 3px; padding: 7px 10px; border-bottom: 1px solid var(--ms-line); color: var(--ms-text-muted); }
     .oc-search > mat-icon { width: 15px; height: 15px; flex: none; font-size: 15px; }
-    .oc-search input { min-height: 36px; flex: 1; min-width: 0; padding: 0 9px; border: 1px solid var(--ms-line); border-radius: 9px; background: var(--ms-canvas); color: var(--ms-text); font: inherit; font-size: 0.62rem; outline: none; }
+    .oc-search input { min-height: 36px; flex: 1; min-width: 0; padding: 0 9px; border: 1px solid var(--ms-line); border-radius: 9px; background: var(--ms-canvas); color: var(--ms-text); font: inherit; font-size: 0.74rem; outline: none; }
     .oc-search input:focus { border-color: var(--ms-primary); }
     .oc-search .oc-icon-btn { color: var(--ms-text-muted); }
     .oc-search .oc-icon-btn:hover { background: var(--ms-canvas); color: var(--ms-primary-strong); }
@@ -312,26 +312,26 @@ interface ChatMsg extends OraMessage {
     .oc-history-avatar { display: inline-grid; width: 29px; height: 29px; flex: none; place-items: center; border-radius: 8px; background: var(--ms-primary-soft); color: var(--ms-primary-strong); }
     .oc-history-avatar mat-icon { width: 15px; height: 15px; font-size: 15px; }
     .oc-history-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; }
-    .oc-history-copy strong { overflow: hidden; color: var(--ms-text); font-size: 0.62rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-    .oc-history-copy small { color: var(--ms-text-muted); font-size: 0.49rem; }
+    .oc-history-copy strong { overflow: hidden; color: var(--ms-text); font-size: 0.74rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .oc-history-copy small { color: var(--ms-text-muted); font-size: 0.6rem; }
     .oc-chevron { width: 14px; height: 14px; color: var(--ms-text-muted); font-size: 14px; }
     .oc-history .oc-icon-btn { width: 29px; height: 29px; flex: none; color: var(--ms-text-muted); }
     .oc-history .oc-icon-btn mat-icon { width: 15px; height: 15px; font-size: 15px; }
     .oc-history-empty { display: flex; align-items: center; flex-direction: column; gap: 4px; padding: 28px 14px; text-align: center; }
     .oc-history-empty > mat-icon { width: 30px; height: 30px; color: var(--ms-text-muted); font-size: 30px; opacity: 0.6; }
-    .oc-history-empty strong { color: var(--ms-text); font-size: 0.68rem; }
-    .oc-history-empty p { max-width: 24em; margin: 0; color: var(--ms-text-muted); font-size: 0.56rem; line-height: 1.45; }
+    .oc-history-empty strong { color: var(--ms-text); font-size: 0.8rem; }
+    .oc-history-empty p { max-width: 24em; margin: 0; color: var(--ms-text-muted); font-size: 0.72rem; line-height: 1.45; }
 
     .oc-messages { display: flex; min-height: 0; flex: 1; flex-direction: column; gap: 7px; overflow-y: auto; padding: 12px; background: radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--ms-primary-soft) 26%, transparent), transparent 40%), var(--ms-canvas); scroll-behavior: smooth; }
     .oc-intro { display: flex; align-items: flex-start; gap: 9px; padding: 12px; border: 1px solid color-mix(in srgb, var(--ms-primary) 20%, var(--ms-line)); border-radius: 15px; background: linear-gradient(135deg, color-mix(in srgb, var(--ms-primary-soft) 52%, var(--ms-surface)), var(--ms-surface)); }
     .oc-intro-avatar { display: inline-grid; width: 38px; height: 38px; flex: none; place-items: center; border-radius: 12px; background: linear-gradient(135deg, #34d399, #818cf8); color: #0b0a1c; }
     .oc-intro-avatar mat-icon { width: 21px; height: 21px; font-size: 21px; }
-    .oc-intro h2 { max-width: 32ch; margin: 2px 0 4px; color: var(--ms-text); font-family: var(--ms-font-display); font-size: 0.94rem; font-weight: 800; letter-spacing: -0.025em; line-height: 1.2; }
-    .oc-greeting { color: var(--ms-text-muted); font-size: 0.61rem; line-height: 1.5; }
+    .oc-intro h2 { max-width: 32ch; margin: 2px 0 4px; color: var(--ms-text); font-family: var(--ms-font-display); font-size: 1.04rem; font-weight: 800; letter-spacing: -0.025em; line-height: 1.2; }
+    .oc-greeting { color: var(--ms-text-muted); font-size: 0.72rem; line-height: 1.5; }
     .oc-greeting p { margin: 0 0 4px; }
     .oc-greeting p:last-child { margin-bottom: 0; }
     .oc-starters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
-    .oc-starter { display: flex; min-height: 42px; align-items: center; justify-content: space-between; gap: 5px; padding: 7px 9px; border: 1px solid var(--ms-line); border-radius: 10px; background: var(--ms-surface); color: var(--ms-text); font: inherit; font-size: 0.55rem; font-weight: 650; text-align: left; cursor: pointer; }
+    .oc-starter { display: flex; min-height: 42px; align-items: center; justify-content: space-between; gap: 5px; padding: 7px 9px; border: 1px solid var(--ms-line); border-radius: 10px; background: var(--ms-surface); color: var(--ms-text); font: inherit; font-size: 0.66rem; font-weight: 650; text-align: left; cursor: pointer; }
     .oc-starter:hover { border-color: var(--ms-primary); background: var(--ms-primary-soft); color: var(--ms-primary-strong); }
     .oc-starter span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
     .oc-starter mat-icon { width: 13px; height: 13px; flex: none; color: var(--ms-primary-strong); font-size: 13px; }
@@ -342,7 +342,7 @@ interface ChatMsg extends OraMessage {
     .oc-mini-avatar mat-icon { width: 14px; height: 14px; font-size: 14px; }
     .oc-bubble { max-width: 82%; padding: 8px 10px; border: 1px solid var(--ms-line); border-radius: 14px 14px 14px 4px; background: var(--ms-surface); box-shadow: var(--ms-shadow-sm); }
     .oc-bubble.is-user { border: 0; border-radius: 14px 14px 4px 14px; background: linear-gradient(135deg, var(--ms-primary-strong), var(--ms-primary)); color: #fff; }
-    .oc-markdown { color: var(--ms-text); font-size: 0.68rem; line-height: 1.5; }
+    .oc-markdown { color: var(--ms-text); font-size: 0.8rem; line-height: 1.5; }
     .oc-bubble.is-user .oc-markdown { color: #fff; }
     .oc-markdown p { margin: 0 0 4px; }
     .oc-markdown p:last-child { margin-bottom: 0; }
@@ -360,36 +360,36 @@ interface ChatMsg extends OraMessage {
     .oc-action.done { border-color: var(--ms-success); }
     .oc-action.failed { border-color: var(--ms-error); background: var(--ms-error-soft); }
     .oc-action-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-    .oc-action-copy strong { color: var(--ms-text); font-size: 0.63rem; font-weight: 750; }
-    .oc-action-copy small { color: var(--ms-text-muted); font-size: 0.51rem; line-height: 1.35; }
+    .oc-action-copy strong { color: var(--ms-text); font-size: 0.74rem; font-weight: 750; }
+    .oc-action-copy small { color: var(--ms-text-muted); font-size: 0.62rem; line-height: 1.35; }
     .oc-action-copy .oc-draft-subject { color: var(--ms-text); font-weight: 700; }
-    .oc-channel { display: inline-block; width: fit-content; padding: 1px 5px; border-radius: 999px; background: var(--ms-surface); color: var(--ms-primary-strong) !important; font-size: 0.44rem !important; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; }
+    .oc-channel { display: inline-block; width: fit-content; padding: 1px 5px; border-radius: 999px; background: var(--ms-surface); color: var(--ms-primary-strong) !important; font-size: 0.57rem !important; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; }
     .oc-draft { max-height: 6.5em; overflow-y: auto; padding: 4px 6px; border-left: 2px solid var(--ms-primary); border-radius: 0 4px 4px 0; background: var(--ms-surface); color: var(--ms-text) !important; white-space: pre-wrap; }
     .oc-plan-preview { display: flex; flex-direction: column; gap: 2px; }
     .oc-plan-item { display: block; }
     .oc-action-note { color: var(--ms-text-muted); }
     .oc-action-buttons { display: flex; gap: 4px; flex-wrap: wrap; }
-    .oc-primary-btn, .oc-secondary-btn, .oc-ghost-btn { display: inline-flex; min-height: 32px; align-items: center; justify-content: center; padding: 0 9px; border-radius: 8px; font: inherit; font-size: 0.54rem; font-weight: 750; text-decoration: none; cursor: pointer; }
+    .oc-primary-btn, .oc-secondary-btn, .oc-ghost-btn { display: inline-flex; min-height: 32px; align-items: center; justify-content: center; padding: 0 9px; border-radius: 8px; font: inherit; font-size: 0.66rem; font-weight: 750; text-decoration: none; cursor: pointer; }
     .oc-primary-btn { border: 1px solid var(--ms-primary); background: var(--ms-primary); color: var(--ms-ink-text); }
     .oc-secondary-btn { border: 1px solid var(--ms-line); background: var(--ms-surface); color: var(--ms-text); }
     .oc-ghost-btn { border: 0; background: transparent; color: var(--ms-primary-strong); }
-    .oc-action-link { display: inline-flex; min-height: 32px; align-items: center; align-self: flex-start; gap: 2px; padding: 0 8px; border: 1px solid var(--ms-line); border-radius: 8px; background: var(--ms-surface); color: var(--ms-primary-strong); font-size: 0.53rem; font-weight: 750; text-decoration: none; }
+    .oc-action-link { display: inline-flex; min-height: 32px; align-items: center; align-self: flex-start; gap: 2px; padding: 0 8px; border: 1px solid var(--ms-line); border-radius: 8px; background: var(--ms-surface); color: var(--ms-primary-strong); font-size: 0.66rem; font-weight: 750; text-decoration: none; }
     .oc-action-link mat-icon { width: 12px; height: 12px; font-size: 12px; }
 
-    .oc-error { display: flex; align-items: center; gap: 5px; padding: 8px 9px; border: 1px solid color-mix(in srgb, var(--ms-error) 26%, var(--ms-line)); border-radius: 9px; background: var(--ms-error-soft); color: var(--ms-error); font-size: 0.57rem; }
+    .oc-error { display: flex; align-items: center; gap: 5px; padding: 8px 9px; border: 1px solid color-mix(in srgb, var(--ms-error) 26%, var(--ms-line)); border-radius: 9px; background: var(--ms-error-soft); color: var(--ms-error); font-size: 0.72rem; }
     .oc-error span { flex: 1; }
     .oc-error mat-icon { width: 14px; height: 14px; flex: none; font-size: 14px; }
-    .oc-error button { padding: 2px 6px; border: 1px solid var(--ms-error); border-radius: 6px; background: transparent; color: inherit; font: inherit; font-size: 0.5rem; font-weight: 800; cursor: pointer; }
+    .oc-error button { padding: 2px 6px; border: 1px solid var(--ms-error); border-radius: 6px; background: transparent; color: inherit; font: inherit; font-size: 0.62rem; font-weight: 800; cursor: pointer; }
 
     .oc-usage { flex: none; padding: 5px 10px 0; border-top: 1px solid var(--ms-line); background: var(--ms-surface); }
-    .oc-usage-copy { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 3px; color: var(--ms-text-muted); font-size: 0.48rem; }
+    .oc-usage-copy { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 3px; color: var(--ms-text-muted); font-size: 0.6rem; }
     .oc-usage-copy strong { color: var(--ms-text); font-weight: 800; }
     .oc-usage-bar { height: 3px; overflow: hidden; border-radius: 999px; background: var(--ms-line); }
     .oc-usage-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--ms-primary-strong), var(--ms-primary)); transition: width 180ms ease; }
     .oc-usage.is-limit .oc-usage-copy { color: var(--ms-error); }
     .oc-usage.is-limit .oc-usage-bar span { background: var(--ms-error); }
     .oc-composer { display: flex; flex: none; align-items: flex-end; gap: 5px; padding: 8px 10px 4px; background: var(--ms-surface); }
-    .oc-composer textarea { min-height: 42px; max-height: 110px; flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--ms-line); border-radius: 20px; background: var(--ms-canvas); color: var(--ms-text); font: inherit; font-size: 0.7rem; line-height: 1.35; outline: none; resize: none; }
+    .oc-composer textarea { min-height: 42px; max-height: 110px; flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--ms-line); border-radius: 20px; background: var(--ms-canvas); color: var(--ms-text); font: inherit; font-size: 0.8rem; line-height: 1.35; outline: none; resize: none; }
     .oc-composer textarea:focus { border-color: var(--ms-primary); box-shadow: 0 0 0 3px var(--ms-primary-soft); }
     .oc-send { display: inline-grid; width: 42px; height: 42px; flex: none; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--ms-primary); color: var(--ms-ink-text); cursor: pointer; }
     .oc-send:hover { background: var(--ms-primary-strong); }
@@ -397,7 +397,7 @@ interface ChatMsg extends OraMessage {
     .oc-send mat-icon { width: 19px; height: 19px; font-size: 19px; }
     .oc-send .is-spinning { animation: oc-spin 0.9s linear infinite; }
     @keyframes oc-spin { to { transform: rotate(360deg); } }
-    .oc-composer-hint { flex: none; margin: 0; padding: 0 12px 7px; color: var(--ms-text-muted); font-size: 0.44rem; text-align: center; }
+    .oc-composer-hint { flex: none; margin: 0; padding: 0 12px 7px; color: var(--ms-text-muted); font-size: 0.57rem; text-align: center; }
 
     @container (max-width: 560px) {
       .oc-live { display: none; }
@@ -407,11 +407,11 @@ interface ChatMsg extends OraMessage {
       .oc-icon-btn { width: 32px; height: 32px; }
       .oc-messages { padding: 10px 9px; }
       .oc-intro { padding: 10px; }
-      .oc-intro h2 { font-size: 0.86rem; }
+      .oc-intro h2 { font-size: 1.02rem; }
       .oc-starters { grid-template-columns: minmax(0, 1fr); }
       .oc-starter { min-height: 38px; }
       .oc-bubble { max-width: 88%; }
-      .oc-composer textarea { font-size: 0.78rem; }
+      .oc-composer textarea { font-size: 0.9rem; }
       .oc-composer-hint { display: none; }
     }
     @media (prefers-reduced-motion: reduce) {

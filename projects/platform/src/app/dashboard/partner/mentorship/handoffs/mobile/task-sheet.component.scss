@@ -49,7 +49,7 @@
 .member-avatar {
   display: inline-flex;
   flex: none;
-  font-size: 0.9rem;
+  font-size: 1.02rem;
 }
 
 .member-copy {
@@ -65,7 +65,7 @@
   margin: 0;
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: 1.05rem;
+  font-size: 1.12rem;
   font-weight: 800;
   letter-spacing: -0.03em;
   text-overflow: ellipsis;
@@ -75,7 +75,7 @@
 .member-copy span {
   overflow: hidden;
   color: var(--ms-text-muted);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -115,7 +115,7 @@
   border-radius: 999px;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -163,7 +163,7 @@
 
 .meta-grid span {
   color: var(--ms-text-muted);
-  font-size: 0.51rem;
+  font-size: 0.62rem;
   font-weight: 650;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -176,7 +176,7 @@
   gap: 2px;
   overflow: hidden;
   color: var(--ms-text);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 650;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -205,7 +205,7 @@
   gap: 3px;
   overflow: hidden;
   color: var(--ms-text-soft);
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   text-decoration: none;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -220,7 +220,7 @@
 
 .muted {
   color: var(--ms-text-muted);
-  font-size: 0.61rem;
+  font-size: 0.72rem;
 }
 
 .error-note {
@@ -232,7 +232,7 @@
   border-radius: 8px;
   background: var(--ms-error-soft);
   color: var(--ms-error);
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   line-height: 1.4;
 }
 
@@ -265,13 +265,13 @@
 
 .preference-note strong {
   display: block;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
 }
 
 .preference-note p {
   margin: 1px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   line-height: 1.45;
 }
 
@@ -329,7 +329,7 @@
 .section-head p {
   margin: 1px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   line-height: 1.4;
 }
 
@@ -390,14 +390,14 @@
 
 .template-copy strong {
   color: var(--ms-text);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   font-weight: 700;
 }
 
 .template-copy small {
   overflow: hidden;
   color: var(--ms-text-muted);
-  font-size: 0.57rem;
+  font-size: 0.72rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -411,7 +411,7 @@
 
 .preview-label {
   color: var(--ms-primary-strong);
-  font-size: 0.52rem;
+  font-size: 0.62rem;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -420,14 +420,14 @@
 .preview p {
   margin: 3px 0;
   color: var(--ms-text-soft);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   line-height: 1.5;
   white-space: pre-wrap;
 }
 
 .preview small {
   color: var(--ms-text-muted);
-  font-size: 0.53rem;
+  font-size: 0.66rem;
   line-height: 1.4;
 }
 
@@ -448,7 +448,7 @@
   border-radius: 9px;
   cursor: pointer;
   font: inherit;
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   font-weight: 750;
 }
 
@@ -483,7 +483,7 @@
   gap: 3px;
   margin: -4px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.54rem;
+  font-size: 0.66rem;
   line-height: 1.4;
 }
 
@@ -514,7 +514,7 @@
   color: var(--ms-text);
   cursor: pointer;
   font: inherit;
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 700;
   text-decoration: none;
 }
@@ -562,12 +562,12 @@
 
 .history-list span {
   color: var(--ms-text-muted);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
 }
 
 .history-list strong {
   color: var(--ms-text);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 650;
   text-align: right;
 }
@@ -580,7 +580,7 @@
   border-radius: 9px;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   line-height: 1.45;
 }
 

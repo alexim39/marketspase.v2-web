@@ -96,12 +96,12 @@ export interface TextPreviewData {
       border-radius: var(--ms-radius-pill);
       background: var(--ms-primary-soft);
       color: var(--ms-primary-strong);
-      font-size: 0.66rem;
+      font-size: 0.74rem;
       font-weight: 750;
       white-space: nowrap;
     }
     .platforms { display: flex; flex-wrap: wrap; gap: 4px; }
-    .platforms span { color: var(--ms-text-muted); font-size: 0.66rem; }
+    .platforms span { color: var(--ms-text-muted); font-size: 0.74rem; }
     .platforms span + span::before { content: '·'; margin-right: 4px; }
 
     .close-btn {
@@ -139,7 +139,7 @@ export interface TextPreviewData {
     .message {
       margin: 14px 0 0;
       color: var(--ms-text);
-      font-size: 0.93rem;
+      font-size: 1.04rem;
       line-height: 1.72;
       white-space: pre-line;
     }
@@ -167,7 +167,7 @@ export interface TextPreviewData {
       color: var(--ms-primary-strong);
       cursor: pointer;
       font: inherit;
-      font-size: 0.68rem;
+      font-size: 0.8rem;
       font-weight: 750;
     }
 
@@ -177,7 +177,7 @@ export interface TextPreviewData {
       gap: 5px;
       margin: 10px 0 0;
       color: var(--ms-text-muted);
-      font-size: 0.67rem;
+      font-size: 0.8rem;
       line-height: 1.5;
     }
     .hint mat-icon { width: 14px; height: 14px; flex: none; font-size: 14px; }
@@ -202,7 +202,7 @@ export interface TextPreviewData {
       border-radius: 10px;
       cursor: pointer;
       font: inherit;
-      font-size: 0.76rem;
+      font-size: 0.9rem;
       font-weight: 750;
       white-space: nowrap;
     }
@@ -218,9 +218,9 @@ export interface TextPreviewData {
       .preview-head { padding: 14px 16px 12px; }
       .preview-scroll { padding: 16px; }
       .preview-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px 16px calc(14px + var(--ms-safe-bottom)); gap: 6px; }
-      .message { font-size: 0.9rem; }
+      .message { font-size: 1.02rem; }
       .primary { grid-column: 1 / -1; }
-      .whatsapp, .ghost { min-height: 42px; font-size: 0.7rem; }
+      .whatsapp, .ghost { min-height: 42px; font-size: 0.8rem; }
     }
   `],
 })

@@ -60,7 +60,7 @@
   gap: 4px;
   margin: 0;
   color: var(--ms-primary-strong);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -71,12 +71,11 @@
   height: 14px;
   font-size: 14px;
 }
-
 .head-copy h1 {
   margin: 3px 0 0;
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: clamp(1.8rem, 2.6vw, 2.25rem);
+  font-size: clamp(1.85rem, 3.4vw, 2.55rem);
   font-weight: 700;
   letter-spacing: -0.045em;
   line-height: 1.04;
@@ -86,7 +85,7 @@
   max-width: 70ch;
   margin: 5px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.82rem;
+  font-size: 0.98rem;
   line-height: 1.52;
 }
 
@@ -173,7 +172,7 @@
 .gate-copy h2 {
   margin: 3px 0 4px;
   font-family: var(--ms-font-display);
-  font-size: 1.25rem;
+  font-size: 1.3rem;
   letter-spacing: -0.03em;
 }
 
@@ -181,7 +180,7 @@
   max-width: 68ch;
   margin: 0 0 10px;
   color: var(--ms-text-muted);
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   line-height: 1.5;
 }
 
@@ -200,7 +199,7 @@
   border: 1px solid var(--ms-line);
   border-radius: 999px;
   color: var(--ms-text-muted);
-  font-size: 0.66rem;
+  font-size: 0.74rem;
 }
 
 .gate-steps > div mat-icon {
@@ -266,7 +265,7 @@
 .wallet-eyebrow {
   margin: 0;
   color: rgba(255, 255, 255, 0.62);
-  font-size: 0.57rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -276,7 +275,7 @@
   display: block;
   margin-top: 2px;
   font-family: var(--ms-font-display);
-  font-size: 2.2rem;
+  font-size: 2.3rem;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.045em;
   line-height: 1.05;
@@ -286,7 +285,7 @@
   display: block;
   margin-top: 1px;
   color: rgba(255, 255, 255, 0.7);
-  font-size: 0.63rem;
+  font-size: 0.74rem;
 }
 
 .ready-pill {
@@ -299,7 +298,7 @@
   border-radius: 999px;
   background: rgba(74, 222, 128, 0.14);
   color: #bbf7d0;
-  font-size: 0.57rem;
+  font-size: 0.72rem;
   font-weight: 800;
 }
 
@@ -328,13 +327,13 @@
 
 .wallet-metrics span {
   color: rgba(255, 255, 255, 0.58);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 650;
 }
 
 .wallet-metrics strong {
   overflow: hidden;
-  font-size: 0.9rem;
+  font-size: 1.02rem;
   font-variant-numeric: tabular-nums;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -356,7 +355,7 @@
   border: 1px solid transparent;
   border-radius: 999px;
   font: inherit;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 750;
   text-decoration: none;
   cursor: pointer;
@@ -423,7 +422,7 @@
   border-radius: 999px;
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -431,7 +430,7 @@
 .allocation-card h2 {
   margin: 10px 0 0;
   font-family: var(--ms-font-display);
-  font-size: 1.02rem;
+  font-size: 1.12rem;
   letter-spacing: -0.025em;
   line-height: 1.25;
 }
@@ -439,14 +438,14 @@
 .allocation-meta {
   margin: 3px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   line-height: 1.45;
 }
 
 .why {
   margin-top: 8px;
   color: var(--ms-text-muted);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
 }
 
 .why summary {
@@ -490,7 +489,7 @@
   background: transparent;
   color: var(--ms-text-muted);
   font: inherit;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
@@ -516,7 +515,7 @@
   border-radius: 999px;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 800;
 }
 
@@ -546,7 +545,7 @@
 .rail-head h2 {
   margin: 2px 0 0;
   font-family: var(--ms-font-display);
-  font-size: 1rem;
+  font-size: 1.12rem;
   letter-spacing: -0.025em;
 }
 
@@ -593,7 +592,7 @@
   border-radius: 50%;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   font-weight: 800;
 }
 
@@ -627,7 +626,7 @@
 
 .step-copy small {
   color: var(--ms-text-muted);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
 }
 
 .rail-note {
@@ -635,7 +634,7 @@
   padding-top: 8px;
   border-top: 1px solid var(--ms-line);
   color: var(--ms-text-muted);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   line-height: 1.45;
 }
 
@@ -654,7 +653,7 @@
 .studio-head h2 {
   margin: 3px 0 0;
   font-family: var(--ms-font-display);
-  font-size: 1.25rem;
+  font-size: 1.3rem;
   letter-spacing: -0.03em;
 }
 
@@ -675,7 +674,7 @@
   border-radius: 999px;
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   font-weight: 800;
 }
 
@@ -728,7 +727,7 @@
   border: 1px dashed var(--ms-line-strong);
   border-radius: 11px;
   color: var(--ms-text-muted);
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   line-height: 1.45;
 }
 
@@ -768,12 +767,12 @@
 
 .wallet-cover-main span {
   color: var(--ms-text-muted);
-  font-size: 0.56rem;
+  font-size: 0.72rem;
   font-weight: 650;
 }
 
 .wallet-cover-main strong {
-  font-size: 0.95rem;
+  font-size: 1.04rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -783,7 +782,7 @@
   gap: 6px;
   flex-wrap: wrap;
   color: var(--ms-warning);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   font-weight: 700;
 }
 
@@ -792,7 +791,7 @@
   align-items: center;
   gap: 3px;
   color: var(--ms-success);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   font-weight: 700;
 }
 
@@ -812,7 +811,7 @@
 .review-card h3 {
   margin: 0 0 7px;
   font-family: var(--ms-font-display);
-  font-size: 0.9rem;
+  font-size: 1.02rem;
   letter-spacing: -0.02em;
 }
 
@@ -829,7 +828,7 @@
   gap: 10px;
   padding: 6px 0;
   border-top: 1px solid var(--ms-line);
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   line-height: 1.4;
 }
 
@@ -850,7 +849,7 @@
 .step-error {
   margin: 10px 0 0;
   color: var(--ms-error);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 600;
 }
 
@@ -898,7 +897,7 @@
   gap: 10px;
   padding: 7px 0;
   border-top: 1px solid var(--ms-line);
-  font-size: 0.67rem;
+  font-size: 0.8rem;
 }
 
 .summary-lines > div:first-child {
@@ -933,12 +932,12 @@
 
 .rail-wallet span {
   color: var(--ms-text-muted);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 650;
 }
 
 .rail-wallet strong {
-  font-size: 0.9rem;
+  font-size: 1.02rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -950,14 +949,14 @@
 .rail-hint {
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.58rem;
+  font-size: 0.72rem;
   text-align: center;
 }
 
 .rail-next {
   margin-top: 2px;
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
 }
 
 .rail-next summary {
@@ -975,7 +974,7 @@
 .fine {
   margin: 10px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   line-height: 1.5;
 }
 
