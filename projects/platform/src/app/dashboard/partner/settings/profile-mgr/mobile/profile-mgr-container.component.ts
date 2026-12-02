@@ -30,7 +30,7 @@ import { MobileProfileSetupComponent } from './profile-setup.component';
       gap: 10px;
       padding: 28vh 20px;
       color: var(--ms-text-muted);
-      font-size: 0.76rem;
+      font-size: 0.9rem;
     }
     .loading-orb {
       width: 28px;

@@ -99,25 +99,25 @@ const MAX_BYTES = 5 * 1024 * 1024;
     .photo-preview { position: relative; display: grid; width: 100px; height: 100px; place-items: center; overflow: hidden; border: 2px solid var(--ms-line); border-radius: 50%; background: var(--ms-surface); box-shadow: 0 10px 24px rgba(9, 9, 11, 0.12); }
     .photo-preview.has-photo { border-color: var(--ms-primary); }
     .photo-preview img { width: 100%; height: 100%; object-fit: cover; }
-    .photo-fallback { display: grid; width: 100%; height: 100%; place-items: center; background: var(--ms-ink); color: var(--ms-ink-text); font-family: var(--ms-font-display); font-size: 2.2rem; font-weight: 800; }
+    .photo-fallback { display: grid; width: 100%; height: 100%; place-items: center; background: var(--ms-ink); color: var(--ms-ink-text); font-family: var(--ms-font-display); font-size: 2.3rem; font-weight: 800; }
     .camera-chip { position: absolute; right: 3px; bottom: 3px; display: grid; width: 28px; height: 28px; place-items: center; border: 2px solid var(--ms-canvas); border-radius: 50%; background: var(--ms-primary); color: var(--ms-ink); }
     .camera-chip mat-icon { width: 15px; height: 15px; font-size: 15px; }
     .upload-overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(9, 9, 11, 0.55); }
     .upload-spinner { width: 22px; height: 22px; border: 2px solid rgba(255, 255, 255, 0.35); border-top-color: #fff; border-radius: 50%; animation: photo-spin 720ms linear infinite; }
     .photo-copy { display: flex; width: 100%; min-width: 0; flex-direction: column; align-items: center; gap: 3px; }
-    .photo-copy strong { font-size: 0.76rem; font-weight: 800; }
-    .photo-copy p { max-width: 32em; margin: 0; color: var(--ms-text-muted); font-size: 0.6rem; line-height: 1.45; }
-    .photo-copy .drop-hint { color: var(--ms-text-soft); font-size: 0.56rem; }
-    .file-name { overflow: hidden; max-width: 100%; color: var(--ms-primary-strong); font-size: 0.58rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .photo-copy strong { font-size: 0.9rem; font-weight: 800; }
+    .photo-copy p { max-width: 32em; margin: 0; color: var(--ms-text-muted); font-size: 0.72rem; line-height: 1.45; }
+    .photo-copy .drop-hint { color: var(--ms-text-soft); font-size: 0.72rem; }
+    .file-name { overflow: hidden; max-width: 100%; color: var(--ms-primary-strong); font-size: 0.72rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
     .photo-actions { display: flex; width: 100%; align-items: center; justify-content: center; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
-    .choose-btn, .save-btn, .cancel-btn { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; gap: 5px; padding: 0 12px; border-radius: 11px; font: inherit; font-size: 0.66rem; font-weight: 750; cursor: pointer; }
+    .choose-btn, .save-btn, .cancel-btn { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; gap: 5px; padding: 0 12px; border-radius: 11px; font: inherit; font-size: 0.74rem; font-weight: 750; cursor: pointer; }
     .choose-btn { width: 100%; max-width: 230px; border: 1px solid var(--ms-line); background: var(--ms-surface); color: var(--ms-text); box-shadow: var(--ms-shadow-sm); }
     .choose-btn:hover { border-color: var(--ms-primary); color: var(--ms-primary-strong); }
     .choose-btn mat-icon { width: 16px; height: 16px; font-size: 16px; color: var(--ms-primary-strong); }
     .save-btn { flex: 1 1 120px; border: 0; background: linear-gradient(135deg, var(--ms-primary), var(--ms-primary-strong)); color: var(--ms-ink); }
     .cancel-btn { flex: 1 1 80px; border: 1px solid var(--ms-line); background: var(--ms-surface); color: var(--ms-text-muted); }
     .choose-btn:disabled, .save-btn:disabled, .cancel-btn:disabled { cursor: not-allowed; opacity: 0.55; }
-    .status { margin-top: 2px; font-size: 0.58rem; line-height: 1.4; color: var(--ms-success); }
+    .status { margin-top: 2px; font-size: 0.72rem; line-height: 1.4; color: var(--ms-success); }
     .status--error { color: var(--ms-error); }
     mat-progress-bar { width: 100%; margin-top: 2px; border-radius: 999px; }
     @keyframes photo-spin { to { transform: rotate(360deg); } }

@@ -5,9 +5,9 @@
 .goal-form { display: flex; flex-direction: column; gap: 11px; }
 .form-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; }
 .field { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
-.field-label { color: var(--ms-text-muted); font-size: 0.56rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
-.field-label small { color: var(--ms-text-soft); font-size: 0.46rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
-.field input, .field select { width: 100%; min-height: 44px; box-sizing: border-box; border: 1px solid var(--ms-line); border-radius: 10px; outline: 0; background: var(--ms-canvas); color: var(--ms-text); font: inherit; font-size: 0.67rem; }
+.field-label { color: var(--ms-text-muted); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.field-label small { color: var(--ms-text-soft); font-size: 0.6rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.field input, .field select { width: 100%; min-height: 44px; box-sizing: border-box; border: 1px solid var(--ms-line); border-radius: 10px; outline: 0; background: var(--ms-canvas); color: var(--ms-text); font: inherit; font-size: 0.8rem; }
 .field input { padding: 0 10px; }
 .field input::placeholder { color: var(--ms-text-soft); }
 .field input:focus, .field select:focus { border-color: var(--ms-primary); box-shadow: 0 0 0 3px var(--ms-primary-soft); }
@@ -19,14 +19,14 @@
 .input-wrap:focus-within { border-color: var(--ms-primary); box-shadow: 0 0 0 3px var(--ms-primary-soft); }
 .input-wrap input { min-width: 0; flex: 1; border: 0; background: transparent; box-shadow: none; }
 .input-wrap input:focus { border: 0; box-shadow: none; }
-.input-wrap em { max-width: 45%; overflow: hidden; padding: 0 9px; color: var(--ms-text-muted); font-size: 0.49rem; font-style: normal; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.input-wrap em { max-width: 45%; overflow: hidden; padding: 0 9px; color: var(--ms-text-muted); font-size: 0.6rem; font-style: normal; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
 
-.form-hint { display: flex; align-items: flex-start; gap: 5px; margin: 0; color: var(--ms-text-muted); font-size: 0.53rem; line-height: 1.45; }
+.form-hint { display: flex; align-items: flex-start; gap: 5px; margin: 0; color: var(--ms-text-muted); font-size: 0.66rem; line-height: 1.45; }
 .form-hint mat-icon { width: 14px; height: 14px; flex: none; margin-top: 1px; color: var(--ms-primary-strong); font-size: 14px; }
 .form-hint strong { color: var(--ms-text); }
-.form-error { margin: 0; color: var(--ms-error); font-size: 0.56rem; line-height: 1.4; }
+.form-error { margin: 0; color: var(--ms-error); font-size: 0.72rem; line-height: 1.4; }
 .form-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding-top: 10px; border-top: 1px solid var(--ms-line); }
-.form-actions .primary-btn, .form-actions .secondary-btn { min-height: 40px; font-size: 0.62rem; }
+.form-actions .primary-btn, .form-actions .secondary-btn { min-height: 40px; font-size: 0.74rem; }
 .form-actions .primary-btn { min-width: 130px; }
 .form-actions mat-icon { width: 15px; height: 15px; font-size: 15px; }
 

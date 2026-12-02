@@ -73,9 +73,9 @@ import { userError } from '../../../../core/http/api-error';
   `,
   styles: [`
     .danger { padding: 1.1em 1.2em; margin-top: 1em; border-left: 4px solid var(--ms-error); display: flex; flex-direction: column; gap: 0.7em; }
-    .danger h3 { margin: 0; color: var(--ms-error); display: flex; align-items: center; gap: 0.4em; font-size: 1.05rem; }
+    .danger h3 { margin: 0; color: var(--ms-error); display: flex; align-items: center; gap: 0.4em; font-size: 1.12rem; }
     .danger p { margin: 0; }
-    .countdown { font-size: 1.02rem; }
+    .countdown { font-size: 1.12rem; }
     .actions { display: flex; gap: 0.6em; flex-wrap: wrap; }
     .actions button { min-height: 44px; }
     mat-form-field { width: 100%; max-width: 340px; }

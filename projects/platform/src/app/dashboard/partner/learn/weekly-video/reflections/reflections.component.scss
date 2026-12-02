@@ -12,7 +12,7 @@
   align-items: center;
   gap: 7px;
   color: var(--ms-text-muted);
-  font-size: .8rem;
+  font-size: 0.9rem;
 }
 .breadcrumb a { color: var(--ms-text-muted); text-decoration: none; }
 .breadcrumb a:hover { color: var(--ms-primary-strong); }
@@ -28,17 +28,17 @@
 .eyebrow {
   margin: 0;
   color: var(--ms-primary-strong);
-  font-size: .7rem;
+  font-size: 0.8rem;
   font-weight: 800;
   letter-spacing: .13em;
   text-transform: uppercase;
 }
 .page-head h1 {
   margin: 5px 0 4px;
-  font-size: clamp(1.7rem, 3vw, 2.3rem);
+  font-size: clamp(2rem, 2.8vw, 2.55rem);
   letter-spacing: -.03em;
 }
-.page-head .muted { margin: 0; font-size: .88rem; }
+.page-head .muted { margin: 0; font-size: 1.02rem; }
 .page-head a { min-height: 42px; }
 
 .toolbar {
@@ -54,7 +54,7 @@
   padding: 6px 12px;
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
-  font-size: .76rem;
+  font-size: 0.9rem;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -82,16 +82,16 @@
   align-items: center;
   gap: 7px;
   flex-wrap: wrap;
-  font-size: .8rem;
+  font-size: 0.9rem;
 }
-.reflection-meta strong { font-size: .86rem; }
-.reflection-meta time { color: var(--ms-text-muted); margin-left: auto; font-size: .72rem; }
+.reflection-meta strong { font-size: 1.02rem; }
+.reflection-meta time { color: var(--ms-text-muted); margin-left: auto; font-size: 0.72rem; }
 .rank {
   border-radius: 999px;
   padding: 2px 7px;
   background: var(--ms-canvas);
   color: var(--ms-text-muted);
-  font-size: .66rem;
+  font-size: 0.74rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: .04em;
@@ -100,7 +100,7 @@
   margin: 7px 0 0;
   line-height: 1.6;
   white-space: pre-line;
-  font-size: .92rem;
+  font-size: 1.04rem;
 }
 
 .pager {
@@ -119,7 +119,7 @@
   min-height: 36px;
   padding: 0 8px;
   border-radius: 9px;
-  font-size: .78rem;
+  font-size: 0.9rem;
   font-weight: 700;
 }
 .page-number--active {
@@ -139,11 +139,11 @@
   border-radius: 18px;
 }
 .state-card mat-icon, .inline-state mat-icon { font-size: 34px; width: 34px; height: 34px; color: var(--ms-primary-strong); }
-.state-card h2 { margin: 0; font-size: 1.15rem; }
-.state-card p, .inline-state p { margin: 0; max-width: 520px; color: var(--ms-text-muted); font-size: .9rem; line-height: 1.55; }
+.state-card h2 { margin: 0; font-size: 1.18rem; }
+.state-card p, .inline-state p { margin: 0; max-width: 520px; color: var(--ms-text-muted); font-size: 1.02rem; line-height: 1.55; }
 .state-card.locked mat-icon { color: var(--ms-warning); }
 .inline-state { border: 0; border-radius: 0; }
-.small { font-size: .75rem; }
+.small { font-size: 0.75rem; }
 
 @media (max-width: 640px) {
   .reflections-page { padding-bottom: 36px; }

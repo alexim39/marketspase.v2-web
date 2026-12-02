@@ -87,7 +87,7 @@
 .eyebrow {
   margin: 0;
   color: var(--ms-primary-strong);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -97,7 +97,7 @@ h1 {
   margin: 0;
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: clamp(1.8rem, 7vw, 2.2rem);
+  font-size: clamp(1.85rem, 7vw, 2.25rem);
   font-weight: 700;
   letter-spacing: -0.045em;
   line-height: 1.04;
@@ -111,7 +111,7 @@ h1:focus {
   max-width: 38em;
   margin: -4px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.79rem;
+  font-size: 0.8rem;
   line-height: 1.5;
 }
 
@@ -188,7 +188,7 @@ h1:focus {
 .id-copy h2 {
   margin: 0;
   font-family: var(--ms-font-display);
-  font-size: 1.5rem;
+  font-size: 1.6rem;
   letter-spacing: -0.035em;
   line-height: 1.06;
 }
@@ -198,12 +198,12 @@ h1:focus {
   margin: 0;
   overflow: hidden;
   color: rgba(255, 255, 255, 0.72);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.online-pill { display: inline-flex; align-items: center; gap: 4px; color: #a7f3d0; font-size: 0.48rem; font-weight: 700; }
+.online-pill { display: inline-flex; align-items: center; gap: 4px; color: #a7f3d0; font-size: 0.6rem; font-weight: 700; }
 .online-dot { width: 5px; height: 5px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.2); animation: presence-pulse 1.8s ease-out infinite; }
 .id-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
 .badge {
@@ -215,7 +215,7 @@ h1:focus {
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.07);
   color: rgba(255, 255, 255, 0.78);
-  font-size: 0.45rem;
+  font-size: 0.6rem;
   font-weight: 700;
 }
 
@@ -241,7 +241,7 @@ h1:focus {
   justify-content: space-between;
   gap: 8px;
   color: rgba(255, 255, 255, 0.78);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 650;
 }
 
@@ -276,7 +276,7 @@ h1:focus {
   border: 1px solid transparent;
   border-radius: 999px;
   font: inherit;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 750;
   text-decoration: none;
   cursor: pointer;
@@ -321,7 +321,7 @@ h1:focus {
   margin: 2px 0 0;
   color: var(--ms-text);
   font-family: var(--ms-font-display);
-  font-size: 1rem;
+  font-size: 1.12rem;
   font-weight: 700;
   letter-spacing: -0.025em;
 }
@@ -335,7 +335,7 @@ h1:focus {
   border-radius: 999px;
   background: var(--ms-primary-soft);
   color: var(--ms-primary-strong);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
@@ -391,7 +391,7 @@ h1:focus {
 
 .check-copy strong,
 .section-copy strong {
-  font-size: 0.76rem;
+  font-size: 0.8rem;
   font-weight: 650;
   line-height: 1.3;
 }
@@ -399,7 +399,7 @@ h1:focus {
 .check-copy small,
 .section-copy small {
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   line-height: 1.3;
 }
 
@@ -408,7 +408,7 @@ h1:focus {
   align-items: center;
   flex: none;
   color: var(--ms-primary-strong);
-  font-size: 0.65rem;
+  font-size: 0.74rem;
   font-weight: 750;
 }
 
@@ -427,7 +427,7 @@ h1:focus {
   border-radius: 11px;
   background: var(--ms-success-soft);
   color: var(--ms-text);
-  font-size: 0.67rem;
+  font-size: 0.8rem;
   line-height: 1.4;
 }
 
@@ -501,7 +501,7 @@ h1:focus {
   border-radius: 999px;
   background: var(--ms-warning-soft);
   color: var(--ms-warning);
-  font-size: 0.5rem;
+  font-size: 0.62rem;
   font-style: normal;
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -545,7 +545,7 @@ h1:focus {
 .public-head p {
   margin: 2px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   line-height: 1.35;
 }
 
@@ -562,7 +562,7 @@ h1:focus {
   background: var(--ms-canvas);
   color: var(--ms-primary-strong);
   font-family: var(--ms-font-mono);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   overflow-wrap: anywhere;
 }
 
@@ -577,7 +577,7 @@ h1:focus {
 .muted {
   margin: 8px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   line-height: 1.4;
 }
 
@@ -642,7 +642,7 @@ h1:focus {
 
 .field-label {
   color: var(--ms-text-muted);
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.075em;
   text-transform: uppercase;
@@ -655,19 +655,19 @@ h1:focus {
 
 .field-count {
   color: var(--ms-text-muted);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-variant-numeric: tabular-nums;
 }
 
 .field-help {
   color: var(--ms-text-muted);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   line-height: 1.4;
 }
 
 .field-error {
   color: var(--ms-error);
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   line-height: 1.4;
 }
 
@@ -835,14 +835,14 @@ h1:focus {
 
 .sub-head strong {
   display: block;
-  font-size: 0.76rem;
+  font-size: 0.8rem;
   line-height: 1.3;
 }
 
 .sub-head p {
   margin: 2px 0 0;
   color: var(--ms-text-muted);
-  font-size: 0.61rem;
+  font-size: 0.72rem;
   line-height: 1.4;
 }
 
@@ -858,7 +858,7 @@ h1:focus {
 .save-btn {
   width: 100%;
   min-height: 48px;
-  font-size: 0.76rem;
+  font-size: 0.8rem;
 }
 
 .save-note {
@@ -867,7 +867,7 @@ h1:focus {
   gap: 5px;
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   line-height: 1.4;
 }
 
@@ -926,7 +926,7 @@ h1:focus {
   border: 0;
   background: transparent;
   color: var(--ms-primary-strong);
-  font-size: 0.66rem;
+  font-size: 0.74rem;
 }
 
 .text-btn mat-icon {
@@ -941,7 +941,7 @@ h1:focus {
   gap: 5px;
   margin: 0;
   color: var(--ms-text-muted);
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   line-height: 1.45;
 }
 
@@ -1015,7 +1015,7 @@ h1:focus {
 
 .choice-copy small {
   color: var(--ms-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   line-height: 1.35;
 }
 
@@ -1043,7 +1043,7 @@ h1:focus {
   border-radius: 12px;
   background: var(--ms-canvas);
   color: var(--ms-text);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   line-height: 1.45;
   cursor: pointer;
 }
@@ -1097,7 +1097,7 @@ h1:focus {
 
 .url-label {
   color: var(--ms-text-muted);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -1107,7 +1107,7 @@ h1:focus {
   overflow-wrap: anywhere;
   color: var(--ms-primary-strong);
   font-family: var(--ms-font-mono);
-  font-size: 0.66rem;
+  font-size: 0.74rem;
 }
 
 .url-actions {
