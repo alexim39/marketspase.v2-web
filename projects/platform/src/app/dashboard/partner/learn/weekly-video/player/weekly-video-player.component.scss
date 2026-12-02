@@ -43,7 +43,7 @@
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 999px;
   background: rgba(5, 8, 12, 0.62);
-  color: #a7f3d0;
+  color: #c7d2fe;
   font-size: 0.52rem;
   font-weight: 700;
   text-overflow: ellipsis;
@@ -133,7 +133,7 @@
 
 .bar-progress { display: flex; min-width: 70px; flex: 1; align-items: center; gap: 7px; padding: 0 4px; }
 .progress-track { height: 4px; flex: 1; overflow: hidden; border-radius: 999px; background: rgba(255, 255, 255, 0.17); }
-.progress-track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--ms-primary), #34d399); transition: width 400ms ease; }
+.progress-track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--ms-primary-strong), var(--ms-primary-bright)); transition: width 400ms ease; }
 .progress-label { min-width: 28px; color: rgba(255, 255, 255, 0.72); font-size: 0.54rem; font-variant-numeric: tabular-nums; font-weight: 700; text-align: right; }
 .heartbeat-error { margin: 0; padding: 7px 10px; border-top: 1px solid rgba(244, 63, 94, 0.24); background: rgba(127, 29, 29, 0.24); color: #fecdd3; font-size: 0.56rem; line-height: 1.4; }
 
