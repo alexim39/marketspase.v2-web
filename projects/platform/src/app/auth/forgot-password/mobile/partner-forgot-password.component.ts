@@ -1,7 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
+import { MatIconModule } from '@angular/material/icon';
 import { ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { MobileAuthShellComponent } from '../../mobile-auth-shell/mobile-auth-shell.component';
@@ -10,26 +8,28 @@ import { ForgotPasswordFacade } from '../state/forgot-password.facade';
 @Component({
   selector: 'async-partner-forgot-password-mobile',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, MatFormFieldModule, MatInputModule, MobileAuthShellComponent, ReactiveFormsModule, RouterModule],
+  imports: [MatIconModule, MobileAuthShellComponent, ReactiveFormsModule, RouterModule],
   template: `
     <async-mobile-auth-shell
       eyebrow="MarketSpase · Partner Platform"
       title="Reset password"
       subtitle="Enter your account email — if it exists, a reset link is on its way. It expires in 60 minutes."
     >
-      <form [formGroup]="vm.form" (ngSubmit)="vm.onSubmit()">
-        <mat-form-field appearance="outline">
-          <mat-label>Email address</mat-label>
-          <input matInput type="email" inputmode="email" formControlName="email" autocomplete="email" />
-          @if (vm.form.get('email')?.hasError('email') && vm.form.get('email')?.touched) {
-            <mat-error>Email is invalid</mat-error>
+      <form class="auth-form" [formGroup]="vm.form" (ngSubmit)="vm.onSubmit()" novalidate>
+        <label class="auth-field" [class.is-invalid]="vm.form.get('email')?.touched && vm.form.get('email')?.invalid">
+          <span class="auth-field-top"><span class="auth-field-label">Email address</span></span>
+          <span class="auth-input-shell">
+            <mat-icon aria-hidden="true">mail</mat-icon>
+            <input type="email" inputmode="email" formControlName="email" autocomplete="email" placeholder="you@example.com" />
+          </span>
+          @if (vm.form.get('email')?.touched && vm.form.get('email')?.invalid) {
+            <span class="auth-field-error" role="alert">
+              {{ vm.form.get('email')?.hasError('email') ? 'Use a valid email address.' : 'Enter your account email.' }}
+            </span>
           }
-          @if (vm.form.get('email')?.hasError('required') && vm.form.get('email')?.touched) {
-            <mat-error>Email is required</mat-error>
-          }
-        </mat-form-field>
+        </label>
 
-        <button mat-flat-button color="primary" type="submit" class="submit" [disabled]="vm.sending()">
+        <button type="submit" class="auth-btn auth-btn-primary auth-submit" [disabled]="vm.sending()">
           {{ vm.sending() ? 'Sending…' : 'Send reset link' }}
         </button>
       </form>

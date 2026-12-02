@@ -1,10 +1,7 @@
 import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDividerModule } from '@angular/material/divider';
-import { MatButtonModule } from '@angular/material/button';
 import { MatExpansionModule } from '@angular/material/expansion';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterModule } from '@angular/router';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -16,7 +13,7 @@ import { ForgotPasswordFacade } from '../state/forgot-password.facade';
 @Component({
 selector: 'async-partner-forgot-password-desktop',
 providers: [],
-imports: [MatButtonModule, MatDividerModule, MatProgressBarModule, MatIconModule, ReactiveFormsModule, MatExpansionModule, MatFormFieldModule, MatInputModule, RouterModule],
+imports: [MatDividerModule, MatProgressBarModule, MatIconModule, ReactiveFormsModule, MatExpansionModule, RouterModule],
   template: `
 
 <div class="page">
@@ -25,27 +22,23 @@ imports: [MatButtonModule, MatDividerModule, MatProgressBarModule, MatIconModule
     <p class="eyebrow">MarketSpase · Partner Platform</p>
     <h1>Reset password</h1>
     <p class="sub">Enter your account email — if it exists, a reset link is on its way (expires in 60 minutes).</p>
-    <form [formGroup]="signInForm" (ngSubmit)="onSubmit()">
-
-      <mat-form-field appearance="outline">
-        <mat-label>Email address</mat-label>
-        <input matInput type="email" formControlName="email" autocomplete="email">
-        @if (signInForm.get('email')?.hasError('email') && signInForm.get('email')?.touched) {
-          <mat-error>
-            Email is invalid
-          </mat-error>
+    <form class="auth-form" [formGroup]="signInForm" (ngSubmit)="onSubmit()" novalidate>
+      <label class="auth-field" [class.is-invalid]="signInForm.get('email')?.touched && signInForm.get('email')?.invalid">
+        <span class="auth-field-top"><span class="auth-field-label">Email address</span></span>
+        <span class="auth-input-shell">
+          <mat-icon aria-hidden="true">mail</mat-icon>
+          <input type="email" formControlName="email" autocomplete="email" placeholder="you@example.com" />
+        </span>
+        @if (signInForm.get('email')?.touched && signInForm.get('email')?.invalid) {
+          <span class="auth-field-error" role="alert">
+            {{ signInForm.get('email')?.hasError('email') ? 'Use a valid email address.' : 'Enter your account email.' }}
+          </span>
         }
-        @if (signInForm.get('email')?.hasError('required') && signInForm.get('email')?.touched) {
-          <mat-error>
-            Email is required
-          </mat-error>
-        }
-      </mat-form-field>
+      </label>
 
-      <button mat-flat-button color="primary" type="submit" [disabled]="sending()">
+      <button type="submit" class="auth-btn auth-btn-primary auth-submit" [disabled]="sending()">
         {{ sending() ? 'Sending…' : 'Send reset link' }}
       </button>
-
     </form>
 
     <p class="alt">

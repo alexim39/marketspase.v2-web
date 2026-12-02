@@ -1,8 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -10,7 +8,7 @@ import { VerifyEmailFacade } from '../state/verify-email.facade';
 
 @Component({
   selector: 'async-partner-verify-email-desktop',
-  imports: [MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressBarModule, ReactiveFormsModule, RouterModule],
+  imports: [MatButtonModule, MatIconModule, MatProgressBarModule, ReactiveFormsModule, RouterModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="verify-page">
@@ -92,15 +90,18 @@ import { VerifyEmailFacade } from '../state/verify-email.facade';
                   <p>Enter the email you signed up with and we’ll send a fresh verification link.</p>
                 </div>
               </div>
-              <form [formGroup]="resendForm" (ngSubmit)="resend()">
-                <mat-form-field appearance="outline">
-                  <mat-label>Email address</mat-label>
-                  <input matInput type="email" formControlName="email" autocomplete="email" placeholder="you@example.com" />
+              <form class="auth-form" [formGroup]="resendForm" (ngSubmit)="resend()" novalidate>
+                <label class="auth-field" [class.is-invalid]="email.invalid && email.touched">
+                  <span class="auth-field-top"><span class="auth-field-label">Email address</span></span>
+                  <span class="auth-input-shell">
+                    <mat-icon aria-hidden="true">mail</mat-icon>
+                    <input type="email" formControlName="email" autocomplete="email" placeholder="you@example.com" />
+                  </span>
                   @if (email.invalid && email.touched) {
-                    <mat-error>Enter a valid email address.</mat-error>
+                    <span class="auth-field-error" role="alert">Enter a valid email address.</span>
                   }
-                </mat-form-field>
-                <button mat-flat-button color="primary" type="submit" [disabled]="isResending()" [attr.aria-busy]="isResending()" class="resend-btn">
+                </label>
+                <button type="submit" class="auth-btn auth-btn-primary auth-submit resend-btn" [disabled]="isResending()" [attr.aria-busy]="isResending()">
                   @if (isResending()) {
                     <span class="btn-spinner" aria-hidden="true"></span>
                     <span>Sending new link…</span>

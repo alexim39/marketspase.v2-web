@@ -1,8 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -12,16 +9,7 @@ import { ResetPasswordFacade } from '../state/reset-password.facade';
 @Component({
   selector: 'async-partner-reset-password-mobile',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    MatButtonModule,
-    MatFormFieldModule,
-    MatIconModule,
-    MatInputModule,
-    MatProgressBarModule,
-    MobileAuthShellComponent,
-    ReactiveFormsModule,
-    RouterModule,
-  ],
+  imports: [MatIconModule, MatProgressBarModule, MobileAuthShellComponent, ReactiveFormsModule, RouterModule],
   template: `
     <async-mobile-auth-shell
       eyebrow="MarketSpase · Partner Platform"
@@ -30,43 +18,42 @@ import { ResetPasswordFacade } from '../state/reset-password.facade';
     >
       @if (!vm.token()) {
         <p class="missing">
-          <a mat-flat-button color="primary" routerLink="../forgot-password">Request a fresh reset link</a>
+          <a class="auth-btn auth-btn-primary auth-submit" routerLink="../forgot-password">Request a fresh reset link</a>
         </p>
       } @else {
-        <form [formGroup]="vm.form" (ngSubmit)="vm.onSubmit()">
-          <mat-form-field appearance="outline">
-            <mat-label>New password</mat-label>
-            <input matInput [type]="vm.hide() ? 'password' : 'text'" formControlName="password" autocomplete="new-password" />
-            <button
-              mat-icon-button
-              matSuffix
-              type="button"
-              (click)="vm.hide.set(!vm.hide())"
-              [attr.aria-label]="vm.hide() ? 'Show password' : 'Hide password'"
-            >
-              <mat-icon>{{ vm.hide() ? 'visibility_off' : 'visibility' }}</mat-icon>
-            </button>
-            @if (vm.form.get('password')?.hasError('required') && vm.form.get('password')?.touched) {
-              <mat-error>Password is required</mat-error>
+        <form class="auth-form" [formGroup]="vm.form" (ngSubmit)="vm.onSubmit()" novalidate>
+          <label class="auth-field" [class.is-invalid]="vm.form.get('password')?.touched && vm.form.get('password')?.invalid">
+            <span class="auth-field-top"><span class="auth-field-label">New password</span></span>
+            <span class="auth-input-shell">
+              <mat-icon aria-hidden="true">lock</mat-icon>
+              <input [type]="vm.hide() ? 'password' : 'text'" formControlName="password" autocomplete="new-password" placeholder="At least 8 characters" />
+              <button class="auth-input-action" type="button" (click)="vm.hide.set(!vm.hide())" [attr.aria-label]="vm.hide() ? 'Show password' : 'Hide password'">
+                <mat-icon aria-hidden="true">{{ vm.hide() ? 'visibility_off' : 'visibility' }}</mat-icon>
+              </button>
+            </span>
+            @if (vm.form.get('password')?.touched && vm.form.get('password')?.invalid) {
+              <span class="auth-field-error" role="alert">
+                {{ vm.form.get('password')?.hasError('minlength') ? 'Use at least 8 characters.' : 'Password is required.' }}
+              </span>
             }
-            @if (vm.form.get('password')?.hasError('minlength') && vm.form.get('password')?.touched) {
-              <mat-error>At least 8 characters</mat-error>
-            }
-          </mat-form-field>
+          </label>
 
-          <mat-form-field appearance="outline">
-            <mat-label>Confirm password</mat-label>
-            <input matInput [type]="vm.hide() ? 'password' : 'text'" formControlName="confirm" autocomplete="new-password" />
-            @if (vm.form.hasError('mismatch') && vm.form.get('confirm')?.touched) {
-              <mat-error>Passwords do not match</mat-error>
+          <label class="auth-field" [class.is-invalid]="vm.form.get('confirm')?.touched && (vm.form.get('confirm')?.invalid || vm.form.hasError('mismatch'))">
+            <span class="auth-field-top"><span class="auth-field-label">Confirm password</span></span>
+            <span class="auth-input-shell">
+              <mat-icon aria-hidden="true">lock_reset</mat-icon>
+              <input [type]="vm.hide() ? 'password' : 'text'" formControlName="confirm" autocomplete="new-password" placeholder="Repeat your password" />
+            </span>
+            @if (vm.form.get('confirm')?.touched && vm.form.hasError('mismatch')) {
+              <span class="auth-field-error" role="alert">Passwords do not match.</span>
             }
-          </mat-form-field>
+          </label>
 
           @if (vm.submitting()) {
-            <mat-progress-bar mode="indeterminate" class="progress" aria-label="Saving password" />
+            <mat-progress-bar mode="indeterminate" class="auth-progress" aria-label="Saving password" />
           }
 
-          <button mat-flat-button color="primary" type="submit" class="submit" [disabled]="vm.form.invalid || vm.submitting()">
+          <button type="submit" class="auth-btn auth-btn-primary auth-submit" [disabled]="vm.form.invalid || vm.submitting()">
             {{ vm.submitting() ? 'Saving…' : 'Set password' }}
           </button>
         </form>

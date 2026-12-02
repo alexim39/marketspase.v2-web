@@ -1,8 +1,5 @@
 import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterModule } from '@angular/router';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -18,7 +15,7 @@ import { ResetPasswordFacade } from '../state/reset-password.facade';
 @Component({
   selector: 'async-partner-reset-password-desktop',
   providers: [],
-  imports: [MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressBarModule, ReactiveFormsModule, RouterModule],
+  imports: [MatIconModule, MatProgressBarModule, ReactiveFormsModule, RouterModule],
   template: `
     <div class="page">
       <div class="login-panel dp-card">
@@ -33,34 +30,39 @@ import { ResetPasswordFacade } from '../state/reset-password.facade';
           </p>
         } @else {
           <p class="sub">Choose a password of at least 8 characters.</p>
-          <form [formGroup]="form" (submit)="onSubmit()">
-            <mat-form-field appearance="outline">
-              <mat-label>New password</mat-label>
-              <input matInput [type]="hide() ? 'password' : 'text'" formControlName="password" autocomplete="new-password" />
-              <button mat-icon-button matSuffix type="button" (click)="hide.set(!hide())" [attr.aria-label]="hide() ? 'Show password' : 'Hide password'">
-                <mat-icon>{{ hide() ? 'visibility_off' : 'visibility' }}</mat-icon>
-              </button>
-              @if (form.get('password')?.hasError('required') && form.get('password')?.touched) {
-                <mat-error>Password is required</mat-error>
+          <form class="auth-form" [formGroup]="form" (submit)="onSubmit()" novalidate>
+            <label class="auth-field" [class.is-invalid]="form.get('password')?.touched && form.get('password')?.invalid">
+              <span class="auth-field-top"><span class="auth-field-label">New password</span></span>
+              <span class="auth-input-shell">
+                <mat-icon aria-hidden="true">lock</mat-icon>
+                <input [type]="hide() ? 'password' : 'text'" formControlName="password" autocomplete="new-password" placeholder="At least 8 characters" />
+                <button class="auth-input-action" type="button" (click)="hide.set(!hide())" [attr.aria-label]="hide() ? 'Show password' : 'Hide password'">
+                  <mat-icon aria-hidden="true">{{ hide() ? 'visibility_off' : 'visibility' }}</mat-icon>
+                </button>
+              </span>
+              @if (form.get('password')?.touched && form.get('password')?.invalid) {
+                <span class="auth-field-error" role="alert">
+                  {{ form.get('password')?.hasError('minlength') ? 'Use at least 8 characters.' : 'Password is required.' }}
+                </span>
               }
-              @if (form.get('password')?.hasError('minlength') && form.get('password')?.touched) {
-                <mat-error>At least 8 characters</mat-error>
-              }
-            </mat-form-field>
+            </label>
 
-            <mat-form-field appearance="outline">
-              <mat-label>Confirm password</mat-label>
-              <input matInput [type]="hide() ? 'password' : 'text'" formControlName="confirm" autocomplete="new-password" />
-              @if (form.hasError('mismatch') && form.get('confirm')?.touched) {
-                <mat-error>Passwords do not match</mat-error>
+            <label class="auth-field" [class.is-invalid]="form.get('confirm')?.touched && (form.get('confirm')?.invalid || form.hasError('mismatch'))">
+              <span class="auth-field-top"><span class="auth-field-label">Confirm password</span></span>
+              <span class="auth-input-shell">
+                <mat-icon aria-hidden="true">lock_reset</mat-icon>
+                <input [type]="hide() ? 'password' : 'text'" formControlName="confirm" autocomplete="new-password" placeholder="Repeat your password" />
+              </span>
+              @if (form.get('confirm')?.touched && form.hasError('mismatch')) {
+                <span class="auth-field-error" role="alert">Passwords do not match.</span>
               }
-            </mat-form-field>
+            </label>
 
             @if (submitting()) {
-              <mat-progress-bar mode="indeterminate" class="progress-bar" aria-label="Loading" />
+              <mat-progress-bar mode="indeterminate" class="auth-progress" aria-label="Saving password" />
             }
 
-            <button mat-flat-button color="primary" [disabled]="form.invalid || submitting()">
+            <button type="submit" class="auth-btn auth-btn-primary auth-submit" [disabled]="form.invalid || submitting()">
               {{ submitting() ? 'Saving…' : 'Set password' }}
             </button>
           </form>

@@ -1,8 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -12,16 +10,7 @@ import { VerifyEmailFacade } from '../state/verify-email.facade';
 @Component({
   selector: 'async-partner-verify-email-mobile',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    MatButtonModule,
-    MatFormFieldModule,
-    MatIconModule,
-    MatInputModule,
-    MatProgressBarModule,
-    MobileAuthShellComponent,
-    ReactiveFormsModule,
-    RouterModule,
-  ],
+  imports: [MatButtonModule, MatIconModule, MatProgressBarModule, MobileAuthShellComponent, ReactiveFormsModule, RouterModule],
   template: `
     <async-mobile-auth-shell
       [eyebrow]="vm.state() === 'verifying' ? 'Secure verification' : vm.state() === 'success' ? 'Account activated' : 'Verification issue'"
@@ -61,15 +50,18 @@ import { VerifyEmailFacade } from '../state/verify-email.facade';
               <p>Enter the email you signed up with and we’ll send a fresh link.</p>
             </div>
           </div>
-          <form [formGroup]="vm.resendForm" (ngSubmit)="vm.resend()">
-            <mat-form-field appearance="outline">
-              <mat-label>Email address</mat-label>
-              <input matInput type="email" inputmode="email" formControlName="email" autocomplete="email" placeholder="you@example.com" />
+          <form class="auth-form" [formGroup]="vm.resendForm" (ngSubmit)="vm.resend()" novalidate>
+            <label class="auth-field" [class.is-invalid]="vm.email.invalid && vm.email.touched">
+              <span class="auth-field-top"><span class="auth-field-label">Email address</span></span>
+              <span class="auth-input-shell">
+                <mat-icon aria-hidden="true">mail</mat-icon>
+                <input type="email" inputmode="email" formControlName="email" autocomplete="email" placeholder="you@example.com" />
+              </span>
               @if (vm.email.invalid && vm.email.touched) {
-                <mat-error>Enter a valid email address.</mat-error>
+                <span class="auth-field-error" role="alert">Enter a valid email address.</span>
               }
-            </mat-form-field>
-            <button mat-flat-button color="primary" type="submit" class="resend-btn" [disabled]="vm.isResending()">
+            </label>
+            <button type="submit" class="auth-btn auth-btn-primary auth-submit resend-btn" [disabled]="vm.isResending()">
               {{ vm.isResending() ? 'Sending new link…' : 'Send new verification link' }}
             </button>
           </form>
