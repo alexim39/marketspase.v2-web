@@ -126,9 +126,9 @@ h1:focus {
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 24px;
   background:
-    radial-gradient(circle at 98% 0%, rgba(45, 212, 191, 0.3), transparent 46%),
-    radial-gradient(circle at 0% 108%, rgba(129, 140, 248, 0.2), transparent 54%),
-    linear-gradient(145deg, #0c0b17 0%, #18243a 56%, #115e59 100%);
+    radial-gradient(circle at 98% 0%, rgba(129, 140, 248, 0.38), transparent 46%),
+    radial-gradient(circle at 0% 108%, rgba(118, 75, 162, 0.28), transparent 54%),
+    linear-gradient(145deg, #121024 0%, #24204b 58%, #3f4bb8 100%);
   box-shadow: 0 20px 38px rgba(14, 12, 30, 0.26);
   color: #fff;
 }
@@ -164,7 +164,7 @@ h1:focus {
   width: 26px;
   height: 26px;
   place-items: center;
-  border: 2px solid #115e59;
+  border: 2px solid #24204b;
   border-radius: 50%;
   background: var(--ms-primary);
   color: #fff;
@@ -256,7 +256,7 @@ h1:focus {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #818cf8, #4ade80);
+  background: linear-gradient(90deg, var(--ms-primary-strong), var(--ms-primary-bright));
 }
 
 .id-actions {
