@@ -203,48 +203,55 @@
 
 .input-field {
   display: flex;
-  flex-direction: column;
-  gap: 3px;
   min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 12px;
+  border: 1px solid var(--ms-line);
+  border-radius: 13px;
+  background: var(--ms-canvas);
+  transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+}
+
+.input-field:focus-within {
+  border-color: var(--ms-primary);
+  background: var(--ms-surface);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ms-primary) 12%, transparent);
 }
 
 .input-field > span {
   color: var(--ms-text-muted);
   font-size: 0.72rem;
-  font-weight: 650;
+  font-weight: 800;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
 }
 
 .input-field input,
 .input-field textarea {
   width: 100%;
   min-width: 0;
-  padding: 9px;
-  border: 1px solid var(--ms-line);
-  border-radius: 8px;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 0;
   outline: none;
-  background: var(--ms-canvas);
+  background: transparent;
   color: var(--ms-text);
   font: inherit;
-  font-size: 1.12rem;
-  color-scheme: dark;
+  font-size: 1.02rem;
+  line-height: 1.4;
   box-sizing: border-box;
 }
 
 .input-field textarea {
   min-height: 70px;
-  font-size: 0.9rem;
   resize: vertical;
-}
-
-.input-field input:focus,
-.input-field textarea:focus {
-  border-color: var(--ms-primary);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ms-primary) 13%, transparent);
 }
 
 .field-error {
   color: var(--ms-error);
-  font-size: 0.66rem;
+  font-size: 0.72rem;
+  line-height: 1.4;
 }
 
 .form-error {

@@ -140,36 +140,37 @@
 .step-head p strong { color: var(--ms-text); }
 .step-kicker { color: var(--ms-primary-strong); font-size: 0.74rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
 
-.field { display: flex; flex-direction: column; gap: 5px; }
-.field-label { color: var(--ms-text-soft); font-size: 0.8rem; font-weight: 750; }
-.field-label em { color: var(--ms-text-muted); font-style: normal; font-weight: 500; }
-.field-help { color: var(--ms-text-muted); font-size: 0.8rem; line-height: 1.4; }
+.field { display: flex; flex-direction: column; gap: 5px; padding: 10px 12px; border: 1px solid var(--ms-line); border-radius: 13px; background: var(--ms-canvas); transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease; }
+.field:focus-within { border-color: var(--ms-primary); background: var(--ms-surface); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ms-primary) 12%, transparent); }
+.field-label { display: flex; align-items: baseline; gap: 4px; color: var(--ms-text-muted); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.075em; text-transform: uppercase; }
+.field-label em { margin-left: auto; color: var(--ms-text-soft); font-size: 0.58rem; font-style: normal; font-weight: 650; letter-spacing: 0; text-transform: none; }
+.field-help { color: var(--ms-text-muted); font-size: 0.72rem; line-height: 1.4; }
 .field-control {
   display: flex;
-  min-height: 50px;
+  min-height: 22px;
   align-items: center;
-  gap: 8px;
-  padding: 0 10px;
-  border: 1px solid var(--ms-line);
-  border-radius: 12px;
-  background: var(--ms-surface);
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  transition: none;
 }
-.field-control:focus-within { border-color: var(--ms-primary); box-shadow: 0 0 0 4px var(--ms-primary-soft); }
-.field-control > mat-icon { width: 18px; height: 18px; flex: none; color: var(--ms-text-muted); font-size: 18px; }
+.field-control > mat-icon { width: 17px; height: 17px; flex: none; color: var(--ms-text-muted); font-size: 17px; }
 .field-control input {
   min-width: 0;
   flex: 1;
-  height: 48px;
-  padding: 0;
+  height: auto;
+  padding: 2px 0;
   border: 0;
   outline: 0;
   background: transparent;
   color: var(--ms-text);
   font: inherit;
-  font-size: 1.04rem;
+  font-size: 1.02rem;
+  line-height: 1.4;
 }
-.field-control input::placeholder { color: var(--ms-text-muted); }
+.field-control input::placeholder { color: color-mix(in srgb, var(--ms-text-muted) 70%, transparent); }
 .field-end { color: var(--ms-primary-strong); }
 .field-clear, .field-end-button {
   display: grid;
@@ -222,16 +223,15 @@
 
 .amount-field .amount-control {
   display: flex;
-  min-height: 68px;
+  min-height: 38px;
   align-items: center;
   gap: 6px;
-  padding: 0 14px;
-  border: 1px solid var(--ms-line);
-  border-radius: 13px;
-  background: var(--ms-surface);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
-.amount-field .amount-control:focus-within { border-color: var(--ms-primary); box-shadow: 0 0 0 4px var(--ms-primary-soft); }
-.amount-field .amount-control > span { color: var(--ms-text-muted); font-family: var(--ms-font-display); font-size: 1.6rem; font-weight: 700; }
+.amount-field .amount-control > span { color: var(--ms-text-muted); font-family: var(--ms-font-display); font-size: 1.35rem; font-weight: 700; }
 .amount-field .amount-control input {
   width: 100%;
   min-width: 0;

@@ -82,14 +82,14 @@
 .editor-head h2 { margin: 2px 0 2px; color: var(--ms-text); font-family: var(--ms-font-display); font-size: 1.12rem; font-weight: 800; letter-spacing: -0.03em; }
 .editor-head p { margin: 0; color: var(--ms-text-muted); font-size: 0.72rem; line-height: 1.45; }
 .editor-form { display: flex; flex-direction: column; gap: 11px; padding: 15px 16px; }
-.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.field > span { color: var(--ms-text); font-size: 0.72rem; font-weight: 750; }
-.field > span small { color: var(--ms-text-muted); font-size: 0.62rem; font-weight: 500; }
-.field input, .field textarea { width: 100%; box-sizing: border-box; min-height: 40px; padding: 8px 10px; border: 1px solid var(--ms-line); border-radius: 9px; background: var(--ms-canvas); color: var(--ms-text); font: inherit; font-size: 0.74rem; line-height: 1.45; outline: none; resize: vertical; }
-.field textarea { min-height: 74px; }
-.field input:focus, .field textarea:focus { border-color: var(--ms-primary); box-shadow: 0 0 0 3px var(--ms-primary-soft); background: var(--ms-surface); }
-.field input::placeholder, .field textarea::placeholder { color: var(--ms-text-muted); }
-.field em { color: var(--ms-text-muted); font-size: 0.62rem; font-style: normal; }
+.field { display: flex; flex-direction: column; gap: 5px; min-width: 0; padding: 10px 12px; border: 1px solid var(--ms-line); border-radius: 13px; background: var(--ms-canvas); transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease; }
+.field:focus-within { border-color: var(--ms-primary); background: var(--ms-surface); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ms-primary) 12%, transparent); }
+.field > span { display: flex; align-items: baseline; gap: 4px; color: var(--ms-text-muted); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.075em; text-transform: uppercase; }
+.field > span small { margin-left: auto; color: var(--ms-text-soft); font-size: 0.58rem; font-weight: 650; letter-spacing: 0; text-transform: none; }
+.field input, .field textarea { width: 100%; box-sizing: border-box; min-height: 22px; padding: 2px 0; border: 0; border-radius: 0; background: transparent; color: var(--ms-text); font: inherit; font-size: 1.02rem; line-height: 1.45; outline: none; resize: vertical; }
+.field textarea { min-height: 84px; }
+.field input::placeholder, .field textarea::placeholder { color: color-mix(in srgb, var(--ms-text-muted) 70%, transparent); }
+.field em { color: var(--ms-text-muted); font-size: 0.72rem; font-style: normal; line-height: 1.4; }
 .field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .editor-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 11px 16px; border-top: 1px solid var(--ms-line); background: color-mix(in srgb, var(--ms-canvas) 52%, var(--ms-surface)); border-radius: 0 0 18px 18px; }
 .foot-hint { flex: 1; min-width: 120px; color: var(--ms-text-muted); font-size: 0.66rem; }

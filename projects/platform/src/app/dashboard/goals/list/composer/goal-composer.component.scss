@@ -3,23 +3,21 @@
 :host { display: block; }
 
 .goal-form { display: flex; flex-direction: column; gap: 11px; }
-.form-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; }
-.field { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
-.field-label { color: var(--ms-text-muted); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
-.field-label small { color: var(--ms-text-soft); font-size: 0.6rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
-.field input, .field select { width: 100%; min-height: 44px; box-sizing: border-box; border: 1px solid var(--ms-line); border-radius: 10px; outline: 0; background: var(--ms-canvas); color: var(--ms-text); font: inherit; font-size: 0.8rem; }
-.field input { padding: 0 10px; }
-.field input::placeholder { color: var(--ms-text-soft); }
-.field input:focus, .field select:focus { border-color: var(--ms-primary); box-shadow: 0 0 0 3px var(--ms-primary-soft); }
-.field input[type="date"] { padding: 0 8px; color-scheme: light dark; }
+.form-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.field { display: flex; min-width: 0; flex-direction: column; gap: 5px; padding: 10px 12px; border: 1px solid var(--ms-line); border-radius: 13px; background: var(--ms-canvas); transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease; }
+.field:focus-within { border-color: var(--ms-primary); background: var(--ms-surface); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ms-primary) 12%, transparent); }
+.field.has-error { border-color: var(--ms-error); }
+.field-label { display: flex; align-items: baseline; gap: 4px; color: var(--ms-text-muted); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.075em; text-transform: uppercase; }
+.field-label small { margin-left: auto; color: var(--ms-text-soft); font-size: 0.58rem; font-weight: 650; letter-spacing: 0; text-transform: none; }
+.field input, .field select { width: 100%; min-height: 22px; box-sizing: border-box; padding: 2px 0; border: 0; border-radius: 0; outline: 0; background: transparent; color: var(--ms-text); font: inherit; font-size: 1.02rem; line-height: 1.4; }
+.field input::placeholder { color: color-mix(in srgb, var(--ms-text-muted) 70%, transparent); }
+.field input[type="date"] { color-scheme: light dark; }
 .select-wrap { position: relative; display: flex; align-items: center; }
-.select-wrap select { appearance: none; padding: 0 28px 0 10px; cursor: pointer; }
-.select-wrap mat-icon { position: absolute; right: 8px; width: 16px; height: 16px; color: var(--ms-text-muted); font-size: 16px; pointer-events: none; }
-.input-wrap { display: flex; align-items: center; border: 1px solid var(--ms-line); border-radius: 10px; background: var(--ms-canvas); }
-.input-wrap:focus-within { border-color: var(--ms-primary); box-shadow: 0 0 0 3px var(--ms-primary-soft); }
-.input-wrap input { min-width: 0; flex: 1; border: 0; background: transparent; box-shadow: none; }
-.input-wrap input:focus { border: 0; box-shadow: none; }
-.input-wrap em { max-width: 45%; overflow: hidden; padding: 0 9px; color: var(--ms-text-muted); font-size: 0.6rem; font-style: normal; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.select-wrap select { appearance: none; padding-right: 24px; cursor: pointer; }
+.select-wrap mat-icon { position: absolute; right: 0; width: 17px; height: 17px; color: var(--ms-text-muted); font-size: 17px; pointer-events: none; }
+.input-wrap { display: flex; align-items: center; }
+.input-wrap input { min-width: 0; flex: 1; }
+.input-wrap em { max-width: 45%; overflow: hidden; padding-left: 9px; color: var(--ms-text-muted); font-size: 0.62rem; font-style: normal; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
 
 .form-hint { display: flex; align-items: flex-start; gap: 5px; margin: 0; color: var(--ms-text-muted); font-size: 0.66rem; line-height: 1.45; }
 .form-hint mat-icon { width: 14px; height: 14px; flex: none; margin-top: 1px; color: var(--ms-primary-strong); font-size: 14px; }
@@ -45,4 +43,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .spin { animation: none; }
+  .field { transition: none; }
 }
