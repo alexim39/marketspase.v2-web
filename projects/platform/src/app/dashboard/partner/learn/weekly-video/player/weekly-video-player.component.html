@@ -76,6 +76,11 @@
         {{ watchBadge() }}
       </span>
     }
+
+    <span class="view-chip" [attr.aria-label]="facade.viewLabel()">
+      <mat-icon aria-hidden="true">visibility</mat-icon>
+      {{ facade.viewLabel() }}
+    </span>
   </div>
 
   <div class="player-bar">

@@ -43,7 +43,6 @@
         <div class="hero-meta">
           <span><mat-icon aria-hidden="true">calendar_today</mat-icon>{{ v.publishedAt ? (v.publishedAt | date:'mediumDate') : 'This week' }}</span>
           <span><mat-icon aria-hidden="true">schedule</mat-icon>{{ facade.formatDuration(v.durationSeconds) }}</span>
-          <span><mat-icon aria-hidden="true">visibility</mat-icon>{{ facade.viewLabel() }}</span>
           <span><mat-icon aria-hidden="true">verified</mat-icon>{{ facade.watchRequirement() }}% to unlock</span>
           <span><mat-icon aria-hidden="true">local_fire_department</mat-icon>{{ facade.streakLabel() }}</span>
         </div>
