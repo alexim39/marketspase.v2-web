@@ -338,13 +338,33 @@ export class AppShellComponent {
     ping();
     const timer = setInterval(ping, 4 * 60 * 1000);
     const onVisible = () => {
-      if (document.visibilityState === 'visible') ping();
+      if (document.visibilityState === 'visible') {
+        ping();
+        this.refreshPartner();
+      }
     };
     document.addEventListener('visibilitychange', onVisible);
     this.destroyRef.onDestroy(() => {
       clearInterval(timer);
       document.removeEventListener('visibilitychange', onVisible);
     });
+  }
+
+  /** Keep identity-derived counters (e.g. public page visits) fresh. */
+  private refreshPartner(): void {
+    this.partnerService.getPartner({ fresh: true })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response) => {
+          if (response?.success) {
+            this.partner = response.data as PartnerInterface;
+            this.partnerService.updatePartnerService(this.partner);
+          }
+        },
+        error: () => {
+          // Keep the last known identity when a background refresh fails.
+        },
+      });
   }
 
   /** Keep the group holding the active route expanded, and only that group. */
