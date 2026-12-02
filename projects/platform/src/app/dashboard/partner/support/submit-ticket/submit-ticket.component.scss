@@ -8,7 +8,7 @@
 .hc-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
 .hc-btn { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; gap: 5px; padding: 0 12px; border-radius: 11px; font: inherit; font-size: 0.65rem; font-weight: 800; text-decoration: none; cursor: pointer; }
 .hc-btn mat-icon { width: 16px; height: 16px; font-size: 16px; }
-.hc-btn--primary { border: 0; background: linear-gradient(135deg, var(--ms-primary), var(--ms-primary-strong)); color: var(--ms-ink); box-shadow: 0 9px 20px color-mix(in srgb, var(--ms-primary) 22%, transparent); }
+.hc-btn--primary { border: 0; background: linear-gradient(135deg, var(--ms-primary-strong), var(--ms-secondary)); color: #fff; box-shadow: 0 9px 20px color-mix(in srgb, var(--ms-primary) 22%, transparent); }
 .hc-btn--soft { border: 1px solid var(--ms-line); background: var(--ms-surface); color: var(--ms-text); }
 .hc-btn--light { border: 0; background: rgba(255, 255, 255, 0.95); color: #171428; }
 .hc-btn--ghost { border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.08); color: #fff; }
@@ -44,10 +44,10 @@
 .hc-app-mark mat-icon { width: 19px; height: 19px; font-size: 19px; }
 .hc-lede { margin: -2px 2px 0; color: var(--ms-text-muted); font-size: 0.72rem; line-height: 1.5; }
 
-.hc-hero { position: relative; display: flex; overflow: hidden; flex-direction: column; gap: 7px; padding: 15px; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 24px; background: radial-gradient(circle at 98% 0%, rgba(45, 212, 191, 0.28), transparent 45%), radial-gradient(circle at 0% 108%, rgba(129, 140, 248, 0.18), transparent 55%), linear-gradient(145deg, #0c0b17 0%, #18243a 56%, #115e59 100%); box-shadow: 0 18px 36px rgba(14, 12, 30, 0.24); color: #fff; }
+.hc-hero { position: relative; display: flex; overflow: hidden; flex-direction: column; gap: 7px; padding: 15px; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 24px; background: radial-gradient(circle at 98% 0%, rgba(129, 140, 248, 0.38), transparent 45%), radial-gradient(circle at 0% 108%, rgba(118, 75, 162, 0.28), transparent 55%), linear-gradient(145deg, #121024 0%, #24204b 58%, #3f4bb8 100%); box-shadow: 0 18px 36px rgba(24, 20, 60, 0.28); color: #fff; }
 .hc-hero::after { position: absolute; inset: 0; background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px); background-size: 20px 20px; mask-image: linear-gradient(125deg, transparent 15%, #000 100%); content: ''; pointer-events: none; }
 .hc-hero > * { position: relative; z-index: 1; }
-.hc-kicker { display: inline-flex; align-items: center; gap: 5px; color: #a7f3d0; font-size: 0.53rem; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; }
+.hc-kicker { display: inline-flex; align-items: center; gap: 5px; color: #c7d2fe; font-size: 0.53rem; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; }
 .hc-hero h2, .hc-hero h1 { margin: 1px 0 0; font-family: var(--ms-font-display); font-weight: 800; letter-spacing: -0.045em; line-height: 1.08; }
 .hc-hero h2 { font-size: 1.45rem; }
 .hc-hero > p { max-width: 40em; margin: 0; color: rgba(255, 255, 255, 0.62); font-size: 0.63rem; line-height: 1.5; }
@@ -55,7 +55,7 @@
 .hc-hero-actions .hc-btn { min-height: 38px; }
 .hc-hero-facts { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 2px; }
 .hc-hero-facts span { display: inline-flex; min-height: 24px; align-items: center; gap: 3px; padding: 0 7px; border: 1px solid rgba(255, 255, 255, 0.13); border-radius: 999px; background: rgba(255, 255, 255, 0.06); color: rgba(255, 255, 255, 0.63); font-size: 0.46rem; font-weight: 650; }
-.hc-hero-facts mat-icon { width: 12px; height: 12px; font-size: 12px; color: #a7f3d0; }
+.hc-hero-facts mat-icon { width: 12px; height: 12px; font-size: 12px; color: #a5b4fc; }
 
 /* ── Topics ────────────────────────────────────────────────────────────── */
 .hc-topic-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
@@ -87,7 +87,7 @@
 .hc-select-chev { margin-left: -5px; pointer-events: none; }
 .hc-field input[type="date"]::-webkit-calendar-picker-indicator { width: 0; margin: 0; padding: 0; opacity: 0; }
 .hc-field-action { display: grid; width: 32px; height: 32px; flex: none; place-items: center; padding: 0; border: 0; border-radius: 8px; background: var(--ms-primary-soft); color: var(--ms-primary-strong); cursor: pointer; }
-.hc-field-action:active { background: var(--ms-primary); color: var(--ms-ink); }
+.hc-field-action:active { background: var(--ms-primary); color: #fff; }
 .hc-field-action mat-icon { width: 17px; height: 17px; font-size: 17px; }
 .hc-field textarea { min-height: 92px; resize: vertical; }
 .hc-field--notes { gap: 6px; }
@@ -143,12 +143,12 @@
 .hc-desk-card { display: flex; flex-direction: column; gap: 2px; padding: 13px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 14px; background: rgba(255, 255, 255, 0.07); }
 .hc-desk-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; color: rgba(255, 255, 255, 0.54); font-size: 0.49rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
 .hc-desk-top > span { display: inline-flex; align-items: center; gap: 4px; }
-.hc-desk-top mat-icon { width: 15px; height: 15px; font-size: 15px; color: #a7f3d0; }
+.hc-desk-top mat-icon { width: 15px; height: 15px; font-size: 15px; color: #a5b4fc; }
 .hc-desk-card > strong { margin-top: 4px; color: #fff; font-family: var(--ms-font-display); font-size: 1.25rem; letter-spacing: -0.03em; }
 .hc-desk-card > span { color: rgba(255, 255, 255, 0.54); font-size: 0.53rem; }
 .hc-desk-facts { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
 .hc-desk-facts span { display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border: 1px solid rgba(255, 255, 255, 0.13); border-radius: 999px; color: rgba(255, 255, 255, 0.62); font-size: 0.47rem; }
-.hc-desk-facts mat-icon { width: 11px; height: 11px; font-size: 11px; color: #a7f3d0; }
+.hc-desk-facts mat-icon { width: 11px; height: 11px; font-size: 11px; color: #a5b4fc; }
 
 .hc-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; gap: 14px; }
 .hc-main, .hc-aside { display: flex; min-width: 0; flex-direction: column; gap: 12px; }
