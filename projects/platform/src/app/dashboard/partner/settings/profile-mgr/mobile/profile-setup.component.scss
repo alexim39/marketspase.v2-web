@@ -144,8 +144,8 @@ h1:focus {
 .avatar-btn {
   position: relative;
   display: grid;
-  width: 68px;
-  height: 68px;
+  width: 64px;
+  height: 64px;
   flex: none;
   place-items: center;
   padding: 0;
@@ -153,7 +153,7 @@ h1:focus {
   border-radius: 50%;
   background: transparent;
   color: #fff;
-  box-shadow: 0 8px 18px rgba(8, 6, 26, 0.22);
+  box-shadow: 0 7px 16px rgba(8, 6, 26, 0.22);
   cursor: pointer;
   transition: transform 180ms ease, box-shadow 180ms ease;
 }
@@ -169,7 +169,7 @@ h1:focus {
 }
 
 .avatar-btn async-avatar {
-  font-size: 1.25rem;
+  font-size: 1.17rem;
 }
 
 :host ::ng-deep .avatar-btn .avatar {
@@ -181,20 +181,20 @@ h1:focus {
   right: 0;
   bottom: 0;
   display: grid;
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   place-items: center;
   border: 2px solid #24204b;
   border-radius: 50%;
   background: #fff;
   color: var(--ms-primary-strong);
-  box-shadow: 0 5px 12px rgba(8, 6, 26, 0.28);
+  box-shadow: 0 4px 10px rgba(8, 6, 26, 0.28);
 }
 
 .camera-badge mat-icon {
-  width: 13px;
-  height: 13px;
-  font-size: 13px;
+  width: 12px;
+  height: 12px;
+  font-size: 12px;
 }
 
 .id-copy {
