@@ -144,36 +144,57 @@ h1:focus {
 .avatar-btn {
   position: relative;
   display: grid;
-  width: 68px;
-  height: 68px;
+  width: 84px;
+  height: 84px;
   flex: none;
   place-items: center;
   padding: 0;
-  border: 2px solid rgba(255, 255, 255, 0.3);
+  border: 0;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.12);
+  background: transparent;
   color: #fff;
+  box-shadow: 0 10px 22px rgba(8, 6, 26, 0.24);
   cursor: pointer;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.avatar-btn:active {
+  transform: scale(0.98);
+  box-shadow: 0 8px 18px rgba(8, 6, 26, 0.28);
+}
+
+.avatar-btn:focus-visible {
+  outline: 2px solid #c7d2fe;
+  outline-offset: 4px;
+}
+
+.avatar-btn async-avatar {
+  font-size: 1.65rem;
+}
+
+:host ::ng-deep .avatar-btn .avatar {
+  border: 2px solid rgba(255, 255, 255, 0.2);
 }
 
 .camera-badge {
   position: absolute;
-  bottom: -3px;
-  left: -3px;
+  right: 0;
+  bottom: 0;
   display: grid;
   width: 26px;
   height: 26px;
   place-items: center;
   border: 2px solid #24204b;
   border-radius: 50%;
-  background: var(--ms-primary);
-  color: #fff;
+  background: #fff;
+  color: var(--ms-primary-strong);
+  box-shadow: 0 5px 12px rgba(8, 6, 26, 0.28);
 }
 
 .camera-badge mat-icon {
-  width: 14px;
-  height: 14px;
-  font-size: 14px;
+  width: 13px;
+  height: 13px;
+  font-size: 13px;
 }
 
 .id-copy {
@@ -203,8 +224,8 @@ h1:focus {
   white-space: nowrap;
 }
 
-.online-pill { display: inline-flex; align-items: center; gap: 4px; color: #a7f3d0; font-size: 0.6rem; font-weight: 700; }
-.online-dot { width: 5px; height: 5px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.2); animation: presence-pulse 1.8s ease-out infinite; }
+.online-pill { display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; margin-top: 4px; padding: 3px 8px; border: 1px solid rgba(74, 222, 128, 0.24); border-radius: 999px; background: rgba(74, 222, 128, 0.09); color: #bbf7d0; font-size: 0.58rem; font-weight: 750; }
+.online-dot { width: 6px; height: 6px; flex: none; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.12); animation: presence-pulse 2.2s ease-out infinite; }
 .id-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
 .badge {
   display: inline-flex;
@@ -1137,7 +1158,7 @@ h1:focus {
   to { transform: rotate(360deg); }
 }
 
-@keyframes presence-pulse { 0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.45); } 70% { box-shadow: 0 0 0 6px rgba(74, 222, 128, 0); } 100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); } }
+@keyframes presence-pulse { 0% { box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.14); } 70% { box-shadow: 0 0 0 8px rgba(74, 222, 128, 0); } 100% { box-shadow: 0 0 0 3px rgba(74, 222, 128, 0); } }
 
 @media (prefers-reduced-motion: reduce) {
   .setup-screen,
@@ -1146,4 +1167,6 @@ h1:focus {
     animation: none;
   }
   .id-card::after { display: none; }
+  .avatar-btn { transition: none; }
+  .avatar-btn:active { transform: none; }
 }
