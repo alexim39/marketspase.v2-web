@@ -16,9 +16,9 @@
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 22px;
   background:
-    radial-gradient(110% 160% at 90% -20%, rgba(45, 212, 191, 0.3), transparent 58%),
-    radial-gradient(90% 130% at 0% 120%, rgba(251, 191, 36, 0.14), transparent 55%),
-    linear-gradient(135deg, #0c0b16 0%, #152238 54%, #115e59 100%);
+    radial-gradient(110% 160% at 90% -20%, rgba(129, 140, 248, 0.38), transparent 58%),
+    radial-gradient(90% 130% at 0% 120%, rgba(118, 75, 162, 0.28), transparent 55%),
+    linear-gradient(135deg, #121024 0%, #24204b 58%, #3f4bb8 100%);
   box-shadow: var(--ms-shadow-lg);
   color: #fff;
 }
@@ -40,7 +40,7 @@
 .hero-mark { display: grid; width: 64px; height: 64px; flex: none; place-items: center; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 18px; background: rgba(255, 255, 255, 0.12); color: #fff; }
 .hero-mark mat-icon { width: 32px; height: 32px; font-size: 32px; }
 .hero-copy { min-width: 0; }
-.hero-kicker { display: inline-flex; align-items: center; gap: 5px; color: #a7f3d0; font-size: 0.58rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+.hero-kicker { display: inline-flex; align-items: center; gap: 5px; color: #c7d2fe; font-size: 0.58rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
 .hero-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08); }
 .hero-copy h1 { margin: 4px 0 0; font-family: var(--ms-font-display); font-size: clamp(1.65rem, 2.7vw, 2.2rem); letter-spacing: -0.045em; line-height: 1.05; }
 .hero-subtitle { max-width: 62em; margin: 6px 0 0; color: rgba(255, 255, 255, 0.66); font-size: 0.72rem; line-height: 1.45; }
@@ -61,7 +61,7 @@
 .coverage-copy > strong { font-family: var(--ms-font-display); font-size: 1.35rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .coverage-copy > small { color: rgba(255, 255, 255, 0.52); font-size: 0.56rem; }
 .coverage-track { height: 8px; flex: 1; overflow: hidden; border-radius: 999px; background: rgba(255, 255, 255, 0.16); }
-.coverage-track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #2dd4bf, #a3e635); transition: width 300ms ease; }
+.coverage-track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--ms-primary-strong), var(--ms-primary-bright)); transition: width 300ms ease; }
 
 .hero-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.13); }
 .hero-stat { display: flex; min-width: 0; flex-direction: column; gap: 2px; padding: 6px 14px; border: 0; border-radius: 9px; background: transparent; color: #fff; text-align: left; cursor: pointer; }
