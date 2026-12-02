@@ -30,8 +30,8 @@
             </div>
           </div>
 
-          <button class="hero-avatar" type="button" (click)="scrollToPhoto()" aria-label="Change profile photo">
-            <async-avatar [photo]="p.profileImage" [name]="p.name + ' ' + p.surname" size="lg" presence="online" />
+          <button class="hero-avatar" type="button" (click)="scrollToPhoto()" aria-label="Change profile photo" title="Change profile photo">
+            <async-avatar [photo]="p.profileImage" [name]="p.name + ' ' + p.surname" size="lg" />
             <span class="hero-camera" aria-hidden="true"><mat-icon>photo_camera</mat-icon></span>
           </button>
         </div>
