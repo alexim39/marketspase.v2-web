@@ -46,15 +46,15 @@
 .pill--ok { border-color: rgba(74, 222, 128, 0.32); background: rgba(74, 222, 128, 0.12); color: #bbf7d0; }
 .pill--warn { border-color: rgba(250, 204, 21, 0.32); background: rgba(250, 204, 21, 0.12); color: #fef08a; }
 .pill--bad { border-color: rgba(248, 113, 113, 0.32); background: rgba(248, 113, 113, 0.12); color: #fecaca; }
-.hero-avatar { position: relative; display: grid; flex: none; place-self: start; place-items: center; padding: 4px; border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 50%; background: linear-gradient(145deg, #e0e7ff 0%, #a5b4fc 34%, #818cf8 68%, #764ba2 100%); box-shadow: 0 20px 40px rgba(8, 6, 26, 0.34), 0 0 0 5px rgba(199, 210, 254, 0.08), inset 0 0 0 1px rgba(8, 6, 26, 0.18); color: inherit; font: inherit; cursor: pointer; transition: transform 180ms ease, box-shadow 180ms ease; }
-.hero-avatar:hover { transform: translateY(-2px); box-shadow: 0 24px 48px rgba(8, 6, 26, 0.42), 0 0 0 6px rgba(199, 210, 254, 0.12), inset 0 0 0 1px rgba(8, 6, 26, 0.18); }
+.hero-avatar { position: relative; display: grid; width: 94px; height: 94px; flex: none; place-self: start; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; box-shadow: 0 12px 26px rgba(8, 6, 26, 0.28); color: inherit; font: inherit; cursor: pointer; transition: transform 180ms ease, box-shadow 180ms ease; }
+.hero-avatar:hover { transform: translateY(-1px); box-shadow: 0 16px 30px rgba(8, 6, 26, 0.34); }
 .hero-avatar:active { transform: translateY(0); }
-.hero-avatar:focus-visible { outline: 2px solid #c7d2fe; outline-offset: 5px; }
-.hero-avatar async-avatar { font-size: 2.4rem; }
-:host ::ng-deep .hero-avatar .avatar { border: 2px solid #24204b; }
-.hero-camera { position: absolute; right: -3px; bottom: -3px; display: grid; width: 34px; height: 34px; place-items: center; border: 3px solid #24204b; border-radius: 50%; background: #fff; color: var(--ms-primary-strong); box-shadow: 0 8px 18px rgba(8, 6, 26, 0.35); pointer-events: none; transition: transform 180ms ease, background 180ms ease, color 180ms ease; }
-.hero-avatar:hover .hero-camera { transform: scale(1.06); background: var(--ms-primary-strong); color: #fff; }
-.hero-camera mat-icon { width: 17px; height: 17px; font-size: 17px; }
+.hero-avatar:focus-visible { outline: 2px solid #c7d2fe; outline-offset: 4px; }
+.hero-avatar async-avatar { font-size: 1.875rem; }
+:host ::ng-deep .hero-avatar .avatar { border: 2px solid rgba(255, 255, 255, 0.2); }
+.hero-camera { position: absolute; right: 0; bottom: 0; display: grid; width: 28px; height: 28px; place-items: center; border: 2px solid #24204b; border-radius: 50%; background: #fff; color: var(--ms-primary-strong); box-shadow: 0 6px 14px rgba(8, 6, 26, 0.3); pointer-events: none; transition: transform 180ms ease, background 180ms ease, color 180ms ease; }
+.hero-avatar:hover .hero-camera { transform: scale(1.05); background: var(--ms-primary-strong); color: #fff; }
+.hero-camera mat-icon { width: 14px; height: 14px; font-size: 14px; }
 
 .completion { padding: 9px 10px; border: 1px solid rgba(255, 255, 255, 0.13); border-radius: 10px; background: rgba(255, 255, 255, 0.06); }
 .completion-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
