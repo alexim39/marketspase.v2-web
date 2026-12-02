@@ -14,9 +14,29 @@
 .breadcrumb a:hover { color: var(--ms-primary-strong); }
 .breadcrumb span[aria-current] { color: var(--ms-text); font-weight: 650; }
 
-.page-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+.page-hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  overflow: hidden;
+  padding: 22px 24px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 22px;
+  background:
+    radial-gradient(110% 160% at 92% -20%, rgba(129, 140, 248, 0.38), transparent 58%),
+    radial-gradient(90% 130% at 0% 120%, rgba(118, 75, 162, 0.28), transparent 55%),
+    linear-gradient(135deg, #121024 0%, #24204b 58%, #3f4bb8 100%);
+  box-shadow: 0 20px 42px rgba(24, 20, 60, 0.3);
+  color: #fff;
+}
+.page-hero::after { position: absolute; inset: 0; background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px); background-size: 22px 22px; mask-image: linear-gradient(120deg, transparent 20%, #000 100%); opacity: 0.5; content: ''; pointer-events: none; }
+.page-hero > * { position: relative; z-index: 1; }
 .hero-copy { min-width: 0; flex: 1 1 0; }
 .eyebrow { margin: 0; color: var(--ms-primary-strong); font-size: 0.59rem; font-weight: 800; letter-spacing: 0.11em; text-transform: uppercase; }
+.page-hero .eyebrow { color: #c7d2fe; }
 .page-hero h1 {
   margin: 4px 0 0;
   color: var(--ms-text);
@@ -26,8 +46,14 @@
   letter-spacing: -0.045em;
   line-height: 1.03;
 }
+.page-hero h1 { color: #fff; }
 .subtitle { max-width: 60em; margin: 7px 0 0; color: var(--ms-text-muted); font-size: 0.78rem; line-height: 1.55; }
+.page-hero .subtitle { color: rgba(255, 255, 255, 0.66); }
 .hero-actions { display: flex; align-items: center; gap: 7px; }
+.page-hero .icon-btn,
+.page-hero .secondary-btn { border-color: rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.08); color: #fff; }
+.page-hero .icon-btn:hover,
+.page-hero .secondary-btn:hover { border-color: rgba(255, 255, 255, 0.34); background: rgba(255, 255, 255, 0.14); color: #fff; }
 .icon-btn {
   display: inline-grid;
   width: 40px;
@@ -303,4 +329,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .spin { animation: none; }
+  .page-hero::after { display: none; }
 }

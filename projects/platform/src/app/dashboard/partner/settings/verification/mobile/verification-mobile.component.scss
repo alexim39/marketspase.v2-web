@@ -15,7 +15,25 @@
 }
 
 .eyebrow { display: inline-block; color: var(--ms-primary-strong); font-size: 0.53rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
-.vm-appbar { display: flex; align-items: center; gap: 5px; padding: 2px 1px 3px; }
+.vm-appbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow: hidden;
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 98% 0%, rgba(129, 140, 248, 0.38), transparent 46%),
+    radial-gradient(circle at 0% 108%, rgba(118, 75, 162, 0.28), transparent 54%),
+    linear-gradient(145deg, #121024 0%, #24204b 58%, #3f4bb8 100%);
+  box-shadow: 0 18px 36px rgba(24, 20, 60, 0.28);
+  color: #fff;
+}
+.vm-appbar::after { position: absolute; inset: 0; background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px); background-size: 20px 20px; mask-image: linear-gradient(125deg, transparent 15%, #000 100%); content: ''; pointer-events: none; }
+.vm-appbar > * { position: relative; z-index: 1; }
+.vm-appbar .eyebrow { color: #c7d2fe; }
 .vm-appbar-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 0; padding-left: 2px; }
 .vm-appbar h1 {
   margin: 0;
@@ -26,6 +44,9 @@
   letter-spacing: -0.045em;
   line-height: 1.02;
 }
+.vm-appbar h1 { color: #fff; }
+.vm-appbar .vm-icon-btn { color: #fff; }
+.vm-appbar .vm-icon-btn:active { background: rgba(255, 255, 255, 0.14); color: #fff; }
 .vm-icon-btn {
   display: inline-grid;
   width: 40px;
@@ -212,4 +233,5 @@
 @media (prefers-reduced-motion: reduce) {
   .spin { animation: none; }
   .vm-progress > span { transition: none; }
+  .vm-appbar::after { display: none; }
 }
