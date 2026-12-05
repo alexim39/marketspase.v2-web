@@ -179,7 +179,7 @@ export class TeamHubFacade {
 
   readonly activationRateDisplay = computed(() => {
     const rate = this.activationRate();
-    return rate === null ? '—' : `${rate}%`;
+    return rate === null ? '—' : `${Math.round(rate * 100)}%`;
   });
 
   readonly healthScoreDisplay = computed(() => {
