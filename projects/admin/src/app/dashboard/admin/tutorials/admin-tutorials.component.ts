@@ -11,7 +11,19 @@ import { RouterModule } from '@angular/router';
 import { Tutorial, TutorialArea, TutorialService } from '../../../core/tutorials/tutorial.service';
 import { ApiError } from '../../../core/http/api-error';
 
-const AREAS: TutorialArea[] = ['Start', 'Prospects', 'Sessions', 'Wallet', 'Team', 'Grow'];
+const AREAS: TutorialArea[] = [
+  'Start',
+  'Products',
+  'Customers',
+  'Prospects',
+  'Wallet',
+  'Team',
+  'Promote',
+  'Academy',
+  'Community',
+  'Account',
+  'Ora',
+];
 
 /**
  * @title Platform tutorials — paste-a-link admin desk.

@@ -19,6 +19,8 @@ import {
   TutorialArea,
   TutorialGroup,
   TutorialService,
+  tutorialAreaBlurb,
+  tutorialAreaIcon,
   tutorialViewsLabel,
 } from '../../../core/tutorials/tutorial.service';
 import { ApiError, userError } from '../../../core/http/api-error';
@@ -288,6 +290,14 @@ export class TutorialsComponent implements OnInit {
 
   protected viewsLabel(video: Tutorial): string {
     return tutorialViewsLabel(video.viewCount);
+  }
+
+  protected areaIcon(area: TutorialArea): string {
+    return tutorialAreaIcon(area);
+  }
+
+  protected areaBlurb(area: TutorialArea): string {
+    return tutorialAreaBlurb(area);
   }
 
   private focusSearch(): void {

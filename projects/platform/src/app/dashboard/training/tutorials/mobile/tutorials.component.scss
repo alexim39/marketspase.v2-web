@@ -182,6 +182,114 @@
   line-height: 1.25;
 }
 
+/* ── Area browser ──────────────────────────────────────────────────────── */
+.tut-area-browser {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tut-area-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tut-area-head h2 {
+  margin: 2px 0 0;
+  font-family: var(--ms-font-display);
+  font-size: 1.02rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.tut-area-head > span {
+  color: var(--ms-text-muted);
+  font-size: 0.64rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.tut-area-rail {
+  display: flex;
+  gap: 7px;
+  margin: 0 calc(var(--ms-mobile-gutter) * -1);
+  padding: 1px var(--ms-mobile-gutter) 3px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.tut-area-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.tut-area-card {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 8px;
+  align-items: center;
+  width: 154px;
+  min-height: 62px;
+  flex: none;
+  padding: 9px 10px;
+  border: 1px solid var(--ms-line);
+  border-radius: 14px;
+  background: var(--ms-surface);
+  color: var(--ms-text);
+  font: inherit;
+  text-align: left;
+  scroll-snap-align: start;
+  cursor: pointer;
+}
+
+.tut-area-card.is-active {
+  border-color: var(--ms-primary);
+  background: var(--ms-primary-soft);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ms-primary-soft) 70%, transparent);
+}
+
+.tut-area-icon {
+  display: grid;
+  grid-row: 1 / span 2;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--ms-canvas);
+  color: var(--ms-primary-strong);
+}
+
+.tut-area-card.is-active .tut-area-icon {
+  background: var(--ms-surface);
+}
+
+.tut-area-icon mat-icon {
+  width: 17px;
+  height: 17px;
+  font-size: 17px;
+}
+
+.tut-area-card strong {
+  overflow: hidden;
+  font-size: 0.76rem;
+  font-weight: 750;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tut-area-card small {
+  overflow: hidden;
+  color: var(--ms-text-muted);
+  font-size: 0.62rem;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* ── Controls ──────────────────────────────────────────────────────────── */
 .tut-controls {
   display: flex;
@@ -256,60 +364,6 @@
   font-size: 15px;
   width: 15px;
   height: 15px;
-}
-
-.tut-chips {
-  display: flex;
-  gap: 5px;
-  overflow-x: auto;
-  padding: 1px 0 2px;
-  scrollbar-width: none;
-}
-
-.tut-chips::-webkit-scrollbar {
-  display: none;
-}
-
-.tut-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  flex: none;
-  min-height: 34px;
-  padding: 0 10px;
-  border: 1px solid var(--ms-line);
-  border-radius: 999px;
-  background: var(--ms-surface);
-  color: var(--ms-text-muted);
-  font: inherit;
-  font-size: 0.8rem;
-  font-weight: 650;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.tut-chip.is-active {
-  border-color: var(--ms-primary);
-  background: var(--ms-primary);
-  color: var(--ms-ink-text);
-}
-
-.tut-chip > span {
-  display: inline-grid;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  place-items: center;
-  border-radius: 999px;
-  background: var(--ms-canvas);
-  color: var(--ms-text-muted);
-  font-size: 0.72rem;
-  font-weight: 800;
-}
-
-.tut-chip.is-active > span {
-  background: color-mix(in srgb, var(--ms-surface) 25%, transparent);
-  color: var(--ms-ink-text);
 }
 
 /* ── Featured stage ────────────────────────────────────────────────────── */

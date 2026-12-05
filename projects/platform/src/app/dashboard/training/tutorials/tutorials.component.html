@@ -76,7 +76,42 @@
       </div>
     </div>
   } @else {
-    <section class="workbar" aria-label="Search, filter and sort tutorials">
+    <section class="area-browser" aria-labelledby="area-browser-title">
+      <div class="area-browser-head">
+        <div>
+          <p class="eyebrow">Browse by area</p>
+          <h2 id="area-browser-title">Choose what you need help with</h2>
+        </div>
+        <span class="area-browser-count">{{ areas().length }} {{ areas().length === 1 ? 'area' : 'areas' }}</span>
+      </div>
+
+      <div class="area-grid" role="group" aria-label="Choose a tutorial area">
+        <button
+          type="button"
+          class="area-card"
+          [class.is-active]="areaFilter() === 'All'"
+          [attr.aria-pressed]="areaFilter() === 'All'"
+          (click)="setArea('All')">
+          <span class="area-icon" aria-hidden="true"><mat-icon>apps</mat-icon></span>
+          <span class="area-copy"><strong>All tutorials</strong><small>Browse the full library</small></span>
+          <span class="area-count">{{ videos().length }}</span>
+        </button>
+        @for (area of areas(); track area.area) {
+          <button
+            type="button"
+            class="area-card"
+            [class.is-active]="areaFilter() === area.area"
+            [attr.aria-pressed]="areaFilter() === area.area"
+            (click)="setArea(area.area)">
+            <span class="area-icon" aria-hidden="true"><mat-icon>{{ areaIcon(area.area) }}</mat-icon></span>
+            <span class="area-copy"><strong>{{ area.area }}</strong><small>{{ areaBlurb(area.area) }}</small></span>
+            <span class="area-count">{{ area.count }}</span>
+          </button>
+        }
+      </div>
+    </section>
+
+    <section class="workbar" aria-label="Search and sort tutorials">
       <label class="search-box">
         <mat-icon aria-hidden="true">search</mat-icon>
         <input
@@ -94,27 +129,6 @@
           <kbd class="search-kbd" aria-hidden="true">/</kbd>
         }
       </label>
-
-      <div class="area-tabs" role="group" aria-label="Filter by app area">
-        <button
-          type="button"
-          class="area-tab"
-          [class.is-active]="areaFilter() === 'All'"
-          [attr.aria-pressed]="areaFilter() === 'All'"
-          (click)="setArea('All')">
-          All <span>{{ videos().length }}</span>
-        </button>
-        @for (area of areas(); track area.area) {
-          <button
-            type="button"
-            class="area-tab"
-            [class.is-active]="areaFilter() === area.area"
-            [attr.aria-pressed]="areaFilter() === area.area"
-            (click)="setArea(area.area)">
-            {{ area.area }} <span>{{ area.count }}</span>
-          </button>
-        }
-      </div>
 
       <label class="sort-control">
         <mat-icon aria-hidden="true">sort</mat-icon>

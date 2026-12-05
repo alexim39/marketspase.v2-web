@@ -232,6 +232,134 @@
   animation: tut-spin 0.9s linear infinite;
 }
 
+/* ── Area browser ─────────────────────────────────────────────────────── */
+.area-browser {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.area-browser-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.area-browser-head h2 {
+  margin: 2px 0 0;
+  font-family: var(--ms-font-display);
+  font-size: 1.02rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.area-browser-count {
+  color: var(--ms-text-muted);
+  font-size: 0.66rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.area-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px;
+}
+
+.area-card {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 11px;
+  border: 1px solid var(--ms-line);
+  border-radius: 13px;
+  background: var(--ms-surface);
+  color: var(--ms-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+}
+
+.area-card:hover {
+  border-color: var(--ms-primary);
+  transform: translateY(-1px);
+}
+
+.area-card.is-active {
+  border-color: var(--ms-primary);
+  background: var(--ms-primary-soft);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ms-primary-soft) 72%, transparent);
+}
+
+.area-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--ms-canvas);
+  color: var(--ms-primary-strong);
+}
+
+.area-card.is-active .area-icon {
+  background: var(--ms-surface);
+}
+
+.area-icon mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+.area-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.area-copy strong {
+  overflow: hidden;
+  font-size: 0.78rem;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.area-copy small {
+  overflow: hidden;
+  color: var(--ms-text-muted);
+  font-size: 0.62rem;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.area-count {
+  display: inline-grid;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  flex: none;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--ms-canvas);
+  color: var(--ms-text-muted);
+  font-size: 0.64rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.area-card.is-active .area-count {
+  background: var(--ms-primary);
+  color: var(--ms-ink-text);
+}
+
 /* ── Library toolbar ──────────────────────────────────────────────────── */
 .workbar {
   display: flex;
@@ -248,7 +376,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  flex: 0 1 290px;
+  flex: 1 1 320px;
   min-width: 220px;
   height: 38px;
   padding: 0 7px 0 11px;
@@ -322,68 +450,6 @@
   width: 14px;
   height: 14px;
   font-size: 14px;
-}
-
-.area-tabs {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  flex: 1;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.area-tabs::-webkit-scrollbar {
-  display: none;
-}
-
-.area-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  flex: none;
-  height: 34px;
-  padding: 0 10px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--ms-text-muted);
-  font: inherit;
-  font-size: 0.8rem;
-  font-weight: 650;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.area-tab > span {
-  display: inline-grid;
-  min-width: 18px;
-  height: 17px;
-  padding: 0 4px;
-  place-items: center;
-  border-radius: 999px;
-  background: var(--ms-canvas);
-  color: var(--ms-text-muted);
-  font-size: 0.72rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-
-.area-tab:hover {
-  background: var(--ms-surface-2);
-  color: var(--ms-text);
-}
-
-.area-tab.is-active {
-  border-color: color-mix(in srgb, var(--ms-primary) 24%, transparent);
-  background: var(--ms-primary-soft);
-  color: var(--ms-primary-strong);
-}
-
-.area-tab.is-active > span {
-  background: var(--ms-primary);
-  color: var(--ms-ink-text);
 }
 
 .sort-control {
@@ -997,13 +1063,8 @@
     min-width: 0;
   }
 
-  .area-tabs {
-    order: 2;
-    flex: 1 1 auto;
-  }
-
   .sort-control {
-    order: 3;
+    order: 2;
   }
 }
 

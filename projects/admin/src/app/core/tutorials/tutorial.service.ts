@@ -3,7 +3,18 @@ import { Observable } from 'rxjs';
 import { ApiClient } from '../http/api-client.service';
 import { ApiEnvelope } from '../auth/auth.models';
 
-export type TutorialArea = 'Start' | 'Prospects' | 'Sessions' | 'Wallet' | 'Team' | 'Grow';
+export type TutorialArea =
+  | 'Start'
+  | 'Products'
+  | 'Customers'
+  | 'Prospects'
+  | 'Wallet'
+  | 'Team'
+  | 'Promote'
+  | 'Academy'
+  | 'Community'
+  | 'Account'
+  | 'Ora';
 
 export interface Tutorial {
   id: string;

@@ -52,6 +52,41 @@
       <a class="tut-primary-btn" routerLink="/dashboard/training">Back to Academy</a>
     </div>
   } @else {
+    <section class="tut-area-browser" aria-labelledby="tut-area-title">
+      <div class="tut-area-head">
+        <div>
+          <p class="eyebrow">Browse by area</p>
+          <h2 id="tut-area-title">What do you need help with?</h2>
+        </div>
+        <span>{{ areas().length }} {{ areas().length === 1 ? 'area' : 'areas' }}</span>
+      </div>
+
+      <div class="tut-area-rail" role="group" aria-label="Choose a tutorial area">
+        <button
+          type="button"
+          class="tut-area-card"
+          [class.is-active]="areaFilter() === 'All'"
+          [attr.aria-pressed]="areaFilter() === 'All'"
+          (click)="setArea('All')">
+          <span class="tut-area-icon" aria-hidden="true"><mat-icon>apps</mat-icon></span>
+          <strong>All</strong>
+          <small>{{ videos().length }} videos</small>
+        </button>
+        @for (area of areas(); track area.area) {
+          <button
+            type="button"
+            class="tut-area-card"
+            [class.is-active]="areaFilter() === area.area"
+            [attr.aria-pressed]="areaFilter() === area.area"
+            (click)="setArea(area.area)">
+            <span class="tut-area-icon" aria-hidden="true"><mat-icon>{{ areaIcon(area.area) }}</mat-icon></span>
+            <strong>{{ area.area }}</strong>
+            <small>{{ area.count }} {{ area.count === 1 ? 'video' : 'videos' }}</small>
+          </button>
+        }
+      </div>
+    </section>
+
     <div class="tut-controls">
       <label class="tut-search">
         <mat-icon aria-hidden="true">search</mat-icon>
@@ -67,17 +102,6 @@
           </button>
         }
       </label>
-
-      <div class="tut-chips" role="group" aria-label="Filter tutorials by app area">
-        <button type="button" class="tut-chip" [class.is-active]="areaFilter() === 'All'" (click)="setArea('All')">
-          All <span>{{ videos().length }}</span>
-        </button>
-        @for (area of areas(); track area.area) {
-          <button type="button" class="tut-chip" [class.is-active]="areaFilter() === area.area" (click)="setArea(area.area)">
-            {{ area.area }} <span>{{ area.count }}</span>
-          </button>
-        }
-      </div>
     </div>
 
     @if (filtered().length === 0 || !selected()) {
