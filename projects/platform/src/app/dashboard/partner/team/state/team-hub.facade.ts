@@ -182,6 +182,12 @@ export class TeamHubFacade {
     return rate === null ? '—' : `${Math.round(rate * 100)}%`;
   });
 
+  readonly goalRateDisplay = computed(() => {
+    const rate = this.goals().rate;
+    if (rate === null || rate === undefined) return 'No goals yet';
+    return `${Math.round(rate * 100)}% rate`;
+  });
+
   readonly healthScoreDisplay = computed(() => {
     const score = this.healthScore();
     return score === null ? '—' : `${Math.round(score)}`;

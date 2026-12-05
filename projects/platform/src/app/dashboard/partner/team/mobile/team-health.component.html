@@ -62,7 +62,7 @@
         <span class="metric-icon metric-icon--warm" aria-hidden="true"><mat-icon>flag</mat-icon></span>
         <strong>{{ facade.goals().complete }}/{{ facade.goals().total }}</strong>
         <span>Goals complete</span>
-        <small>{{ facade.goals().rate === null ? 'No goals yet' : facade.goals().rate + '% rate' }}</small>
+        <small>{{ facade.goalRateDisplay() }}</small>
       </div>
     </div>
   </section>

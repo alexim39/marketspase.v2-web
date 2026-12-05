@@ -73,7 +73,7 @@
         <div class="metric"><span class="metric-icon" aria-hidden="true"><mat-icon>person_add</mat-icon></span><strong>{{ facade.recruits().current }}</strong><span>Recruits</span><small [class.is-down]="facade.recruits().deltaPct < 0">{{ deltaLabel(facade.recruits().deltaPct) }} vs previous</small></div>
         <div class="metric"><span class="metric-icon metric-icon--ok" aria-hidden="true"><mat-icon>payments</mat-icon></span><strong>{{ money(facade.teamVolume().current) }}</strong><span>Team volume</span><small [class.is-down]="facade.teamVolume().deltaPct < 0">{{ deltaLabel(facade.teamVolume().deltaPct) }} vs previous</small></div>
         <div class="metric"><span class="metric-icon metric-icon--sky" aria-hidden="true"><mat-icon>handshake</mat-icon></span><strong>{{ facade.conversions() }}</strong><span>Conversions</span><small>Prospects won</small></div>
-        <div class="metric"><span class="metric-icon metric-icon--warm" aria-hidden="true"><mat-icon>flag</mat-icon></span><strong>{{ facade.goals().complete }}/{{ facade.goals().total }}</strong><span>Goals complete</span><small>{{ facade.goals().rate === null ? 'No goals yet' : facade.goals().rate + '% rate' }}</small></div>
+        <div class="metric"><span class="metric-icon metric-icon--warm" aria-hidden="true"><mat-icon>flag</mat-icon></span><strong>{{ facade.goals().complete }}/{{ facade.goals().total }}</strong><span>Goals complete</span><small>{{ facade.goalRateDisplay() }}</small></div>
       </div>
     </section>
 
