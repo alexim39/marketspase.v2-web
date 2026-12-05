@@ -1,0 +1,10 @@
+{
+  "/v1": { "target": "http://127.0.0.1:3001", "secure": false, "changeOrigin": true },
+  "/partners": { "target": "http://127.0.0.1:3001", "secure": false, "changeOrigin": true },
+  "/billing": { "target": "http://127.0.0.1:3001", "secure": false, "changeOrigin": true },
+  "/prospect": { "target": "http://127.0.0.1:3001", "secure": false, "changeOrigin": true },
+  "/products": { "target": "http://127.0.0.1:3001", "secure": false, "changeOrigin": true },
+  "/team": { "target": "http://127.0.0.1:3001", "secure": false, "changeOrigin": true },
+  "/uploads": { "target": "http://127.0.0.1:3001", "secure": false, "changeOrigin": true },
+  "/socket.io": { "target": "http://127.0.0.1:3001", "secure": false, "changeOrigin": true, "ws": true }
+}
