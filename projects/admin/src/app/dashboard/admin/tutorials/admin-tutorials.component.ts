@@ -39,7 +39,7 @@ const AREAS: TutorialArea[] = ['Start', 'Prospects', 'Sessions', 'Wallet', 'Team
       <div class="page-head">
         <div>
           <h2>Platform tutorials</h2>
-          <p class="subtitle">Paste a YouTube link, pick the app area, save — members see it instantly.</p>
+          <p class="subtitle">Paste a YouTube link, pick the app area, save - members see it instantly. New videos append to the end of their area automatically.</p>
         </div>
         <button mat-button (click)="showForm.set(!showForm())">{{ showForm() ? 'Cancel' : 'New tutorial' }}</button>
       </div>
