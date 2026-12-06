@@ -51,7 +51,7 @@ const AREAS: TutorialArea[] = [
       <div class="page-head">
         <div>
           <h2>Platform tutorials</h2>
-          <p class="subtitle">Paste a YouTube link, pick the app area, save - members see it instantly. New videos append to the end of their area automatically.</p>
+          <p class="subtitle">Paste a YouTube link, pick the app area and set the order number - members see it instantly. Lower numbers appear first; leave order blank when adding to append to the end of the area.</p>
         </div>
         <button mat-button (click)="showForm.set(!showForm())">{{ showForm() ? 'Cancel' : 'New tutorial' }}</button>
       </div>
@@ -84,6 +84,14 @@ const AREAS: TutorialArea[] = [
                 <mat-option [value]="area">{{ area }}</mat-option>
               }
             </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Order number</mat-label>
+            <input matInput type="number" formControlName="order" min="0" max="10000" step="1" inputmode="numeric" placeholder="Auto" />
+            <mat-hint>Lower numbers appear first. Leave blank when adding to append to the area.</mat-hint>
+            @if (form.get('order')?.hasError('min') || form.get('order')?.hasError('max') || form.get('order')?.hasError('pattern')) {
+              <mat-error>Use a whole number from 0 to 10000.</mat-error>
+            }
           </mat-form-field>
           <div class="form-actions">
             <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid || saving()">
@@ -199,11 +207,16 @@ export class AdminTutorialsComponent implements OnInit {
   protected readonly areas = AREAS;
   protected readonly displayedColumns = ['video', 'status', 'action'];
 
-  protected readonly form = this.fb.nonNullable.group({
-    url: ['', [Validators.required, Validators.minLength(5)]],
-    title: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(120)]],
-    description: ['', Validators.maxLength(500)],
-    area: ['Start' as TutorialArea, Validators.required],
+  protected readonly form = this.fb.group({
+    url: this.fb.nonNullable.control('', [Validators.required, Validators.minLength(5)]),
+    title: this.fb.nonNullable.control('', [Validators.required, Validators.minLength(3), Validators.maxLength(120)]),
+    description: this.fb.nonNullable.control('', Validators.maxLength(500)),
+    area: this.fb.nonNullable.control<TutorialArea>('Start', Validators.required),
+    order: this.fb.control<number | null>(null, [
+      Validators.min(0),
+      Validators.max(10000),
+      Validators.pattern(/^\d+$/),
+    ]),
   });
 
   ngOnInit(): void {
@@ -239,25 +252,32 @@ export class AdminTutorialsComponent implements OnInit {
     this.notice.set(null);
     const v = this.form.getRawValue();
     const editing = this.editingId();
+    const parsedOrder = v.order === null || v.order === undefined ? null : Number(v.order);
+    const order = parsedOrder === null || !Number.isFinite(parsedOrder)
+      ? null
+      : Math.max(0, Math.min(10000, Math.round(parsedOrder)));
+    const orderPayload = order === null ? {} : { order };
     const request = editing
       ? this.tutorials.update(editing, {
           ...(v.url.trim() ? { url: v.url.trim() } : {}),
           title: v.title.trim(),
           description: v.description.trim(),
           area: v.area,
+          ...orderPayload,
         })
       : this.tutorials.create({
           url: v.url.trim(),
           title: v.title.trim(),
           description: v.description.trim(),
           area: v.area,
+          ...orderPayload,
         });
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.saving.set(false);
         this.showForm.set(false);
         this.editingId.set(null);
-        this.form.reset({ url: '', title: '', description: '', area: 'Start' });
+        this.form.reset({ url: '', title: '', description: '', area: 'Start', order: null });
         this.notice.set(editing ? 'Tutorial updated — members see it now.' : 'Tutorial added — members see it now.');
         this.reload();
       },
@@ -270,7 +290,13 @@ export class AdminTutorialsComponent implements OnInit {
 
   protected startEdit(row: Tutorial): void {
     this.editingId.set(row.id);
-    this.form.reset({ url: '', title: row.title, description: row.description ?? '', area: row.area });
+    this.form.reset({
+      url: '',
+      title: row.title,
+      description: row.description ?? '',
+      area: row.area,
+      order: row.order ?? null,
+    });
     // URL refill is deliberate blank: paste the new link only when changing video.
     this.form.get('url')?.clearValidators();
     this.form.get('url')?.updateValueAndValidity();
