@@ -6,6 +6,9 @@ import { RouterModule } from '@angular/router';
 /**
  * Short introduction video + the three promises that make the model legible
  * before a visitor creates an account.
+ *
+ * Uses a local MP4 served from /video so the landing page has no YouTube
+ * dependency and the player can autoplay after the facade click.
  */
 @Component({
   selector: 'async-index-intro-video',
@@ -42,12 +45,17 @@ import { RouterModule } from '@angular/router';
 
         <div class="mkt-video-frame ms-lite-hide">
           @if (showVideo()) {
-            <iframe
-              src="https://www.youtube-nocookie.com/embed/aJQSp1T1cGo?rel=0&autoplay=1"
+            <video
+              controls
+              autoplay
+              playsinline
+              preload="metadata"
+              poster="video/marketspase-landing-intro-thumbnail.jpg?v=4"
               title="MarketSpase introduction video"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowfullscreen
-            ></iframe>
+            >
+              <source src="video/marketspase-landing-intro.mp4" type="video/mp4" />
+              Your browser does not support the video tag.
+            </video>
           } @else {
             <button type="button" class="mkt-video-facade" (click)="showVideo.set(true)">
               <span class="mkt-video-play" aria-hidden="true"><mat-icon>play_arrow</mat-icon></span>
