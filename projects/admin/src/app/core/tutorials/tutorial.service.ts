@@ -3,18 +3,22 @@ import { Observable } from 'rxjs';
 import { ApiClient } from '../http/api-client.service';
 import { ApiEnvelope } from '../auth/auth.models';
 
-export type TutorialArea =
-  | 'Start'
-  | 'Products'
-  | 'Customers'
-  | 'Prospects'
-  | 'Wallet'
-  | 'Team'
-  | 'Promote'
-  | 'Academy'
-  | 'Community'
-  | 'Account'
-  | 'Ora';
+import {
+  TUTORIAL_AREA_META,
+  TUTORIAL_AREAS,
+  tutorialAreaBlurb,
+  tutorialAreaIcon,
+  type TutorialArea,
+  type TutorialAreaMeta,
+} from '@marketspase/shared/core/tutorials/tutorial-areas';
+
+export {
+  TUTORIAL_AREA_META,
+  TUTORIAL_AREAS,
+  tutorialAreaBlurb,
+  tutorialAreaIcon,
+};
+export type { TutorialArea, TutorialAreaMeta };
 
 export interface Tutorial {
   id: string;
@@ -23,7 +27,11 @@ export interface Tutorial {
   youtubeId: string;
   area: TutorialArea;
   order: number;
+  /** Unique partner views recorded through the app. */
+  viewCount: number;
   active: boolean;
+  createdAt?: string | null;
+  updatedAt?: string | null;
 }
 
 export interface TutorialGroup {

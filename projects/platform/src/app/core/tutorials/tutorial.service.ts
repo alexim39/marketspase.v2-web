@@ -4,40 +4,22 @@ import { ApiClient } from '../http/api-client.service';
 import { ApiEnvelope } from '../auth/auth.models';
 import { viewsLabel } from '../ui/view-count';
 
-export type TutorialArea =
-  | 'Start'
-  | 'Products'
-  | 'Customers'
-  | 'Prospects'
-  | 'Wallet'
-  | 'Team'
-  | 'Promote'
-  | 'Academy'
-  | 'Community'
-  | 'Account'
-  | 'Ora';
+import {
+  TUTORIAL_AREA_META,
+  TUTORIAL_AREAS,
+  tutorialAreaBlurb,
+  tutorialAreaIcon,
+  type TutorialArea,
+  type TutorialAreaMeta,
+} from '@marketspase/shared/core/tutorials/tutorial-areas';
 
-export interface TutorialAreaMeta {
-  icon: string;
-  blurb: string;
-}
-
-export const TUTORIAL_AREA_META: Record<TutorialArea, TutorialAreaMeta> = {
-  Start: { icon: 'rocket_launch', blurb: 'Setup, verification and your first launch' },
-  Products: { icon: 'storefront', blurb: 'Catalog, resale, store and orders' },
-  Customers: { icon: 'groups', blurb: 'Store customers and repeat buyers' },
-  Prospects: { icon: 'person_search', blurb: 'Leads, follow-ups and deals' },
-  Wallet: { icon: 'account_balance_wallet', blurb: 'Deposits, transfers and payouts' },
-  Team: { icon: 'handshake', blurb: 'Partners, mentorship and activation' },
-  Promote: { icon: 'campaign', blurb: 'Campaigns, content and outreach' },
-  Academy: { icon: 'school', blurb: 'Courses, weekly video and progress' },
-  Community: { icon: 'forum', blurb: 'Feed, events and messages' },
-  Account: { icon: 'manage_accounts', blurb: 'Profile, security, KYC and alerts' },
-  Ora: { icon: 'smart_toy', blurb: 'Your AI business partner' },
+export {
+  TUTORIAL_AREA_META,
+  TUTORIAL_AREAS,
+  tutorialAreaBlurb,
+  tutorialAreaIcon,
 };
-
-export const tutorialAreaIcon = (area: TutorialArea): string => TUTORIAL_AREA_META[area]?.icon ?? 'play_circle';
-export const tutorialAreaBlurb = (area: TutorialArea): string => TUTORIAL_AREA_META[area]?.blurb ?? '';
+export type { TutorialArea, TutorialAreaMeta };
 
 export interface Tutorial {
   id: string;

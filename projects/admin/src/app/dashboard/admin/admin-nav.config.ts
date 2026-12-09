@@ -225,7 +225,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         label: 'Tutorials',
         link: '/tutorials',
         icon: 'smart_display',
-        keywords: ['tutorials', 'videos', 'guides', 'kits'],
+        keywords: ['tutorials', 'videos', 'guides', 'kits', 'library', 'areas', 'upload'],
       },
       {
         label: 'Weekly video',
