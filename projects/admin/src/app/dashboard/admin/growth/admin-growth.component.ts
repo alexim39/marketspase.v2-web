@@ -39,7 +39,7 @@ import { ApiError, userError } from '../../../core/http/api-error';
         <div>
           <p class="eyebrow">Admin desk</p>
           <h1>Growth campaigns</h1>
-          <p class="muted">Monitor live campaigns, run fair partner allocation and close out spend. New campaigns activate automatically; Pending is reserved for legacy review.</p>
+          <p class="muted">Monitor live campaigns, run fair partner allocation and close out spend. New campaigns activate automatically; Pending is reserved for legacy review and auto-activates if left without a decision.</p>
         </div>
         <div class="head-actions">
           <button mat-stroked-button type="button" (click)="runAll()" [disabled]="allocating() || loading()">
