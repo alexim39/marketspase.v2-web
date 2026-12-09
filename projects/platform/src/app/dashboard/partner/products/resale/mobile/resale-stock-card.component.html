@@ -43,9 +43,9 @@
     </div>
 
     <div class="stock-actions">
-      <button mat-flat-button color="primary" type="button" class="add-btn" (click)="addToCart(product, $event)" [disabled]="outOfStock(product) || partnerPrice(product) <= 0">
-        <mat-icon aria-hidden="true">{{ outOfStock(product) ? 'block' : 'add_shopping_cart' }}</mat-icon>
-        {{ outOfStock(product) ? 'Out of stock' : 'Add to resale cart' }}
+      <button mat-flat-button color="primary" type="button" class="add-btn" (click)="addToCart(product, $event)" [disabled]="outOfStock(product) || partnerPrice(product) <= 0 || addingToStore() === product._id">
+        <mat-icon aria-hidden="true">{{ outOfStock(product) ? 'block' : (isPartnerProduct(product) ? 'add_business' : 'add_shopping_cart') }}</mat-icon>
+        {{ outOfStock(product) ? 'Out of stock' : (isPartnerProduct(product) ? (addingToStore() === product._id ? 'Adding…' : 'Add to my store') : 'Add to resale cart') }}
       </button>
       <button mat-stroked-button type="button" class="share-btn" (click)="share(product)" aria-label="Copy share caption">
         <mat-icon aria-hidden="true">share</mat-icon>

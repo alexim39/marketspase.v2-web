@@ -38,6 +38,12 @@ export interface StorePublic {
   deliveryNote: string;
   deliveryFee: number;
   returnPolicy: string;
+  location?: {
+    country?: string;
+    state?: string;
+    city?: string;
+    area?: string;
+  } | null;
   status: string;
   productCount: number;
   categories: string[];
@@ -68,6 +74,13 @@ export interface StoreProductPublic {
   stock: number;
   soldCount: number;
   status: string;
+  supplier?: {
+    id: string | null;
+    name?: string;
+    type: 'platform' | 'partner';
+    fulfilmentMode: 'platform' | 'supplier_drop_ship' | 'store';
+  };
+  fulfilmentMode?: 'store' | 'supplier_drop_ship';
 }
 
 export interface StoreDetail {

@@ -103,6 +103,12 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         keywords: ['products', 'catalogue', 'catalog', 'inventory', 'activation products'],
       },
       {
+        label: 'Partner products',
+        link: '/partner-products',
+        icon: 'fact_check',
+        keywords: ['partner products', 'approvals', 'submissions', 'marketplace', 'supplier'],
+      },
+      {
         label: 'Product orders',
         link: '/orders',
         icon: 'shopping_bag',

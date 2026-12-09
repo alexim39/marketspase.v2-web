@@ -49,6 +49,13 @@ export class ApiService {
     return this.http.patch<T>(`${this.baseUrl}/${endpoint}`, data, { headers, withCredentials });
   }
 
+  upload<T>(endpoint: string, data: FormData, withCredentials: boolean = false): Observable<T> {
+    return this.http.post<T>(`${this.baseUrl}/${endpoint}`, data, { withCredentials }).pipe(
+      retry({ count: 1, delay: 0 }),
+      catchError(this.handleError),
+    );
+  }
+
   head<T>(endpoint: string, params?: HttpParams, headers?: HttpHeaders, withCredentials: boolean = false): Observable<T> {
     return this.http.head<T>(`${this.baseUrl}/${endpoint}`, { params, headers, withCredentials }).pipe(
       retry({ count: 1, delay: 0 }),

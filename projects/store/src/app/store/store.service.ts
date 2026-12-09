@@ -23,13 +23,15 @@ export class StoreService {
 
   listStores(
     query = '',
-    params: { cursor?: string | null; limit?: number } = {},
+    params: { cursor?: string | null; limit?: number; state?: string; city?: string } = {},
   ): Observable<StoreListEnvelope> {
     const search = new URLSearchParams();
     const q = query.trim();
     if (q) search.set('q', q);
     if (params.cursor) search.set('cursor', params.cursor);
     if (params.limit) search.set('limit', String(params.limit));
+    if (params.state?.trim()) search.set('state', params.state.trim());
+    if (params.city?.trim()) search.set('city', params.city.trim());
     const suffix = search.toString() ? `?${search.toString()}` : '';
     return this.api.get<StoreListEnvelope>(`v1/stores${suffix}`);
   }

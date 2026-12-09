@@ -42,6 +42,8 @@ export abstract class StoreDirectoryBase implements OnInit {
   protected readonly query = signal('');
   protected readonly category = signal('all');
   protected readonly sort = signal<StoreDirectorySort>('recommended');
+  protected readonly locationState = signal(this.readStored('ms_store_state'));
+  protected readonly locationCity = signal(this.readStored('ms_store_city'));
   protected readonly categories = computed<StoreDirectoryCategory[]>(() => {
     const counts = new Map<string, number>();
     for (const store of this.stores()) {
@@ -103,11 +105,36 @@ export abstract class StoreDirectoryBase implements OnInit {
     this.query.set(params.get('q') ?? '');
     const category = params.get('category') ?? 'all';
     this.category.set(category);
+    if (params.get('state')) this.locationState.set(String(params.get('state')));
+    if (params.get('city')) this.locationCity.set(String(params.get('city')));
     this.load();
   }
 
   protected setQuery(value: unknown): void {
     this.query.set(String(value ?? ''));
+  }
+
+  protected setLocationState(value: unknown): void {
+    this.locationState.set(String(value ?? ''));
+  }
+
+  protected setLocationCity(value: unknown): void {
+    this.locationCity.set(String(value ?? ''));
+  }
+
+  protected applyLocation(event?: Event): void {
+    event?.preventDefault();
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem('ms_store_state', this.locationState().trim());
+      window.localStorage.setItem('ms_store_city', this.locationCity().trim());
+    }
+    this.syncUrl();
+    this.load();
+  }
+
+  private readStored(key: string): string {
+    if (typeof window === 'undefined') return '';
+    return window.localStorage.getItem(key) ?? '';
   }
 
   protected search(event?: Event): void {
@@ -149,7 +176,7 @@ export abstract class StoreDirectoryBase implements OnInit {
   protected loadMore(): void {
     if (this.loadingMore() || !this.hasMore() || !this.nextCursor) return;
     this.loadingMore.set(true);
-    this.storesApi.listStores(this.query(), { limit: 30, cursor: this.nextCursor })
+    this.storesApi.listStores(this.query(), { limit: 30, cursor: this.nextCursor, ...this.locationParams() })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {
@@ -204,7 +231,7 @@ export abstract class StoreDirectoryBase implements OnInit {
     this.suggestions.set([]);
     this.hasMore.set(false);
     this.nextCursor = null;
-    this.storesApi.listStores(this.query(), { limit: 30 })
+    this.storesApi.listStores(this.query(), { limit: 30, ...this.locationParams() })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {
@@ -229,9 +256,20 @@ export abstract class StoreDirectoryBase implements OnInit {
       queryParams: {
         q: this.query().trim() || null,
         category: this.category() === 'all' ? null : this.category(),
+        state: this.locationState().trim() || null,
+        city: this.locationCity().trim() || null,
       },
       replaceUrl: true,
     });
+  }
+
+  private locationParams(): { state?: string; city?: string } {
+    if (typeof window === 'undefined') return {};
+    const params = new URLSearchParams(window.location.search);
+    return {
+      state: params.get('state') || window.localStorage.getItem('ms_store_state') || undefined,
+      city: params.get('city') || window.localStorage.getItem('ms_store_city') || undefined,
+    };
   }
 
   private buildSuggestions(): void {
@@ -240,7 +278,7 @@ export abstract class StoreDirectoryBase implements OnInit {
       this.suggestions.set(suggestClosest(this.query(), names, 3));
       return;
     }
-    this.storesApi.listStores('', { limit: 50 })
+    this.storesApi.listStores('', { limit: 50, ...this.locationParams() })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {

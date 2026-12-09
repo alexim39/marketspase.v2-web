@@ -18,6 +18,16 @@ export const ProductsRoutes: Routes = [
     pathMatch: 'full',
   },
   {
+    path: 'sell',
+    loadComponent: () => import('./sell/sell.component').then((r) => r.SellProductComponent),
+    title: 'Sell a product - MarketSpase',
+  },
+  {
+    path: 'manage',
+    loadComponent: () => import('./sell/sell.component').then((r) => r.SellProductComponent),
+    title: 'Manage products - MarketSpase',
+  },
+  {
     path: 'my-store',
     loadComponent: () => import('./my-store/index.component').then((r) => r.MyStoreIndexComponent),
     title: 'My store - Publish and manage your public shop',

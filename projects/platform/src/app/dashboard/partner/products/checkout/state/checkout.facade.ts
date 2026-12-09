@@ -48,6 +48,14 @@ export class CheckoutFacade {
   readonly balance = computed(() => Number(this.partner()?.balance ?? 0));
   readonly shortfall = computed(() => Math.max(this.total() - this.balance(), 0));
   readonly hasResale = computed(() => this.cart().some((item) => item.saleMode === 'resale'));
+  readonly supplierConflict = computed(() => {
+    const partnerSuppliers = new Set(this.cart()
+      .filter((item) => item.supplier?.type === 'partner')
+      .map((item) => String(item.supplier?.id ?? ''))
+      .filter(Boolean));
+    const hasPlatform = this.cart().some((item) => item.supplier?.type !== 'partner');
+    return partnerSuppliers.size > 1 || (partnerSuppliers.size === 1 && hasPlatform);
+  });
   readonly resaleMargin = computed(() => this.cart().reduce((sum, item) => {
     if (item.saleMode !== 'resale') return sum;
     const retail = Number(item.retailPrice) || 0;
@@ -58,7 +66,13 @@ export class CheckoutFacade {
     const form = this.shipping();
     return Boolean(form.fullName.trim() && form.phone.trim() && form.street.trim() && form.city.trim() && form.state.trim());
   });
-  readonly canPlaceOrder = computed(() => this.cart().length > 0 && !this.placing() && this.validShipping() && this.shortfall() === 0);
+  readonly canPlaceOrder = computed(() => (
+    this.cart().length > 0
+    && !this.placing()
+    && this.validShipping()
+    && this.shortfall() === 0
+    && !this.supplierConflict()
+  ));
 
   constructor() {
     this.partnerService.getSharedPartnerData$
@@ -104,6 +118,10 @@ export class CheckoutFacade {
     if (this.cart().length === 0) { this.ui.info('Your cart is empty.'); return; }
     if (!this.validShipping()) { this.ui.info('Complete your delivery details before paying.'); return; }
     if (this.shortfall() > 0) { this.ui.info('Top up your wallet to cover the order total.'); return; }
+    if (this.supplierConflict()) {
+      this.ui.info('Check out partner-supplied products separately from MarketSpase products, and from one supplier at a time.');
+      return;
+    }
 
     this.placing.set(true);
     this.error.set(null);

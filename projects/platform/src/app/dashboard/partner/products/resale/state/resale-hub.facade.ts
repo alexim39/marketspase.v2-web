@@ -3,6 +3,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../../../../core/auth/auth.service';
 import { userError } from '../../../../../core/http/api-error';
+import { StoreService } from '../../../../../core/store/store.service';
 import { publicStorefrontUrl } from '../../../../../core/store/public-links';
 import { UiFeedbackService } from '../../../../../core/ui/ui-feedback.service';
 import { GetProductService } from '../../get-product.service';
@@ -16,6 +17,7 @@ type SortKey = 'recommended' | 'margin' | 'price';
 export class ResaleHubFacade {
   private readonly productsApi = inject(ProductService);
   private readonly cartApi = inject(GetProductService);
+  private readonly storesApi = inject(StoreService);
   private readonly auth = inject(AuthService);
   private readonly ui = inject(UiFeedbackService);
   private readonly router = inject(Router);
@@ -99,7 +101,7 @@ export class ResaleHubFacade {
   load(): void {
     this.loading.set(true);
     this.error.set(null);
-    this.productsApi.getResaleProducts()
+    this.productsApi.getResaleProducts(this.locationParams())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {
@@ -218,9 +220,40 @@ export class ResaleHubFacade {
     this.calcQuantity.set(Number.isFinite(quantity) && quantity > 0 ? quantity : 1);
   }
 
+  readonly addingToStore = signal<string | null>(null);
+
+  isPartnerProduct(product: ResaleProductInterface): boolean {
+    return product.supplier?.type === 'partner';
+  }
+
+  addToStore(product: ResaleProductInterface, event?: Event): void {
+    event?.stopPropagation();
+    event?.preventDefault();
+    if (this.addingToStore() === product._id) return;
+    this.addingToStore.set(product._id);
+    this.storesApi.createPartnerListing({
+      productId: product._id,
+      retailPrice: this.retailOf(product),
+      stock: 100,
+    }).subscribe({
+      next: () => {
+        this.addingToStore.set(null);
+        this.ui.success(`${product.name} added to your store. Publish it from My store.`);
+      },
+      error: (err: unknown) => {
+        this.addingToStore.set(null);
+        this.ui.info(userError(err));
+      },
+    });
+  }
+
   addToCart(product: ResaleProductInterface, event?: Event): void {
     event?.stopPropagation();
     event?.preventDefault();
+    if (this.isPartnerProduct(product)) {
+      this.addToStore(product, event);
+      return;
+    }
     if (this.outOfStock(product)) {
       this.ui.info('This product is currently out of stock.');
       return;
@@ -268,6 +301,14 @@ export class ResaleHubFacade {
   hideBrokenImage(event: Event): void {
     const image = event.target as HTMLImageElement | null;
     if (image) image.style.display = 'none';
+  }
+
+  private locationParams(): { state?: string; city?: string } {
+    const address = (this.auth.currentUser() as any)?.address;
+    return {
+      state: String(address?.state ?? '').trim() || undefined,
+      city: String(address?.city ?? '').trim() || undefined,
+    };
   }
 
   private focusFromQuery(rows: ResaleProductInterface[]): void {

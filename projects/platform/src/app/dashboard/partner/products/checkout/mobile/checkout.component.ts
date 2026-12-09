@@ -41,6 +41,7 @@ export class CheckoutMobileComponent {
   protected readonly hasResale = this.facade.hasResale;
   protected readonly resaleMargin = this.facade.resaleMargin;
   protected readonly validShipping = this.facade.validShipping;
+  protected readonly supplierConflict = this.facade.supplierConflict;
   protected readonly canPlaceOrder = this.facade.canPlaceOrder;
 
   protected categoryOf(item: Parameters<CheckoutFacade['categoryOf']>[0]): string { return this.facade.categoryOf(item); }

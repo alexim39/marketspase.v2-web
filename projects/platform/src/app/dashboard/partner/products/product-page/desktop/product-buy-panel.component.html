@@ -156,5 +156,31 @@
         <mat-icon aria-hidden="true">chevron_right</mat-icon>
       </a>
     }
+
+    @if (canListInStore()) {
+      <div class="supplier-list-box">
+        <div class="supplier-list-head">
+          <span class="supplier-badge"><mat-icon aria-hidden="true">verified</mat-icon> Partner product</span>
+          <small>Fulfilled by the partner who listed it.</small>
+        </div>
+        <p>Add this product to your store and earn the resale margin. The supplier ships directly to your customer.</p>
+        <div class="supplier-list-actions">
+          <label class="supplier-price">
+            <span>Your selling price</span>
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              [value]="listingPrice() ?? item.suggestedRetailPrice ?? item.retailPrice ?? ''"
+              (input)="setListingPrice($any($event.target).value)"
+            >
+          </label>
+          <button mat-flat-button color="primary" type="button" (click)="listInStore()" [disabled]="listingBusy()">
+            <mat-icon aria-hidden="true">add_business</mat-icon>
+            {{ listingBusy() ? 'Adding…' : 'Add to my store' }}
+          </button>
+        </div>
+      </div>
+    }
   </section>
 }

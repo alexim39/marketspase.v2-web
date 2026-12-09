@@ -32,6 +32,9 @@ export class ProductBuyPanelComponent {
   protected readonly addedQuantity = this.facade.addedQuantity;
   protected readonly isPartner = this.facade.isPartner;
   protected readonly cartCount = this.facade.cartCount;
+  protected readonly canListInStore = this.facade.canListInStore;
+  protected readonly listingPrice = this.facade.listingPrice;
+  protected readonly listingBusy = this.facade.listingBusy;
 
   protected total(): number {
     const product = this.product();
@@ -47,4 +50,6 @@ export class ProductBuyPanelComponent {
   protected addToCart(): void { this.facade.addToCart(); }
   protected buyNow(): void { this.facade.buyNow(); }
   protected share(): void { this.facade.share(); }
+  protected setListingPrice(value: unknown): void { this.facade.setListingPrice(value); }
+  protected listInStore(): void { this.facade.listInStore(); }
 }

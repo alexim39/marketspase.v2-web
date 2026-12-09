@@ -78,9 +78,25 @@ export interface ProductPricing {
   computedAt?: string | Date;
 }
 
+export type PartnerApprovalStatus = 'draft' | 'pending' | 'approved' | 'rejected' | 'suspended';
+
 export interface AdminProduct {
   _id?: string;
   id?: string;
+  supplierType?: 'platform' | 'partner';
+  supplierId?: string | null;
+  supplierName?: string;
+  approvalStatus?: PartnerApprovalStatus;
+  submittedAt?: string | null;
+  reviewedAt?: string | null;
+  rejectionReason?: string;
+  supplierNetPrice?: number;
+  platformMargin?: number;
+  platformMarginRate?: number;
+  supplierPricing?: Record<string, any> | null;
+  fulfilmentMode?: 'platform' | 'supplier_drop_ship';
+  location?: { country?: string; state?: string; city?: string; area?: string } | null;
+  deliveryStates?: string[];
   name?: string;
   price?: number;
   desc?: string;
@@ -177,6 +193,26 @@ export class AdminProductsService {
 
   removeMedia(productId: string, mediaId: string): Observable<ApiEnvelope<{ id: string }>> {
     return this.api.delete<ApiEnvelope<{ id: string }>>(`products/${productId}/media/${mediaId}`);
+  }
+
+  partnerSubmissions(status = 'pending'): Observable<ApiEnvelope<AdminProduct[]>> {
+    return this.api.get<ApiEnvelope<AdminProduct[]>>(`products/admin/submissions?status=${encodeURIComponent(status)}`);
+  }
+
+  approvePartner(id: string, body: { platformMarginRate?: number } = {}): Observable<ApiEnvelope<AdminProduct>> {
+    return this.api.post<ApiEnvelope<AdminProduct>>(`products/admin/${id}/approve`, body);
+  }
+
+  rejectPartner(id: string, reason: string): Observable<ApiEnvelope<AdminProduct>> {
+    return this.api.post<ApiEnvelope<AdminProduct>>(`products/admin/${id}/reject`, { reason });
+  }
+
+  suspendPartner(id: string): Observable<ApiEnvelope<AdminProduct>> {
+    return this.api.post<ApiEnvelope<AdminProduct>>(`products/admin/${id}/suspend`, {});
+  }
+
+  deleteProduct(id: string): Observable<ApiEnvelope<{ id: string }>> {
+    return this.api.delete<ApiEnvelope<{ id: string }>>(`products/admin/${id}`);
   }
 
   private body(form: ProductForm, publish: boolean): Record<string, unknown> {

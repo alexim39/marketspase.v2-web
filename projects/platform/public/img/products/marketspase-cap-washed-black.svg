@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="220 250 760 600" width="1200" height="947" role="img" aria-label="MarketSpase washed cap">
+  <defs>
+  <linearGradient id="crown" x1="0.15" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#3d3a36"/><stop offset="0.52" stop-color="#23211e"/><stop offset="1" stop-color="#0e0e0d"/></linearGradient>
+  <linearGradient id="brim" x1="0.1" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#302e2a"/><stop offset="0.65" stop-color="#111110"/><stop offset="1" stop-color="#0e0e0d"/></linearGradient>
+  <radialGradient id="bg" cx="48%" cy="38%" r="72%"><stop offset="0" stop-color="#fff"/><stop offset="0.72" stop-color="#fbfaf8"/><stop offset="1" stop-color="#eeeae3"/></radialGradient>
+  <filter id="shadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="28"/></filter>
+  <filter id="wash" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" seed="11" result="n"/><feColorMatrix in="n" type="saturate" values="0" result="m"/><feComponentTransfer in="m" result="g"><feFuncA type="table" tableValues="0 0.3"/></feComponentTransfer><feBlend in="SourceGraphic" in2="g" mode="multiply"/></filter>
+  <pattern id="twill" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><path d="M0 0V9" stroke="#fff" stroke-opacity="0.07" stroke-width="1.2"/><path d="M0 0H9" stroke="#000" stroke-opacity="0.06" stroke-width="1.2"/></pattern>
+    <clipPath id="capClip"><path d="M300 630 C310 490 380 370 500 330 C620 290 740 330 800 420 C845 490 850 560 830 620 C760 675 680 695 590 695 C480 695 370 680 300 630Z"/><path d="M620 620 C730 610 850 635 930 690 C985 725 975 775 900 800 C790 835 680 795 615 720 C590 695 595 645 620 620Z"/></clipPath>
+    <path id="logoArc" d="M 470 590 Q 650 485 830 590"/>
+  </defs>
+  <rect width="1200" height="1200" fill="url(#bg)"/>
+  <ellipse cx="610" cy="850" rx="320" ry="40" fill="#000" opacity="0.16" filter="url(#shadow)"/>
+
+  <!-- back strap -->
+  <path d="M306 612 C276 622 258 646 264 670 L302 684 C298 656 312 634 338 622Z" fill="#111110"/>
+  <path d="M268 652 L302 666" stroke="#b9b0a1" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
+  <rect x="258" y="662" width="44" height="18" rx="6" fill="#8d8a83"/><rect x="266" y="666" width="28" height="10" rx="4" fill="#4a4844"/>
+
+  <!-- crown -->
+  <path d="M300 630 C310 490 380 370 500 330 C620 290 740 330 800 420 C845 490 850 560 830 620 C760 675 680 695 590 695 C480 695 370 680 300 630Z" fill="url(#crown)"/>
+  <path d="M300 630 C310 490 380 370 500 330 C620 290 740 330 800 420 C845 490 850 560 830 620 C760 675 680 695 590 695 C480 695 370 680 300 630Z" fill="url(#twill)" opacity="0.9"/>
+  <g clip-path="url(#capClip)" filter="url(#wash)"><rect x="240" y="260" width="800" height="560" fill="#fff" opacity="0.18"/></g>
+
+  <!-- side and front panel shading -->
+  <path d="M300 630 C310 490 380 370 500 330 C470 450 450 570 450 685 C380 675 330 655 300 630Z" fill="#000" opacity="0.10"/>
+  <path d="M620 345 C710 335 770 385 805 465 C825 520 830 570 815 620 C780 650 735 670 685 680 C710 585 690 450 620 345Z" fill="#fff" opacity="0.05"/>
+
+  <!-- seams -->
+  <g fill="none" stroke="#5b5650" stroke-linecap="round">
+    <path d="M560 320 C585 440 610 565 620 690" stroke-width="4" opacity="0.52"/>
+    <path d="M460 345 C430 460 405 565 390 670" stroke-width="4" opacity="0.45"/>
+    <path d="M680 340 C720 440 755 535 785 620" stroke-width="3.4" opacity="0.4"/>
+    <path d="M330 535 C430 565 530 580 630 580 C710 580 780 565 835 540" stroke-width="3" opacity="0.28"/>
+  </g>
+
+  <!-- band -->
+  <path d="M320 625 C420 665 510 680 600 680 C695 680 775 660 830 625" fill="none" stroke="#0e0e0d" stroke-width="20" opacity="0.32"/>
+  <path d="M320 625 C420 665 510 680 600 680 C695 680 775 660 830 625" fill="none" stroke="#b9b0a1" stroke-width="2.4" stroke-dasharray="9 8" opacity="0.55"/>
+
+  <!-- crown stitching -->
+  <path d="M318 620 C322 500 385 395 490 352 C605 305 725 345 790 420 C833 475 845 535 832 610" fill="none" stroke="#b9b0a1" stroke-width="3.4" stroke-dasharray="10 9" opacity="0.6"/>
+
+  <!-- eyelets -->
+  <g fill="#0e0e0d" stroke="#b9b0a1" stroke-width="2.5"><circle cx="406" cy="470" r="9"/><circle cx="752" cy="430" r="8"/><circle cx="808" cy="525" r="7"/></g>
+
+  <!-- top button -->
+  <circle cx="560" cy="318" r="17" fill="#0e0e0d"/><circle cx="560" cy="318" r="10" fill="none" stroke="#b9b0a1" stroke-width="2.5" opacity="0.8"/>
+
+  <!-- brim -->
+  <path d="M620 620 C730 610 850 635 930 690 C985 725 975 775 900 800 C790 835 680 795 615 720 C590 695 595 645 620 620Z" fill="url(#brim)"/>
+  <path d="M620 620 C730 610 850 635 930 690 C985 725 975 775 900 800 C790 835 680 795 615 720 C590 695 595 645 620 620Z" fill="url(#twill)" opacity="0.85"/>
+  <path d="M615 720 C680 795 790 835 900 800 C870 835 790 850 710 832 C660 820 625 780 605 735Z" fill="#0e0e0d" opacity="0.55"/>
+  <path d="M615 720 C680 795 790 835 900 800" fill="none" stroke="#b9b0a1" stroke-width="3" stroke-dasharray="9 8" opacity="0.5"/>
+  <path d="M625 655 C730 646 828 672 900 720" fill="none" stroke="#b9b0a1" stroke-width="3" stroke-dasharray="9 8" opacity="0.55"/>
+  <path d="M632 685 C730 680 818 704 880 744" fill="none" stroke="#5b5650" stroke-width="2.3" opacity="0.34"/>
+  <path d="M600 630 C700 670 790 695 860 710" fill="none" stroke="#000" stroke-width="9" opacity="0.13"/>
+
+  <!-- embroidered wordmark -->
+  <g font-family="Inter, Arial, sans-serif" font-weight="800" text-anchor="middle">
+    <text font-size="38" letter-spacing="2.2" fill="#000" opacity="0.26" transform="translate(0 2)"><textPath href="#logoArc" startOffset="50%">MARKETSPASE</textPath></text>
+    <text font-size="38" letter-spacing="2.2" fill="#efe7d8" stroke="#efe7d8" stroke-width="1.1"><textPath href="#logoArc" startOffset="50%">MARKETSPASE</textPath></text>
+  </g>
+  <g transform="translate(650 640)"><ellipse cx="0" cy="0" rx="62" ry="28" fill="#6b5740"/><ellipse cx="0" cy="0" rx="54" ry="21" fill="none" stroke="#b9b0a1" stroke-width="1.7" opacity="0.9"/><text x="0" y="7" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="800" letter-spacing="2" fill="#f2eadc">MS</text></g>
+  <path d="M350 480 C380 400 435 355 505 338 C430 385 395 450 385 545 C370 520 358 498 350 480Z" fill="#fff" opacity="0.09"/>
+</svg>

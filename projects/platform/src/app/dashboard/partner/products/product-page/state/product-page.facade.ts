@@ -2,6 +2,8 @@ import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core'
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../../../../core/auth/auth.service';
+import { userError } from '../../../../../core/http/api-error';
+import { StoreService } from '../../../../../core/store/store.service';
 import { UiFeedbackService } from '../../../../../core/ui/ui-feedback.service';
 import { GetProductService } from '../../get-product.service';
 import { ProductInterface, ProductService } from '../../monthly-purchase.service';
@@ -28,6 +30,7 @@ export class ProductPageFacade {
   private readonly router = inject(Router);
   private readonly productsApi = inject(ProductService);
   private readonly cartApi = inject(GetProductService);
+  private readonly storesApi = inject(StoreService);
   private readonly auth = inject(AuthService);
   private readonly ui = inject(UiFeedbackService);
   private readonly destroyRef = inject(DestroyRef);
@@ -117,6 +120,44 @@ export class ProductPageFacade {
   readonly isPartner = computed(() => (
     this.auth.currentUser()?.accountState === 'partner'
   ));
+
+  readonly listingPrice = signal<number | null>(null);
+  readonly listingBusy = signal(false);
+
+  readonly canListInStore = computed(() => {
+    const product = this.product();
+    const user = this.auth.currentUser();
+    if (!product || !user) return false;
+    if (product.supplier?.type !== 'partner') return false;
+    if (!product.supplier?.id) return false;
+    return product.approvalStatus === undefined || product.approvalStatus === 'approved';
+  });
+
+  setListingPrice(value: unknown): void {
+    const price = Number(value);
+    this.listingPrice.set(Number.isFinite(price) && price > 0 ? price : null);
+  }
+
+  listInStore(): void {
+    const product = this.product();
+    const price = this.listingPrice();
+    if (!product || !price || this.listingBusy()) return;
+    this.listingBusy.set(true);
+    this.storesApi.createPartnerListing({
+      productId: product._id,
+      retailPrice: price,
+      stock: typeof product.stock === 'number' ? Math.max(product.stock, 0) : 100,
+    }).subscribe({
+      next: () => {
+        this.listingBusy.set(false);
+        this.ui.success('Product added to your store. Publish the listing in My store.');
+      },
+      error: (err) => {
+        this.listingBusy.set(false);
+        this.ui.info(userError(err));
+      },
+    });
+  }
 
   ensureLoaded(): void {
     if (this.started) return;

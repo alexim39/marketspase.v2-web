@@ -1,0 +1,524 @@
+<section class="sell-page">
+  <header class="sell-head">
+    <div>
+      <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Supplier desk</p>
+      <h1>Sell &amp; manage products</h1>
+      <p class="meta">Upload a product, set your price and the price partners should sell at. Then manage stock, sales and orders for every product you uploaded.</p>
+    </div>
+    @if (canSell()) {
+      <button class="primary-btn" type="button" (click)="startNew()">
+        <mat-icon aria-hidden="true">add</mat-icon>
+        New product
+      </button>
+    }
+  </header>
+
+  @if (!canSell()) {
+    <section class="gate-card dp-card">
+      <span class="gate-icon" aria-hidden="true"><mat-icon>verified_user</mat-icon></span>
+      <div>
+        <h2>Activation required</h2>
+        <p>Only activated, verified partners can sell products on MarketSpase. Complete activation and identity verification to open the supplier desk.</p>
+        <a mat-flat-button color="primary" routerLink="/dashboard/activate">Activate your account</a>
+      </div>
+    </section>
+  } @else {
+    <nav class="tab-bar" aria-label="Supplier sections">
+      <button type="button" [class.active]="tab() === 'products'" (click)="setTab('products')">
+        <mat-icon aria-hidden="true">inventory_2</mat-icon>
+        My products
+        @if (products().length) { <span class="tab-count">{{ products().length }}</span> }
+      </button>
+      <button type="button" [class.active]="tab() === 'new'" (click)="setTab('new')">
+        <mat-icon aria-hidden="true">add_box</mat-icon>
+        {{ editingId() ? 'Edit product' : 'New product' }}
+      </button>
+      <button type="button" [class.active]="tab() === 'orders'" (click)="setTab('orders')">
+        <mat-icon aria-hidden="true">local_shipping</mat-icon>
+        Supplier orders
+      </button>
+    </nav>
+
+    @if (error(); as err) {
+      <p class="alert alert--error" role="alert"><mat-icon aria-hidden="true">error_outline</mat-icon>{{ err }}</p>
+    }
+    @if (notice(); as note) {
+      <p class="alert alert--ok" role="status"><mat-icon aria-hidden="true">check_circle</mat-icon>{{ note }}</p>
+    }
+    @switch (tab()) {
+      @case ('products') {
+        @if (loading()) {
+          <async-page-skeleton layout="cards" [rows]="4" label="your products" [showHeader]="false" />
+        } @else {
+        <section class="management-head">
+          <div>
+            <p class="eyebrow">Inventory &amp; sales</p>
+            <h2>Manage your products</h2>
+            <p class="meta">Track stock, units sold, sales value and money still held in escrow for every product you uploaded.</p>
+          </div>
+          <button mat-stroked-button type="button" (click)="viewOrders()">
+            <mat-icon aria-hidden="true">local_shipping</mat-icon>
+            Supplier orders
+          </button>
+        </section>
+
+        <section class="stats-row stats-row--six">
+          <div class="stat-card"><span>Live products</span><strong>{{ summary().active }}</strong></div>
+          <div class="stat-card"><span>Units sold</span><strong>{{ summary().unitsSold }}</strong></div>
+          <div class="stat-card"><span>Gross sales</span><strong>{{ summary().grossSales | currency:'₦':'symbol':'1.0-0' }}</strong></div>
+          <div class="stat-card"><span>Your earnings</span><strong>{{ summary().supplierEarnings | currency:'₦':'symbol':'1.0-0' }}</strong></div>
+          <div class="stat-card"><span>In escrow</span><strong>{{ summary().escrowHeld | currency:'₦':'symbol':'1.0-0' }}</strong></div>
+          <div class="stat-card"><span>Total stock</span><strong>{{ summary().totalStock }}</strong></div>
+        </section>
+
+        @if (products().length === 0 && !loading()) {
+          <section class="empty-card dp-card">
+            <mat-icon aria-hidden="true">inventory_2</mat-icon>
+            <h2>No products yet</h2>
+            <p>Start with one product. Set your price, add media and submit it for approval.</p>
+            <button mat-flat-button color="primary" type="button" (click)="startNew()">Create first product</button>
+          </section>
+        } @else {
+          <div class="product-grid">
+            @for (product of products(); track product._id) {
+              <article class="product-card dp-card">
+                <div class="product-media">
+                  @if (cover(product)) {
+                    <img [src]="imageUrl(cover(product))" [alt]="product.name" loading="lazy" (error)="hideBrokenImage($event)">
+                  } @else {
+                    <mat-icon aria-hidden="true">inventory_2</mat-icon>
+                  }
+                  <span [class]="'status-chip status-chip--' + statusTone(product)">{{ statusLabel(product) }}</span>
+                </div>
+                <div class="product-copy">
+                  <span class="product-category">{{ product.category || 'Essentials' }}</span>
+                  <h2>{{ product.name }}</h2>
+                  <p>{{ product.shortDesc || product.desc || 'No description yet.' }}</p>
+                  <dl class="price-list">
+                    <div><dt>You receive</dt><dd>{{ product.supplierNetPrice | currency:'₦':'symbol':'1.0-0' }}</dd></div>
+                    <div><dt>Partners pay</dt><dd>{{ product.price | currency:'₦':'symbol':'1.0-0' }}</dd></div>
+                    <div><dt>Selling price</dt><dd>{{ product.retailPrice | currency:'₦':'symbol':'1.0-0' }}</dd></div>
+                  </dl>
+
+                  <div class="inventory-grid">
+                    <div class="inventory-cell inventory-cell--stock">
+                      <span>Stock</span>
+                      <div class="stock-editor">
+                        <input
+                          type="number"
+                          min="0"
+                          inputmode="numeric"
+                          [value]="stockValue(product)"
+                          (input)="setStockDraft(product._id, $any($event.target).value)"
+                          [attr.aria-label]="'Stock for ' + product.name"
+                        >
+                        <button mat-stroked-button type="button" (click)="saveStock(product)" [disabled]="saving()">Save</button>
+                      </div>
+                    </div>
+                    <div class="inventory-cell"><span>Sold</span><strong>{{ product.stats?.unitsSold ?? 0 }}</strong></div>
+                    <div class="inventory-cell"><span>Sales</span><strong>{{ (product.stats?.grossSales ?? 0) | currency:'₦':'symbol':'1.0-0' }}</strong></div>
+                    <div class="inventory-cell"><span>Earned</span><strong>{{ (product.stats?.supplierEarnings ?? 0) | currency:'₦':'symbol':'1.0-0' }}</strong></div>
+                    <div class="inventory-cell"><span>Escrow</span><strong>{{ (product.stats?.escrowHeld ?? 0) | currency:'₦':'symbol':'1.0-0' }}</strong></div>
+                    <div class="inventory-cell"><span>Orders</span><strong>{{ (product.stats?.pendingOrders ?? 0) + (product.stats?.fulfilledOrders ?? 0) }}</strong></div>
+                  </div>
+
+                  @if (product.rejectionReason) {
+                    <p class="rejection"><mat-icon aria-hidden="true">info</mat-icon>{{ product.rejectionReason }}</p>
+                  }
+                  <div class="card-actions">
+                    <button mat-stroked-button type="button" (click)="edit(product)">Edit</button>
+                    <button mat-stroked-button type="button" (click)="viewOrders()">Orders</button>
+                    @if (product.approvalStatus === 'draft' || product.approvalStatus === 'rejected') {
+                      <button mat-flat-button color="primary" type="button" (click)="edit(product)">Submit for approval</button>
+                    }
+                    <button
+                      mat-stroked-button
+                      color="warn"
+                      type="button"
+                      (click)="deleteProduct(product)"
+                      [disabled]="deletingId() === product._id || saving()"
+                    >
+                      <mat-icon aria-hidden="true">delete_outline</mat-icon>
+                      {{ deletingId() === product._id ? 'Deleting…' : 'Delete' }}
+                    </button>
+                  </div>
+                </div>
+              </article>
+            }
+          </div>
+        }
+        }
+      }
+
+      @case ('new') {
+        <section class="form-card dp-card">
+          <header class="form-head">
+            <div>
+              <p class="eyebrow">Product details</p>
+              <h2>{{ editingId() ? 'Edit product' : 'New product' }}</h2>
+              <p class="meta">Keep it clear and honest. Admin checks the media, price and margin before approval.</p>
+            </div>
+            <div class="form-actions">
+              @if (editingId()) {
+                <button
+                  mat-stroked-button
+                  color="warn"
+                  type="button"
+                  (click)="deleteEditing()"
+                  [disabled]="deletingId() === editingId() || saving() || uploading()"
+                >
+                  <mat-icon aria-hidden="true">delete_outline</mat-icon>
+                  {{ deletingId() === editingId() ? 'Deleting…' : 'Delete product' }}
+                </button>
+              }
+              <button mat-stroked-button type="button" (click)="saveDraft()" [disabled]="saving() || uploading()">
+                {{ saving() ? 'Saving…' : 'Save draft' }}
+              </button>
+              <button mat-flat-button color="primary" type="button" (click)="submit()" [disabled]="saving() || uploading()">
+                {{ saving() ? 'Submitting…' : 'Submit for approval' }}
+              </button>
+            </div>
+          </header>
+
+          <div class="field-grid">
+            <label class="field">
+              <span class="field-label">Product name</span>
+              <span class="input-shell">
+                <mat-icon aria-hidden="true">inventory_2</mat-icon>
+                <input [value]="form().name" (input)="setField('name', $any($event.target).value)" maxlength="200" placeholder="What are you selling?">
+              </span>
+            </label>
+            <label class="field">
+              <span class="field-label">Category</span>
+              <span class="input-shell">
+                <mat-icon aria-hidden="true">category</mat-icon>
+                <input
+                  [value]="form().category"
+                  (input)="setField('category', $any($event.target).value)"
+                  list="productCategoryOptions"
+                  maxlength="80"
+                  placeholder="Choose a category or type your own"
+                >
+              </span>
+              <span class="field-help">Choose from the list or type a new category.</span>
+              <datalist id="productCategoryOptions">
+                @for (category of categories; track category) {
+                  <option [value]="category"></option>
+                }
+              </datalist>
+            </label>
+            <label class="field">
+              <span class="field-label">SKU / code</span>
+              <span class="input-shell">
+                <mat-icon aria-hidden="true">qr_code</mat-icon>
+                <input [value]="form().sku" (input)="setField('sku', $any($event.target).value)" maxlength="64" placeholder="Auto-generated">
+                <button type="button" class="sku-refresh" aria-label="Generate a new SKU" (click)="regenerateSku()">
+                  <mat-icon aria-hidden="true">autorenew</mat-icon>
+                </button>
+              </span>
+            </label>
+            <label class="field">
+              <span class="field-label">Stock available</span>
+              <span class="input-shell">
+                <mat-icon aria-hidden="true">numbers</mat-icon>
+                <input type="number" min="0" [value]="form().stock ?? 0" (input)="setField('stock', $any($event.target).value)">
+              </span>
+            </label>
+            <label class="field field--span">
+              <span class="field-label">Short description</span>
+              <span class="input-shell">
+                <mat-icon aria-hidden="true">short_text</mat-icon>
+                <input [value]="form().shortDesc" (input)="setField('shortDesc', $any($event.target).value)" maxlength="240" placeholder="One line that explains the product.">
+              </span>
+            </label>
+            <label class="field field--span">
+              <span class="field-label">Full description</span>
+              <textarea rows="4" [value]="form().desc" (input)="setField('desc', $any($event.target).value)" maxlength="8000" placeholder="What it is, what is included and why someone should buy it."></textarea>
+            </label>
+            <label class="field field--span">
+              <span class="field-label">Benefits (one per line)</span>
+              <textarea rows="3" [value]="form().benefits" (input)="setField('benefits', $any($event.target).value)" placeholder="Soft cotton&#10;Everyday fit"></textarea>
+            </label>
+            <label class="field field--span">
+              <span class="field-label">How to use</span>
+              <textarea rows="3" [value]="form().howToUse" (input)="setField('howToUse', $any($event.target).value)" placeholder="Simple usage or care instructions."></textarea>
+            </label>
+            <label class="field field--span">
+              <span class="field-label">Delivery note</span>
+              <textarea rows="2" [value]="form().deliveryNote" (input)="setField('deliveryNote', $any($event.target).value)" placeholder="Dispatch time, courier and what the buyer should expect."></textarea>
+            </label>
+          </div>
+
+          <section class="form-section">
+            <header>
+              <h3>Pricing</h3>
+              <p>You set what you receive. MarketSpase adds its margin and fees, then partners see the wholesale price and the price they should sell at.</p>
+            </header>
+            <div class="field-grid">
+              <label class="field">
+                <span class="field-label">Your price (you receive)</span>
+                <span class="input-shell">
+                  <mat-icon aria-hidden="true">payments</mat-icon>
+                  <input type="number" min="0" step="0.01" [value]="form().supplierNetPrice ?? ''" (input)="setField('supplierNetPrice', $any($event.target).value)" placeholder="0">
+                </span>
+              </label>
+              <label class="field">
+                <span class="field-label">Partner selling price</span>
+                <span class="input-shell">
+                  <mat-icon aria-hidden="true">sell</mat-icon>
+                  <input type="number" min="0" step="0.01" [value]="form().retailPrice ?? ''" (input)="setField('retailPrice', $any($event.target).value)" placeholder="0">
+                </span>
+              </label>
+            </div>
+            @if (editingId()) {
+              @for (product of products(); track product._id) {
+                @if (product._id === editingId() && product.supplierPricing) {
+                  <div class="pricing-check">
+                    <span [class]="'status-chip status-chip--' + (pricingStatus(product) === 'healthy' ? 'ok' : pricingStatus(product) === 'thin' ? 'warn' : 'bad')">
+                      {{ pricingStatus(product) }}
+                    </span>
+                    <p>Partners pay <strong>{{ product.price | currency:'₦':'symbol':'1.0-0' }}</strong>. Their estimated margin is <strong>{{ resellerMargin(product) | currency:'₦':'symbol':'1.0-0' }}</strong>.</p>
+                  </div>
+                }
+              }
+            }
+          </section>
+
+          <section class="form-section">
+            <header>
+              <h3>Location &amp; delivery</h3>
+              <p>Nearby partners see your product first. Add the states you can deliver to.</p>
+            </header>
+            <div class="field-grid">
+              <label class="field">
+                <span class="field-label">State</span>
+                <span class="input-shell">
+                  <mat-icon aria-hidden="true">map</mat-icon>
+                  <input [value]="form().state" (input)="setField('state', $any($event.target).value)" maxlength="120" placeholder="Lagos">
+                </span>
+              </label>
+              <label class="field">
+                <span class="field-label">City / LGA</span>
+                <span class="input-shell">
+                  <mat-icon aria-hidden="true">location_city</mat-icon>
+                  <input [value]="form().city" (input)="setField('city', $any($event.target).value)" maxlength="120" placeholder="Ikeja">
+                </span>
+              </label>
+              <label class="field">
+                <span class="field-label">Area / neighbourhood</span>
+                <span class="input-shell">
+                  <mat-icon aria-hidden="true">near_me</mat-icon>
+                  <input [value]="form().area" (input)="setField('area', $any($event.target).value)" maxlength="120" placeholder="Optional">
+                </span>
+              </label>
+              <label class="field field--span">
+                <span class="field-label">Delivery states (comma separated)</span>
+                <span class="input-shell">
+                  <mat-icon aria-hidden="true">local_shipping</mat-icon>
+                  <input [value]="form().deliveryStates" (input)="setField('deliveryStates', $any($event.target).value)" placeholder="Lagos, Ogun, Abuja">
+                </span>
+              </label>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <header>
+              <h3>Media</h3>
+              <p>Add up to five images or videos. The first item is the cover.</p>
+            </header>
+            <div class="media-grid">
+              @for (item of media(); track (item['_id'] || item['id'] || item['url']); let index = $index) {
+                <div class="media-card">
+                  @if (item['type'] === 'video') {
+                    <video [src]="item['url']" controls preload="metadata"></video>
+                  } @else {
+                    <img [src]="imageUrl(item['url'])" [alt]="form().name" loading="lazy" (error)="hideBrokenImage($event)">
+                  }
+                  <div class="media-actions">
+                    @if (index > 0) {
+                      <button mat-icon-button type="button" aria-label="Make cover" (click)="setCover(item)"><mat-icon>star</mat-icon></button>
+                    }
+                    <button mat-icon-button type="button" aria-label="Remove media" (click)="removeMedia(item)"><mat-icon>delete_outline</mat-icon></button>
+                  </div>
+                </div>
+              }
+              @if (media().length < 5) {
+                <label class="upload-card">
+                  <mat-icon aria-hidden="true">cloud_upload</mat-icon>
+                  <strong>{{ uploading() ? 'Uploading…' : 'Add media' }}</strong>
+                  <span>JPG, PNG, WebP or MP4</span>
+                  <input type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,video/mp4,video/webm,video/quicktime" multiple hidden (change)="uploadMedia($event)">
+                </label>
+              }
+            </div>
+          </section>
+        </section>
+      }
+
+      @case ('orders') {
+        <section class="orders-panel dp-card">
+          <header class="form-head">
+            <div>
+              <p class="eyebrow">Fulfilment</p>
+              <h2>Supplier orders</h2>
+              <p class="meta">Orders for your approved products. Add the courier and tracking number, then mark fulfilled.</p>
+            </div>
+            <button mat-stroked-button type="button" (click)="loadOrders()" [disabled]="ordersLoading()">
+              <mat-icon aria-hidden="true">refresh</mat-icon>
+              Refresh
+            </button>
+          </header>
+
+          @if (ordersLoading()) {
+            <async-page-skeleton layout="table" [rows]="4" label="supplier orders" [showHeader]="false" />
+          }
+
+          @if (orders().length === 0 && !ordersLoading()) {
+            <div class="empty-inline">
+              <mat-icon aria-hidden="true">local_shipping</mat-icon>
+              <div><strong>No pending orders</strong><p>New orders for your products will appear here.</p></div>
+            </div>
+          } @else {
+            <div class="order-list">
+              @for (order of orders(); track order['_id']) {
+                <article class="order-card">
+                  <div class="order-head">
+                    <div>
+                      <strong>{{ orderNumber(order) }}</strong>
+                      <span>{{ orderDate(order) | date:'medium' }}</span>
+                    </div>
+                    <span class="status-chip status-chip--warn">Pending</span>
+                  </div>
+                  <ul class="order-items">
+                    @for (item of orderItems(order); track item['product']) {
+                      <li>
+                        <span>{{ item['quantity'] }} × {{ item['product']?.['name'] || item['name'] || 'Product' }}</span>
+                        <span>{{ (item['price'] || 0) * (item['quantity'] || 1) | currency:'₦':'symbol':'1.0-0' }}</span>
+                      </li>
+                    }
+                  </ul>
+                  <div class="order-foot">
+                    <span>Total <strong>{{ orderTotal(order) | currency:'₦':'symbol':'1.0-0' }}</strong></span>
+                    <button mat-flat-button color="primary" type="button" (click)="openOrder(order)">Mark fulfilled</button>
+                  </div>
+                </article>
+              }
+            </div>
+          }
+
+          @if (activeOrder(); as order) {
+            <section class="fulfil-card">
+              <header>
+                <h3>Fulfil {{ orderNumber(order) }}</h3>
+                <button mat-icon-button type="button" aria-label="Close" (click)="closeOrder()"><mat-icon>close</mat-icon></button>
+              </header>
+              <div class="field-grid">
+                <label class="field">
+                  <span class="field-label">Courier</span>
+                  <span class="input-shell"><mat-icon aria-hidden="true">local_shipping</mat-icon><input [value]="courier()" (input)="courier.set($any($event.target).value)" placeholder="GIG, DHL, local dispatch"></span>
+                </label>
+                <label class="field">
+                  <span class="field-label">Tracking number</span>
+                  <span class="input-shell"><mat-icon aria-hidden="true">confirmation_number</mat-icon><input [value]="trackingNumber()" (input)="trackingNumber.set($any($event.target).value)" placeholder="Tracking number"></span>
+                </label>
+                <label class="field field--span">
+                  <span class="field-label">Tracking URL</span>
+                  <span class="input-shell"><mat-icon aria-hidden="true">link</mat-icon><input [value]="trackingUrl()" (input)="trackingUrl.set($any($event.target).value)" placeholder="Optional tracking link"></span>
+                </label>
+              </div>
+              <div class="fulfil-actions">
+                <button mat-stroked-button type="button" (click)="closeOrder()">Cancel</button>
+                <button mat-flat-button color="primary" type="button" (click)="fulfilOrder()" [disabled]="saving()">
+                  {{ saving() ? 'Fulfilling…' : 'Mark fulfilled' }}
+                </button>
+              </div>
+            </section>
+          }
+          <section class="store-order-section">
+            <header class="section-head">
+              <div>
+                <p class="eyebrow">Customer orders</p>
+                <h3>Store orders for your products</h3>
+                <p class="meta">These are customer orders from partner stores. Ship directly to the customer.</p>
+              </div>
+              <button mat-stroked-button type="button" (click)="loadOrders()" [disabled]="storeOrdersLoading()">
+                <mat-icon aria-hidden="true">refresh</mat-icon>
+                Refresh
+              </button>
+            </header>
+
+            @if (storeOrdersLoading()) {
+              <async-page-skeleton layout="table" [rows]="4" label="store orders" [showHeader]="false" />
+            }
+
+            @if (storeOrders().length === 0 && !storeOrdersLoading()) {
+              <div class="empty-inline">
+                <mat-icon aria-hidden="true">storefront</mat-icon>
+                <div><strong>No store orders yet</strong><p>Customer orders from partner stores will appear here.</p></div>
+              </div>
+            } @else {
+              <div class="order-list">
+                @for (order of storeOrders(); track order['id']) {
+                  <article class="order-card">
+                    <div class="order-head">
+                      <div>
+                        <strong>{{ storeOrderNumber(order) }}</strong>
+                        <span>{{ storeOrderCustomer(order) }}</span>
+                      </div>
+                      <span [class]="'status-chip status-chip--' + (order['status'] === 'paid' ? 'warn' : order['status'] === 'shipped' ? 'ok' : 'neutral')">
+                        {{ order['status'] }}
+                      </span>
+                    </div>
+                    <ul class="order-items">
+                      @for (item of storeOrderItems(order); track item['storeProductId']) {
+                        <li>
+                          <span>{{ item['quantity'] }} × {{ item['name'] }}</span>
+                          <span>{{ item['lineTotal'] | currency:'₦':'symbol':'1.0-0' }}</span>
+                        </li>
+                      }
+                    </ul>
+                    <div class="order-foot">
+                      <span>Total <strong>{{ storeOrderTotal(order) | currency:'₦':'symbol':'1.0-0' }}</strong></span>
+                      <button mat-flat-button color="primary" type="button" (click)="openStoreOrder(order)">
+                        {{ storeOrderActionLabel(order) }}
+                      </button>
+                    </div>
+                  </article>
+                }
+              </div>
+            }
+
+            @if (activeStoreOrder(); as order) {
+              <section class="fulfil-card">
+                <header>
+                  <h3>Update {{ storeOrderNumber(order) }}</h3>
+                  <button mat-icon-button type="button" aria-label="Close" (click)="closeStoreOrder()"><mat-icon>close</mat-icon></button>
+                </header>
+                <div class="field-grid">
+                  <label class="field">
+                    <span class="field-label">Courier</span>
+                    <span class="input-shell"><mat-icon aria-hidden="true">local_shipping</mat-icon><input [value]="storeCourier()" (input)="storeCourier.set($any($event.target).value)" placeholder="GIG, DHL, local dispatch"></span>
+                  </label>
+                  <label class="field">
+                    <span class="field-label">Tracking number</span>
+                    <span class="input-shell"><mat-icon aria-hidden="true">confirmation_number</mat-icon><input [value]="storeTracking()" (input)="storeTracking.set($any($event.target).value)" placeholder="Tracking number"></span>
+                  </label>
+                  <label class="field field--span">
+                    <span class="field-label">Tracking URL</span>
+                    <span class="input-shell"><mat-icon aria-hidden="true">link</mat-icon><input [value]="storeTrackingUrl()" (input)="storeTrackingUrl.set($any($event.target).value)" placeholder="Optional tracking link"></span>
+                  </label>
+                </div>
+                <div class="fulfil-actions">
+                  <button mat-stroked-button type="button" (click)="closeStoreOrder()">Cancel</button>
+                  <button mat-flat-button color="primary" type="button" (click)="advanceStoreOrder(order)" [disabled]="saving()">
+                    {{ saving() ? 'Updating…' : storeOrderActionLabel(order) }}
+                  </button>
+                </div>
+              </section>
+            }
+          </section>
+        </section>
+      }
+    }
+  }
+</section>

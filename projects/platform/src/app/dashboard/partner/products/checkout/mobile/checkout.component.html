@@ -265,6 +265,12 @@
               <span>Amount due</span>
               <strong>{{ total() | currency:'₦':'symbol':'1.0-0' }}</strong>
             </div>
+            @if (supplierConflict()) {
+              <p class="shortfall">
+                <mat-icon>info</mat-icon>
+                <span>Check out partner-supplied products separately from MarketSpase products, and from one supplier at a time.</span>
+              </p>
+            }
             @if (shortfall() > 0) {
               <p class="shortfall">
                 <mat-icon>info</mat-icon>

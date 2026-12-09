@@ -157,11 +157,16 @@ import { ApiError } from '../../../core/http/api-error';
                 <td mat-cell *matCellDef="let row">
                   <div class="row-actions">
                     <button mat-button type="button" (click)="openEdit(row)">Edit</button>
-                    @if (row.status === 'draft') {
+                    @if (row.supplierType === 'partner') {
+                      <a mat-button routerLink="/partner-products">Review</a>
+                    } @else if (row.status === 'draft') {
                       <button mat-button type="button" color="primary" [disabled]="!row.pricing?.canPublish || (!row.media?.length && legacyMediaCount(row) === 0)" (click)="publish(row)">
                         Publish
                       </button>
                     }
+                    <button mat-button type="button" color="warn" (click)="deleteProduct(row)" [disabled]="deletingId() === row._id">
+                      {{ deletingId() === row._id ? 'Deleting…' : 'Delete' }}
+                    </button>
                   </div>
                 </td>
               </ng-container>
@@ -243,6 +248,7 @@ export class AdminProductsComponent implements OnInit {
   protected readonly notice = signal<string | null>(null);
   protected readonly rows = signal<AdminProduct[]>([]);
   protected readonly wizardOpen = signal(false);
+  protected readonly deletingId = signal<string | null>(null);
   protected readonly editingProduct = signal<AdminProduct | null>(null);
 
   protected readonly displayedColumns = ['name', 'price', 'margin', 'stock', 'commission', 'status', 'action'];
@@ -309,6 +315,28 @@ export class AdminProductsComponent implements OnInit {
         this.reload();
       },
       error: (err: ApiError) => this.error.set(err.message),
+    });
+  }
+
+  protected deleteProduct(row: AdminProduct): void {
+    const id = String(row._id ?? row.id ?? '');
+    if (!id || this.deletingId()) return;
+    const confirmed = typeof window === 'undefined'
+      ? true
+      : window.confirm(`Delete "${row.name ?? 'this product'}"? Its media and partner store listings will be removed. Order history is kept.`);
+    if (!confirmed) return;
+    this.deletingId.set(id);
+    this.error.set(null);
+    this.products.deleteProduct(id).subscribe({
+      next: () => {
+        this.deletingId.set(null);
+        this.notice.set(`${row.name ?? 'Product'} deleted. Media was removed from storage.`);
+        this.reload();
+      },
+      error: (err: ApiError) => {
+        this.deletingId.set(null);
+        this.error.set(err.message);
+      },
     });
   }
 

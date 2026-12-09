@@ -47,6 +47,20 @@ export class StoreService {
     return this.api.patch<StoreProductEnvelope>(`v1/stores/me/products/${id}`, body);
   }
 
+  /** Add an approved partner-supplied product to this partner's store. */
+  createPartnerListing(body: { productId: string; retailPrice: number; stock?: number }): Observable<StoreProductEnvelope> {
+    return this.api.post<StoreProductEnvelope>('v1/stores/me/listings', body);
+  }
+
+  supplierOrders(status = ''): Observable<StoreOrdersEnvelope> {
+    const suffix = status ? `?status=${encodeURIComponent(status)}` : '';
+    return this.api.get<StoreOrdersEnvelope>(`v1/stores/supplier/orders${suffix}`);
+  }
+
+  updateSupplierOrder(orderId: string, body: Record<string, unknown>): Observable<StoreOrderEnvelope> {
+    return this.api.patch<StoreOrderEnvelope>(`v1/stores/supplier/orders/${orderId}`, body);
+  }
+
   receipts(): Observable<StoreReceiptsEnvelope> {
     return this.api.get<StoreReceiptsEnvelope>('v1/stores/me/receipts');
   }

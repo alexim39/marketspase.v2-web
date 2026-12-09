@@ -809,3 +809,16 @@
     transition: none;
   }
 }
+
+.sell-link {
+  flex: none;
+  min-height: 40px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.sell-link mat-icon {
+  width: 17px;
+  height: 17px;
+  font-size: 17px;
+}

@@ -106,7 +106,15 @@
     </details>
 
     <footer class="fulfilment">
-      @if (o.status === 'paid') {
+      @if (o.supplier?.type === 'partner') {
+        <div class="fulfilment-copy">
+          <span class="fulfilment-icon" aria-hidden="true"><mat-icon>local_shipping</mat-icon></span>
+          <div>
+            <strong>Fulfilled by {{ o.supplier?.name || 'the product supplier' }}</strong>
+            <p>The supplier ships directly to the customer. You can track the status here; no action is needed from you.</p>
+          </div>
+        </div>
+      } @else if (o.status === 'paid') {
         <div class="fulfilment-copy">
           <span class="fulfilment-icon" aria-hidden="true"><mat-icon>inventory_2</mat-icon></span>
           <div>

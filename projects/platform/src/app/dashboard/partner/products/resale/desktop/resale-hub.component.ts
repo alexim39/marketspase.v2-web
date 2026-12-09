@@ -85,6 +85,8 @@ export class ResaleHubDesktopComponent {
   protected outOfStock(product: Parameters<ResaleHubFacade['outOfStock']>[0]): boolean { return this.facade.outOfStock(product); }
   protected quantityInCart(product: Parameters<ResaleHubFacade['quantityInCart']>[0]): number { return this.facade.quantityInCart(product); }
   protected addToCart(product: Parameters<ResaleHubFacade['addToCart']>[0], event?: Event): void { this.facade.addToCart(product, event); }
+  protected isPartnerProduct(product: Parameters<ResaleHubFacade['isPartnerProduct']>[0]): boolean { return this.facade.isPartnerProduct(product); }
+  protected addingToStore(): string | null { return this.facade.addingToStore(); }
   protected share(product: Parameters<ResaleHubFacade['share']>[0]): void { this.facade.share(product); }
   protected hideBrokenImage(event: Event): void { this.facade.hideBrokenImage(event); }
 

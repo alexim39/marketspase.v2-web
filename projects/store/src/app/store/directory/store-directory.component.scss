@@ -1252,3 +1252,58 @@ img {
     animation: none;
   }
 }
+
+.dir-location {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 590px;
+  margin-top: 10px;
+  padding: 5px 5px 5px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--ms-text);
+}
+
+.dir-location > mat-icon {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  color: var(--ms-primary-strong);
+  font-size: 17px;
+}
+
+.dir-location input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ms-text);
+  font: inherit;
+  font-size: 0.78rem;
+  outline: none;
+}
+
+.dir-location button {
+  flex: none;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--ms-primary);
+  color: #fff;
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .dir-location {
+    flex-wrap: wrap;
+  }
+  .dir-location input {
+    flex: 1 1 42%;
+  }
+}

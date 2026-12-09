@@ -254,11 +254,11 @@
                           color="primary"
                           type="button"
                           class="add-btn"
-                          [disabled]="outOfStock(product) || partnerPrice(product) <= 0"
+                          [disabled]="outOfStock(product) || partnerPrice(product) <= 0 || addingToStore() === product._id"
                           (click)="addToCart(product, $event)"
                         >
-                          <mat-icon aria-hidden="true">{{ outOfStock(product) ? 'block' : 'add_shopping_cart' }}</mat-icon>
-                          {{ outOfStock(product) ? 'Out' : 'Add' }}
+                          <mat-icon aria-hidden="true">{{ outOfStock(product) ? 'block' : (isPartnerProduct(product) ? 'add_business' : 'add_shopping_cart') }}</mat-icon>
+                          {{ outOfStock(product) ? 'Out' : (isPartnerProduct(product) ? (addingToStore() === product._id ? 'Adding…' : 'Add to store') : 'Add') }}
                         </button>
                         <button mat-stroked-button type="button" class="share-btn" (click)="share(product)" aria-label="Copy share caption">
                           <mat-icon aria-hidden="true">share</mat-icon>

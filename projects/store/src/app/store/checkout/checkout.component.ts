@@ -42,6 +42,10 @@ export class StoreCheckoutComponent {
 
   protected submit(form: NgForm): void {
     if (this.submitting() || this.cart.isEmpty()) return;
+    if (this.cart.supplierConflict()) {
+      this.error.set('Check out products from one partner supplier at a time. Remove the extra products to continue.');
+      return;
+    }
     if (form.invalid) {
       form.control.markAllAsTouched();
       return;

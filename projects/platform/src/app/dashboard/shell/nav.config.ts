@@ -53,6 +53,8 @@ export const NEW_NAV_PRIMARY: NavPrimary[] = [
     title: 'Shop products for personal use or resale',
     link: '/dashboard/products',
     children: [
+      { label: 'Sell a product', link: '/dashboard/products/sell', title: 'Upload a product for admin approval' },
+      { label: 'Manage products', link: '/dashboard/products/manage', title: 'Stock, sales and inventory for products you uploaded' },
       { label: 'My store', link: '/dashboard/products/my-store', title: 'Publish and manage your public shop' },
       { label: 'Store orders', link: '/dashboard/products/store-orders', title: 'Fulfil customer orders and track escrow' },
       { label: 'Resell', link: '/dashboard/products/resell', title: 'Partner pricing and resale margin' },

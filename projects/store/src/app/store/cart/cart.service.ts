@@ -9,6 +9,9 @@ export interface StoreCartItem {
   unitPrice: number;
   quantity: number;
   stock: number;
+  supplierType?: 'platform' | 'partner';
+  supplierId?: string | null;
+  fulfilmentMode?: 'store' | 'supplier_drop_ship';
 }
 
 export interface StoreCart {
@@ -57,6 +60,9 @@ const readCart = (): StoreCart => {
           unitPrice: Math.max(Number(item.unitPrice) || 0, 0),
           quantity: Math.max(Math.floor(Number(item.quantity) || 0), 1),
           stock: Math.max(Math.floor(Number(item.stock) || 0), 0),
+          supplierType: (item.supplierType === 'partner' ? 'partner' : 'platform') as 'platform' | 'partner',
+          supplierId: item.supplierId ? String(item.supplierId) : null,
+          fulfilmentMode: (item.fulfilmentMode === 'supplier_drop_ship' ? 'supplier_drop_ship' : 'store') as 'store' | 'supplier_drop_ship',
         }))
         .filter((item) => item.storeProductId && item.quantity > 0),
     };
@@ -80,6 +86,14 @@ export class CartService {
   readonly subtotal = computed(() => (
     this.state().items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0)
   ));
+  readonly supplierConflict = computed(() => {
+    const partnerSuppliers = new Set(this.state().items
+      .filter((item) => item.supplierType === 'partner')
+      .map((item) => String(item.supplierId ?? ''))
+      .filter(Boolean));
+    const hasPlatform = this.state().items.some((item) => item.supplierType !== 'partner');
+    return partnerSuppliers.size > 1 || (partnerSuppliers.size === 1 && hasPlatform);
+  });
   readonly deliveryFee = computed(() => (this.isEmpty() ? 0 : this.state().deliveryFee));
   readonly total = computed(() => this.subtotal() + this.deliveryFee());
 

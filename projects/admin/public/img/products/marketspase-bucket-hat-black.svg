@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="200 260 800 620" width="1200" height="930" role="img" aria-label="MarketSpase bucket hat">
+  <defs>
+  <linearGradient id="bcrown" x1="0.15" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#3b3935"/><stop offset="0.52" stop-color="#211f1d"/><stop offset="1" stop-color="#0f0f0e"/></linearGradient>
+  <linearGradient id="bbrim" x1="0.1" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#302e2b"/><stop offset="0.65" stop-color="#151413"/><stop offset="1" stop-color="#0f0f0e"/></linearGradient>
+  <radialGradient id="bbg" cx="48%" cy="38%" r="72%"><stop offset="0" stop-color="#fff"/><stop offset="0.72" stop-color="#fbfaf8"/><stop offset="1" stop-color="#eeeae3"/></radialGradient>
+  <filter id="bshadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="28"/></filter>
+  <filter id="bwash" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" seed="11" result="n"/><feColorMatrix in="n" type="saturate" values="0" result="m"/><feComponentTransfer in="m" result="g"><feFuncA type="table" tableValues="0 0.3"/></feComponentTransfer><feBlend in="SourceGraphic" in2="g" mode="multiply"/></filter>
+  <pattern id="btwill" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><path d="M0 0V9" stroke="#fff" stroke-opacity="0.07" stroke-width="1.2"/><path d="M0 0H9" stroke="#000" stroke-opacity="0.06" stroke-width="1.2"/></pattern>
+    <clipPath id="bucketClip"><path d="M300 600 C390 645 810 645 900 600 C990 650 1000 760 900 810 C780 870 420 870 300 810 C200 760 210 650 300 600Z"/><path d="M400 600 C400 430 480 330 600 330 C720 330 800 430 800 600 C760 630 680 645 600 645 C520 645 440 630 400 600Z"/></clipPath>
+    <path id="bucketLogoArc" d="M 470 535 Q 600 450 730 535"/>
+  </defs>
+  <rect width="1200" height="1200" fill="url(#bbg)"/>
+  <ellipse cx="600" cy="865" rx="370" ry="40" fill="#000" opacity="0.15" filter="url(#bshadow)"/>
+
+  <!-- brim -->
+  <path d="M300 600 C390 645 810 645 900 600 C990 650 1000 760 900 810 C780 870 420 870 300 810 C200 760 210 650 300 600Z" fill="url(#bbrim)"/>
+  <path d="M300 600 C390 645 810 645 900 600 C990 650 1000 760 900 810 C780 870 420 870 300 810 C200 760 210 650 300 600Z" fill="url(#btwill)" opacity="0.85"/>
+  <g clip-path="url(#bucketClip)" filter="url(#bwash)"><rect x="220" y="300" width="800" height="560" fill="#fff" opacity="0.17"/></g>
+  <path d="M300 810 C420 870 780 870 900 810 C875 850 785 872 600 872 C415 872 325 850 300 810Z" fill="#0f0f0e" opacity="0.45"/>
+  <path d="M330 770 C450 835 750 835 870 770" fill="none" stroke="#b9b0a1" stroke-width="3" stroke-dasharray="9 8" opacity="0.45"/>
+  <path d="M300 715 C430 785 770 785 900 715" fill="none" stroke="#5c5751" stroke-width="2.2" opacity="0.28"/>
+
+  <!-- crown -->
+  <path d="M400 600 C400 430 480 330 600 330 C720 330 800 430 800 600 C760 630 680 645 600 645 C520 645 440 630 400 600Z" fill="url(#bcrown)"/>
+  <path d="M400 600 C400 430 480 330 600 330 C720 330 800 430 800 600 C760 630 680 645 600 645 C520 645 440 630 400 600Z" fill="url(#btwill)" opacity="0.9"/>
+
+  <!-- crown shading and seams -->
+  <path d="M400 600 C400 430 480 330 600 330 C560 410 545 520 550 640 C490 635 440 620 400 600Z" fill="#000" opacity="0.10"/>
+  <path d="M760 380 C800 440 805 520 795 590 C760 620 720 638 680 645 C730 560 755 470 760 380Z" fill="#fff" opacity="0.05"/>
+  <g fill="none" stroke="#5c5751" stroke-linecap="round">
+    <path d="M600 330 L600 645" stroke-width="4" opacity="0.5"/>
+    <path d="M500 345 C485 445 482 545 490 635" stroke-width="3.5" opacity="0.42"/>
+    <path d="M700 345 C715 445 718 545 710 635" stroke-width="3.5" opacity="0.42"/>
+  </g>
+
+  <!-- band -->
+  <path d="M402 585 C470 615 530 625 600 625 C670 625 730 615 798 585" fill="none" stroke="#0f0f0e" stroke-width="22" opacity="0.34"/>
+  <path d="M402 585 C470 615 530 625 600 625 C670 625 730 615 798 585" fill="none" stroke="#b9b0a1" stroke-width="2.4" stroke-dasharray="9 8" opacity="0.58"/>
+
+  <!-- eyelets -->
+  <g fill="#0f0f0e" stroke="#b9b0a1" stroke-width="2.5"><circle cx="470" cy="445" r="9"/><circle cx="730" cy="445" r="9"/><circle cx="600" cy="390" r="8"/></g>
+
+  <!-- embroidered wordmark -->
+  <g font-family="Inter, Arial, sans-serif" font-weight="800" text-anchor="middle">
+    <text font-size="31" letter-spacing="1.8" fill="#000" opacity="0.25" transform="translate(0 2)"><textPath href="#bucketLogoArc" startOffset="50%">MARKETSPASE</textPath></text>
+    <text font-size="31" letter-spacing="1.8" fill="#f1e8d9" stroke="#f1e8d9" stroke-width="1"><textPath href="#bucketLogoArc" startOffset="50%">MARKETSPASE</textPath></text>
+  </g>
+  <g transform="translate(600 565)"><ellipse cx="0" cy="0" rx="58" ry="26" fill="#6a563f"/><ellipse cx="0" cy="0" rx="50" ry="19" fill="none" stroke="#b9b0a1" stroke-width="1.6" opacity="0.9"/><text x="0" y="6" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="800" letter-spacing="2" fill="#f2eadc">MS</text></g>
+  <path d="M420 500 C445 420 500 365 565 345 C495 395 465 470 455 550 C442 532 430 516 420 500Z" fill="#fff" opacity="0.09"/>
+</svg>

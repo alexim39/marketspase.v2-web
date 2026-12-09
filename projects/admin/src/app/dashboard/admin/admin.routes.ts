@@ -14,6 +14,7 @@ import { AdminSubscriptionsComponent } from './subscriptions/admin-subscriptions
 import { AdminBonusesComponent } from './bonuses/admin-bonuses.component';
 import { AdminTutorialsComponent } from './tutorials/admin-tutorials.component';
 import { AdminProductsComponent } from './products/admin-products.component';
+import { AdminPartnerProductsComponent } from './partner-products/partner-products.component';
 import { AdminDashboardComponent } from './dashboard/admin-dashboard.component';
 import { AdminStoresComponent } from './stores/admin-stores.component';
 import { AdminStoreOrdersComponent } from './store-orders/admin-store-orders.component';
@@ -237,5 +238,10 @@ export const AdminRoutes: Routes = [
     path: 'products',
     component: AdminProductsComponent,
     title: 'Products - MarketSpase Admin',
+  },
+  {
+    path: 'partner-products',
+    component: AdminPartnerProductsComponent,
+    title: 'Partner product approvals - MarketSpase Admin',
   },
 ];

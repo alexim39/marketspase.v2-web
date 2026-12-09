@@ -155,6 +155,25 @@
         </details>
       }
 
+      @if (vm.canListInStore()) {
+        <section class="partner-list-card" aria-labelledby="partner-list-title">
+          <div class="partner-list-head">
+            <span class="partner-badge"><mat-icon aria-hidden="true">verified</mat-icon> Partner product</span>
+            <small>Fulfilled by the partner who listed it.</small>
+          </div>
+          <h2 id="partner-list-title">Add to my store</h2>
+          <p>List this product and earn the resale margin. The supplier ships directly to your customer.</p>
+          <label class="partner-price">
+            <span>Your selling price</span>
+            <input type="number" min="0" step="0.01" [value]="vm.listingPrice() ?? item.suggestedRetailPrice ?? item.retailPrice ?? ''" (input)="vm.setListingPrice($any($event.target).value)">
+          </label>
+          <button mat-flat-button color="primary" type="button" (click)="vm.listInStore()" [disabled]="vm.listingBusy()">
+            <mat-icon aria-hidden="true">add_business</mat-icon>
+            {{ vm.listingBusy() ? 'Adding…' : 'Add to my store' }}
+          </button>
+        </section>
+      }
+
       @if (vm.related().length > 0) {
         <section class="related-section" aria-labelledby="related-title">
           <div class="section-head">

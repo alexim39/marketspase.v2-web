@@ -39,6 +39,9 @@
           <section class="info">
             <p class="eyebrow">{{ p.category || 'Product' }}</p>
             <h1>{{ p.name }}</h1>
+            @if (p.supplier?.type === 'partner') {
+              <span class="partner-fulfil">Fulfilled by the partner who listed this product</span>
+            }
             <p class="summary">{{ p.shortDesc }}</p>
 
             <div class="price-row">

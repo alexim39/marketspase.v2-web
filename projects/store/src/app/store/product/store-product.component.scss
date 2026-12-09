@@ -272,3 +272,16 @@
   .mini-store { flex-wrap: wrap; }
   .store-link { margin-left: 0; }
 }
+
+.partner-fulfil {
+  display: inline-flex;
+  margin: 4px 0 8px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ms-primary-soft) 70%, transparent);
+  color: var(--ms-primary-strong);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}

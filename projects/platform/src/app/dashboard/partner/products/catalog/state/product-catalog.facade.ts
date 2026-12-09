@@ -2,6 +2,7 @@ import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core'
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
+import { AuthService } from '../../../../../core/auth/auth.service';
 import { UiFeedbackService } from '../../../../../core/ui/ui-feedback.service';
 import { GetProductService } from '../../get-product.service';
 import { ProductInterface, ProductService } from '../../monthly-purchase.service';
@@ -24,6 +25,7 @@ type SortKey = 'recommended' | 'price-asc' | 'price-desc' | 'name';
 export class ProductCatalogFacade {
   private readonly productsApi = inject(ProductService);
   private readonly cartApi = inject(GetProductService);
+  private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly ui = inject(UiFeedbackService);
   private readonly destroyRef = inject(DestroyRef);
@@ -143,7 +145,7 @@ export class ProductCatalogFacade {
     this.failed.set(false);
     this.nextSkip = 0;
 
-    this.productsApi.getAllProducts({ limit: 60, skip: 0, q: this.query() })
+    this.productsApi.getAllProducts({ limit: 60, skip: 0, q: this.query(), ...this.locationParams() })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {
@@ -167,7 +169,7 @@ export class ProductCatalogFacade {
     if (this.loadingMore() || !this.hasMore()) return;
     const token = this.loadToken;
     this.loadingMore.set(true);
-    this.productsApi.getAllProducts({ limit: 60, skip: this.nextSkip, q: this.query() })
+    this.productsApi.getAllProducts({ limit: 60, skip: this.nextSkip, q: this.query(), ...this.locationParams() })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {
@@ -307,6 +309,14 @@ export class ProductCatalogFacade {
   goToCheckout(): void {
     if (this.cartCount() === 0) return;
     void this.router.navigate(['/dashboard/checkout']);
+  }
+
+  private locationParams(): { state?: string; city?: string } {
+    const address = (this.auth.currentUser() as any)?.address;
+    return {
+      state: String(address?.state ?? '').trim() || undefined,
+      city: String(address?.city ?? '').trim() || undefined,
+    };
   }
 
   private sortProducts(products: ProductInterface[], sort: SortKey): ProductInterface[] {

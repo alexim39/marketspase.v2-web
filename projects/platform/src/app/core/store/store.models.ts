@@ -39,6 +39,13 @@ export interface StoreProduct {
   stock: number;
   soldCount: number;
   status: StoreListingStatus;
+  supplier?: {
+    id: string | null;
+    name?: string;
+    type: 'platform' | 'partner';
+    fulfilmentMode: 'store' | 'supplier_drop_ship';
+  };
+  fulfilmentMode?: 'store' | 'supplier_drop_ship';
   createdAt?: string;
   updatedAt?: string;
 }
@@ -121,6 +128,12 @@ export interface StoreOrderSummary {
     slug: string;
     name: string;
   };
+  supplier?: {
+    id: string | null;
+    name?: string;
+    type: 'platform' | 'partner';
+    fulfilmentMode: 'store' | 'supplier_drop_ship';
+  };
   customer: {
     name: string;
     email: string;
@@ -149,6 +162,9 @@ export interface StoreOrderSummary {
     serviceFeePercent: number;
     paymentFee: number;
     partnerPending: number;
+    supplierAmount?: number;
+    platformMargin?: number;
+    resellerMargin?: number;
     currency: string;
   };
   payment: {

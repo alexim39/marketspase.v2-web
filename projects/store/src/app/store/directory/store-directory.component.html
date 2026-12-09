@@ -28,6 +28,27 @@
           <button class="dir-search-submit" type="submit">Search</button>
         </form>
 
+        <form class="dir-location" aria-label="Set your delivery location" (submit)="applyLocation($event)">
+          <mat-icon aria-hidden="true">near_me</mat-icon>
+          <input
+            type="text"
+            name="storeState"
+            placeholder="State"
+            aria-label="Your state"
+            [value]="locationState()"
+            (input)="setLocationState($any($event.target).value)"
+          />
+          <input
+            type="text"
+            name="storeCity"
+            placeholder="City / LGA"
+            aria-label="Your city"
+            [value]="locationCity()"
+            (input)="setLocationCity($any($event.target).value)"
+          />
+          <button type="submit">Show nearby</button>
+        </form>
+
         <div class="hero-metrics" aria-label="Directory at a glance">
           <div><strong>{{ loading() ? '—' : storeCount() }}</strong><span>Partner stores</span></div>
           <div><strong>{{ loading() ? '—' : productCount() }}</strong><span>Products listed</span></div>

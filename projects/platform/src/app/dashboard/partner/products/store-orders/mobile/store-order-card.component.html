@@ -101,7 +101,9 @@
     </section>
 
     <footer class="fulfilment">
-      @if (o.status === 'paid') {
+      @if (o.supplier?.type === 'partner') {
+        <p class="action-copy"><strong>Fulfilled by {{ o.supplier?.name || 'the product supplier' }}.</strong> The supplier ships directly to the customer. Track the status here.</p>
+      } @else if (o.status === 'paid') {
         <p class="action-copy">Start preparing this order. The customer sees each status change.</p>
         <button mat-flat-button color="primary" type="button" class="primary-action" (click)="transition(o, 'processing')" [disabled]="busyId() === o.id">
           <mat-icon aria-hidden="true">{{ busyId() === o.id ? 'hourglass_top' : 'inventory_2' }}</mat-icon>

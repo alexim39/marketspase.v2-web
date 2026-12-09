@@ -134,7 +134,7 @@ export abstract class StoreHomeBase implements OnInit {
   private loadStores(): void {
     this.loading.set(true);
     this.error.set(null);
-    this.storesApi.listStores('', { limit: 24 })
+    this.storesApi.listStores('', { limit: 24, ...this.locationParams() })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {
@@ -149,6 +149,15 @@ export abstract class StoreHomeBase implements OnInit {
           this.productsLoading.set(false);
         },
       });
+  }
+
+  private locationParams(): { state?: string; city?: string } {
+    if (typeof window === 'undefined') return {};
+    const params = new URLSearchParams(window.location.search);
+    return {
+      state: params.get('state') || window.localStorage.getItem('ms_store_state') || undefined,
+      city: params.get('city') || window.localStorage.getItem('ms_store_city') || undefined,
+    };
   }
 
   private loadFeaturedProducts(stores: StorePublic[]): void {

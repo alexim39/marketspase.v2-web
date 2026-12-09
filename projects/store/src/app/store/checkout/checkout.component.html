@@ -117,11 +117,14 @@
           </div>
         </section>
 
+        @if (cart.supplierConflict()) {
+          <p class="error" role="alert">Check out products from one partner supplier at a time. Remove the extra products to continue.</p>
+        }
         @if (error(); as message) {
           <p class="error" role="alert">{{ message }}</p>
         }
 
-        <button class="ms-form-submit" type="submit" [disabled]="submitting() || checkoutForm.invalid">
+        <button class="ms-form-submit" type="submit" [disabled]="submitting() || checkoutForm.invalid || cart.supplierConflict()">
           <mat-icon aria-hidden="true">lock</mat-icon>
           {{ submitting() ? 'Opening secure payment…' : 'Pay securely with Paystack' }}
         </button>
