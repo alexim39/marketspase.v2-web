@@ -19,11 +19,13 @@ export const ProductsRoutes: Routes = [
   },
   {
     path: 'sell',
+    data: { supplierTab: 'new' },
     loadComponent: () => import('./sell/sell.component').then((r) => r.SellProductComponent),
     title: 'Sell a product - MarketSpase',
   },
   {
     path: 'manage',
+    data: { supplierTab: 'products' },
     loadComponent: () => import('./sell/sell.component').then((r) => r.SellProductComponent),
     title: 'Manage products - MarketSpase',
   },

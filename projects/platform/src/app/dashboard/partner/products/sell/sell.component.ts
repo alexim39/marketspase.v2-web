@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } 
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { PageSkeletonComponent } from '@marketspase/shared/ui/page-skeleton/page-skeleton.component';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { StoreService } from '../../../../core/store/store.service';
@@ -74,6 +74,8 @@ export class SellProductComponent implements OnInit {
   private readonly storesApi = inject(StoreService);
   private readonly auth = inject(AuthService);
   private readonly ui = inject(UiFeedbackService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   protected readonly tab = signal<SellTab>('products');
   protected readonly loading = signal(true);
@@ -146,9 +148,34 @@ export class SellProductComponent implements OnInit {
     this.products().filter((product) => product.approvalStatus === 'approved').length
   ));
 
+  protected readonly pageTitle = computed(() => {
+    if (this.tab() === 'new') return this.editingId() ? 'Edit product' : 'Sell a product';
+    if (this.tab() === 'orders') return 'Supplier orders';
+    return 'Manage products';
+  });
+
+  protected readonly pageMeta = computed(() => {
+    if (this.tab() === 'new') {
+      return 'Upload a product, set your price and the price partners should sell at. Admin reviews it before it goes live.';
+    }
+    if (this.tab() === 'orders') {
+      return 'Fulfil product orders and customer store orders. Add courier and tracking details, then mark shipped or delivered.';
+    }
+    return 'Track stock, units sold, sales value and money still held in escrow for every product you uploaded.';
+  });
+
+  /** `/sell` is the create entry point; `/manage` is the inventory entry point. */
+  private get entryMode(): 'sell' | 'manage' {
+    return this.route.snapshot.data['supplierTab'] === 'new' ? 'sell' : 'manage';
+  }
+
   ngOnInit(): void {
     if (this.started) return;
     this.started = true;
+    const entryTab = this.route.snapshot.data['supplierTab'];
+    if (entryTab === 'new' || entryTab === 'orders' || entryTab === 'products') {
+      this.tab.set(entryTab);
+    }
     if (!this.form().sku) {
       this.form.update((form) => ({ ...form, sku: this.generateSku(form.category) }));
     }
@@ -229,12 +256,20 @@ export class SellProductComponent implements OnInit {
   }
 
   protected startNew(): void {
+    if (this.entryMode === 'manage') {
+      void this.router.navigate(['/dashboard/products/sell']);
+      return;
+    }
+    this.resetForm();
+    this.tab.set('new');
+  }
+
+  private resetForm(): void {
     this.editingId.set(null);
     this.form.set({ ...EMPTY_FORM, sku: this.generateSku(EMPTY_FORM.category) });
     this.media.set([]);
     this.error.set(null);
     this.notice.set(null);
-    this.tab.set('new');
   }
 
   protected edit(product: ProductInterface): void {
@@ -308,8 +343,14 @@ export class SellProductComponent implements OnInit {
     try {
       await this.productsApi.deletePartnerProduct(product._id).toPromise();
       this.ui.success(`${product.name} deleted. Media was removed from storage.`);
-      if (this.editingId() === product._id) this.startNew();
-      this.loadProducts();
+      const wasEditing = this.editingId() === product._id;
+      if (wasEditing) this.resetForm();
+      if (this.entryMode === 'sell') {
+        void this.router.navigate(['/dashboard/products/manage']);
+      } else {
+        this.tab.set('products');
+        this.loadProducts();
+      }
     } catch (err) {
       this.error.set(userError(err));
     } finally {
@@ -362,9 +403,15 @@ export class SellProductComponent implements OnInit {
     this.saving.set(true);
     try {
       await this.productsApi.submitPartnerProduct(id).toPromise();
-      this.notice.set('Submitted for admin approval. You will see the status here.');
-      this.loadProducts();
-      this.tab.set('products');
+      const message = 'Submitted for admin approval. You will see the status here.';
+      if (this.entryMode === 'sell') {
+        this.ui.success(message);
+        void this.router.navigate(['/dashboard/products/manage']);
+      } else {
+        this.notice.set(message);
+        this.loadProducts();
+        this.tab.set('products');
+      }
     } catch (err) {
       this.error.set(userError(err));
     } finally {

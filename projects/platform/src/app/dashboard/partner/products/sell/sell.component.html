@@ -2,10 +2,10 @@
   <header class="sell-head">
     <div>
       <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Supplier desk</p>
-      <h1>Sell &amp; manage products</h1>
-      <p class="meta">Upload a product, set your price and the price partners should sell at. Then manage stock, sales and orders for every product you uploaded.</p>
+      <h1>{{ pageTitle() }}</h1>
+      <p class="meta">{{ pageMeta() }}</p>
     </div>
-    @if (canSell()) {
+    @if (canSell() && tab() === 'products') {
       <button class="primary-btn" type="button" (click)="startNew()">
         <mat-icon aria-hidden="true">add</mat-icon>
         New product
@@ -53,8 +53,8 @@
         <section class="management-head">
           <div>
             <p class="eyebrow">Inventory &amp; sales</p>
-            <h2>Manage your products</h2>
-            <p class="meta">Track stock, units sold, sales value and money still held in escrow for every product you uploaded.</p>
+            <h2>Your products</h2>
+            <p class="meta">Stock, sales value and escrow for each product. Edit details, update stock or open supplier orders.</p>
           </div>
           <button mat-stroked-button type="button" (click)="viewOrders()">
             <mat-icon aria-hidden="true">local_shipping</mat-icon>
@@ -360,7 +360,7 @@
           <header class="form-head">
             <div>
               <p class="eyebrow">Fulfilment</p>
-              <h2>Supplier orders</h2>
+              <h2>Product orders</h2>
               <p class="meta">Orders for your approved products. Add the courier and tracking number, then mark fulfilled.</p>
             </div>
             <button mat-stroked-button type="button" (click)="loadOrders()" [disabled]="ordersLoading()">
