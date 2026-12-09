@@ -348,6 +348,76 @@
   font-weight: 600;
 }
 
+.ms-subitem--nested {
+  min-height: 36px;
+  font-size: 0.82rem;
+}
+
+.ms-subgroup {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ms-subgroup-row {
+  display: flex;
+  align-items: center;
+  border-radius: var(--ms-radius-md);
+  transition: background 140ms ease;
+}
+
+.ms-subgroup-row:hover,
+.ms-subgroup-row.active {
+  background: var(--ms-nav-hover);
+}
+
+.ms-subgroup-row > .ms-subitem--group {
+  flex: 1;
+  min-width: 0;
+}
+
+.ms-subitem--group {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ms-subitem--group.ms-subitem--nested {
+  font-size: 0.82rem;
+}
+
+.ms-subgroup-row.active > .ms-subitem--group {
+  color: var(--ms-nav-active-text);
+  font-weight: 600;
+}
+
+.ms-sub-chev-btn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--ms-radius-md);
+  background: transparent;
+  color: var(--ms-nav-muted);
+  cursor: pointer;
+}
+
+.ms-sub-chev-btn:hover {
+  background: var(--ms-nav-hover);
+  color: var(--ms-nav-text);
+}
+
+.ms-subnav--nested {
+  margin: 2px 0 4px 10px;
+  padding-left: 10px;
+}
+
 .ms-rail-foot {
   flex: none;
   padding: 0.6em 0.65em 0.9em;

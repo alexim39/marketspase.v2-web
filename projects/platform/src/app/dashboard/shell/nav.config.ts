@@ -1,35 +1,34 @@
 
-export type NavLeaf = {
+export type NavItem = {
   label: string;
   link?: string;
   external?: string;
   title?: string;
   permission?: string;
   icon?: string;
+  /** Match the route exactly instead of treating it as a section prefix. */
+  exact?: boolean;
+  /** Nested submenu items. Depth is intentionally unlimited in the data model. */
+  children?: NavItem[];
 };
 
-export type NavItem = NavLeaf & {
-  children?: NavLeaf[];
-};
+/** Backwards-compatible alias for leaf-like callers. */
+export type NavLeaf = NavItem;
 
-export type NavPrimary = {
+export type NavPrimary = NavItem & {
   key: string;
-  label: string;
   icon: string;
-  link?: string;
-  title?: string;
   description?: string;
   section?: 'workspace' | 'connect' | 'account';
-  permission?: string;
-  children?: NavItem[];
 };
 
 /**
  * Partner navigation — grouped by the jobs a partner actually does.
  *
  * The primary label is the hub link; the chevron opens the smaller set of
- * child destinations. Secondary tools and reports live on each hub page
- * rather than bloating the rail.
+ * child destinations. Any child can declare its own `children` for a nested
+ * submenu; the shell renders those recursively. Secondary tools and reports
+ * live on each hub page rather than bloating the rail.
  */
 export const NEW_NAV_PRIMARY: NavPrimary[] = [
   {
@@ -48,17 +47,30 @@ export const NEW_NAV_PRIMARY: NavPrimary[] = [
     key: 'products',
     label: 'Products',
     icon: 'storefront',
-    description: 'Shop & resell',
+    description: 'Shop, sell & store',
     section: 'workspace',
-    title: 'Shop products for personal use or resale',
+    title: 'Shop products, sell your own and manage your store',
     link: '/dashboard/products',
     children: [
-      { label: 'Sell a product', link: '/dashboard/products/sell', title: 'Upload a product for admin approval' },
-      { label: 'Manage products', link: '/dashboard/products/manage', title: 'Stock, sales and inventory for products you uploaded' },
-      { label: 'My store', link: '/dashboard/products/my-store', title: 'Publish and manage your public shop' },
-      { label: 'Store orders', link: '/dashboard/products/store-orders', title: 'Fulfil customer orders and track escrow' },
-      { label: 'Resell', link: '/dashboard/products/resell', title: 'Partner pricing and resale margin' },
-      { label: 'My orders', link: '/dashboard/products/order-history', title: 'Orders, delivery and reorder' },
+      { label: 'Browse products', link: '/dashboard/products', exact: true, title: 'Shop products for personal use or resale' },
+      {
+        label: 'My products',
+        title: 'Products you sell on MarketSpase',
+        children: [
+          { label: 'Sell a product', link: '/dashboard/products/sell', title: 'Upload a product for admin approval' },
+          { label: 'Manage products', link: '/dashboard/products/manage', title: 'Stock, sales and inventory for products you uploaded' },
+        ],
+      },
+      {
+        label: 'My store',
+        title: 'Your public storefront and customer orders',
+        children: [
+          { label: 'Storefront', link: '/dashboard/products/my-store', title: 'Publish and manage your public shop' },
+          { label: 'Store orders', link: '/dashboard/products/store-orders', title: 'Fulfil customer orders and track escrow' },
+        ],
+      },
+      { label: 'Resell products', link: '/dashboard/products/resell', title: 'Partner pricing and resale margin' },
+      { label: 'My purchases', link: '/dashboard/products/order-history', title: 'Orders you placed, delivery and reorder' },
       { label: 'Product guides', link: '/dashboard/products/guides', title: 'Buying, delivery and product care' },
     ],
   },
@@ -137,11 +149,17 @@ export const NEW_NAV_PRIMARY: NavPrimary[] = [
     title: 'Academy and progress',
     link: '/dashboard/learn',
     children: [
-      { label: 'Video of the week', link: '/dashboard/learn/video-of-the-week', title: 'Weekly briefing and reflection' },
+      {
+        label: 'Academy',
+        title: 'Courses, tutorials and weekly lessons',
+        children: [
+          { label: 'Video of the week', link: '/dashboard/learn/video-of-the-week', title: 'Weekly briefing and reflection' },
+          { label: 'Courses', link: '/dashboard/training/courses', title: 'Courses, bookmarks and recent learning' },
+          { label: 'Tutorials', link: '/dashboard/training/tutorials', title: 'How-tos' },
+        ],
+      },
       { label: 'Progress', link: '/dashboard/progress', title: 'Level journey' },
       { label: 'Goals', link: '/dashboard/goals', title: 'Goals' },
-      { label: 'Courses', link: '/dashboard/training/courses', title: 'Courses, bookmarks and recent learning' },
-      { label: 'Tutorials', link: '/dashboard/training/tutorials', title: 'How-tos' },
     ],
   },
   {

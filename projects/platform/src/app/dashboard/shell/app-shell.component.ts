@@ -24,7 +24,7 @@ import { TopProgressService } from '../../core/loading/top-progress.service';
 import { ViewAsService } from '../../core/viewas/viewas.service';
 import { LeadPipelineService } from '../partner/prospects/lead-pipeline/lead-pipeline.service';
 import { DeviceService } from '@marketspase/shared/core/ui/device.service';
-import { NEW_NAV_PRIMARY, NavPrimary } from './nav.config';
+import { NEW_NAV_PRIMARY, NavItem, NavPrimary } from './nav.config';
 import { DesktopDashboardTopbarComponent } from './desktop/desktop-topbar.component';
 import { MobileDashboardTopbarComponent } from './mobile/mobile-topbar.component';
 import { MobileDashboardBottomNavComponent } from './mobile/mobile-bottom-nav.component';
@@ -64,6 +64,8 @@ export class AppShellComponent {
   protected readonly nav = NEW_NAV_PRIMARY;
   protected readonly adminUrl = environment.adminUrl;
   protected readonly openKeys = new Set<string>();
+  /** Expanded nested groups, keyed by their full menu path (`learn::Academy`). */
+  protected readonly openSubKeys = new Set<string>();
   protected readonly collapsed = signal(false);
   protected readonly pageTitle = signal('Home');
   private readonly currentUrl = signal('');
@@ -138,14 +140,17 @@ export class AppShellComponent {
     if (this.collapsed()) {
       this.collapsed.set(false);
       this.openKeys.clear();
+      this.openSubKeys.clear();
       this.openKeys.add(key);
       return;
     }
     if (this.openKeys.has(key)) {
       this.openKeys.delete(key);
+      this.clearNestedKeys(key);
     } else {
       // Keep the rail focused: one expanded section at a time.
       this.openKeys.clear();
+      this.openSubKeys.clear();
       this.openKeys.add(key);
     }
   }
@@ -158,31 +163,88 @@ export class AppShellComponent {
     if (this.collapsed()) {
       this.collapsed.set(false);
       this.openKeys.clear();
+      this.openSubKeys.clear();
       this.openKeys.add(item.key);
       if (item.link) void this.router.navigateByUrl(item.link);
       return;
     }
     if (this.openKeys.has(item.key)) {
       this.openKeys.delete(item.key);
+      this.clearNestedKeys(item.key);
       return;
     }
     this.openKeys.clear();
+    this.openSubKeys.clear();
     this.openKeys.add(item.key);
     if (item.link) void this.router.navigateByUrl(item.link);
   }
 
   protected isGroupActive(item: NavPrimary): boolean {
-    const path = this.router.url.split('?')[0].split('#')[0];
     if (!item.link) return false;
+    const path = this.currentPath();
     if (path === item.link) return true;
-    const childActive = (item.children ?? []).some((child) => child.link && path.endsWith(child.link));
-    if (childActive) return true;
+    if (this.hasActiveChild(item.children ?? [], path)) return true;
     if (item.link === '/dashboard') return false;
     return path.startsWith(`${item.link}/`);
   }
 
   isOpen(key: string): boolean {
     return this.openKeys.has(key);
+  }
+
+  /** Stable key for a nested group at any depth. */
+  protected nestedKey(parentKey: string, child: NavItem): string {
+    return `${parentKey}::${child.link || child.label}`;
+  }
+
+  protected isNestedOpen(parentKey: string, child: NavItem): boolean {
+    return this.openSubKeys.has(this.nestedKey(parentKey, child));
+  }
+
+  protected toggleNested(parentKey: string, child: NavItem): void {
+    const key = this.nestedKey(parentKey, child);
+    if (this.openSubKeys.has(key)) this.openSubKeys.delete(key);
+    else this.openSubKeys.add(key);
+  }
+
+  protected isNestedActive(child: NavItem): boolean {
+    const path = this.currentPath();
+    return this.itemMatches(child, path) || this.hasActiveChild(child.children ?? [], path);
+  }
+
+  /** Badges that used to live on second-level rows must follow nested rows too. */
+  protected childBadge(rootKey: string, child: NavItem): string {
+    const due = this.remindersDue();
+    if (rootKey === 'pipeline' && due && child.link?.endsWith('prospects/reminders')) {
+      return String(due);
+    }
+    if (rootKey === 'more' && this.profileIncomplete() && child.link?.endsWith('settings/profiles')) {
+      return '!';
+    }
+    return '';
+  }
+
+  private clearNestedKeys(groupKey: string): void {
+    for (const key of [...this.openSubKeys]) {
+      if (key.startsWith(`${groupKey}::`)) this.openSubKeys.delete(key);
+    }
+  }
+
+  private currentPath(): string {
+    return this.router.url.split('?')[0].split('#')[0].replace(/\/+$/, '') || '/dashboard';
+  }
+
+  private itemMatches(item: NavItem, path: string): boolean {
+    if (!item.link) return false;
+    return item.exact
+      ? path === item.link
+      : path === item.link || path.startsWith(`${item.link}/`);
+  }
+
+  private hasActiveChild(children: NavItem[], path: string): boolean {
+    return children.some((child) => (
+      this.itemMatches(child, path) || this.hasActiveChild(child.children ?? [], path)
+    ));
   }
 
   protected showSection(index: number): boolean {
@@ -287,14 +349,22 @@ export class AppShellComponent {
     const path = url.split('?')[0].split('#')[0];
     for (const group of this.nav) {
       if (group.link && path === group.link) return group.label;
-      for (const child of group.children ?? []) {
-        if (child.link && path.endsWith(child.link.replace('/dashboard', ''))) return child.label;
-      }
+      const childLabel = this.childLabelFor(group.children ?? [], path);
+      if (childLabel) return childLabel;
     }
     // Secondary destinations live on hub cards rather than the rail — use the
     // deepest route title so their topbar still names the page.
     const routeTitle = this.deepestRouteTitle();
     return routeTitle ? routeTitle.split(' - ')[0].trim() : 'Dashboard';
+  }
+
+  private childLabelFor(children: NavItem[], path: string): string | null {
+    for (const child of children) {
+      if (this.itemMatches(child, path)) return child.label;
+      const nested = this.childLabelFor(child.children ?? [], path);
+      if (nested) return nested;
+    }
+    return null;
   }
 
   private deepestRouteTitle(): string | null {
@@ -367,17 +437,21 @@ export class AppShellComponent {
       });
   }
 
-  /** Keep the group holding the active route expanded, and only that group. */
+  /** Keep the group and nested submenus holding the active route expanded. */
   private revealActiveRoute(url: string): void {
-    const path = url.split('?')[0].split('#')[0];
+    const path = url.split('?')[0].split('#')[0].replace(/\/+$/, '');
     let activeKey: string | null = null;
+    let nestedTrail: string[] = [];
     for (const group of this.nav) {
-      if (group.link && (path === group.link || (group.link !== '/dashboard' && path.startsWith(`${group.link}/`)))) {
+      // Check nested destinations before the group hub: a nested link can live
+      // under the hub URL (e.g. /dashboard/learn/video-of-the-week).
+      const trail = this.nestedTrail(group.children ?? [], group.key, path);
+      if (trail !== null) {
         activeKey = group.key;
+        nestedTrail = trail;
         break;
       }
-      const hit = (group.children ?? []).some((child) => child.link && path.endsWith(child.link));
-      if (hit) {
+      if (group.link && (path === group.link || (group.link !== '/dashboard' && path.startsWith(`${group.link}/`)))) {
         activeKey = group.key;
         break;
       }
@@ -385,6 +459,23 @@ export class AppShellComponent {
     if (activeKey) {
       this.openKeys.clear();
       this.openKeys.add(activeKey);
+      this.openSubKeys.clear();
+      for (const key of nestedTrail) this.openSubKeys.add(key);
     }
+  }
+
+  /** Keys of nested groups that must be open for the active leaf to be visible. */
+  private nestedTrail(children: NavItem[], parentKey: string, path: string): string[] | null {
+    for (const child of children) {
+      const key = this.nestedKey(parentKey, child);
+      if (this.itemMatches(child, path)) {
+        return child.children?.length ? [key] : [];
+      }
+      if (child.children?.length) {
+        const trail = this.nestedTrail(child.children, key, path);
+        if (trail !== null) return [key, ...trail];
+      }
+    }
+    return null;
   }
 }

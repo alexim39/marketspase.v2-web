@@ -58,25 +58,9 @@
           </div>
           @if (isOpen(item.key)) {
             <div class="ms-subnav">
-              @for (child of item.children; track child.label) {
-                @if (canSee(child.permission)) {
-                  @if (child.external) {
-                    <a class="ms-subitem" [href]="child.external" target="_blank" rel="noopener" (click)="onNavigate(drawer)" [title]="child.title ?? child.label">
-                      <span class="ms-nav-text">{{ child.label }}</span>
-                    </a>
-                  } @else if (child.link) {
-                    <a class="ms-subitem" [routerLink]="child.link" routerLinkActive="active" (click)="onNavigate(drawer)" [title]="child.title ?? child.label">
-                      <span class="ms-nav-text">{{ child.label }}</span>
-                      @if (item.key === 'pipeline' && (remindersDue() ?? 0) > 0 && child.link.endsWith('prospects/reminders')) {
-                        <span class="ms-nav-pill">{{ remindersDue() }}</span>
-                      }
-                      @if (item.key === 'more' && profileIncomplete() && child.link.endsWith('settings/profiles')) {
-                        <span class="ms-nav-pill">!</span>
-                      }
-                    </a>
-                  }
-                }
-              }
+              <ng-container
+                *ngTemplateOutlet="navChildren; context: { $implicit: item.children, rootKey: item.key, parentKey: item.key, depth: 1 }"
+              />
             </div>
           }
         } @else if (item.link) {
@@ -92,6 +76,76 @@
         }
       }
     </nav>
+
+    <ng-template #navChildren let-children let-rootKey="rootKey" let-parentKey="parentKey" let-depth="depth">
+      @for (child of children; track (child.link || child.label)) {
+        @if (canSee(child.permission)) {
+          @let childKey = nestedKey(parentKey, child);
+          @if (child.children?.length) {
+            <div class="ms-subgroup" [class.open]="isNestedOpen(parentKey, child)">
+              <div class="ms-subgroup-row" [class.active]="isNestedActive(child)">
+                @if (child.link) {
+                  <a
+                    class="ms-subitem ms-subitem--group"
+                    [class.ms-subitem--nested]="depth > 1"
+                    [routerLink]="child.link"
+                    [routerLinkActiveOptions]="{ exact: child.exact === true }"
+                    routerLinkActive="active"
+                    (click)="onNavigate(drawer)"
+                    [title]="child.title ?? child.label"
+                  >
+                    <span class="ms-nav-text">{{ child.label }}</span>
+                    @if (childBadge(rootKey, child); as badge) {
+                      <span class="ms-nav-pill">{{ badge }}</span>
+                    }
+                  </a>
+                } @else {
+                  <button
+                    type="button"
+                    class="ms-subitem ms-subitem--group"
+                    [class.ms-subitem--nested]="depth > 1"
+                    (click)="toggleNested(parentKey, child)"
+                    [title]="child.title ?? child.label"
+                  >
+                    <span class="ms-nav-text">{{ child.label }}</span>
+                    @if (childBadge(rootKey, child); as badge) {
+                      <span class="ms-nav-pill">{{ badge }}</span>
+                    }
+                  </button>
+                }
+                <button
+                  type="button"
+                  class="ms-sub-chev-btn"
+                  (click)="toggleNested(parentKey, child)"
+                  [attr.aria-expanded]="isNestedOpen(parentKey, child)"
+                  [attr.aria-label]="(isNestedOpen(parentKey, child) ? 'Collapse ' : 'Expand ') + child.label"
+                >
+                  <mat-icon class="ms-nav-chev">{{ isNestedOpen(parentKey, child) ? 'expand_less' : 'expand_more' }}</mat-icon>
+                </button>
+              </div>
+              @if (isNestedOpen(parentKey, child)) {
+                <div class="ms-subnav ms-subnav--nested">
+                  <ng-container
+                    *ngTemplateOutlet="navChildren; context: { $implicit: child.children, rootKey, parentKey: childKey, depth: depth + 1 }"
+                  />
+                </div>
+              }
+            </div>
+          } @else if (child.external) {
+            <a class="ms-subitem" [class.ms-subitem--nested]="depth > 1" [href]="child.external" target="_blank" rel="noopener" (click)="onNavigate(drawer)" [title]="child.title ?? child.label">
+              <span class="ms-nav-text">{{ child.label }}</span>
+            </a>
+          } @else if (child.link) {
+            <a class="ms-subitem" [class.ms-subitem--nested]="depth > 1" [routerLink]="child.link" [routerLinkActiveOptions]="{ exact: child.exact === true }" routerLinkActive="active" (click)="onNavigate(drawer)" [title]="child.title ?? child.label">
+              <span class="ms-nav-text">{{ child.label }}</span>
+              @if (childBadge(rootKey, child); as badge) {
+                <span class="ms-nav-pill">{{ badge }}</span>
+              }
+            </a>
+          }
+        }
+      }
+    </ng-template>
 
     <div class="ms-rail-foot">
       <button type="button" class="ms-collapse" (click)="toggleCollapse()" [title]="collapsed() ? 'Expand navigation' : 'Collapse navigation'" [matTooltip]="collapsed() ? 'Expand' : 'Collapse'" matTooltipPosition="right">
