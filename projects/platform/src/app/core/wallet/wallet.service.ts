@@ -26,6 +26,8 @@ export interface DepositState {
   orderNo: string | null;
   creditedAt: string | null;
   liveStatus: string | null;
+  /** Provider confirms the charge but the intent was already closed. */
+  reviewRequired?: boolean;
 }
 
 /** Deposit method registry entry — the deposit page renders these, so a

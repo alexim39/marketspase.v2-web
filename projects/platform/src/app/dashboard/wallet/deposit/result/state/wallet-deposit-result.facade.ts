@@ -12,7 +12,7 @@ export class WalletDepositResultFacade {
   private readonly routes = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly state = signal<'checking' | 'success' | 'failed' | 'missing'>('missing');
+  readonly state = signal<'checking' | 'success' | 'failed' | 'review' | 'missing'>('missing');
   readonly amount = signal(0);
   readonly reference = signal('');
   readonly detail = signal('');
@@ -37,17 +37,26 @@ export class WalletDepositResultFacade {
         switchMap(() => this.wallet.depositStatus(ref)),
         takeWhile((res) => {
           const s = String(res.data?.status ?? '').toLowerCase();
+          if (res.data?.reviewRequired) {
+            // The provider confirms the charge, but the deposit was already
+            // closed. It stays pending for a human review - never auto-credit.
+            this.detail.set('Your payment was received and is under review. Our team will confirm the wallet credit shortly.');
+            this.state.set('review');
+            return false;
+          }
           if (s === 'success') {
             this.amount.set(Number(res.data?.amountNgn) || 0);
             this.state.set('success');
             return false;
           }
           const live = String(res.data?.liveStatus ?? '').toUpperCase();
-          if (['FAIL', 'CLOSE', 'FAILED', 'ABANDONED', 'REVERSED'].includes(live) || s === 'failed') {
+          if (['FAIL', 'CLOSE', 'FAILED', 'REVERSED'].includes(live) || s === 'failed') {
             this.detail.set('The payment provider reports this payment did not complete — no money moved.');
             this.state.set('failed');
             return false;
           }
+          // ABANDONED is deliberately not terminal here: a bank transfer sent
+          // before checkout expiry can still settle and confirm later.
           return true;
         }, true),
         takeUntilDestroyed(this.destroyRef),

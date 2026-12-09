@@ -30,6 +30,11 @@ import { WalletDepositResultFacade } from '../state/wallet-deposit-result.facade
           <h2>₦{{ vm.amount() | number }} added</h2>
           <p>Reference {{ vm.reference() }}</p>
           <a mat-flat-button color="primary" routerLink="/dashboard/wallet">Back to wallet</a>
+        } @else if (vm.state() === 'review') {
+          <div class="status-icon is-review"><mat-icon aria-hidden="true">hourglass_top</mat-icon></div>
+          <h2>Payment received — under review</h2>
+          <p>{{ vm.detail() }}</p>
+          <a mat-flat-button color="primary" routerLink="/dashboard/wallet">Back to wallet</a>
         } @else if (vm.state() === 'failed') {
           <div class="status-icon is-error"><mat-icon aria-hidden="true">error</mat-icon></div>
           <h2>Payment did not go through</h2>
@@ -76,6 +81,11 @@ import { WalletDepositResultFacade } from '../state/wallet-deposit-result.facade
     .status-icon.is-success {
       background: var(--ms-success-soft);
       color: var(--ms-success);
+    }
+
+    .status-icon.is-review {
+      background: var(--ms-warning-soft);
+      color: var(--ms-warning);
     }
 
     .status-icon.is-error {
