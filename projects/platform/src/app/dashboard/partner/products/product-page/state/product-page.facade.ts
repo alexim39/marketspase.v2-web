@@ -1,4 +1,5 @@
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { ViewportScroller } from '@angular/common';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../../../../core/auth/auth.service';
@@ -34,6 +35,7 @@ export class ProductPageFacade {
   private readonly auth = inject(AuthService);
   private readonly ui = inject(UiFeedbackService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly viewport = inject(ViewportScroller);
 
   readonly product = signal<ProductInterface | null>(null);
   readonly related = signal<ProductInterface[]>([]);
@@ -41,6 +43,7 @@ export class ProductPageFacade {
   readonly loading = signal(true);
   readonly failed = signal(false);
   private started = false;
+  private loadToken = 0;
 
   readonly cart = toSignal(this.cartApi.cart$, {
     initialValue: [] as ProductInterface[],
@@ -162,13 +165,20 @@ export class ProductPageFacade {
   ensureLoaded(): void {
     if (this.started) return;
     this.started = true;
-    const id = this.route.snapshot.paramMap.get('id');
-    if (!id) {
-      this.loading.set(false);
-      this.failed.set(true);
-      return;
-    }
-    this.load(id);
+    // The related-products links reuse this route, so watch the id instead of
+    // loading only the first snapshot. Otherwise the URL changes but the page
+    // keeps showing the previous product.
+    this.route.paramMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((params) => {
+        const id = params.get('id');
+        if (!id) {
+          this.loading.set(false);
+          this.failed.set(true);
+          return;
+        }
+        this.load(id);
+      });
   }
 
   outOfStock(product: ProductInterface): boolean {
@@ -192,6 +202,7 @@ export class ProductPageFacade {
   }
 
   load(id: string): void {
+    const token = ++this.loadToken;
     this.loading.set(true);
     this.failed.set(false);
 
@@ -199,6 +210,7 @@ export class ProductPageFacade {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {
+          if (token !== this.loadToken) return;
           const product = response.data ?? null;
           if (!product) {
             this.failed.set(true);
@@ -207,7 +219,10 @@ export class ProductPageFacade {
           }
           this.showProduct(product);
         },
-        error: () => this.loadFromCatalog(id),
+        error: () => {
+          if (token !== this.loadToken) return;
+          this.loadFromCatalog(id, token);
+        },
       });
   }
 
@@ -265,11 +280,12 @@ export class ProductPageFacade {
     if (image) image.style.display = 'none';
   }
 
-  private loadFromCatalog(id: string): void {
+  private loadFromCatalog(id: string, token: number): void {
     this.productsApi.getAllProducts()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {
+          if (token !== this.loadToken) return;
           const product = (response.data ?? []).find((item) => item._id === id) ?? null;
           if (!product) {
             this.failed.set(true);
@@ -279,6 +295,7 @@ export class ProductPageFacade {
           this.showProduct(product);
         },
         error: () => {
+          if (token !== this.loadToken) return;
           this.failed.set(true);
           this.loading.set(false);
         },
@@ -288,21 +305,29 @@ export class ProductPageFacade {
   private showProduct(product: ProductInterface): void {
     this.product.set(product);
     this.quantity.set(1);
+    this.listingPrice.set(null);
     this.loading.set(false);
+    this.failed.set(false);
     this.loadRelated(product);
+    this.viewport.scrollToPosition([0, 0]);
   }
 
   private loadRelated(product: ProductInterface): void {
+    const productId = product._id;
     this.productsApi.getAllProducts()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {
+          if (this.product()?._id !== productId) return;
           const others = (response.data ?? []).filter((item) => item._id !== product._id);
           const category = productCategory(product).key;
           const sameCategory = others.filter((item) => productCategory(item).key === category);
           this.related.set((sameCategory.length > 0 ? sameCategory : others).slice(0, 4));
         },
-        error: () => this.related.set([]),
+        error: () => {
+          if (this.product()?._id !== productId) return;
+          this.related.set([]);
+        },
       });
   }
 }

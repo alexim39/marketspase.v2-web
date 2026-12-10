@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   input,
   signal,
 } from '@angular/core';
@@ -249,6 +250,16 @@ export class MediaGalleryComponent {
 
   protected readonly activeIndex = signal(0);
   protected readonly lightboxOpen = signal(false);
+
+  constructor() {
+    // Product navigation reuses the gallery instance; start each new product
+    // on its first image with any lightbox closed.
+    effect(() => {
+      this.items();
+      this.activeIndex.set(0);
+      this.lightboxOpen.set(false);
+    });
+  }
 
   protected readonly items = computed<MediaGalleryItem[]>(() => {
     const source = (this.media() ?? [])
