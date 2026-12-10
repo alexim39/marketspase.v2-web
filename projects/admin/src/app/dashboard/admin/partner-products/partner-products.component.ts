@@ -313,13 +313,13 @@ export class AdminPartnerProductsComponent implements OnInit {
     if (!id || this.busyId()) return;
     const confirmed = typeof window === 'undefined'
       ? true
-      : window.confirm(`Delete "${row.name ?? 'this product'}"? Its media and store listings will be removed. Order history is kept.`);
+      : window.confirm(`Delete "${row.name ?? 'this product'}"? Store listings and available stock will be removed. If order history exists, the product is archived and its media is retained. Active orders or partner-held stock block deletion.`);
     if (!confirmed) return;
     this.busyId.set(id);
     this.products.deleteProduct(id).subscribe({
-      next: () => {
+      next: (response) => {
         this.busyId.set(null);
-        this.notice.set(`${row.name ?? 'Product'} deleted. Media was removed from storage.`);
+        this.notice.set(response.message ?? `${row.name ?? 'Product'} deleted.`);
         this.load(this.status());
       },
       error: (err: ApiError) => {

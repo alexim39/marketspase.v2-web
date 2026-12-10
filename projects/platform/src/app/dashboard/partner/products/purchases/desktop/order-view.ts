@@ -92,6 +92,21 @@ export function orderResaleMargin(order: Order): number {
   }, 0);
 }
 
+export function orderEscrowLine(order: Order): { label: string; at: string | null } | null {
+  const escrow = order.escrow;
+  if (!escrow || !escrow.status || escrow.status === 'none') return null;
+  if (escrow.status === 'released') {
+    return { label: 'Supplier payout released', at: escrow.releasedAt ?? null };
+  }
+  if (escrow.status === 'refunded') {
+    return { label: 'Supplier escrow refunded', at: escrow.refundedAt ?? null };
+  }
+  return {
+    label: 'Supplier payout held for buyer protection',
+    at: escrow.releaseAt ?? null,
+  };
+}
+
 export function orderShippingLine(order: Order): string {
   const shipping = order.shipping;
   if (!shipping) return '';

@@ -230,11 +230,14 @@ export class ResaleHubFacade {
     event?.stopPropagation();
     event?.preventDefault();
     if (this.addingToStore() === product._id) return;
+    if (this.outOfStock(product)) {
+      this.ui.info('This product is currently out of stock.');
+      return;
+    }
     this.addingToStore.set(product._id);
     this.storesApi.createPartnerListing({
       productId: product._id,
       retailPrice: this.retailOf(product),
-      stock: 100,
     }).subscribe({
       next: () => {
         this.addingToStore.set(null);
@@ -250,12 +253,12 @@ export class ResaleHubFacade {
   addToCart(product: ResaleProductInterface, event?: Event): void {
     event?.stopPropagation();
     event?.preventDefault();
-    if (this.isPartnerProduct(product)) {
-      this.addToStore(product, event);
-      return;
-    }
     if (this.outOfStock(product)) {
       this.ui.info('This product is currently out of stock.');
+      return;
+    }
+    if (this.isPartnerProduct(product)) {
+      this.addToStore(product, event);
       return;
     }
     if (this.partnerPrice(product) <= 0) {

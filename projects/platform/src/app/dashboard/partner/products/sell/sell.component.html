@@ -434,6 +434,51 @@
               </div>
             </section>
           }
+          <section class="payout-section">
+            <header class="section-head">
+              <div>
+                <p class="eyebrow">Payouts</p>
+                <h3>Supplier payouts</h3>
+                <p class="meta">Fulfilled product orders. Payouts stay in escrow for the buyer-protection window.</p>
+              </div>
+              <button mat-stroked-button type="button" (click)="loadOrders()" [disabled]="payoutsLoading()">
+                <mat-icon aria-hidden="true">refresh</mat-icon>
+                Refresh
+              </button>
+            </header>
+
+            @if (payoutsLoading()) {
+              <async-page-skeleton layout="table" [rows]="3" label="supplier payouts" [showHeader]="false" />
+            } @else if (payouts().length === 0) {
+              <div class="empty-inline">
+                <mat-icon aria-hidden="true">account_balance_wallet</mat-icon>
+                <div><strong>No fulfilled orders yet</strong><p>Your payout schedule will appear here after you fulfil an order.</p></div>
+              </div>
+            } @else {
+              <div class="order-list">
+                @for (payout of payouts(); track payout['_id']) {
+                  <article class="order-card">
+                    <div class="order-head">
+                      <div>
+                        <strong>{{ orderNumber(payout) }}</strong>
+                        <span>{{ orderDate(payout) | date:'medium' }}</span>
+                      </div>
+                      <span [class]="'status-chip status-chip--' + (payoutStatus(payout) === 'Payout released' ? 'ok' : payoutStatus(payout) === 'Escrow refunded' ? 'bad' : 'warn')">
+                        {{ payoutStatus(payout) }}
+                      </span>
+                    </div>
+                    <div class="order-foot">
+                      <span>Order total <strong>{{ orderTotal(payout) | currency:'₦':'symbol':'1.0-0' }}</strong></span>
+                      @if (payoutReleaseAt(payout); as releaseAt) {
+                        <span class="muted">Releases {{ releaseAt | date:'mediumDate' }}</span>
+                      }
+                    </div>
+                  </article>
+                }
+              </div>
+            }
+          </section>
+
           <section class="store-order-section">
             <header class="section-head">
               <div>

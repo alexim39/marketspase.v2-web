@@ -97,6 +97,8 @@ export class SellProductComponent implements OnInit {
   protected readonly stockDrafts = signal<Record<string, string>>({});
   protected readonly orders = signal<Array<Record<string, unknown>>>([]);
   protected readonly ordersLoading = signal(false);
+  protected readonly payouts = signal<Array<Record<string, unknown>>>([]);
+  protected readonly payoutsLoading = signal(false);
   protected readonly storeOrders = signal<Array<Record<string, any>>>([]);
   protected readonly storeOrdersLoading = signal(false);
   protected readonly activeStoreOrder = signal<Record<string, any> | null>(null);
@@ -243,6 +245,14 @@ export class SellProductComponent implements OnInit {
         this.ordersLoading.set(false);
       },
     });
+    this.payoutsLoading.set(true);
+    this.productsApi.supplierOrders('Fulfilled').subscribe({
+      next: (response) => {
+        this.payouts.set(response.data ?? []);
+        this.payoutsLoading.set(false);
+      },
+      error: () => this.payoutsLoading.set(false),
+    });
     this.storeOrdersLoading.set(true);
     this.storesApi.supplierOrders().subscribe({
       next: (response) => {
@@ -336,13 +346,13 @@ export class SellProductComponent implements OnInit {
     if (this.deletingId() || this.saving()) return;
     const confirmed = typeof window === 'undefined'
       ? true
-      : window.confirm(`Delete "${product.name}"? Its images, videos, stock and store listings will be removed. Existing order history is kept.`);
+      : window.confirm(`Delete "${product.name}"? Store listings and available stock will be removed. If order history exists, the product is archived and its media is retained. Active orders or partner-held stock block deletion.`);
     if (!confirmed) return;
     this.deletingId.set(product._id);
     this.error.set(null);
     try {
-      await this.productsApi.deletePartnerProduct(product._id).toPromise();
-      this.ui.success(`${product.name} deleted. Media was removed from storage.`);
+      const response = await this.productsApi.deletePartnerProduct(product._id).toPromise();
+      this.ui.success(response?.message ?? `${product.name} deleted.`);
       const wasEditing = this.editingId() === product._id;
       if (wasEditing) this.resetForm();
       if (this.entryMode === 'sell') {
@@ -437,7 +447,8 @@ export class SellProductComponent implements OnInit {
         const item = response?.data;
         if (item) this.media.update((list) => [...list, { ...item }].slice(0, 5));
       }
-      this.notice.set('Media uploaded. Add up to five images or videos.');
+      this.notice.set('Media uploaded. If this product was already approved, submit it for approval again.');
+      this.loadProducts();
     } catch (err) {
       this.error.set(userError(err));
     } finally {
@@ -457,6 +468,8 @@ export class SellProductComponent implements OnInit {
     try {
       await this.productsApi.removePartnerMedia(id, mediaId).toPromise();
       this.media.update((list) => list.filter((entry) => entry !== item));
+      this.notice.set('Media removed. If this product was already approved, submit it for approval again.');
+      this.loadProducts();
     } catch (err) {
       this.error.set(userError(err));
     } finally {
@@ -635,6 +648,21 @@ export class SellProductComponent implements OnInit {
 
   protected orderItems(order: Record<string, unknown>): Array<Record<string, any>> {
     return (order['products'] as Array<Record<string, any>>) ?? [];
+  }
+
+  protected payoutStatus(order: Record<string, unknown>): string {
+    const escrow = order['escrow'] as Record<string, unknown> | undefined;
+    switch (String(escrow?.['status'] ?? 'none')) {
+      case 'released': return 'Payout released';
+      case 'refunded': return 'Escrow refunded';
+      case 'held': return 'Payout held for buyer protection';
+      default: return 'No supplier escrow';
+    }
+  }
+
+  protected payoutReleaseAt(order: Record<string, unknown>): string | Date | null {
+    const escrow = order['escrow'] as Record<string, unknown> | undefined;
+    return (escrow?.['releaseAt'] as string) ?? null;
   }
 
   private payload(): PartnerProductPayload {

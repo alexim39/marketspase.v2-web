@@ -166,6 +166,7 @@ export interface StoreOrder {
     serviceFee: number;
     serviceFeePercent: number;
     paymentFee: number;
+    paymentFeePolicy?: 'platform' | 'partner';
     partnerPending: number;
     currency: string;
   };

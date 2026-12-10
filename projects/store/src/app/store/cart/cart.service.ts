@@ -11,7 +11,16 @@ export interface StoreCartItem {
   stock: number;
   supplierType?: 'platform' | 'partner';
   supplierId?: string | null;
+  supplierName?: string;
   fulfilmentMode?: 'store' | 'supplier_drop_ship';
+}
+
+export interface StoreCartGroup {
+  key: string;
+  label: string;
+  items: StoreCartItem[];
+  subtotal: number;
+  count: number;
 }
 
 export interface StoreCart {
@@ -62,6 +71,7 @@ const readCart = (): StoreCart => {
           stock: Math.max(Math.floor(Number(item.stock) || 0), 0),
           supplierType: (item.supplierType === 'partner' ? 'partner' : 'platform') as 'platform' | 'partner',
           supplierId: item.supplierId ? String(item.supplierId) : null,
+          supplierName: String(item.supplierName ?? ''),
           fulfilmentMode: (item.fulfilmentMode === 'supplier_drop_ship' ? 'supplier_drop_ship' : 'store') as 'store' | 'supplier_drop_ship',
         }))
         .filter((item) => item.storeProductId && item.quantity > 0),
@@ -86,14 +96,23 @@ export class CartService {
   readonly subtotal = computed(() => (
     this.state().items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0)
   ));
-  readonly supplierConflict = computed(() => {
-    const partnerSuppliers = new Set(this.state().items
-      .filter((item) => item.supplierType === 'partner')
-      .map((item) => String(item.supplierId ?? ''))
-      .filter(Boolean));
-    const hasPlatform = this.state().items.some((item) => item.supplierType !== 'partner');
-    return partnerSuppliers.size > 1 || (partnerSuppliers.size === 1 && hasPlatform);
+  readonly groups = computed<StoreCartGroup[]>(() => {
+    const groups = new Map<string, StoreCartGroup>();
+    for (const item of this.state().items) {
+      const partner = item.supplierType === 'partner';
+      const key = partner ? `partner:${String(item.supplierId ?? '')}` : 'platform';
+      const label = partner
+        ? (item.supplierName || 'Partner supplier')
+        : 'MarketSpase';
+      const group = groups.get(key) ?? { key, label, items: [], subtotal: 0, count: 0 };
+      group.items.push(item);
+      group.subtotal += item.unitPrice * item.quantity;
+      group.count += item.quantity;
+      groups.set(key, group);
+    }
+    return [...groups.values()];
   });
+  readonly supplierConflict = computed(() => this.groups().length > 1);
   readonly deliveryFee = computed(() => (this.isEmpty() ? 0 : this.state().deliveryFee));
   readonly total = computed(() => this.subtotal() + this.deliveryFee());
 
@@ -161,6 +180,14 @@ export class CartService {
   remove(storeProductId: string): void {
     const current = this.state();
     const nextItems = current.items.filter((item) => item.storeProductId !== storeProductId);
+    this.commit(nextItems.length === 0 ? { ...EMPTY_CART, items: [] } : { ...current, items: nextItems });
+  }
+
+  /** Remove only the lines that were paid, keeping other supplier groups in the cart. */
+  removeItems(storeProductIds: string[]): void {
+    const ids = new Set(storeProductIds.map(String));
+    const current = this.state();
+    const nextItems = current.items.filter((item) => !ids.has(item.storeProductId));
     this.commit(nextItems.length === 0 ? { ...EMPTY_CART, items: [] } : { ...current, items: nextItems });
   }
 

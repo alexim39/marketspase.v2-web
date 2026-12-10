@@ -161,6 +161,7 @@ export interface StoreOrderSummary {
     serviceFee: number;
     serviceFeePercent: number;
     paymentFee: number;
+    paymentFeePolicy?: 'platform' | 'partner';
     partnerPending: number;
     supplierAmount?: number;
     platformMargin?: number;

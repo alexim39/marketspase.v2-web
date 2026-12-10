@@ -216,6 +216,20 @@
   line-height: 1.45;
 }
 
+.status-banner .escrow-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 5px;
+  font-weight: 600;
+}
+
+.escrow-line mat-icon {
+  width: 14px;
+  height: 14px;
+  font-size: 14px;
+}
+
 /* ── Timeline ──────────────────────────────────────────────────────────── */
 .timeline {
   display: flex;

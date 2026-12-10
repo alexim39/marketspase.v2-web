@@ -180,20 +180,38 @@ export const NEW_NAV_PRIMARY: NavPrimary[] = [
     key: 'more',
     label: 'More',
     icon: 'more_horiz',
-    description: 'Account & help',
+    description: 'Settings & support',
     section: 'account',
-    title: 'Settings, insights, support',
+    title: 'Account settings, communication, insights and help',
     link: '/dashboard/more',
     children: [
-      { label: 'Settings', link: '/dashboard/settings/profiles', title: 'Profile, contact details and security' },
-      { label: 'Appearance', link: '/dashboard/settings/appearance', title: 'Light, dark or system theme' },
-      { label: 'Verification & KYC', link: '/dashboard/settings/verification', title: 'Identity status and verification' },
-      { label: 'Trust & compliance', link: '/dashboard/settings/trust', title: 'Identity, consent, statements and data controls' },
-      { label: 'Personal page', link: '/dashboard/settings/landing-page', title: 'Set up your public lead page' },
-      { label: 'Notifications', link: '/dashboard/notifications/center', title: 'Alerts and notification settings' },
-      { label: 'SMS Center', link: '/dashboard/messages/sms', title: 'Send and manage direct SMS' },
+      {
+        label: 'Account & profile',
+        title: 'Your profile, appearance and public page',
+        children: [
+          { label: 'Profile settings', link: '/dashboard/settings/profiles', title: 'Profile, contact details and security' },
+          { label: 'Appearance', link: '/dashboard/settings/appearance', title: 'Light, dark or system theme' },
+          { label: 'Personal page', link: '/dashboard/settings/landing-page', title: 'Set up your public lead page' },
+        ],
+      },
+      {
+        label: 'Identity & trust',
+        title: 'Verification and compliance',
+        children: [
+          { label: 'Verification & KYC', link: '/dashboard/settings/verification', title: 'Identity status and verification' },
+          { label: 'Trust & compliance', link: '/dashboard/settings/trust', title: 'Identity, consent, statements and data controls' },
+        ],
+      },
+      {
+        label: 'Communication',
+        title: 'Notifications and direct messages',
+        children: [
+          { label: 'Notifications', link: '/dashboard/notifications/center', title: 'Alerts and notification settings' },
+          { label: 'SMS Center', link: '/dashboard/messages/sms', title: 'Send and manage direct SMS' },
+        ],
+      },
       { label: 'Insights', link: '/dashboard/insights', title: 'Your business insights' },
-      { label: 'Help & about', link: '/dashboard/support/ticket', title: 'Support and about' },
+      { label: 'Help & support', link: '/dashboard/support/ticket', title: 'Support and about' },
     ],
   },
 ];

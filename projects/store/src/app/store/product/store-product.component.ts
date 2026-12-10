@@ -66,6 +66,7 @@ export class StoreProductComponent implements OnInit {
         stock: product.stock,
         supplierType: product.supplier?.type ?? 'platform',
         supplierId: product.supplier?.id ?? null,
+        supplierName: product.supplier?.name ?? '',
         fulfilmentMode: product.fulfilmentMode ?? 'store',
       },
       { slug: store.slug, name: store.name, deliveryFee: store.deliveryFee },

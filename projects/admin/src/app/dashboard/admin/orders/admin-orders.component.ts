@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -27,7 +27,7 @@ type QueueFilter = 'Pending' | 'Fulfilled' | 'Cancelled' | 'All';
   selector: 'async-admin-orders',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    DecimalPipe, MatButtonModule, MatChipsModule, MatFormFieldModule,
+    DatePipe, DecimalPipe, MatButtonModule, MatChipsModule, MatFormFieldModule,
     MatIconModule, MatInputModule, MatPaginatorModule, MatProgressBarModule, MatSelectModule,
     MatTableModule, RouterModule,
   ],
@@ -133,6 +133,22 @@ type QueueFilter = 'Pending' | 'Fulfilled' | 'Cancelled' | 'All';
                 }
               </td>
             </ng-container>
+            <ng-container matColumnDef="escrow">
+              <th mat-header-cell *matHeaderCellDef>Supplier escrow</th>
+              <td mat-cell *matCellDef="let row">
+                @if (row.escrow && row.escrow.status && row.escrow.status !== 'none') {
+                  <span class="dp-status {{ escrowTone(row.escrow.status) }}">{{ escrowLabel(row) }}</span>
+                  @if (row.escrow.releaseAt && row.escrow.status === 'held') {
+                    <span class="muted margin-sub">Releases {{ row.escrow.releaseAt | date:'mediumDate' }}</span>
+                  }
+                  @if (row.supplierAmount) {
+                    <span class="muted margin-sub">Supplier ₦{{ row.supplierAmount | number }}</span>
+                  }
+                } @else {
+                  <span class="muted">—</span>
+                }
+              </td>
+            </ng-container>
             <ng-container matColumnDef="action">
               <th mat-header-cell *matHeaderCellDef>Action</th>
               <td mat-cell *matCellDef="let row">
@@ -148,6 +164,8 @@ type QueueFilter = 'Pending' | 'Fulfilled' | 'Cancelled' | 'All';
                   @if (row.orderStatus === 'Pending') {
                     <button mat-flat-button color="primary" (click)="arm(row._id, 'fulfill')" [disabled]="actingId() === row._id">Fulfill</button>
                     <button mat-button color="warn" (click)="arm(row._id, 'cancel')" [disabled]="actingId() === row._id">Cancel</button>
+                  } @else if (row.orderStatus === 'Fulfilled' && row.supplierType === 'partner' && row.escrow?.status === 'held') {
+                    <button mat-button color="warn" (click)="arm(row._id, 'cancel')" [disabled]="actingId() === row._id">Cancel &amp; refund</button>
                   }
                 }
               </td>
@@ -207,7 +225,7 @@ export class AdminOrdersComponent implements OnInit {
   protected readonly pageSize = signal(25);
 
   protected readonly filters: QueueFilter[] = ['Pending', 'Fulfilled', 'Cancelled', 'All'];
-  protected readonly displayedColumns = ['buyer', 'items', 'ship', 'total', 'margin', 'age', 'status', 'action'];
+  protected readonly displayedColumns = ['buyer', 'items', 'ship', 'total', 'margin', 'age', 'status', 'escrow', 'action'];
 
   ngOnInit(): void {
     this.reload();
@@ -276,6 +294,24 @@ export class AdminOrdersComponent implements OnInit {
     }
   }
 
+  protected escrowTone(status: string): string {
+    switch (status) {
+      case 'held': return 'dp-status--warn';
+      case 'released': return 'dp-status--ok';
+      case 'refunded': return 'dp-status--bad';
+      default: return 'dp-status--info';
+    }
+  }
+
+  protected escrowLabel(row: OrderRow): string {
+    switch (row.escrow?.status) {
+      case 'held': return 'Held';
+      case 'released': return 'Released';
+      case 'refunded': return 'Refunded';
+      default: return 'None';
+    }
+  }
+
   protected arm(id: string, kind: 'fulfill' | 'cancel'): void {
     this.confirming.set({ id, kind });
     this.notice.set(null);
@@ -298,8 +334,12 @@ export class AdminOrdersComponent implements OnInit {
           this.actingId.set(null);
           this.confirming.set(null);
           const commission = res?.commission;
+          const escrow = res?.data?.escrow;
           if (commission?.error) {
             this.error.set('Order updated, but product commission release failed. Check the compensation console.');
+          } else if (c.kind === 'fulfill' && escrow?.status === 'held') {
+            const when = escrow.releaseAt ? ` until ${new Date(escrow.releaseAt).toLocaleDateString()}` : '';
+            this.notice.set(`Order fulfilled — supplier payout held${when} for buyer protection.`);
           } else if (c.kind === 'fulfill' && Number(commission?.released) > 0) {
             this.notice.set(`Order fulfilled — ${commission.released} commission ${commission.released === 1 ? 'entry' : 'entries'} released.`);
           } else {

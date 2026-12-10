@@ -58,7 +58,12 @@ export class StoreCheckoutResultComponent implements OnInit {
         next: (response) => {
           this.order.set(response.data.order);
           this.status.set(response.data.status);
-          if (response.data.status === 'paid') this.cart.clear();
+          if (response.data.status === 'paid') {
+            this.cart.removeItems((response.data.order.items ?? []).map((item) => item.storeProductId));
+            if (this.cart.isEmpty() && typeof sessionStorage !== 'undefined') {
+              sessionStorage.removeItem('ms_store_checkout_customer_v1');
+            }
+          }
           if (response.data.status === 'cancelled') this.cart.resetCheckoutKey();
           this.checking.set(false);
           this.loading.set(false);

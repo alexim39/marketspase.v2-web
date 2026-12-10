@@ -52,6 +52,7 @@ export class MyStoreFacade {
   readonly receipts = signal<StoreReceipt[]>([]);
   readonly form = signal<StoreForm>({ ...EMPTY_FORM });
   readonly priceDrafts = signal<Record<string, string>>({});
+  readonly stockDrafts = signal<Record<string, string>>({});
   readonly tab = signal<Tab>('overview');
 
   readonly isPartner = computed(() => this.auth.currentUser()?.accountState === 'partner');
@@ -106,6 +107,8 @@ export class MyStoreFacade {
   setForm(field: keyof StoreForm, value: unknown): void { this.form.update((form) => ({ ...form, [field]: value })); }
   setPrice(id: string, value: unknown): void { this.priceDrafts.update((drafts) => ({ ...drafts, [id]: String(value ?? '') })); }
   priceFor(product: StoreProduct): string { return this.priceDrafts()[product.id] ?? String(product.retailPrice ?? ''); }
+  setStock(id: string, value: unknown): void { this.stockDrafts.update((drafts) => ({ ...drafts, [id]: String(value ?? '') })); }
+  stockFor(product: StoreProduct): string { return this.stockDrafts()[product.id] ?? String(product.stock ?? ''); }
 
   imageUrl(image: string): string {
     const value = String(image ?? '').trim();
@@ -231,6 +234,37 @@ export class MyStoreFacade {
     });
   }
 
+  saveStock(product: StoreProduct): void {
+    if (product.supplier?.type !== 'partner') {
+      this.ui.info('MarketSpase-owned stock is updated through stock receipts.');
+      return;
+    }
+    const stock = Math.max(Math.floor(Number(this.stockFor(product)) || 0), 0);
+    this.busyId.set(product.id);
+    this.error.set(null);
+    this.storeApi.updateProduct(product.id, { stock }).pipe(finalize(() => this.busyId.set(null))).subscribe({
+      next: () => { this.ui.success('Listing stock updated'); this.loadProducts(); this.loadStore(); },
+      error: (err: ApiError) => this.error.set(userError(err)),
+    });
+  }
+
+  deleteListing(product: StoreProduct): void {
+    if (product.supplier?.type !== 'partner') {
+      this.ui.info('MarketSpase-owned listings can be paused but not deleted.');
+      return;
+    }
+    const confirmed = typeof window === 'undefined'
+      ? true
+      : window.confirm(`Remove "${product.name}" from your store? This cannot be undone.`);
+    if (!confirmed) return;
+    this.busyId.set(product.id);
+    this.error.set(null);
+    this.storeApi.deleteProduct(product.id).pipe(finalize(() => this.busyId.set(null))).subscribe({
+      next: () => { this.ui.success('Listing removed'); this.loadProducts(); this.loadStore(); },
+      error: (err: ApiError) => this.error.set(userError(err)),
+    });
+  }
+
   toggleListing(product: StoreProduct): void {
     const nextStatus = product.status === 'published' ? 'paused' : 'published';
     this.busyId.set(product.id);
@@ -290,8 +324,13 @@ export class MyStoreFacade {
       next: (response) => {
         this.products.set(response.data ?? []);
         const drafts: Record<string, string> = {};
-        for (const product of response.data ?? []) drafts[product.id] = String(product.retailPrice ?? '');
+        const stocks: Record<string, string> = {};
+        for (const product of response.data ?? []) {
+          drafts[product.id] = String(product.retailPrice ?? '');
+          stocks[product.id] = String(product.stock ?? '');
+        }
         this.priceDrafts.set(drafts);
+        this.stockDrafts.set(stocks);
       },
       error: (err: ApiError) => this.error.set(userError(err)),
     });

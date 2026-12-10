@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { PartnerInterface, PartnerService } from '../../../../../_common/services/partner.service';
 import { userError } from '../../../../../core/http/api-error';
 import { UiFeedbackService } from '../../../../../core/ui/ui-feedback.service';
+import { FeatureEventsService } from '../../../../../core/analytics/feature-events.service';
 import { GetProductService } from '../../get-product.service';
 import { ProductInterface, ProductService } from '../../monthly-purchase.service';
 import { productCategory, productImage, productPrice } from '../../product-display';
@@ -20,6 +21,12 @@ type ShippingForm = {
 };
 
 type OrderSuccess = { orderNumber: string; total: number };
+type CartOrderGroup = {
+  key: string;
+  label: string;
+  items: ProductInterface[];
+  total: number;
+};
 
 const EMPTY_SHIPPING: ShippingForm = {
   fullName: '', phone: '', street: '', city: '', state: '', country: 'Nigeria', notes: '',
@@ -32,6 +39,7 @@ export class CheckoutFacade {
   private readonly productsApi = inject(ProductService);
   private readonly partnerService = inject(PartnerService);
   private readonly ui = inject(UiFeedbackService);
+  private readonly featureEvents = inject(FeatureEventsService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -48,14 +56,24 @@ export class CheckoutFacade {
   readonly balance = computed(() => Number(this.partner()?.balance ?? 0));
   readonly shortfall = computed(() => Math.max(this.total() - this.balance(), 0));
   readonly hasResale = computed(() => this.cart().some((item) => item.saleMode === 'resale'));
-  readonly supplierConflict = computed(() => {
-    const partnerSuppliers = new Set(this.cart()
-      .filter((item) => item.supplier?.type === 'partner')
-      .map((item) => String(item.supplier?.id ?? ''))
-      .filter(Boolean));
-    const hasPlatform = this.cart().some((item) => item.supplier?.type !== 'partner');
-    return partnerSuppliers.size > 1 || (partnerSuppliers.size === 1 && hasPlatform);
+  readonly orderGroups = computed<CartOrderGroup[]>(() => {
+    const groups = new Map<string, CartOrderGroup>();
+    for (const item of this.cart()) {
+      const partnerSupplier = item.supplier?.type === 'partner';
+      const supplierId = partnerSupplier ? String(item.supplier?.id ?? '') : '';
+      const key = partnerSupplier ? `partner:${supplierId}` : 'platform';
+      const label = partnerSupplier
+        ? (item.supplier?.name || 'Partner supplier')
+        : 'MarketSpase';
+      const group = groups.get(key) ?? { key, label, items: [], total: 0 };
+      group.items.push(item);
+      group.total += productPrice(item) * (item.quantity ?? 1);
+      groups.set(key, group);
+    }
+    return [...groups.values()];
   });
+  readonly needsSplit = computed(() => this.orderGroups().length > 1);
+  readonly supplierConflict = computed(() => this.needsSplit());
   readonly resaleMargin = computed(() => this.cart().reduce((sum, item) => {
     if (item.saleMode !== 'resale') return sum;
     const retail = Number(item.retailPrice) || 0;
@@ -71,7 +89,6 @@ export class CheckoutFacade {
     && !this.placing()
     && this.validShipping()
     && this.shortfall() === 0
-    && !this.supplierConflict()
   ));
 
   constructor() {
@@ -118,40 +135,77 @@ export class CheckoutFacade {
     if (this.cart().length === 0) { this.ui.info('Your cart is empty.'); return; }
     if (!this.validShipping()) { this.ui.info('Complete your delivery details before paying.'); return; }
     if (this.shortfall() > 0) { this.ui.info('Top up your wallet to cover the order total.'); return; }
-    if (this.supplierConflict()) {
-      this.ui.info('Check out partner-supplied products separately from MarketSpase products, and from one supplier at a time.');
-      return;
-    }
 
     this.placing.set(true);
     this.error.set(null);
-    const paidTotal = this.total();
+    this.placeGroup(this.orderGroups(), 0, [], this.total(), 0);
+  }
 
-    this.productsApi.checkout({ products: this.cart(), shipping: this.shipping() })
+  private placeGroup(
+    groups: CartOrderGroup[],
+    index: number,
+    orderNumbers: string[],
+    total: number,
+    paidSoFar: number,
+  ): void {
+    if (index >= groups.length) {
+      this.placing.set(false);
+      this.cartApi.clearCart();
+      this.success.set({ orderNumber: orderNumbers.join(', '), total });
+      this.updateWalletAfter(total);
+      return;
+    }
+
+    const group = groups[index];
+    this.productsApi.checkout({ products: group.items, shipping: this.shipping() })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {
-          this.placing.set(false);
           const payload = response as {
-            message?: string;
-            data?: { cartId?: string; orderNumber?: string; commissionPlan?: string };
+            data?: { cartId?: string; orderNumber?: string };
           };
           const orderNumber = payload?.data?.orderNumber
             || (payload?.data?.cartId ? `PRD-${String(payload.data.cartId).slice(-6).toUpperCase()}` : '');
-          this.cartApi.clearCart();
-          this.success.set({ orderNumber, total: paidTotal });
-          const current = this.partner();
-          if (current) {
-            const updated = { ...current, balance: Math.max(this.balance() - paidTotal, 0) };
-            this.partner.set(updated);
-            this.partnerService.updatePartnerService(updated);
-          }
+          const placedKeys = new Set(group.items.map((item) => `${item._id}:${item.saleMode ?? 'personal'}`));
+          this.cartApi.updateCart(this.cart().filter((item) => (
+            !placedKeys.has(`${item._id}:${item.saleMode ?? 'personal'}`)
+          )));
+          this.placeGroup(
+            groups,
+            index + 1,
+            orderNumber ? [...orderNumbers, orderNumber] : orderNumbers,
+            total,
+            paidSoFar + group.total,
+          );
         },
         error: (err: HttpErrorResponse) => {
           this.placing.set(false);
-          this.error.set(userError(err));
+          if (paidSoFar > 0) this.updateWalletAfter(paidSoFar);
+          if (paidSoFar > 0 || orderNumbers.length > 0) {
+            this.featureEvents.track('checkout_split_partial_failure', 'products.checkout', {
+              groups: groups.length,
+              failedGroup: group.key,
+              failedGroupIndex: index,
+              paidOrders: orderNumbers.length,
+              paidAmount: paidSoFar,
+              remainingItems: this.cart().length,
+              message: userError(err),
+            });
+          }
+          const suffix = orderNumbers.length
+            ? ` Orders already placed: ${orderNumbers.join(', ')}. Remaining items are still in your cart.`
+            : '';
+          this.error.set(`${userError(err)}${suffix}`);
         },
       });
+  }
+
+  private updateWalletAfter(amount: number): void {
+    const current = this.partner();
+    if (!current) return;
+    const updated = { ...current, balance: Math.max(this.balance() - amount, 0) };
+    this.partner.set(updated);
+    this.partnerService.updatePartnerService(updated);
   }
 
   continueShopping(): void {

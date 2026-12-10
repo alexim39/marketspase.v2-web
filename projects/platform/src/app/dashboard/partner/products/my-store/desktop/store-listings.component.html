@@ -94,8 +94,25 @@
               </div>
 
               <div class="stock-cell" role="cell" [class.is-out]="product.stock <= 0">
-                <strong>{{ product.stock }}</strong>
-                <small>units</small>
+                @if (product.supplier?.type === 'partner') {
+                  <div class="stock-editor">
+                    <input
+                      type="number"
+                      inputmode="numeric"
+                      min="0"
+                      [value]="stockFor(product)"
+                      (input)="setStock(product.id, $any($event.target).value)"
+                      [attr.aria-label]="'Available stock for ' + product.name"
+                    >
+                    <button mat-stroked-button type="button" (click)="saveStock(product)" [disabled]="busyId() === product.id">
+                      Save
+                    </button>
+                  </div>
+                  <small>listing stock</small>
+                } @else {
+                  <strong>{{ product.stock }}</strong>
+                  <small>units</small>
+                }
               </div>
 
               <div class="price-cell" role="cell">
@@ -126,6 +143,11 @@
                   <button mat-flat-button color="primary" type="button" (click)="toggleListing(product)" [disabled]="busyId() === product.id || product.stock <= 0">
                     <mat-icon aria-hidden="true">visibility</mat-icon>
                     Publish
+                  </button>
+                }
+                @if (product.supplier?.type === 'partner') {
+                  <button mat-icon-button type="button" color="warn" aria-label="Remove listing" title="Remove listing" (click)="deleteListing(product)" [disabled]="busyId() === product.id">
+                    <mat-icon aria-hidden="true">delete_outline</mat-icon>
                   </button>
                 }
               </div>

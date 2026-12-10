@@ -61,10 +61,29 @@
             </button>
           </div>
 
+          @if (product.supplier?.type === 'partner') {
+            <div class="price-row">
+              <label class="price-label" [for]="'stock-' + product.id">Listing stock</label>
+              <div class="price-input">
+                <input
+                  [id]="'stock-' + product.id"
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  [value]="stockFor(product)"
+                  (input)="setStock(product.id, $any($event.target).value)"
+                >
+              </div>
+              <button mat-stroked-button type="button" (click)="saveStock(product)" [disabled]="busyId() === product.id">
+                Save
+              </button>
+            </div>
+          }
+
           @if (product.stock <= 0) {
             <p class="stock-warning">
               <mat-icon aria-hidden="true">warning</mat-icon>
-              Out of stock. Confirm a stock receipt before publishing.
+              Out of stock. Add stock or wait for a supplier restock before publishing.
             </p>
           }
 
@@ -77,6 +96,13 @@
             <button mat-flat-button color="primary" type="button" class="toggle-btn" (click)="toggleListing(product)" [disabled]="busyId() === product.id || product.stock <= 0">
               <mat-icon aria-hidden="true">visibility</mat-icon>
               Publish listing
+            </button>
+          }
+
+          @if (product.supplier?.type === 'partner') {
+            <button mat-stroked-button color="warn" type="button" class="toggle-btn" (click)="deleteListing(product)" [disabled]="busyId() === product.id">
+              <mat-icon aria-hidden="true">delete_outline</mat-icon>
+              Remove listing
             </button>
           }
         </article>

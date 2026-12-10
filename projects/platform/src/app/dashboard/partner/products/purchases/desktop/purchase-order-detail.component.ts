@@ -19,6 +19,7 @@ import {
   orderTimeline,
   orderItemsSubtotal,
   orderTotal,
+  orderEscrowLine,
 } from './order-view';
 
 /** Desktop order inspector with items, delivery, totals and reorder actions. */
@@ -40,6 +41,7 @@ export class PurchaseOrderDetailComponent {
   protected readonly number = computed(() => orderNumber(this.order()));
   protected readonly itemCount = computed(() => orderItemCount(this.order()));
   protected readonly status = computed(() => orderStatusMeta(this.order()));
+  protected readonly escrow = computed(() => orderEscrowLine(this.order()));
   protected readonly timeline = computed(() => orderTimeline(this.order()));
   protected readonly lines = computed(() => orderLines(this.order()));
   protected readonly subtotal = computed(() => orderItemsSubtotal(this.order()));

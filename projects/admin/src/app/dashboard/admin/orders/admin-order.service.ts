@@ -23,6 +23,16 @@ export interface OrderRow {
   } | null;
   orderStatus: string;
   createdAt: string;
+  supplierType?: 'platform' | 'partner';
+  supplierAmount?: number;
+  escrow?: {
+    status?: 'none' | 'held' | 'released' | 'refunded';
+    amount?: number;
+    releaseAt?: string | null;
+    releasedAt?: string | null;
+    refundedAt?: string | null;
+    note?: string;
+  } | null;
   owner: { username: string; name: string; phone: string | null } | null;
 }
 

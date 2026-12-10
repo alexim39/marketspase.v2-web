@@ -61,4 +61,32 @@ describe('CartService', () => {
     expect(cart.storeSlug()).toBe('');
     expect(cart.deliveryFee()).toBe(0);
   });
+
+  it('groups mixed suppliers and removes only the paid supplier lines', () => {
+    const cart = new CartService();
+    cart.addItem({
+      ...coffee,
+      supplierType: 'partner',
+      supplierId: 'supplier-a',
+      supplierName: 'Supplier A',
+    }, store);
+    cart.addItem({
+      ...coffee,
+      storeProductId: 'listing-2',
+      productId: 'product-2',
+      name: 'Store Product',
+      supplierType: 'platform',
+      supplierId: null,
+      supplierName: 'MarketSpase',
+    }, store);
+
+    expect(cart.supplierConflict()).toBeTrue();
+    expect(cart.groups().length).toBe(2);
+    expect(cart.groups().map((group) => group.label)).toEqual(['Supplier A', 'MarketSpase']);
+
+    cart.removeItems(['listing-1']);
+    expect(cart.items().length).toBe(1);
+    expect(cart.items()[0].storeProductId).toBe('listing-2');
+    expect(cart.supplierConflict()).toBeFalse();
+  });
 });

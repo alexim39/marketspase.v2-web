@@ -45,6 +45,13 @@
     <div>
       <strong>{{ status().title }}</strong>
       <p>{{ status().message }}</p>
+      @if (escrow(); as info) {
+        <p class="escrow-line">
+          <mat-icon aria-hidden="true">lock_clock</mat-icon>
+          {{ info.label }}
+          @if (info.at) { <span>· {{ info.at | date:'mediumDate' }}</span> }
+        </p>
+      }
     </div>
   </div>
 

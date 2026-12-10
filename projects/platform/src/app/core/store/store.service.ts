@@ -47,6 +47,12 @@ export class StoreService {
     return this.api.patch<StoreProductEnvelope>(`v1/stores/me/products/${id}`, body);
   }
 
+  deleteProduct(id: string): Observable<{ success: boolean; message: string; data: { id: string } }> {
+    return this.api.delete<{ success: boolean; message: string; data: { id: string } }>(
+      `v1/stores/me/products/${id}`,
+    );
+  }
+
   /** Add an approved partner-supplied product to this partner's store. */
   createPartnerListing(body: { productId: string; retailPrice: number; stock?: number }): Observable<StoreProductEnvelope> {
     return this.api.post<StoreProductEnvelope>('v1/stores/me/listings', body);

@@ -47,6 +47,13 @@ export type Order = {
   decidedAt?: string | null;
   fulfilledAt?: string | null;
   cancelledAt?: string | null;
+  escrow?: {
+    status?: 'none' | 'held' | 'released' | 'refunded';
+    releaseAt?: string | null;
+    releasedAt?: string | null;
+    refundedAt?: string | null;
+    note?: string;
+  } | null;
   shipping?: OrderShipping | null;
   products: OrderItem[];
 };

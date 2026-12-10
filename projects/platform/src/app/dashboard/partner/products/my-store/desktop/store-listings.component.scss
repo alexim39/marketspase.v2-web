@@ -181,7 +181,7 @@
 .table-head,
 .listing-row {
   display: grid;
-  grid-template-columns: minmax(230px, 1.55fr) 88px 72px 205px 128px;
+  grid-template-columns: minmax(230px, 1.55fr) 88px 150px 205px 150px;
   gap: 12px;
   align-items: center;
 }
@@ -297,6 +297,38 @@
   display: flex;
   flex-direction: column;
   gap: 0;
+  min-width: 0;
+}
+
+.stock-editor {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stock-editor input {
+  width: 58px;
+  height: 32px;
+  padding: 0 6px;
+  border: 1px solid var(--ms-line);
+  border-radius: 8px;
+  background: var(--ms-surface);
+  color: var(--ms-text);
+  font: inherit;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.stock-editor input:focus {
+  outline: none;
+  border-color: var(--ms-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ms-primary) 13%, transparent);
+}
+
+.stock-editor button {
+  min-height: 32px;
+  padding: 0 6px;
+  font-size: 0.68rem;
 }
 
 .stock-cell strong {
@@ -371,6 +403,12 @@
   min-height: 38px;
   padding: 0 8px;
   font-size: 0.72rem;
+}
+
+.action-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .action-cell button {

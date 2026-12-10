@@ -156,6 +156,7 @@
   .product-grid { grid-template-columns: 1fr; }
 }
 
+.payout-section,
 .store-order-section {
   display: flex;
   flex-direction: column;
@@ -164,6 +165,7 @@
   border-top: 1px solid var(--ms-line);
 }
 
+.payout-section .section-head,
 .store-order-section .section-head {
   display: flex;
   justify-content: space-between;
@@ -172,6 +174,7 @@
   flex-wrap: wrap;
 }
 
+.payout-section h3,
 .store-order-section h3 {
   margin: 0 0 3px;
   font-size: 1rem;
