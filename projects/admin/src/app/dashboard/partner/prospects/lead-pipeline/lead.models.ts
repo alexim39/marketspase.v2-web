@@ -42,9 +42,11 @@ export interface ProspectLead {
   notes?: string;
   stageHistory?: StageHistoryEntry[];
   status?: { name?: string; stage?: ProspectStage; note?: string; status?: string; stageEnteredAt?: string };
-  communications?: Array<{ interestLevel?: string; date?: string }>;
+  communications?: ProspectCommunication[];
   createdAt?: string;
   updatedAt?: string;
+  convertedAt?: string | null;
+  convertedPartnerId?: string | null;
   /** Historical page-lead origin. */
   surverId?: string | null;
 }

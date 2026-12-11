@@ -1,349 +1,484 @@
-import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatTableModule } from '@angular/material/table';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterModule } from '@angular/router';
-import { AdminProduct, AdminProductsService } from '../products/admin-products.service';
-import { ApiError } from '../../../core/http/api-error';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize, Observable } from 'rxjs';
+import { EmptyStateComponent } from '@marketspase/shared/ui/empty-state/empty-state.component';
+import { ErrorStateComponent } from '@marketspase/shared/ui/error-state/error-state.component';
+import { PageHeaderComponent } from '@marketspase/shared/ui/page-header/page-header.component';
+import { PageSkeletonComponent } from '@marketspase/shared/ui/page-skeleton/page-skeleton.component';
+import {
+  AdminProduct,
+  AdminProductsService,
+  PartnerApprovalStatus,
+} from '../products/admin-products.service';
+import { ApiError, userError } from '../../../core/http/api-error';
 
-/** Admin approval queue for products uploaded by partners. */
+type ReviewFilter = 'pending' | 'approved' | 'rejected' | 'suspended' | 'all';
+type ReviewActionKind = 'approve' | 'reject' | 'suspend' | 'delete';
+
+interface ReviewActionTarget {
+  kind: ReviewActionKind;
+  row: AdminProduct;
+}
+
+/**
+ * Partner product approval desk. Submissions are reviewed in a master/detail
+ * workspace: the list is filtered locally from one server snapshot so the
+ * status counts always describe the whole partner catalog. Approval, rejection,
+ * suspension and deletion are explicit, confirmed decisions.
+ */
 @Component({
   selector: 'async-admin-partner-products',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, MatButtonModule, MatIconModule, MatProgressBarModule, MatTableModule, RouterModule],
-  template: `
-    <section class="breadcrumb-wrapper">
-      <div class="breadcrumb">
-        <a routerLink="/dashboard">Dashboard</a> &gt;
-        <a>Admin</a> &gt;
-        <span>Partner products</span>
-      </div>
-    </section>
-
-    <section class="queue-page">
-      <div class="page-head">
-        <div>
-          <p class="eyebrow">Marketplace supply</p>
-          <h2>Partner product approvals</h2>
-          <p class="subtitle">Review products uploaded by partners. Approve the ones that are ready for the catalog; reject anything that is incomplete or unsafe.</p>
-        </div>
-        <div class="head-actions">
-          <button mat-stroked-button type="button" (click)="load('pending')" [class.active]="status() === 'pending'">Pending</button>
-          <button mat-stroked-button type="button" (click)="load('approved')" [class.active]="status() === 'approved'">Approved</button>
-          <button mat-stroked-button type="button" (click)="load('rejected')" [class.active]="status() === 'rejected'">Rejected</button>
-          <button mat-stroked-button type="button" (click)="load('all')" [class.active]="status() === 'all'">All</button>
-        </div>
-      </div>
-
-      @if (notice(); as note) {
-        <p class="notice" role="status"><mat-icon>check_circle</mat-icon>{{ note }}</p>
-      }
-      @if (error(); as err) {
-        <p class="error" role="alert"><mat-icon>error_outline</mat-icon>{{ err }}</p>
-      }
-      @if (loading()) {
-        <mat-progress-bar mode="indeterminate" aria-label="Loading partner products" />
-      }
-
-      <div class="stats">
-        <div><span>Showing</span><strong>{{ rows().length }}</strong></div>
-        <div><span>Pending</span><strong>{{ pendingCount() }}</strong></div>
-        <div><span>Approved</span><strong>{{ approvedCount() }}</strong></div>
-        <div><span>Rejected</span><strong>{{ rejectedCount() }}</strong></div>
-      </div>
-
-      @if (rows().length > 0) {
-        <div class="table-wrap">
-          <table mat-table [dataSource]="rows()" class="mat-elevation-z2">
-            <ng-container matColumnDef="product">
-              <th mat-header-cell *matHeaderCellDef>Product</th>
-              <td mat-cell *matCellDef="let row">
-                <div class="product-cell">
-                  <span class="product-thumb">
-                    @if (cover(row); as image) {
-                      <img [src]="image" [alt]="row.name" loading="lazy" />
-                    } @else {
-                      <mat-icon>inventory_2</mat-icon>
-                    }
-                  </span>
-                  <span>
-                    <strong>{{ row.name ?? '—' }}</strong>
-                    <small>{{ row.category || 'Essentials' }} · {{ row.media?.length || legacyMediaCount(row) }} media</small>
-                  </span>
-                </div>
-              </td>
-            </ng-container>
-
-            <ng-container matColumnDef="supplier">
-              <th mat-header-cell *matHeaderCellDef>Supplier</th>
-              <td mat-cell *matCellDef="let row">
-                <strong>{{ row.supplierName || 'Partner' }}</strong>
-                <small>{{ row.location?.city }}{{ row.location?.city && row.location?.state ? ', ' : '' }}{{ row.location?.state }}</small>
-              </td>
-            </ng-container>
-
-            <ng-container matColumnDef="prices">
-              <th mat-header-cell *matHeaderCellDef>Prices</th>
-              <td mat-cell *matCellDef="let row">
-                <div class="price-cell">
-                  <span>Supplier <strong>{{ money(row.supplierNetPrice) }}</strong></span>
-                  <span>Wholesale <strong>{{ money(row.price) }}</strong></span>
-                  <span>Retail <strong>{{ money(row.retailPrice) }}</strong></span>
-                </div>
-              </td>
-            </ng-container>
-
-            <ng-container matColumnDef="margin">
-              <th mat-header-cell *matHeaderCellDef>Pricing check</th>
-              <td mat-cell *matCellDef="let row">
-                @if (row.supplierPricing; as pricing) {
-                  <span class="pricing-status" [class.bad]="pricing['status'] === 'blocked' || pricing['status'] === 'incomplete'">
-                    {{ pricing['status'] }}
-                  </span>
-                  <small class="margin-line">Reseller margin {{ money(pricing['resellerMargin']) }}</small>
-                } @else {
-                  <span class="muted">Not calculated</span>
-                }
-              </td>
-            </ng-container>
-
-            <ng-container matColumnDef="status">
-              <th mat-header-cell *matHeaderCellDef>Status</th>
-              <td mat-cell *matCellDef="let row">
-                <span [class]="'status-chip status-chip--' + (row.approvalStatus ?? 'draft')">{{ row.approvalStatus ?? 'draft' }}</span>
-                @if (row.submittedAt) { <small class="submitted">{{ row.submittedAt | date:'mediumDate' }}</small> }
-              </td>
-            </ng-container>
-
-            <ng-container matColumnDef="action">
-              <th mat-header-cell *matHeaderCellDef>Action</th>
-              <td mat-cell *matCellDef="let row">
-                <div class="row-actions">
-                  @if (row.approvalStatus === 'pending' || row.approvalStatus === 'rejected') {
-                    <button mat-flat-button color="primary" type="button" (click)="approve(row)" [disabled]="busyId() === row._id">Approve</button>
-                    <button mat-stroked-button type="button" (click)="startReject(row)" [disabled]="busyId() === row._id">Reject</button>
-                  }
-                  @if (row.approvalStatus === 'approved') {
-                    <button mat-stroked-button type="button" (click)="suspend(row)" [disabled]="busyId() === row._id">Suspend</button>
-                  }
-                  <button mat-stroked-button color="warn" type="button" (click)="remove(row)" [disabled]="busyId() === row._id">
-                    {{ busyId() === row._id ? 'Deleting…' : 'Delete' }}
-                  </button>
-                </div>
-              </td>
-            </ng-container>
-
-            <tr mat-header-row *matHeaderRowDef="columns"></tr>
-            <tr mat-row *matRowDef="let row; columns: columns"></tr>
-          </table>
-        </div>
-      } @else if (!loading()) {
-        <div class="state-card">
-          <mat-icon>inventory_2</mat-icon>
-          <h3>No partner products here</h3>
-          <p>Partner submissions will appear in this queue.</p>
-        </div>
-      }
-
-      @if (rejecting(); as row) {
-        <section class="reject-card">
-          <header>
-            <div>
-              <p class="eyebrow">Reject submission</p>
-              <h3>{{ row.name }}</h3>
-            </div>
-            <button mat-icon-button type="button" aria-label="Close" (click)="cancelReject()"><mat-icon>close</mat-icon></button>
-          </header>
-          <label class="reject-field">
-            <span>Reason for rejection</span>
-            <textarea rows="3" [value]="rejectReason()" (input)="rejectReason.set($any($event.target).value)" placeholder="What should the partner fix before resubmitting?"></textarea>
-          </label>
-          <div class="reject-actions">
-            <button mat-stroked-button type="button" (click)="cancelReject()">Cancel</button>
-            <button mat-flat-button color="warn" type="button" (click)="reject()" [disabled]="busyId() === row._id || rejectReason().trim().length < 3">Reject product</button>
-          </div>
-        </section>
-      }
-    </section>
-  `,
-  styles: [`
-    .breadcrumb-wrapper { margin-bottom: 1em; }
-    .breadcrumb a { text-decoration: none; }
-    .queue-page { display: flex; flex-direction: column; gap: 1em; padding-bottom: 2em; }
-    .page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
-    .page-head h2 { margin: 2px 0 4px; }
-    .eyebrow { margin: 0; text-transform: uppercase; letter-spacing: .08em; font-size: .68rem; font-weight: 700; color: var(--ms-primary-strong); }
-    .subtitle { margin: .25em 0 0; color: var(--ms-text-muted); max-width: 58em; line-height: 1.5; }
-    .head-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-    .head-actions button.active { border-color: var(--ms-primary); color: var(--ms-primary-strong); }
-    .notice, .error { display: flex; gap: 8px; align-items: center; margin: 0; }
-    .notice { color: var(--ms-success, #157347); }
-    .error { color: var(--ms-error, #b42318); }
-    .notice mat-icon, .error mat-icon { font-size: 18px; width: 18px; height: 18px; }
-    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-    .stats > div { border: 1px solid var(--ms-line); border-radius: 12px; background: var(--ms-surface); padding: 12px 14px; }
-    .stats span { display: block; color: var(--ms-text-muted); font-size: .74rem; text-transform: uppercase; letter-spacing: .05em; }
-    .stats strong { display: block; margin-top: 3px; font-size: 1.35rem; }
-    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--ms-line); background: var(--ms-surface); }
-    table { width: 100%; }
-    .product-cell { display: flex; align-items: center; gap: 10px; min-width: 220px; padding: 6px 0; }
-    .product-thumb { width: 44px; height: 44px; border-radius: 9px; overflow: hidden; background: var(--ms-surface-3); display: grid; place-items: center; flex: 0 0 44px; }
-    .product-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .product-thumb mat-icon { font-size: 22px; width: 22px; height: 22px; color: var(--ms-text-muted); }
-    .product-cell strong { display: block; }
-    .product-cell small, td small { color: var(--ms-text-muted); font-size: .72rem; display: block; }
-    .price-cell { display: grid; gap: 2px; font-size: .74rem; white-space: nowrap; }
-    .price-cell span { display: flex; justify-content: space-between; gap: 10px; color: var(--ms-text-muted); }
-    .price-cell strong { color: var(--ms-text); }
-    .pricing-status { display: inline-block; text-transform: capitalize; font-weight: 700; }
-    .pricing-status.bad { color: var(--ms-error, #b42318); }
-    .margin-line { margin-top: 3px; }
-    .status-chip { text-transform: capitalize; font-size: .72rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--ms-surface-3); }
-    .status-chip--approved { background: var(--ms-primary-soft, #e9f6ef); color: var(--ms-primary-strong, #155e3a); }
-    .status-chip--pending { background: #fff7e6; color: #8a5a00; }
-    .status-chip--rejected, .status-chip--suspended { background: #fdecec; color: #b42318; }
-    .submitted { margin-top: 3px; }
-    .row-actions { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
-    .muted { color: var(--ms-text-muted); }
-    .state-card { display: grid; place-items: center; gap: 8px; padding: 48px 20px; text-align: center; border: 1px dashed var(--ms-line); border-radius: 14px; }
-    .state-card mat-icon { font-size: 38px; width: 38px; height: 38px; color: var(--ms-text-muted); }
-    .state-card h3, .state-card p { margin: 0; }
-    .reject-card { border: 1px solid var(--ms-line); border-radius: 14px; padding: 16px; background: var(--ms-surface); display: flex; flex-direction: column; gap: 12px; }
-    .reject-card header { display: flex; justify-content: space-between; align-items: flex-start; }
-    .reject-card h3 { margin: 2px 0 0; }
-    .reject-field { display: flex; flex-direction: column; gap: 6px; }
-    .reject-field span { font-size: .74rem; font-weight: 700; color: var(--ms-text-muted); text-transform: uppercase; letter-spacing: .05em; }
-    textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--ms-line); border-radius: 10px; font: inherit; }
-    .reject-actions { display: flex; justify-content: flex-end; gap: 8px; }
-    button { min-height: 42px; }
-    @media (max-width: 900px) {
-      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-  `],
+  imports: [
+    DatePipe,
+    EmptyStateComponent,
+    ErrorStateComponent,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    MatProgressBarModule,
+    MatTooltipModule,
+    PageHeaderComponent,
+    PageSkeletonComponent,
+    RouterModule,
+  ],
+  templateUrl: './partner-products.component.html',
+  styleUrls: ['./partner-products.component.scss'],
 })
 export class AdminPartnerProductsComponent implements OnInit {
   private readonly products = inject(AdminProductsService);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
+  protected readonly actionError = signal<string | null>(null);
   protected readonly notice = signal<string | null>(null);
   protected readonly rows = signal<AdminProduct[]>([]);
-  protected readonly status = signal('pending');
   protected readonly busyId = signal<string | null>(null);
-  protected readonly rejecting = signal<AdminProduct | null>(null);
-  protected readonly rejectReason = signal('');
+  protected readonly statusFilter = signal<ReviewFilter>('pending');
+  protected readonly searchText = signal('');
+  protected readonly selectedId = signal<string | null>(null);
+  protected readonly actionTarget = signal<ReviewActionTarget | null>(null);
+  protected readonly actionReason = signal('');
 
-  protected readonly columns = ['product', 'supplier', 'prices', 'margin', 'status', 'action'];
-  protected readonly pendingCount = computed(() => this.rows().filter((row) => row.approvalStatus === 'pending').length);
-  protected readonly approvedCount = computed(() => this.rows().filter((row) => row.approvalStatus === 'approved').length);
-  protected readonly rejectedCount = computed(() => this.rows().filter((row) => row.approvalStatus === 'rejected').length);
+  protected readonly reviewTabs: ReadonlyArray<{ value: ReviewFilter; label: string }> = [
+    { value: 'pending', label: 'Pending' },
+    { value: 'approved', label: 'Approved' },
+    { value: 'rejected', label: 'Rejected' },
+    { value: 'suspended', label: 'Suspended' },
+    { value: 'all', label: 'All' },
+  ];
+
+  protected readonly pendingCount = computed(
+    () => this.rows().filter((row) => this.statusOf(row) === 'pending').length,
+  );
+
+  protected readonly approvedCount = computed(
+    () => this.rows().filter((row) => this.statusOf(row) === 'approved').length,
+  );
+
+  protected readonly rejectedCount = computed(
+    () => this.rows().filter((row) => this.statusOf(row) === 'rejected').length,
+  );
+
+  protected readonly suspendedCount = computed(
+    () => this.rows().filter((row) => this.statusOf(row) === 'suspended').length,
+  );
+
+  protected readonly filteredRows = computed(() => {
+    const term = this.searchText().trim().toLowerCase();
+    const filter = this.statusFilter();
+    const priority: Record<PartnerApprovalStatus, number> = {
+      pending: 0,
+      rejected: 1,
+      suspended: 2,
+      approved: 3,
+      draft: 4,
+    };
+
+    return this.rows()
+      .filter((row) => filter === 'all' || this.statusOf(row) === filter)
+      .filter((row) => !term || this.searchTextFor(row).includes(term))
+      .sort((a, b) => (
+        priority[this.statusOf(a)] - priority[this.statusOf(b)]
+        || this.submittedTime(b) - this.submittedTime(a)
+      ));
+  });
+
+  protected readonly selectedSubmission = computed(() => {
+    const id = this.selectedId();
+    if (!id) return null;
+    return this.filteredRows().find((row) => this.rowId(row) === id) ?? null;
+  });
+
+  protected readonly refreshing = computed(() => this.loading() || !!this.busyId());
+
+  private loadRequest = 0;
 
   ngOnInit(): void {
-    this.load('pending');
+    this.load();
   }
 
-  protected load(status: string): void {
-    this.status.set(status);
+  protected load(): void {
+    const request = ++this.loadRequest;
     this.loading.set(true);
     this.error.set(null);
-    this.products.partnerSubmissions(status).subscribe({
-      next: (res) => {
-        this.rows.set(res.data ?? []);
-        this.loading.set(false);
-      },
-      error: (err: ApiError) => {
-        this.error.set(err.message);
-        this.loading.set(false);
-      },
-    });
+    this.actionError.set(null);
+    this.cancelAction();
+    this.products
+      .partnerSubmissions('all')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => {
+          if (request !== this.loadRequest) return;
+          // Drafts are not submissions yet; the review desk only covers rows
+          // that have entered the approval workflow.
+          const rows = (res.data ?? []).filter((row) => row.approvalStatus !== 'draft');
+          this.rows.set(rows);
+          this.loading.set(false);
+          this.ensureSelection();
+        },
+        error: (err: ApiError) => {
+          if (request !== this.loadRequest) return;
+          this.error.set(userError(err));
+          this.loading.set(false);
+        },
+      });
   }
 
-  protected approve(row: AdminProduct): void {
-    const id = String(row._id ?? row.id ?? '');
-    if (!id) return;
+  protected countFor(filter: ReviewFilter): number {
+    switch (filter) {
+      case 'pending': return this.pendingCount();
+      case 'approved': return this.approvedCount();
+      case 'rejected': return this.rejectedCount();
+      case 'suspended': return this.suspendedCount();
+      default: return this.rows().length;
+    }
+  }
+
+  protected setStatusFilter(value: ReviewFilter): void {
+    this.statusFilter.set(value);
+    this.cancelAction();
+    this.ensureSelection();
+  }
+
+  protected onSearch(event: Event): void {
+    this.searchText.set((event.target as HTMLInputElement).value);
+    this.cancelAction();
+    this.ensureSelection();
+  }
+
+  protected clearSearch(): void {
+    this.searchText.set('');
+    this.cancelAction();
+    this.ensureSelection();
+  }
+
+  protected showAll(): void {
+    this.searchText.set('');
+    this.statusFilter.set('all');
+    this.cancelAction();
+    this.ensureSelection();
+  }
+
+  protected reviewPending(): void {
+    this.searchText.set('');
+    this.statusFilter.set('pending');
+    this.cancelAction();
+    this.ensureSelection();
+    this.scrollTo('review-queue');
+  }
+
+  protected selectSubmission(row: AdminProduct): void {
+    this.cancelAction();
+    this.selectedId.set(this.rowId(row));
+    this.scrollTo('submission-detail');
+  }
+
+  protected clearSelection(): void {
+    this.cancelAction();
+    this.selectedId.set(null);
+  }
+
+  protected listEmptyIcon(): string {
+    if (this.searchText().trim()) return 'search_off';
+    return this.statusFilter() === 'pending' ? 'task_alt' : 'inbox';
+  }
+
+  protected detailEmptyIcon(): string {
+    if (!this.rows().length) return 'inventory_2';
+    if (this.searchText().trim()) return 'search_off';
+    if (!this.filteredRows().length) {
+      return this.statusFilter() === 'pending' ? 'task_alt' : 'inbox';
+    }
+    return 'fact_check';
+  }
+
+  protected listEmptyTitle(): string {
+    if (this.searchText().trim()) return 'No submissions match your search';
+    if (this.statusFilter() === 'pending') return 'No submissions waiting for review';
+    if (this.statusFilter() === 'approved') return 'No approved submissions';
+    if (this.statusFilter() === 'rejected') return 'No rejected submissions';
+    if (this.statusFilter() === 'suspended') return 'No suspended submissions';
+    return 'No submissions in this view';
+  }
+
+  protected listEmptyMessage(): string {
+    if (this.searchText().trim()) return 'Try a different product, supplier or category.';
+    if (this.statusFilter() === 'pending') {
+      return 'New partner submissions will appear here when they are sent for review.';
+    }
+    return 'Submissions in this status will appear here.';
+  }
+
+  protected detailEmptyTitle(): string {
+    if (!this.rows().length) return 'No submissions to review';
+    if (this.searchText().trim()) return 'No matching submission';
+    if (!this.filteredRows().length) {
+      return this.statusFilter() === 'pending' ? 'Review queue is clear' : 'No submissions in this view';
+    }
+    return 'Select a submission';
+  }
+
+  protected detailEmptyMessage(): string {
+    if (!this.rows().length) return 'Partner products will appear here once suppliers submit them.';
+    if (this.searchText().trim()) return 'Clear the search to see the review queue again.';
+    if (!this.filteredRows().length) {
+      return this.statusFilter() === 'pending'
+        ? 'No pending submissions right now. Approved, rejected and suspended submissions are in the other tabs.'
+        : 'Submissions in this status will appear here.';
+    }
+    return 'Choose a submission from the queue to inspect its supplier, pricing and media.';
+  }
+
+  protected startAction(row: AdminProduct, kind: ReviewActionKind): void {
+    if (this.busyId()) return;
+    if (kind === 'approve' && !this.canApprove(row)) return;
+    this.actionTarget.set({ row, kind });
+    this.actionReason.set('');
+    this.actionError.set(null);
+    this.scrollTo('review-action');
+  }
+
+  protected cancelAction(): void {
+    this.actionTarget.set(null);
+    this.actionReason.set('');
+  }
+
+  protected confirmAction(): void {
+    const target = this.actionTarget();
+    if (!target || this.busyId()) return;
+    const id = this.rowId(target.row);
+    if (!id) {
+      this.actionError.set('This submission is missing an identifier. Reload and try again.');
+      return;
+    }
+    const reason = this.actionReason().trim();
+    if (target.kind === 'reject' && reason.length < 3) return;
+
     this.busyId.set(id);
-    this.error.set(null);
-    this.products.approvePartner(id).subscribe({
-      next: () => {
-        this.busyId.set(null);
-        this.notice.set(`${row.name ?? 'Product'} approved and live.`);
-        this.load(this.status());
-      },
-      error: (err: ApiError) => {
-        this.busyId.set(null);
-        this.error.set(err.message);
-      },
-    });
+    this.actionError.set(null);
+    let request: Observable<{ message?: string }>;
+    switch (target.kind) {
+      case 'approve':
+        request = this.products.approvePartner(id);
+        break;
+      case 'reject':
+        request = this.products.rejectPartner(id, reason);
+        break;
+      case 'suspend':
+        request = this.products.suspendPartner(id);
+        break;
+      default:
+        request = this.products.deleteProduct(id);
+    }
+
+    request
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.busyId.set(null)),
+      )
+      .subscribe({
+        next: (response) => {
+          const name = target.row.name ?? 'Product';
+          this.notice.set(response.message ?? this.actionSuccessFallback(target, name));
+          this.cancelAction();
+          this.load();
+        },
+        error: (err: ApiError) => {
+          this.actionError.set(userError(err));
+        },
+      });
   }
 
-  protected startReject(row: AdminProduct): void {
-    this.rejecting.set(row);
-    this.rejectReason.set('');
+  protected actionTone(kind: ReviewActionKind): 'primary' | 'warn' | 'danger' {
+    if (kind === 'approve') return 'primary';
+    if (kind === 'suspend') return 'warn';
+    return 'danger';
   }
 
-  protected cancelReject(): void {
-    this.rejecting.set(null);
-    this.rejectReason.set('');
+  protected actionIcon(target: ReviewActionTarget): string {
+    switch (target.kind) {
+      case 'approve': return 'check_circle';
+      case 'reject': return 'cancel';
+      case 'suspend': return 'pause_circle';
+      default: return 'delete_forever';
+    }
   }
 
-  protected reject(): void {
-    const row = this.rejecting();
-    const reason = this.rejectReason().trim();
-    const id = String(row?._id ?? row?.id ?? '');
-    if (!row || !id || reason.length < 3) return;
-    this.busyId.set(id);
-    this.products.rejectPartner(id, reason).subscribe({
-      next: () => {
-        this.busyId.set(null);
-        this.notice.set(`${row.name ?? 'Product'} rejected. The partner can fix it and resubmit.`);
-        this.cancelReject();
-        this.load(this.status());
-      },
-      error: (err: ApiError) => {
-        this.busyId.set(null);
-        this.error.set(err.message);
-      },
-    });
+  protected actionTitle(target: ReviewActionTarget): string {
+    if (target.kind === 'approve') {
+      return this.statusOf(target.row) === 'suspended' ? 'Restore to catalog' : 'Approve product';
+    }
+    if (target.kind === 'reject') return 'Reject submission';
+    if (target.kind === 'suspend') return 'Suspend product';
+    return 'Delete product';
   }
 
-  protected remove(row: AdminProduct): void {
-    const id = String(row._id ?? row.id ?? '');
-    if (!id || this.busyId()) return;
-    const confirmed = typeof window === 'undefined'
-      ? true
-      : window.confirm(`Delete "${row.name ?? 'this product'}"? Store listings and available stock will be removed. If order history exists, the product is archived and its media is retained. Active orders or partner-held stock block deletion.`);
-    if (!confirmed) return;
-    this.busyId.set(id);
-    this.products.deleteProduct(id).subscribe({
-      next: (response) => {
-        this.busyId.set(null);
-        this.notice.set(response.message ?? `${row.name ?? 'Product'} deleted.`);
-        this.load(this.status());
-      },
-      error: (err: ApiError) => {
-        this.busyId.set(null);
-        this.error.set(err.message);
-      },
-    });
+  protected actionCopy(target: ReviewActionTarget): string {
+    const row = target.row;
+    if (target.kind === 'approve') {
+      if (this.statusOf(row) === 'suspended') {
+        return 'Restore this suspended submission to the catalog. It returns to approved status with the current supplier, pricing and media; paused store listings may need to be republished by their owners.';
+      }
+      const media = this.mediaCount(row);
+      return `Publish this submission to the catalog. The supplier receives ${this.money(row.supplierNetPrice)} per unit, resellers pay ${this.money(row.price)} and the retail price is ${this.money(row.retailPrice)}. Pricing is ${this.pricingLabel(row).toLowerCase()} and ${media} media file${media === 1 ? '' : 's'} are attached.`;
+    }
+    if (target.kind === 'reject') {
+      return 'Send this submission back to the partner. It returns to draft so the supplier can fix the issue and resubmit. Add a clear reason below.';
+    }
+    if (target.kind === 'suspend') {
+      return 'Remove this product from the catalog and pause published partner listings. The submission stays here for review.';
+    }
+    return 'Store listings and available stock will be removed. If order history exists, the product is archived and its media is kept. Active orders or partner-held stock block deletion.';
   }
 
-  protected suspend(row: AdminProduct): void {
-    const id = String(row._id ?? row.id ?? '');
-    if (!id) return;
-    this.busyId.set(id);
-    this.products.suspendPartner(id).subscribe({
-      next: () => {
-        this.busyId.set(null);
-        this.notice.set(`${row.name ?? 'Product'} suspended.`);
-        this.load(this.status());
-      },
-      error: (err: ApiError) => {
-        this.busyId.set(null);
-        this.error.set(err.message);
-      },
-    });
+  protected actionConfirmLabel(target: ReviewActionTarget): string {
+    if (target.kind === 'approve') {
+      return this.statusOf(target.row) === 'suspended' ? 'Restore product' : 'Approve product';
+    }
+    if (target.kind === 'reject') return 'Reject submission';
+    if (target.kind === 'suspend') return 'Suspend product';
+    return 'Delete product';
+  }
+
+  protected actionBusyLabel(target: ReviewActionTarget): string {
+    switch (target.kind) {
+      case 'approve': return this.statusOf(target.row) === 'suspended' ? 'Restoring…' : 'Approving…';
+      case 'reject': return 'Rejecting…';
+      case 'suspend': return 'Suspending…';
+      default: return 'Deleting…';
+    }
+  }
+
+  protected canApprove(row: AdminProduct): boolean {
+    return this.mediaCount(row) > 0 && this.pricingReady(row);
+  }
+
+  protected approvalBlockReason(row: AdminProduct): string {
+    if (this.mediaCount(row) === 0) return 'Add at least one image or video before approval.';
+    if (!this.pricingReady(row)) return this.pricingGateReason(row);
+    return 'Ready for approval.';
+  }
+
+  protected pricingReady(row: AdminProduct): boolean {
+    return row.supplierPricing?.['canPublish'] === true;
+  }
+
+  protected pricingGateReason(row: AdminProduct): string {
+    if (!row.supplierPricing) return 'Pricing has not been calculated.';
+    const reasons = row.supplierPricing['reasons'];
+    if (Array.isArray(reasons) && reasons[0]) return String(reasons[0]);
+    return 'Pricing must clear the approval gate.';
+  }
+
+  protected pricingTone(row: AdminProduct): string {
+    return String(row.supplierPricing?.['status'] ?? 'missing');
+  }
+
+  protected pricingLabel(row: AdminProduct): string {
+    switch (row.supplierPricing?.['status']) {
+      case 'healthy': return 'Healthy';
+      case 'thin': return 'Thin margin';
+      case 'blocked': return 'Blocked';
+      case 'incomplete': return 'Incomplete';
+      default: return 'Not calculated';
+    }
+  }
+
+  protected pricingHint(row: AdminProduct): string {
+    const notes = this.pricingNotes(row);
+    if (notes.length) return notes[0];
+    if (!row.supplierPricing) return 'Pricing has not been calculated.';
+    return 'Pricing clears the approval gate.';
+  }
+
+  protected pricingNotes(row: AdminProduct): string[] {
+    const pricing = row.supplierPricing;
+    if (!pricing) return ['Pricing has not been calculated.'];
+    const notes: string[] = [];
+    for (const key of ['warnings', 'reasons']) {
+      const values = pricing[key];
+      if (Array.isArray(values)) {
+        for (const value of values) {
+          const text = String(value ?? '').trim();
+          if (text) notes.push(text);
+        }
+      }
+    }
+    return Array.from(new Set(notes)).slice(0, 4);
+  }
+
+  protected numberField(row: AdminProduct, key: string): number | null {
+    const value = Number(row.supplierPricing?.[key]);
+    return Number.isFinite(value) ? value : null;
+  }
+
+  protected percent(value: number | null | undefined): string {
+    if (value === null || value === undefined || !Number.isFinite(Number(value))) return '—';
+    return `${(Number(value) * 100).toFixed(1)}%`;
+  }
+
+  protected statusOf(row: AdminProduct): PartnerApprovalStatus {
+    return row.approvalStatus ?? 'approved';
+  }
+
+  protected statusTone(row: AdminProduct): string {
+    const status = this.statusOf(row);
+    if (status === 'approved') return 'ok';
+    if (status === 'pending') return 'warn';
+    if (status === 'rejected') return 'bad';
+    return 'neutral';
+  }
+
+  protected statusLabel(row: AdminProduct): string {
+    const status = this.statusOf(row);
+    if (status === 'pending') return 'Pending review';
+    return status.charAt(0).toUpperCase() + status.slice(1);
+  }
+
+  protected supplierLocation(row: AdminProduct): string {
+    const location = row.location;
+    const value = [location?.city, location?.state, location?.country].filter(Boolean).join(', ');
+    return value || 'Location not supplied';
+  }
+
+  protected stockLabel(row: AdminProduct): string {
+    if (row.stock === null || row.stock === undefined) return 'Unlimited stock';
+    return row.stock > 0 ? `${row.stock} in stock` : 'Out of stock';
+  }
+
+  protected mediaCount(row: AdminProduct): number {
+    return (row.media?.length ?? 0) || this.legacyMediaCount(row);
   }
 
   protected cover(row: AdminProduct): string {
@@ -359,5 +494,54 @@ export class AdminPartnerProductsComponent implements OnInit {
   protected money(value: number | undefined | null): string {
     if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return '—';
     return `₦${value.toLocaleString('en-NG', { maximumFractionDigits: 0 })}`;
+  }
+
+  protected rowId(row: AdminProduct): string {
+    return String(row._id ?? row.id ?? '');
+  }
+
+  private actionSuccessFallback(target: ReviewActionTarget, name: string): string {
+    if (target.kind === 'approve') {
+      return this.statusOf(target.row) === 'suspended'
+        ? `${name} restored to the catalog.`
+        : `${name} approved and published.`;
+    }
+    if (target.kind === 'reject') return `${name} returned to the partner.`;
+    if (target.kind === 'suspend') return `${name} suspended.`;
+    return `${name} deleted.`;
+  }
+
+  private searchTextFor(row: AdminProduct): string {
+    return [
+      row.name,
+      row.supplierName,
+      row.category,
+      row.sku,
+      row.shortDesc,
+      row.location?.area,
+      row.location?.city,
+      row.location?.state,
+      row.location?.country,
+    ].filter(Boolean).join(' ').toLowerCase();
+  }
+
+  private submittedTime(row: AdminProduct): number {
+    if (!row.submittedAt) return 0;
+    const time = new Date(row.submittedAt).getTime();
+    return Number.isFinite(time) ? time : 0;
+  }
+
+  private ensureSelection(): void {
+    const visible = this.filteredRows();
+    const current = this.selectedId();
+    if (current && visible.some((row) => this.rowId(row) === current)) return;
+    this.selectedId.set(visible.length ? this.rowId(visible[0]) : null);
+  }
+
+  private scrollTo(id: string): void {
+    setTimeout(() => {
+      if (typeof document === 'undefined') return;
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 0);
   }
 }

@@ -1,0 +1,522 @@
+<section class="pipeline-page">
+  <async-page-header
+    eyebrow="People · Partner pipeline"
+    title="Partner pipeline"
+    subtitle="Inspect any member's prospect pipeline, stage health and follow-up risk. This view is read-only — stage moves and conversions stay with the owner and upline."
+  >
+    <span class="policy-pill"><mat-icon aria-hidden="true">visibility</mat-icon>Read-only</span>
+    <button mat-stroked-button type="button" (click)="reload()" [disabled]="!subject() || loading()">
+      <mat-icon aria-hidden="true">refresh</mat-icon>
+      Refresh
+    </button>
+  </async-page-header>
+
+  <section class="panel lookup-panel" aria-labelledby="member-lookup-title">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">Member lookup</p>
+        <h2 id="member-lookup-title">Find a member</h2>
+        <p class="muted small">Search by name, phone, username or email, then choose the pipeline to inspect.</p>
+      </div>
+      @if (subject()) {
+        <button mat-button type="button" (click)="focusMemberSearch()">
+          <mat-icon aria-hidden="true">sync_alt</mat-icon>
+          Switch member
+        </button>
+      }
+    </div>
+
+    <div class="search-box">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <input
+        id="member-search"
+        type="search"
+        [value]="memberQuery()"
+        (input)="onMemberQuery($event)"
+        placeholder="Name, phone, username or email"
+        aria-label="Search members" />
+      @if (memberQuery()) {
+        <button class="search-clear" type="button" aria-label="Clear member search" (click)="clearMemberSearch()">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      }
+    </div>
+
+    @if (searching()) {
+      <mat-progress-bar mode="indeterminate" aria-label="Searching members" />
+    }
+
+    @if (memberError(); as err) {
+      <div class="alert error compact" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <p>{{ err }}</p>
+        <button mat-button type="button" (click)="retryMemberSearch()">Retry</button>
+      </div>
+    } @else if (candidates().length > 0) {
+      <div class="member-grid">
+        @for (member of candidates(); track member.id) {
+          <button
+            type="button"
+            class="member-option"
+            (click)="selectMember(member)">
+            <async-avatar [photo]="member.profileImage" [name]="memberName(member)" size="sm" />
+            <span class="member-copy">
+              <strong>{{ memberName(member) }}</strong>
+              <span>&#64;{{ member.username }} · {{ memberContact(member) }}</span>
+            </span>
+            <mat-icon class="chevron" aria-hidden="true">chevron_right</mat-icon>
+          </button>
+        }
+      </div>
+    } @else if (searched() && !searching()) {
+      <p class="lookup-empty">
+        <mat-icon aria-hidden="true">search_off</mat-icon>
+        No members match that search. Try a name, phone number or username.
+      </p>
+    } @else if (!subject() && memberQuery().trim().length < 2) {
+      <p class="lookup-hint">
+        <mat-icon aria-hidden="true">info</mat-icon>
+        Type at least two characters to search the member directory.
+      </p>
+    }
+  </section>
+
+  @if (!subject()) {
+    <section class="onboarding-panel" aria-labelledby="onboarding-title">
+      <div class="onboarding-hero">
+        <div>
+          <p class="eyebrow">Read-only inspection</p>
+          <h2 id="onboarding-title">Select a member to inspect their pipeline</h2>
+          <p>Search the directory above. You will see stage distribution, conversion performance, stuck prospects and the full context behind every lead.</p>
+        </div>
+      </div>
+      <div class="subject-badges">
+        <span class="badge">Stage mix</span>
+        <span class="badge">Stuck thresholds</span>
+        <span class="badge">Lead history</span>
+      </div>
+      <p class="policy-note">
+        <mat-icon aria-hidden="true">lock</mat-icon>
+        Read-only: stage moves, conversions and follow-ups stay with the owner and upline.
+      </p>
+    </section>
+  } @else {
+    @if (subject(); as member) {
+      <section id="pipeline-context" class="panel subject-card" aria-labelledby="subject-title">
+        <async-avatar [photo]="member.profileImage" [name]="memberName(member)" size="lg" />
+        <div class="subject-copy">
+          <p class="eyebrow">Inspecting pipeline</p>
+          <h2 id="subject-title">{{ memberName(member) }}</h2>
+          <p class="subject-contact">&#64;{{ member.username }} · {{ memberContact(member) }}</p>
+          <div class="subject-badges">
+            <span class="badge">{{ member.accountState === 'partner' ? 'Partner' : 'Member' }}</span>
+            @if (member.role === 'admin') {
+              <span class="badge is-info">Admin</span>
+            }
+            @if (member.suspended) {
+              <span class="badge is-bad">Suspended</span>
+            }
+          </div>
+        </div>
+        <div class="subject-actions">
+          <button mat-flat-button color="primary" type="button" (click)="openMember(member.id)">
+            <mat-icon aria-hidden="true">person_search</mat-icon>
+            Member 360
+          </button>
+        </div>
+      </section>
+
+      @if (loading()) {
+        <mat-progress-bar mode="indeterminate" aria-label="Loading pipeline" />
+      }
+
+      @if (pipelineError() && items().length === 0 && !loading()) {
+        <async-error-state [message]="pipelineError()!" context="this member's pipeline">
+          <button mat-stroked-button type="button" (click)="reload()">Try again</button>
+        </async-error-state>
+      } @else if (!loading() && totalItems() === 0) {
+        <section class="panel">
+          <async-empty-state
+            icon="person_add"
+            title="No prospects in this pipeline"
+            message="This member has not added anyone to their pipeline yet. Prospect records and follow-ups are owned by the member and their upline."
+          >
+            <button mat-stroked-button type="button" (click)="openMember(member.id)">Open Member 360</button>
+          </async-empty-state>
+        </section>
+      } @else if (items().length > 0) {
+        @if (pipelineError(); as err) {
+          <div class="alert error" role="alert">
+            <mat-icon aria-hidden="true">error_outline</mat-icon>
+            <p>{{ err }}</p>
+            <button mat-button type="button" (click)="reload()">Retry</button>
+          </div>
+        }
+
+        <section class="summary-grid" aria-label="Pipeline summary">
+          <div class="summary-card">
+            <span class="summary-icon"><mat-icon aria-hidden="true">groups</mat-icon></span>
+            <div>
+              <span>Total prospects</span>
+              <strong>{{ totalItems() | number }}</strong>
+              <small>Added to this pipeline</small>
+            </div>
+          </div>
+          <div class="summary-card">
+            <span class="summary-icon is-info"><mat-icon aria-hidden="true">pending_actions</mat-icon></span>
+            <div>
+              <span>Active</span>
+              <strong>{{ activeCount() | number }}</strong>
+              <small>Still in play</small>
+            </div>
+          </div>
+          <div class="summary-card">
+            <span class="summary-icon is-ok"><mat-icon aria-hidden="true">task_alt</mat-icon></span>
+            <div>
+              <span>Converted</span>
+              <strong>{{ convertedCount() | number }}</strong>
+              <small>Joined as partners</small>
+            </div>
+          </div>
+          <div class="summary-card">
+            <span class="summary-icon" [class.is-bad]="stuckCount() > 0"><mat-icon aria-hidden="true">schedule</mat-icon></span>
+            <div>
+              <span>Stuck</span>
+              <strong>{{ stuckCount() | number }}</strong>
+              <small>{{ stuckDetail() }}</small>
+            </div>
+          </div>
+          <div class="summary-card">
+            <span class="summary-icon is-warn"><mat-icon aria-hidden="true">trending_up</mat-icon></span>
+            <div>
+              <span>Conversion</span>
+              <strong>{{ conversionRate() }}%</strong>
+              <small>Converted ÷ total</small>
+            </div>
+          </div>
+        </section>
+
+        @if (worstStuck(); as worst) {
+          <div class="attention-strip" role="status">
+            <span class="attention-icon"><mat-icon aria-hidden="true">schedule</mat-icon></span>
+            <div class="attention-copy">
+              <strong>{{ stuckCount() }} prospect{{ stuckCount() === 1 ? '' : 's' }} past their stage threshold</strong>
+              <small>{{ worst.name }} has been in {{ worst.stage }} for {{ worst.daysInStage }} days — {{ worst.overBy }} over the {{ worst.limit }}-day limit. Follow-ups stay with the owner and upline.</small>
+            </div>
+            @if (stuckOnly()) {
+              <button mat-button type="button" (click)="clearProspectFilters()">Clear filter</button>
+            } @else {
+              <button mat-stroked-button type="button" (click)="showStuckOnly()">Show stuck only</button>
+            }
+          </div>
+        }
+
+        <section class="panel funnel-panel" aria-labelledby="funnel-title">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Stage distribution</p>
+              <h2 id="funnel-title">Pipeline movement</h2>
+              <p class="muted small">Click a stage to filter the prospect list. Converted and Closed are terminal stages.</p>
+            </div>
+            @if (hasFilters()) {
+              <button mat-button type="button" (click)="clearProspectFilters()">Clear filters</button>
+            }
+          </div>
+          <div class="funnel">
+            @for (entry of stageCounts(); track entry.stage) {
+              <button
+                type="button"
+                class="stage-tile"
+                [attr.data-tone]="stageTone(entry.stage)"
+                [class.is-active]="stageFilter() === entry.stage"
+                [attr.aria-pressed]="stageFilter() === entry.stage"
+                (click)="toggleStage(entry.stage)">
+                <span class="stage-label"><span class="stage-dot"></span>{{ entry.stage }}</span>
+                <strong>{{ entry.count | number }}</strong>
+                <span class="stage-bar"><i [style.width.%]="stagePercent(entry.stage)"></i></span>
+                <span class="stage-meta">{{ stagePercent(entry.stage) | number:'1.0-0' }}% of pipeline</span>
+              </button>
+            }
+          </div>
+        </section>
+
+        <div class="pipeline-layout" [class.has-selection]="!!selectedLead()">
+          <section id="prospect-list" class="panel prospect-panel" aria-labelledby="prospect-list-title">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Prospect list</p>
+                <h2 id="prospect-list-title">Pipeline prospects</h2>
+                <p class="muted small">
+                  {{ filtered().length }} shown · {{ totalItems() }} total
+                  @if (items().length < totalItems()) { · loaded first {{ items().length }} }
+                </p>
+              </div>
+              <span class="count">{{ filtered().length }}</span>
+            </div>
+
+            <div class="list-tools">
+              <div class="search-box">
+                <mat-icon aria-hidden="true">search</mat-icon>
+                <input
+                  type="search"
+                  [value]="leadQuery()"
+                  (input)="onLeadQuery($event)"
+                  placeholder="Search prospects, phone, source or notes"
+                  aria-label="Search prospects" />
+                @if (leadQuery()) {
+                  <button class="search-clear" type="button" aria-label="Clear prospect search" (click)="clearLeadQuery()">
+                    <mat-icon aria-hidden="true">close</mat-icon>
+                  </button>
+                }
+              </div>
+              <button
+                type="button"
+                class="toggle-chip"
+                [class.is-active]="stuckOnly()"
+                [attr.aria-pressed]="stuckOnly()"
+                (click)="toggleStuckOnly()">
+                <mat-icon aria-hidden="true">schedule</mat-icon>
+                Stuck only
+                <span>{{ stuckCount() }}</span>
+              </button>
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="sort-field">
+                <mat-label>Sort</mat-label>
+                <mat-select [value]="sort()" (selectionChange)="setSort($event.value)">
+                  @for (option of sortOptions; track option.value) {
+                    <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            </div>
+
+            @if (stageFilter() || stuckOnly()) {
+              <div class="active-filters">
+                @if (stageFilter(); as stage) {
+                  <button type="button" class="active-filter" (click)="clearStage()">
+                    Stage: {{ stage }}
+                    <mat-icon aria-hidden="true">close</mat-icon>
+                  </button>
+                }
+                @if (stuckOnly()) {
+                  <button type="button" class="active-filter is-warn" (click)="toggleStuckOnly()">
+                    Stuck only
+                    <mat-icon aria-hidden="true">close</mat-icon>
+                  </button>
+                }
+              </div>
+            }
+
+            @if (filtered().length === 0) {
+              <async-empty-state
+                icon="filter_alt_off"
+                [title]="hasFilters() ? 'No prospects match' : 'No prospects in this pipeline'"
+                [message]="hasFilters() ? 'Clear the stage, stuck or search filters to see the full pipeline.' : 'No prospect records are available for this member.'"
+              >
+                @if (hasFilters()) {
+                  <button mat-stroked-button type="button" (click)="clearProspectFilters()">Clear filters</button>
+                }
+              </async-empty-state>
+            } @else {
+              <div class="lead-list">
+                @for (lead of filtered(); track lead.id) {
+                  <button
+                    type="button"
+                    class="lead-card"
+                    [class.is-selected]="selectedLeadId() === lead.id"
+                    [attr.aria-current]="selectedLeadId() === lead.id ? 'true' : null"
+                    (click)="selectLead(lead)">
+                    <span class="lead-body">
+                      <span class="lead-head">
+                        <strong>{{ names(lead) }}</strong>
+                        <span class="lead-pills">
+                          <span class="dp-status {{ toneOf(lead) }}">{{ stageOf(lead) }}</span>
+                          @if (stuckDays(lead); as days) {
+                            <span class="stuck-pill"><mat-icon aria-hidden="true">schedule</mat-icon>{{ days }}d stuck</span>
+                          }
+                        </span>
+                      </span>
+                      <span class="lead-sub">
+                        {{ lead.prospectPhone || 'No phone' }}
+                        @if (lead.prospectEmail) { · {{ lead.prospectEmail }} }
+                      </span>
+                      <span class="lead-meta">
+                        <span>{{ lead.prospectSource || 'Source not set' }}</span>
+                        @if (lead.relationship) { <span>{{ lead.relationship }}</span> }
+                        @if (lead.priority === 'high') { <span class="priority-pill">High priority</span> }
+                        <span>Touched {{ (lead.updatedAt | date:'mediumDate') || '—' }}</span>
+                      </span>
+                    </span>
+                    <mat-icon class="chevron" aria-hidden="true">chevron_right</mat-icon>
+                  </button>
+                }
+              </div>
+            }
+          </section>
+
+          <aside id="lead-detail" class="panel lead-detail" aria-label="Prospect detail">
+            @if (selectedLead(); as lead) {
+              <div class="detail-top">
+                <button mat-button type="button" class="back-button" (click)="clearLeadSelection()">
+                  <mat-icon aria-hidden="true">arrow_back</mat-icon>
+                  Prospects
+                </button>
+                <span class="detail-ref">Prospect {{ shortId(lead.id) }}</span>
+              </div>
+
+              <div class="detail-head">
+                <div class="detail-pills">
+                  <span class="dp-status {{ toneOf(lead) }}">{{ stageOf(lead) }}</span>
+                  @if (stuckDays(lead); as days) {
+                    <span class="stuck-pill"><mat-icon aria-hidden="true">schedule</mat-icon>{{ days }}d in stage</span>
+                  }
+                  @if (lead.priority === 'high') {
+                    <span class="priority-pill">High priority</span>
+                  }
+                </div>
+                <h2>{{ names(lead) }}</h2>
+                <p class="detail-meta">
+                  <mat-icon aria-hidden="true">source</mat-icon>
+                  {{ lead.prospectSource || 'Source not set' }}
+                  <span class="dot" aria-hidden="true">·</span>
+                  <mat-icon aria-hidden="true">event</mat-icon>
+                  Added {{ (lead.createdAt | date:'mediumDate') || 'date unavailable' }}
+                </p>
+              </div>
+
+              <div class="contact-grid">
+                @if (lead.prospectPhone) {
+                  <a class="contact-tile" [href]="'tel:' + lead.prospectPhone">
+                    <small>Phone</small>
+                    <strong>{{ lead.prospectPhone }}</strong>
+                  </a>
+                }
+                @if (lead.prospectEmail) {
+                  <a class="contact-tile" [href]="'mailto:' + lead.prospectEmail">
+                    <small>Email</small>
+                    <strong>{{ lead.prospectEmail }}</strong>
+                  </a>
+                }
+                <div class="contact-tile">
+                  <small>Best time to call</small>
+                  <strong>{{ lead.bestTimeToCall || 'Not set' }}</strong>
+                </div>
+                <div class="contact-tile">
+                  <small>Consent</small>
+                  <strong>{{ lead.consentToContact ? 'Granted' : 'Not recorded' }}</strong>
+                </div>
+              </div>
+
+              <section class="detail-section" aria-labelledby="position-title">
+                <div class="section-head"><h3 id="position-title">Pipeline position</h3></div>
+                <div class="position-grid">
+                  <div class="position-item">
+                    <span>Stage</span>
+                    <strong>{{ stageOf(lead) }}</strong>
+                  </div>
+                  <div class="position-item">
+                    <span>In stage since</span>
+                    <strong>{{ (stageEnteredOn(lead) | date:'mediumDate') || 'Unknown' }}</strong>
+                  </div>
+                  <div class="position-item">
+                    <span>Last touch</span>
+                    <strong>{{ (lead.updatedAt | date:'mediumDate') || 'Unknown' }}</strong>
+                  </div>
+                  @if (lead.convertedAt) {
+                    <div class="position-item">
+                      <span>Converted</span>
+                      <strong>{{ lead.convertedAt | date:'mediumDate' }}</strong>
+                    </div>
+                  }
+                  @if (stuckEntry(lead); as stuck) {
+                    <div class="position-item is-warn">
+                      <span>Stuck</span>
+                      <strong>{{ stuck.daysInStage }}d · {{ stuck.overBy }}d over {{ stuck.limit }}d limit</strong>
+                    </div>
+                  }
+                </div>
+              </section>
+
+              @if (lead.notes) {
+                <section class="detail-section" aria-labelledby="notes-title">
+                  <div class="section-head"><h3 id="notes-title">Notes</h3></div>
+                  <p class="notes">{{ lead.notes }}</p>
+                </section>
+              }
+
+              <section class="detail-section" aria-labelledby="history-title">
+                <div class="section-head"><h3 id="history-title">Stage history</h3></div>
+                @if (stageHistory(lead).length > 0) {
+                  <ol class="timeline">
+                    @for (entry of stageHistory(lead); track $index) {
+                      <li>
+                        <span class="timeline-dot" aria-hidden="true"></span>
+                        <div>
+                          <strong>{{ fromStage(entry) }} → {{ entry.to || 'Updated' }}</strong>
+                          <small>
+                            {{ (entry.at | date:'medium') || 'Date unavailable' }}
+                            @if (entry.byName) { · {{ entry.byName }} }
+                          </small>
+                        </div>
+                      </li>
+                    }
+                  </ol>
+                } @else {
+                  <p class="muted">No stage moves recorded for this prospect.</p>
+                }
+              </section>
+
+              <section class="detail-section" aria-labelledby="activity-title">
+                <div class="section-head"><h3 id="activity-title">Recent activity</h3></div>
+                @if (recentActivity(lead).length > 0) {
+                  <ul class="activity-list">
+                    @for (activity of recentActivity(lead); track $index) {
+                      <li>
+                        <span class="activity-icon"><mat-icon aria-hidden="true">{{ communicationIcon(activity.type) }}</mat-icon></span>
+                        <div class="activity-copy">
+                          <strong>{{ communicationLabel(activity.type) }} · {{ interestLabel(activity.interestLevel) }}</strong>
+                          <small>
+                            {{ (activity.date | date:'medium') || 'Date unavailable' }}
+                            @if (activity.createdByName) { · {{ activity.createdByName }} }
+                          </small>
+                          @if (activity.outcome) {
+                            <span class="activity-outcome">{{ activity.outcome }}</span>
+                          }
+                          @if (activity.description) {
+                            <p>{{ activity.description }}</p>
+                          }
+                          @if (activity.followUpAction || activity.followUpDate) {
+                            <small class="follow-up">
+                              <mat-icon aria-hidden="true">event_repeat</mat-icon>
+                              Follow-up: {{ activity.followUpAction || 'Scheduled' }}
+                              @if (activity.followUpDate) { · {{ activity.followUpDate | date:'mediumDate' }} }
+                            </small>
+                          }
+                        </div>
+                      </li>
+                    }
+                  </ul>
+                } @else {
+                  <p class="muted">No communications logged for this prospect.</p>
+                }
+              </section>
+
+              <div class="policy-note detail-policy">
+                <mat-icon aria-hidden="true">lock</mat-icon>
+                <p><strong>Read-only view.</strong> Stage moves, conversions and follow-ups stay with the owner and upline. Use Member 360 to review the owner's account.</p>
+                @if (subject(); as member) {
+                  <button mat-stroked-button type="button" (click)="openMember(member.id)">Member 360</button>
+                }
+              </div>
+            } @else {
+              <async-empty-state
+                icon="person_search"
+                title="Select a prospect"
+                message="Choose a prospect from the list to inspect contact details, notes, stage history and logged activity."
+              />
+            }
+          </aside>
+        </div>
+      }
+    }
+  }
+</section>

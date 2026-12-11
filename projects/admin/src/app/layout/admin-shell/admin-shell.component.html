@@ -2,10 +2,18 @@
   <button class="scrim" type="button" [class.visible]="menuOpen()" (click)="close()" aria-label="Close navigation"></button>
 
   <aside class="side" [class.open]="menuOpen()" aria-label="Admin navigation">
-    <a class="brand" routerLink="/dashboard" (click)="close()" aria-label="MarketSpase Admin dashboard">
-      <async-brand-logo [variant]="theme() === 'light' ? 'full-dark' : 'full-white'" height="28px" alt="" />
-      <span>Admin</span>
-    </a>
+    <header class="side-head">
+      <a class="brand" routerLink="/dashboard" (click)="close()" aria-label="MarketSpase Admin dashboard">
+        <async-brand-logo [variant]="theme() === 'light' ? 'full-dark' : 'full-white'" height="27px" alt="" />
+        <span class="brand-copy">
+          <strong>Admin console</strong>
+          <small>Operations</small>
+        </span>
+      </a>
+      <button class="rail-close" type="button" (click)="close()" aria-label="Close admin navigation">
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+    </header>
 
     <div class="rail-scroll">
       <div class="nav-search">
@@ -15,7 +23,7 @@
           type="search"
           [value]="query()"
           (input)="query.set($any($event.target).value)"
-          placeholder="Search menu"
+          placeholder="Search pages and tasks"
           aria-label="Search admin menu"
           autocomplete="off"
         />
@@ -30,91 +38,46 @@
 
       <nav class="rail-nav" aria-label="Admin sections">
         @if (query().trim() && filteredGroups().length === 0) {
-          <p class="rail-empty">No menu items match “{{ query() }}”.</p>
+          <div class="rail-empty">
+            <mat-icon aria-hidden="true">search_off</mat-icon>
+            <p>No pages or tasks match <strong>"{{ query() }}"</strong>.</p>
+          </div>
         }
 
-        @if (!query().trim() && favoriteItems().length > 0) {
-          <section class="rail-group rail-shortcuts" aria-label="Pinned pages">
-            <p class="rail-label rail-label--static">
-              <mat-icon aria-hidden="true">star</mat-icon>
-              <span>Pinned</span>
-            </p>
-            @for (item of favoriteItems(); track item.link) {
-              <div class="rail-row">
-                <a
-                  class="rail-item"
-                  [routerLink]="item.link"
-                  [class.active]="isActive(item.link)"
-                  [attr.aria-current]="isActive(item.link) ? 'page' : null"
-                  (click)="close()"
-                  [title]="item.label">
-                  <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
-                  <span>{{ item.label }}</span>
-                </a>
-                <button
-                  class="fav-btn fav-btn--on"
-                  type="button"
-                  (click)="toggleFavorite(item.link, $event)"
-                  [attr.aria-label]="'Unpin ' + item.label"
-                  aria-pressed="true"
-                  title="Unpin from top">
-                  <mat-icon aria-hidden="true">star</mat-icon>
-                </button>
-              </div>
-            }
-          </section>
-        }
+        @if (!query().trim() && (favoriteItems().length > 0 || recentItems().length > 0)) {
+          <section class="rail-quick" aria-label="Quick access">
+            <p class="rail-quick-title"><mat-icon aria-hidden="true">bolt</mat-icon><span>Quick access</span></p>
 
-        @if (!query().trim() && recentItems().length > 0) {
-          <section class="rail-group rail-shortcuts" aria-label="Recent pages">
-            <p class="rail-label rail-label--static">
-              <mat-icon aria-hidden="true">history</mat-icon>
-              <span>Recent</span>
-            </p>
-            @for (item of recentItems(); track item.link) {
-              <div class="rail-row">
-                <a
-                  class="rail-item"
-                  [routerLink]="item.link"
-                  [class.active]="isActive(item.link)"
-                  [attr.aria-current]="isActive(item.link) ? 'page' : null"
-                  (click)="close()"
-                  [title]="item.label">
-                  <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
-                  <span>{{ item.label }}</span>
-                </a>
-                <button
-                  class="fav-btn"
-                  type="button"
-                  (click)="toggleFavorite(item.link, $event)"
-                  [attr.aria-label]="'Pin ' + item.label"
-                  aria-pressed="false"
-                  title="Pin to top">
-                  <mat-icon aria-hidden="true">star_border</mat-icon>
-                </button>
-              </div>
-            }
-          </section>
-        }
-
-        @for (group of filteredGroups(); track group.key) {
-          <section class="rail-group">
-            <button
-              class="rail-label"
-              type="button"
-              (click)="toggleGroup(group)"
-              [attr.aria-expanded]="isGroupOpen(group)"
-              [attr.aria-controls]="'nav-group-' + group.key">
-              <mat-icon aria-hidden="true">{{ group.icon }}</mat-icon>
-              <span>{{ group.label }}</span>
-              @if (groupHasActive(group) && !isGroupOpen(group)) {
-                <span class="rail-dot" aria-hidden="true"></span>
+            @if (favoriteItems().length > 0) {
+              <p class="rail-sublabel">Pinned</p>
+              @for (item of favoriteItems(); track item.link) {
+                <div class="rail-row">
+                  <a
+                    class="rail-item"
+                    [routerLink]="item.link"
+                    [class.active]="isActive(item.link)"
+                    [attr.aria-current]="isActive(item.link) ? 'page' : null"
+                    (click)="close()"
+                    [title]="item.label">
+                    <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+                    <span>{{ item.label }}</span>
+                  </a>
+                  <button
+                    class="fav-btn fav-btn--on"
+                    type="button"
+                    (click)="toggleFavorite(item.link, $event)"
+                    [attr.aria-label]="'Unpin ' + item.label"
+                    aria-pressed="true"
+                    title="Unpin from top">
+                    <mat-icon aria-hidden="true">star</mat-icon>
+                  </button>
+                </div>
               }
-              <mat-icon class="rail-chevron" aria-hidden="true">{{ isGroupOpen(group) ? 'expand_less' : 'expand_more' }}</mat-icon>
-            </button>
+            }
 
-            <div class="rail-items" [id]="'nav-group-' + group.key" [hidden]="!isGroupOpen(group)">
-              @for (item of group.children; track item.link) {
+            @if (recentItems().length > 0) {
+              <p class="rail-sublabel">Recent</p>
+              @for (item of recentItems(); track item.link) {
                 <div class="rail-row">
                   <a
                     class="rail-item"
@@ -128,19 +91,65 @@
                   </a>
                   <button
                     class="fav-btn"
-                    [class.fav-btn--on]="isFavorite(item.link)"
                     type="button"
                     (click)="toggleFavorite(item.link, $event)"
-                    [attr.aria-label]="(isFavorite(item.link) ? 'Unpin ' : 'Pin ') + item.label"
-                    [attr.aria-pressed]="isFavorite(item.link)"
-                    [title]="isFavorite(item.link) ? 'Unpin from top' : 'Pin to top'">
-                    <mat-icon aria-hidden="true">{{ isFavorite(item.link) ? 'star' : 'star_border' }}</mat-icon>
+                    [attr.aria-label]="'Pin ' + item.label"
+                    aria-pressed="false"
+                    title="Pin to top">
+                    <mat-icon aria-hidden="true">star_border</mat-icon>
                   </button>
                 </div>
               }
-            </div>
+            }
           </section>
         }
+
+        <div class="rail-sections">
+          @for (group of filteredGroups(); track group.key) {
+            <section class="rail-group" [class.is-active-group]="groupHasActive(group)">
+              <button
+                class="rail-label"
+                type="button"
+                (click)="toggleGroup(group)"
+                [attr.aria-expanded]="isGroupOpen(group)"
+                [attr.aria-controls]="'nav-group-' + group.key">
+                <mat-icon aria-hidden="true">{{ group.icon }}</mat-icon>
+                <span>{{ group.label }}</span>
+                @if (groupHasActive(group) && !isGroupOpen(group)) {
+                  <span class="rail-dot" aria-hidden="true"></span>
+                }
+                <mat-icon class="rail-chevron" aria-hidden="true">{{ isGroupOpen(group) ? 'expand_less' : 'expand_more' }}</mat-icon>
+              </button>
+
+              <div class="rail-items" [id]="'nav-group-' + group.key" [hidden]="!isGroupOpen(group)">
+                @for (item of group.children; track item.link) {
+                  <div class="rail-row">
+                    <a
+                      class="rail-item"
+                      [routerLink]="item.link"
+                      [class.active]="isActive(item.link)"
+                      [attr.aria-current]="isActive(item.link) ? 'page' : null"
+                      (click)="close()"
+                      [title]="item.label">
+                      <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+                      <span>{{ item.label }}</span>
+                    </a>
+                    <button
+                      class="fav-btn"
+                      [class.fav-btn--on]="isFavorite(item.link)"
+                      type="button"
+                      (click)="toggleFavorite(item.link, $event)"
+                      [attr.aria-label]="(isFavorite(item.link) ? 'Unpin ' : 'Pin ') + item.label"
+                      [attr.aria-pressed]="isFavorite(item.link)"
+                      [title]="isFavorite(item.link) ? 'Unpin from top' : 'Pin to top'">
+                      <mat-icon aria-hidden="true">{{ isFavorite(item.link) ? 'star' : 'star_border' }}</mat-icon>
+                    </button>
+                  </div>
+                }
+              </div>
+            </section>
+          }
+        </div>
       </nav>
     </div>
 
@@ -151,13 +160,16 @@
           <strong>{{ user()?.name }} {{ user()?.surname }}</strong>
           <small>{{ user()?.email }}</small>
         </div>
+        <span class="user-role">Admin</span>
       </div>
       <div class="side-actions">
         <a [href]="platformUrl" target="_blank" rel="noopener">
-          <mat-icon aria-hidden="true">open_in_new</mat-icon> Partner app
+          <mat-icon aria-hidden="true">open_in_new</mat-icon>
+          Partner app
         </a>
         <button type="button" (click)="signOut()">
-          <mat-icon aria-hidden="true">logout</mat-icon> Sign out
+          <mat-icon aria-hidden="true">logout</mat-icon>
+          Sign out
         </button>
       </div>
     </footer>
@@ -168,11 +180,18 @@
       <button class="menu-btn" type="button" (click)="toggleMenu()" [attr.aria-expanded]="menuOpen()" aria-label="Open admin navigation">
         <mat-icon aria-hidden="true">{{ menuOpen() ? 'close' : 'menu' }}</mat-icon>
       </button>
+
       <div class="topbar-title">
-        <span>MarketSpase</span>
-        <strong>Admin console</strong>
+        <span>{{ activeGroupLabel() }}</span>
+        <strong>{{ activeLeafLabel() }}</strong>
       </div>
+
       <div class="top-actions">
+        <button class="top-search" type="button" (click)="openSearch()" aria-label="Search admin menu" title="Search menu (Ctrl K)">
+          <mat-icon aria-hidden="true">search</mat-icon>
+          <span>Search</span>
+          <kbd aria-hidden="true">Ctrl K</kbd>
+        </button>
         <button class="theme-toggle" type="button" (click)="toggleTheme()" [attr.aria-label]="theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'">
           <mat-icon aria-hidden="true">{{ theme() === 'dark' ? 'light_mode' : 'dark_mode' }}</mat-icon>
         </button>

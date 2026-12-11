@@ -2,6 +2,7 @@ export interface AdminStoreSummary {
   id: string;
   slug: string;
   name: string;
+  tagline?: string;
   logo: string;
   banner: string;
   status: 'draft' | 'published' | 'suspended';

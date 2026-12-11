@@ -24,6 +24,21 @@ export interface OnboardingPartner {
   upgradedAt?: string | null;
   kycStatus: KycStatus;
   activatedAt: string | null;
+  capabilities?: {
+    activated?: boolean;
+    kycVerified?: boolean;
+    suspended?: boolean;
+    canActivate?: boolean;
+    canTrade?: boolean;
+    canFundCampaign?: boolean;
+    canOpenStore?: boolean;
+    canBuyResale?: boolean;
+    canSupplyProducts?: boolean;
+    canReceiveCommissions?: boolean;
+    canWithdraw?: boolean;
+    canTransferOut?: boolean;
+    canUsePartnerWorkspace?: boolean;
+  };
   createdAt?: string | null;
   emailVerified: boolean;
   mentorContactPreference?: MentorContactPreference;

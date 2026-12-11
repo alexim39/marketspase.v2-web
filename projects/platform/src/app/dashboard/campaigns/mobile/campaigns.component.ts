@@ -132,10 +132,12 @@ export class CampaignsMobileComponent implements OnInit {
 
   protected readonly partner = computed(() => this.status()?.partner ?? null);
   protected readonly wallet = computed(() => Number(this.partner()?.balance ?? 0));
-  protected readonly eligible = computed(() => (
-    this.partner()?.accountState === 'partner'
-    && this.partner()?.kycStatus === 'verified'
-  ));
+  protected readonly eligible = computed(() => {
+    const partner = this.partner();
+    if (!partner) return false;
+    if (partner.capabilities?.canFundCampaign === true) return true;
+    return partner.kycStatus === 'verified' && !partner.capabilities?.suspended;
+  });
   protected readonly stepTitle = computed(() => this.stepTitles[this.step() - 1]);
   protected readonly stepLede = computed(() => this.stepLedes[this.step() - 1]);
 

@@ -1,0 +1,635 @@
+<section class="activation-page">
+  <async-page-header
+    eyebrow="People · Partner activation"
+    title="Partner activation"
+    subtitle="Fulfil starter orders, review identity checks and keep the activation queue moving. Every fulfilment, refund and identity decision is manual and audited."
+  >
+    <span class="policy-pill"><mat-icon aria-hidden="true">verified_user</mat-icon>Manual review</span>
+    <button mat-stroked-button type="button" (click)="reload()" [disabled]="refreshing()">
+      <mat-icon aria-hidden="true">refresh</mat-icon>
+      Refresh
+    </button>
+  </async-page-header>
+
+  <async-admin-activation-summary [summary]="summary()" [loading]="summaryLoading()" />
+
+  <div class="tab-bar" role="tablist" aria-label="Activation workspaces">
+    <button
+      id="orders-tab"
+      type="button"
+      role="tab"
+      class="tab-button"
+      [class.is-active]="tab() === 'orders'"
+      [attr.aria-selected]="tab() === 'orders'"
+      aria-controls="orders-panel"
+      [attr.aria-label]="'Orders, ' + (paidWaiting() ?? 0) + ' paid orders waiting'"
+      (click)="setTab('orders')">
+      <mat-icon aria-hidden="true">shopping_bag</mat-icon>
+      <span>Orders</span>
+      @if ((paidWaiting() ?? 0) > 0) {
+        <span class="tab-badge is-hot">{{ paidWaiting() }}</span>
+      }
+    </button>
+    <button
+      id="kyc-tab"
+      type="button"
+      role="tab"
+      class="tab-button"
+      [class.is-active]="tab() === 'kyc'"
+      [attr.aria-selected]="tab() === 'kyc'"
+      aria-controls="kyc-panel"
+      [attr.aria-label]="'Identity checks, ' + (kycWaiting() ?? 0) + ' pending reviews'"
+      (click)="setTab('kyc')">
+      <mat-icon aria-hidden="true">verified_user</mat-icon>
+      <span>Identity checks</span>
+      @if ((kycWaiting() ?? 0) > 0) {
+        <span class="tab-badge is-hot">{{ kycWaiting() }}</span>
+      }
+    </button>
+  </div>
+
+  @if (actionError(); as err) {
+    <div class="alert error" role="alert">
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      <p>{{ err }}</p>
+      <button mat-icon-button type="button" aria-label="Dismiss error" (click)="actionError.set(null)">
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+    </div>
+  }
+
+  @if (tab() === 'orders') {
+    <section id="orders-panel" role="tabpanel" aria-labelledby="orders-tab" class="tab-panel">
+      <div class="filter-bar">
+        <div class="filter-group" role="group" aria-label="Filter orders by status">
+          <span class="filter-label">Status</span>
+          @for (filter of orderStatusFilters; track filter.value) {
+            <button
+              type="button"
+              class="filter-chip"
+              [class.is-active]="orderStatus() === filter.value"
+              [attr.aria-pressed]="orderStatus() === filter.value"
+              (click)="setOrderStatus(filter.value)">
+              {{ filter.label }}
+            </button>
+          }
+        </div>
+        <div class="filter-group" role="group" aria-label="Filter orders by plan">
+          <span class="filter-label">Plan</span>
+          @for (filter of tierFilters; track filter.value) {
+            <button
+              type="button"
+              class="filter-chip"
+              [class.is-active]="orderTier() === filter.value"
+              [attr.aria-pressed]="orderTier() === filter.value"
+              (click)="setOrderTier(filter.value)">
+              {{ filter.label }}
+            </button>
+          }
+        </div>
+        @if (hasOrderFilters()) {
+          <button mat-button type="button" class="filter-reset" (click)="clearOrderFilters()">Reset</button>
+        }
+      </div>
+
+      <div class="workspace" [class.has-selection]="!!selectedOrder()">
+        <section id="orders-list" class="panel list-panel" aria-labelledby="orders-title">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Fulfilment</p>
+              <h2 id="orders-title">Starter orders</h2>
+              <p class="muted small">
+                Page {{ ordersPage() }} of {{ ordersPages() }} · {{ ordersPageStart() }}–{{ ordersPageEnd() }} of {{ ordersTotal() }}
+              </p>
+            </div>
+            <span class="count">{{ ordersTotal() }}</span>
+          </div>
+
+          @if (ordersLoading() && orders().length === 0) {
+            <mat-progress-bar mode="indeterminate" aria-label="Loading orders" />
+          } @else if (ordersError() && orders().length === 0) {
+            <async-error-state [message]="ordersError()!" context="starter orders">
+              <button mat-stroked-button type="button" (click)="loadOrders()">Try again</button>
+            </async-error-state>
+          } @else if (orders().length === 0) {
+            <async-empty-state
+              icon="receipt_long"
+              [title]="orderEmptyTitle()"
+              [message]="orderEmptyMessage()">
+              @if (orderStatus() === 'Paid') {
+                <button mat-stroked-button type="button" (click)="viewFulfilledOrders()">View fulfilled orders</button>
+              } @else if (hasOrderFilters()) {
+                <button mat-stroked-button type="button" (click)="clearOrderFilters()">Clear filters</button>
+              }
+            </async-empty-state>
+          } @else {
+            @if (ordersLoading()) {
+              <mat-progress-bar mode="indeterminate" aria-label="Refreshing orders" />
+            }
+            @if (ordersError(); as err) {
+              <div class="inline-alert" role="alert">
+                <mat-icon aria-hidden="true">error_outline</mat-icon>
+                <p>{{ err }}</p>
+                <button mat-button type="button" (click)="loadOrders()">Retry</button>
+              </div>
+            }
+
+            <div class="order-list">
+              @for (order of orders(); track order.id) {
+                <button
+                  type="button"
+                  class="order-card"
+                  [class.is-selected]="selectedOrderId() === order.id"
+                  [attr.aria-current]="selectedOrderId() === order.id ? 'true' : null"
+                  (click)="selectOrder(order)">
+                  <span class="order-icon" [class.is-signature]="order.tier === 'signature'">
+                    <mat-icon aria-hidden="true">{{ planIcon(order) }}</mat-icon>
+                  </span>
+                  <span class="order-body">
+                    <span class="order-head">
+                      <strong>{{ order.partner.name }}</strong>
+                      <span [class]="orderStatusClass(order.status)">{{ order.status }}</span>
+                    </span>
+                    <span class="order-sub">{{ order.productName }} · {{ kindLabel(order.kind) }}</span>
+                    <span class="order-meta">
+                      <span class="mono">{{ order.orderNumber }}</span>
+                      <span>{{ planLabel(order) }}</span>
+                      <span class="amount">₦{{ order.amount | number: '1.0-0' }}</span>
+                      <span>{{ (order.createdAt | date: 'mediumDate') || 'Date unavailable' }}</span>
+                      <span>{{ orderDestination(order) }}</span>
+                    </span>
+                  </span>
+                  <mat-icon class="chevron" aria-hidden="true">chevron_right</mat-icon>
+                </button>
+              }
+            </div>
+
+            @if (ordersPages() > 1) {
+              <div class="pager">
+                <span class="muted">Page {{ ordersPage() }} of {{ ordersPages() }}</span>
+                <span class="spacer"></span>
+                <button mat-stroked-button type="button" (click)="ordersPageBy(-1)" [disabled]="ordersPage() <= 1 || ordersLoading()">Previous</button>
+                <button mat-stroked-button type="button" (click)="ordersPageBy(1)" [disabled]="ordersPage() >= ordersPages() || ordersLoading()">Next</button>
+              </div>
+            }
+          }
+        </section>
+
+        <aside id="order-detail" class="panel detail-panel" aria-label="Order detail">
+          @if (selectedOrder(); as order) {
+            <div class="detail-top">
+              <button mat-button type="button" class="back-button" (click)="clearOrderSelection()">
+                <mat-icon aria-hidden="true">arrow_back</mat-icon>
+                Orders
+              </button>
+              <span class="detail-ref">{{ order.orderNumber }}</span>
+            </div>
+
+            <div class="detail-head">
+              <div class="detail-pills">
+                <span [class]="orderStatusClass(order.status)">{{ order.status }}</span>
+                <span class="status-pill is-plan">{{ planLabel(order) }}</span>
+                <span class="status-pill">{{ kindLabel(order.kind) }}</span>
+              </div>
+              <h2>{{ order.orderNumber }}</h2>
+              <p class="detail-meta">
+                <mat-icon aria-hidden="true">event</mat-icon>
+                Placed {{ (order.createdAt | date: 'medium') || 'date unavailable' }}
+                <span class="dot" aria-hidden="true">·</span>
+                {{ order.partner.name }}
+              </p>
+            </div>
+
+            @if (fulfilTarget(); as target) {
+              <div id="order-action" class="action-bar is-primary" role="region" aria-live="polite">
+                <span class="action-icon"><mat-icon aria-hidden="true">local_shipping</mat-icon></span>
+                <div class="action-copy">
+                  <p class="eyebrow">Confirm fulfilment</p>
+                  <strong>{{ target.orderNumber }}</strong>
+                  <small>This marks the order fulfilled, activates {{ target.partner.name }} and releases eligible commission entries. The decision is audited.</small>
+                </div>
+                <div class="action-buttons">
+                  <button mat-flat-button color="primary" type="button" (click)="submitFulfil()" [disabled]="busyId() === target.id">
+                    {{ busyId() === target.id ? 'Fulfilling…' : 'Fulfil order' }}
+                  </button>
+                  <button mat-button type="button" (click)="cancelOrderAction()" [disabled]="busyId() === target.id">Cancel</button>
+                </div>
+              </div>
+            } @else if (refundTarget(); as target) {
+              <div id="order-action" class="action-bar is-danger" role="region" aria-live="polite">
+                <span class="action-icon"><mat-icon aria-hidden="true">undo</mat-icon></span>
+                <div class="action-copy">
+                  <p class="eyebrow">Refund order</p>
+                  <strong>{{ target.orderNumber }} · {{ target.partner.name }}</strong>
+                  <small>
+                    @if (target.kind === 'upgrade') {
+                      This credits ₦{{ target.amount | number: '1.0-0' }} back to the wallet and returns the account to the Essential plan. The original activation stays active.
+                    } @else {
+                      This credits ₦{{ target.amount | number: '1.0-0' }} back to the member wallet, returns the account to member status and cancels the queue entry.
+                    }
+                  </small>
+                </div>
+                <mat-form-field appearance="outline" subscriptSizing="dynamic" class="action-field">
+                  <mat-label>Refund reason</mat-label>
+                  <textarea
+                    matInput
+                    rows="2"
+                    [value]="refundReason()"
+                    (input)="refundReason.set($any($event.target).value)"
+                    maxlength="500"
+                    placeholder="Faulty product, chargeback, admin correction…"></textarea>
+                </mat-form-field>
+                <div class="action-buttons">
+                  <button
+                    mat-flat-button
+                    color="warn"
+                    type="button"
+                    (click)="submitRefund()"
+                    [disabled]="busyId() === target.id || refundReason().trim().length < 3">
+                    {{ busyId() === target.id ? 'Refunding…' : 'Confirm refund' }}
+                  </button>
+                  <button mat-button type="button" (click)="cancelOrderAction()" [disabled]="busyId() === target.id">Cancel</button>
+                </div>
+              </div>
+            }
+
+            <div class="member-card">
+              <span class="member-avatar">{{ initials(order.partner.name) }}</span>
+              <div class="member-copy">
+                <strong>{{ order.partner.name }}</strong>
+                <span>Member account</span>
+              </div>
+              <button mat-stroked-button type="button" (click)="openMember(order.partner.id)">
+                <mat-icon aria-hidden="true">person_search</mat-icon>
+                Member 360
+              </button>
+            </div>
+
+            <div class="metric-grid">
+              <div class="metric">
+                <span>Amount</span>
+                <strong>₦{{ order.amount | number: '1.0-0' }}</strong>
+              </div>
+              <div class="metric">
+                <span>Plan</span>
+                <strong>{{ planLabel(order) }}</strong>
+              </div>
+              <div class="metric">
+                <span>Type</span>
+                <strong>{{ kindLabel(order.kind) }}</strong>
+              </div>
+              <div class="metric">
+                <span>Payment</span>
+                <strong>{{ order.paymentMethod || 'Not recorded' }}</strong>
+              </div>
+            </div>
+
+            <section class="detail-section" aria-labelledby="shipping-title">
+              <div class="section-head"><h3 id="shipping-title">Shipping</h3></div>
+              <div class="info-card">
+                <strong>{{ order.shipping.fullName || 'Recipient not recorded' }}</strong>
+                <span>{{ order.shipping.phone || 'Phone not recorded' }}</span>
+                <span>{{ order.shipping.street || 'Street not recorded' }}</span>
+                <span>{{ order.shipping.city || 'City not recorded' }}, {{ order.shipping.state || 'State not recorded' }}</span>
+                <span>{{ order.shipping.country || 'Country not recorded' }}</span>
+                @if (order.shipping.notes) {
+                  <p>{{ order.shipping.notes }}</p>
+                }
+              </div>
+            </section>
+
+            <section class="detail-section" aria-labelledby="order-timeline-title">
+              <div class="section-head"><h3 id="order-timeline-title">Order timeline</h3></div>
+              <ol class="timeline">
+                @for (event of selectedOrderEvents(); track $index) {
+                  <li>
+                    <span class="timeline-dot" aria-hidden="true"></span>
+                    <div>
+                      <strong>{{ event.label }}</strong>
+                      <small>{{ event.at | date: 'medium' }}</small>
+                    </div>
+                  </li>
+                }
+              </ol>
+            </section>
+
+            @if (order.refundReason) {
+              <div class="info-card is-danger">
+                <h3>Refund reason</h3>
+                <p>{{ order.refundReason }}</p>
+                @if (order.refundedAt) {
+                  <small>Refunded {{ order.refundedAt | date: 'medium' }}</small>
+                }
+              </div>
+            }
+
+            @if (order.adminNote) {
+              <div class="info-card">
+                <h3>Admin note</h3>
+                <p>{{ order.adminNote }}</p>
+              </div>
+            }
+
+            @if (!fulfilTarget() && !refundTarget()) {
+              <div class="detail-actions">
+                @if (order.status === 'Paid') {
+                  <button mat-flat-button color="primary" type="button" (click)="startFulfil(order)" [disabled]="!!busyId() || ordersLoading()">
+                    <mat-icon aria-hidden="true">local_shipping</mat-icon>
+                    Fulfil order
+                  </button>
+                }
+                @if (order.status === 'Paid' || order.status === 'Fulfilled') {
+                  <button mat-stroked-button type="button" class="danger" (click)="startRefund(order)" [disabled]="!!busyId() || ordersLoading()">
+                    <mat-icon aria-hidden="true">undo</mat-icon>
+                    Refund order
+                  </button>
+                }
+                @if (order.status === 'Refunded' || order.status === 'Cancelled') {
+                  <span class="status-note">No further action is available for this order.</span>
+                }
+              </div>
+            }
+          } @else {
+            <async-empty-state
+              icon="receipt_long"
+              title="Select an order"
+              message="Choose a starter order from the list to inspect its plan, shipping details, timeline and available actions."
+            />
+          }
+        </aside>
+      </div>
+    </section>
+  } @else {
+    <section id="kyc-panel" role="tabpanel" aria-labelledby="kyc-tab" class="tab-panel">
+      <div class="filter-bar">
+        <div class="filter-group" role="group" aria-label="Filter identity checks by status">
+          <span class="filter-label">Status</span>
+          @for (filter of kycFilters; track filter.value) {
+            <button
+              type="button"
+              class="filter-chip"
+              [class.is-active]="kycStatus() === filter.value"
+              [attr.aria-pressed]="kycStatus() === filter.value"
+              (click)="setKycStatus(filter.value)">
+              {{ filter.label }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="workspace" [class.has-selection]="!!selectedKyc()">
+        <section id="kyc-list" class="panel list-panel" aria-labelledby="kyc-title">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Identity review</p>
+              <h2 id="kyc-title">Verification queue</h2>
+              <p class="muted small">
+                Page {{ kycPage() }} of {{ kycPages() }} · {{ kycPageStart() }}–{{ kycPageEnd() }} of {{ kycTotal() }}
+              </p>
+            </div>
+            <span class="count">{{ kycTotal() }}</span>
+          </div>
+
+          @if (kycLoading() && kycRows().length === 0) {
+            <mat-progress-bar mode="indeterminate" aria-label="Loading identity checks" />
+          } @else if (kycError() && kycRows().length === 0) {
+            <async-error-state [message]="kycError()!" context="identity checks">
+              <button mat-stroked-button type="button" (click)="loadKyc()">Try again</button>
+            </async-error-state>
+          } @else if (kycRows().length === 0) {
+            <async-empty-state
+              icon="verified_user"
+              [title]="kycEmptyTitle()"
+              [message]="kycEmptyMessage()">
+              @if (kycStatus() === 'pending') {
+                <button mat-stroked-button type="button" (click)="viewVerifiedKyc()">View verified checks</button>
+              } @else if (kycStatus()) {
+                <button mat-stroked-button type="button" (click)="viewAllKyc()">View all checks</button>
+              }
+            </async-empty-state>
+          } @else {
+            @if (kycLoading()) {
+              <mat-progress-bar mode="indeterminate" aria-label="Refreshing identity checks" />
+            }
+            @if (kycError(); as err) {
+              <div class="inline-alert" role="alert">
+                <mat-icon aria-hidden="true">error_outline</mat-icon>
+                <p>{{ err }}</p>
+                <button mat-button type="button" (click)="loadKyc()">Retry</button>
+              </div>
+            }
+
+            <div class="kyc-list">
+              @for (row of kycRows(); track row.partner.id) {
+                <button
+                  type="button"
+                  class="kyc-card"
+                  [class.is-selected]="selectedKycId() === row.partner.id"
+                  [attr.aria-current]="selectedKycId() === row.partner.id ? 'true' : null"
+                  (click)="selectKyc(row)">
+                  <span class="member-avatar">{{ initials(row.partner.name) }}</span>
+                  <span class="kyc-body">
+                    <span class="kyc-head">
+                      <strong>{{ row.partner.name }}</strong>
+                      <span [class]="kycStatusClass(row.status)">{{ kycStatusLabel(row.status) }}</span>
+                    </span>
+                    <span class="kyc-sub">{{ kycSub(row) }}</span>
+                    <span class="kyc-meta">
+                      <span>Submitted {{ row.submittedAt | date: 'mediumDate' }}</span>
+                      @if (row.status === 'pending') {
+                        @if (waitingDays(row.submittedAt); as days) {
+                          <span class="aging" [class.is-over]="days >= 3">{{ days }}d waiting</span>
+                        }
+                      } @else if (row.reviewedAt) {
+                        <span>Reviewed {{ row.reviewedAt | date: 'mediumDate' }}</span>
+                      }
+                    </span>
+                  </span>
+                  <mat-icon class="chevron" aria-hidden="true">chevron_right</mat-icon>
+                </button>
+              }
+            </div>
+
+            @if (kycPages() > 1) {
+              <div class="pager">
+                <span class="muted">Page {{ kycPage() }} of {{ kycPages() }}</span>
+                <span class="spacer"></span>
+                <button mat-stroked-button type="button" (click)="kycPageBy(-1)" [disabled]="kycPage() <= 1 || kycLoading()">Previous</button>
+                <button mat-stroked-button type="button" (click)="kycPageBy(1)" [disabled]="kycPage() >= kycPages() || kycLoading()">Next</button>
+              </div>
+            }
+          }
+        </section>
+
+        <aside id="kyc-detail" class="panel detail-panel" aria-label="Identity check detail">
+          @if (selectedKyc(); as row) {
+            <div class="detail-top">
+              <button mat-button type="button" class="back-button" (click)="clearKycSelection()">
+                <mat-icon aria-hidden="true">arrow_back</mat-icon>
+                Identity checks
+              </button>
+              <span class="detail-ref">{{ row.partner.email || row.partner.id }}</span>
+            </div>
+
+            <div class="detail-head">
+              <div class="detail-pills">
+                <span [class]="kycStatusClass(row.status)">{{ kycStatusLabel(row.status) }}</span>
+                <span class="status-pill is-plan">{{ idTypeLabel(row.idType) }}</span>
+              </div>
+              <h2>{{ row.partner.name }}</h2>
+              <p class="detail-meta">
+                <mat-icon aria-hidden="true">event</mat-icon>
+                Submitted {{ (row.submittedAt | date: 'medium') || 'date unavailable' }}
+              </p>
+            </div>
+
+            @if (verifyTarget(); as target) {
+              <div id="kyc-action" class="action-bar is-primary" role="region" aria-live="polite">
+                <span class="action-icon"><mat-icon aria-hidden="true">verified_user</mat-icon></span>
+                <div class="action-copy">
+                  <p class="eyebrow">Confirm verification</p>
+                  <strong>{{ target.partner.name }}</strong>
+                  <small>Mark this identity check verified only after confirming the submitted details. This identity decision is audited.</small>
+                </div>
+                <div class="action-buttons">
+                  <button mat-flat-button color="primary" type="button" (click)="submitVerify()" [disabled]="busyId() === target.partner.id">
+                    {{ busyId() === target.partner.id ? 'Verifying…' : 'Confirm verification' }}
+                  </button>
+                  <button mat-button type="button" (click)="cancelKycAction()" [disabled]="busyId() === target.partner.id">Cancel</button>
+                </div>
+              </div>
+            } @else if (rejectTarget(); as target) {
+              <div id="kyc-action" class="action-bar is-danger" role="region" aria-live="polite">
+                <span class="action-icon"><mat-icon aria-hidden="true">block</mat-icon></span>
+                <div class="action-copy">
+                  <p class="eyebrow">Reject identity check</p>
+                  <strong>{{ target.partner.name }}</strong>
+                  <small>The member sees this note and can correct the submission. An activated partner needs a separate refund action if activation must be reversed.</small>
+                </div>
+                <mat-form-field appearance="outline" subscriptSizing="dynamic" class="action-field">
+                  <mat-label>Reason shown to the member</mat-label>
+                  <textarea
+                    matInput
+                    rows="2"
+                    [value]="rejectNote()"
+                    (input)="rejectNote.set($any($event.target).value)"
+                    maxlength="500"
+                    placeholder="Document unclear, name mismatch, expired document…"></textarea>
+                </mat-form-field>
+                <div class="action-buttons">
+                  <button
+                    mat-flat-button
+                    color="warn"
+                    type="button"
+                    (click)="submitReject()"
+                    [disabled]="busyId() === target.partner.id || rejectNote().trim().length < 3">
+                    {{ busyId() === target.partner.id ? 'Rejecting…' : 'Reject submission' }}
+                  </button>
+                  <button mat-button type="button" (click)="cancelKycAction()" [disabled]="busyId() === target.partner.id">Cancel</button>
+                </div>
+              </div>
+            }
+
+            <div class="member-card">
+              <span class="member-avatar">{{ initials(row.partner.name) }}</span>
+              <div class="member-copy">
+                <strong>{{ row.partner.name }}</strong>
+                <span>{{ row.partner.username ? '@' + row.partner.username : 'Member account' }} · {{ memberContact(row) }}</span>
+              </div>
+              <button mat-stroked-button type="button" (click)="openMember(row.partner.id)">
+                <mat-icon aria-hidden="true">person_search</mat-icon>
+                Member 360
+              </button>
+            </div>
+
+            <div class="metric-grid">
+              <div class="metric">
+                <span>ID type</span>
+                <strong>{{ idTypeLabel(row.idType) }}</strong>
+              </div>
+              <div class="metric">
+                <span>ID ending</span>
+                <strong>{{ row.idLast4 || 'Not recorded' }}</strong>
+              </div>
+              <div class="metric">
+                <span>Date of birth</span>
+                <strong>{{ (row.dateOfBirth | date: 'mediumDate') || 'Not recorded' }}</strong>
+              </div>
+              <div class="metric">
+                <span>Country</span>
+                <strong>{{ row.country || 'Not recorded' }}</strong>
+              </div>
+            </div>
+
+            <section class="detail-section" aria-labelledby="address-title">
+              <div class="section-head"><h3 id="address-title">Address</h3></div>
+              <div class="info-card">
+                @if (row.address || row.city || row.state) {
+                  <strong>{{ row.address || 'Street not recorded' }}</strong>
+                  <span>{{ locationLabel(row.city, row.state) }}</span>
+                  <span>{{ row.country || 'Country not recorded' }}</span>
+                } @else {
+                  <p>Address not recorded for this submission.</p>
+                }
+              </div>
+            </section>
+
+            <section class="detail-section" aria-labelledby="review-title">
+              <div class="section-head"><h3 id="review-title">Review</h3></div>
+              <div class="info-card">
+                <div class="review-grid">
+                  <span>
+                    <small>Submitted</small>
+                    <strong>{{ row.submittedAt | date: 'medium' }}</strong>
+                  </span>
+                  <span>
+                    <small>Reviewed</small>
+                    <strong>{{ row.reviewedAt ? (row.reviewedAt | date: 'medium') : 'Awaiting manual review' }}</strong>
+                  </span>
+                </div>
+                @if (row.reviewNote) {
+                  <p>{{ row.reviewNote }}</p>
+                }
+              </div>
+            </section>
+
+            @if (selectedKycLegacy()) {
+              <div class="legacy-note">
+                <mat-icon aria-hidden="true">info</mat-icon>
+                <p>This legacy submission does not include document metadata. Verify only using information you can independently confirm.</p>
+              </div>
+            }
+
+            <div class="policy-note">
+              <mat-icon aria-hidden="true">lock</mat-icon>
+              <p><strong>Manual identity review.</strong> Verify only when the submitted details match the member. Every decision is audited.</p>
+            </div>
+
+            @if (!verifyTarget() && !rejectTarget()) {
+              <div class="detail-actions">
+                @if (row.status === 'pending') {
+                  <button mat-flat-button color="primary" type="button" (click)="startVerify(row)" [disabled]="!!busyId() || kycLoading()">
+                    <mat-icon aria-hidden="true">verified_user</mat-icon>
+                    Verify identity
+                  </button>
+                  <button mat-stroked-button type="button" class="danger" (click)="startReject(row)" [disabled]="!!busyId() || kycLoading()">
+                    <mat-icon aria-hidden="true">block</mat-icon>
+                    Reject submission
+                  </button>
+                } @else {
+                  <span class="status-note">This identity check has already been {{ row.status }}.</span>
+                }
+              </div>
+            }
+          } @else {
+            <async-empty-state
+              icon="verified_user"
+              title="Select an identity check"
+              message="Choose a submission from the queue to review the identity details, address and decision history."
+            />
+          }
+        </aside>
+      </div>
+    </section>
+  }
+</section>

@@ -1,0 +1,392 @@
+<section class="growth-page">
+  <async-page-header
+    eyebrow="Growth · Campaigns"
+    title="Growth campaigns"
+    subtitle="Monitor live campaigns, run fair partner allocation, close out spend and measure attribution. New campaigns activate automatically; Pending is reserved for legacy review."
+  >
+    <button mat-flat-button color="primary" type="button" (click)="runAll()" [disabled]="allocating() || loading()">
+      <mat-icon aria-hidden="true">hub</mat-icon>
+      {{ allocating() ? 'Allocating...' : 'Run allocation' }}
+    </button>
+    <button mat-stroked-button type="button" (click)="reload()" [disabled]="loading()">
+      <mat-icon aria-hidden="true">refresh</mat-icon>
+      Refresh
+    </button>
+  </async-page-header>
+
+  @if (error(); as err) {
+    <div class="alert error" role="alert">
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      <p>{{ err }}</p>
+      <button mat-icon-button type="button" (click)="error.set(null)" aria-label="Dismiss error"><mat-icon aria-hidden="true">close</mat-icon></button>
+    </div>
+  }
+
+  @if (budgetSummary(); as summary) {
+    <section class="summary-grid" aria-label="Growth campaign summary">
+      <div class="summary-card">
+        <span class="summary-icon"><mat-icon aria-hidden="true">hub</mat-icon></span>
+        <div><span>Active campaigns</span><strong>{{ summary.count }}</strong><small>{{ queue().length }} partner{{ queue().length === 1 ? '' : 's' }} waiting</small></div>
+      </div>
+      <div class="summary-card">
+        <span class="summary-icon is-info"><mat-icon aria-hidden="true">account_balance_wallet</mat-icon></span>
+        <div><span>Total budget</span><strong>₦{{ summary.total | number:'1.0-0' }}</strong><small>Active campaign pool</small></div>
+      </div>
+      <div class="summary-card">
+        <span class="summary-icon is-warn"><mat-icon aria-hidden="true">trending_up</mat-icon></span>
+        <div><span>Spent</span><strong>₦{{ summary.spent | number:'1.0-0' }}</strong><small>{{ summary.spendPct | number:'1.0-0' }}% of budget</small></div>
+      </div>
+      <div class="summary-card">
+        <span class="summary-icon is-ok"><mat-icon aria-hidden="true">savings</mat-icon></span>
+        <div><span>Remaining</span><strong>₦{{ summary.remaining | number:'1.0-0' }}</strong><small>Available to allocate</small></div>
+      </div>
+      <div class="summary-card">
+        <span class="summary-icon"><mat-icon aria-hidden="true">groups</mat-icon></span>
+        <div><span>Partner fill</span><strong>{{ summary.fillPct | number:'1.0-0' }}%</strong><small>{{ summary.allocated }}/{{ summary.capacity }} partners placed</small></div>
+        <span class="summary-meter" aria-hidden="true"><i [style.width.%]="summary.fillPct"></i></span>
+      </div>
+    </section>
+  }
+
+  <div class="growth-layout">
+    <section class="panel campaigns-panel" aria-labelledby="campaigns-title">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">Campaigns</p>
+          <h2 id="campaigns-title">Live campaigns and close-out queue</h2>
+          <p class="muted small">Pending campaigns auto-activate after 6 hours when the owner and flight still qualify.</p>
+        </div>
+        <span class="count">{{ campaignTotal() }}</span>
+      </div>
+
+      <div class="filters" role="group" aria-label="Filter campaigns by status">
+        @for (filter of filters; track filter.value) {
+          <button
+            type="button"
+            [class.active]="status() === filter.value"
+            [attr.aria-pressed]="status() === filter.value"
+            (click)="setStatus(filter.value)">
+            {{ filter.label }}
+          </button>
+        }
+      </div>
+
+      @if (rejectTarget(); as target) {
+        <div id="campaign-action" class="action-bar is-danger" role="region" aria-live="polite">
+          <span class="action-icon"><mat-icon aria-hidden="true">block</mat-icon></span>
+          <div class="action-copy">
+            <p class="eyebrow">Reject campaign</p>
+            <strong>{{ target.name }}</strong>
+            <small>The full remaining budget is returned to {{ target.owner?.name || 'the owner' }} and the campaign closes.</small>
+          </div>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="action-field">
+            <mat-label>Reason</mat-label>
+            <textarea matInput rows="2" [ngModel]="rejectReason()" (ngModelChange)="rejectReason.set($event)" placeholder="Budget below pilot minimum, brief incomplete..."></textarea>
+          </mat-form-field>
+          <div class="action-buttons">
+            <button mat-flat-button color="warn" type="button" (click)="submitReject()" [disabled]="busyId() === target.id || rejectReason().trim().length < 3">Reject &amp; refund</button>
+            <button mat-button type="button" (click)="cancelPanels()" [disabled]="busyId() === target.id">Cancel</button>
+          </div>
+        </div>
+      }
+
+      @if (endTarget(); as target) {
+        <div id="campaign-action" class="action-bar is-warning" role="region" aria-live="polite">
+          <span class="action-icon"><mat-icon aria-hidden="true">stop_circle</mat-icon></span>
+          <div class="action-copy">
+            <p class="eyebrow">Close campaign</p>
+            <strong>{{ target.name }}</strong>
+            <small>Report actual ad spend. Remaining budget is credited back to {{ target.owner?.name || 'the owner' }}.</small>
+          </div>
+          <div class="end-fields">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Recorded spend (₦)</mat-label>
+              <input matInput type="number" [ngModel]="spentAmount()" (ngModelChange)="spentAmount.set($event)" [min]="0" [max]="target.budget.total - target.budget.refunded" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Close-out note</mat-label>
+              <input matInput [ngModel]="endNote()" (ngModelChange)="endNote.set($event)" placeholder="Meta ads 1-14 Nov, reach 12.4k" />
+            </mat-form-field>
+          </div>
+          <div class="action-buttons">
+            <span class="refund-preview">Refund preview: <strong>₦{{ refundPreview(target) | number:'1.0-0' }}</strong></span>
+            <button mat-flat-button color="primary" type="button" (click)="submitEnd()" [disabled]="busyId() === target.id">End campaign</button>
+            <button mat-button type="button" (click)="cancelPanels()" [disabled]="busyId() === target.id">Cancel</button>
+          </div>
+        </div>
+      }
+
+      @if (loading()) {
+        <mat-progress-bar mode="indeterminate" aria-label="Loading campaigns" />
+      }
+
+      @if (campaigns().length === 0 && !loading()) {
+        <async-empty-state
+          icon="campaign"
+          [title]="status() ? 'No ' + status().toLowerCase() + ' campaigns' : 'No campaigns yet'"
+          message="Campaigns created by partners appear here for monitoring, allocation and close-out."
+          next="Check another status filter or wait for the next funded campaign."
+        />
+      } @else {
+        <div class="campaign-list">
+          @for (campaign of campaigns(); track campaign.id) {
+            <article class="campaign-card">
+              <div class="card-head">
+                <div class="campaign-ident">
+                  <span class="campaign-icon"><mat-icon aria-hidden="true">campaign</mat-icon></span>
+                  <div>
+                    <strong>{{ campaign.name }}</strong>
+                    <p>{{ campaign.owner?.name || 'Owner unavailable' }} <span class="muted">· {{ campaign.owner?.email || 'No email' }}</span></p>
+                  </div>
+                </div>
+                <span [class]="statusClass(campaign.status)">{{ campaign.status }}</span>
+              </div>
+
+              <div class="campaign-metrics">
+                <div><span>Budget</span><strong>₦{{ campaign.budget.total | number:'1.0-0' }}</strong></div>
+                <div><span>Remaining</span><strong>₦{{ campaign.budget.remaining | number:'1.0-0' }}</strong></div>
+                <div><span>Partners</span><strong>{{ campaign.capacity.allocated }}/{{ campaign.capacity.total }}</strong></div>
+                <div><span>Week cap</span><strong>{{ campaign.capacity.maxPerWeek }}</strong></div>
+              </div>
+
+              <div class="campaign-progress">
+                <div>
+                  <div class="progress-label"><span>Spend</span><strong>{{ spendPct(campaign) | number:'1.0-0' }}%</strong></div>
+                  <span class="progress-track" role="progressbar" [attr.aria-label]="'Spend for ' + campaign.name" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="spendPct(campaign)"><i [style.width.%]="spendPct(campaign)"></i></span>
+                </div>
+                <div>
+                  <div class="progress-label"><span>Partner fill</span><strong>{{ fillPct(campaign) | number:'1.0-0' }}%</strong></div>
+                  <span class="progress-track is-fill" role="progressbar" [attr.aria-label]="'Partner fill for ' + campaign.name" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="fillPct(campaign)"><i [style.width.%]="fillPct(campaign)"></i></span>
+                </div>
+              </div>
+
+              <div class="campaign-meta">
+                <span><mat-icon aria-hidden="true">event</mat-icon>{{ flightLabel(campaign) }}</span>
+                <span><mat-icon aria-hidden="true">location_on</mat-icon>{{ statesLabel(campaign) }}</span>
+                <span><mat-icon aria-hidden="true">confirmation_number</mat-icon>{{ campaign.trackingCode || 'No tracking code' }}</span>
+              </div>
+
+              @if (campaign.status === 'Pending' || campaign.status === 'Active' || campaign.status === 'Paused') {
+                <div class="campaign-actions">
+                  @if (campaign.status === 'Pending') {
+                    <button mat-flat-button color="primary" type="button" (click)="activate(campaign)" [disabled]="busyId() === campaign.id">Activate</button>
+                    <button mat-button type="button" class="danger" (click)="startReject(campaign)" [disabled]="busyId() === campaign.id">Reject &amp; refund</button>
+                  }
+                  @if (campaign.status === 'Active') {
+                    <button mat-button type="button" (click)="pause(campaign)" [disabled]="busyId() === campaign.id">Pause</button>
+                    <button mat-stroked-button type="button" (click)="runOne(campaign)" [disabled]="allocating() || busyId() === campaign.id">Allocate</button>
+                    <button mat-button type="button" (click)="startEnd(campaign)" [disabled]="busyId() === campaign.id">End</button>
+                  }
+                  @if (campaign.status === 'Paused') {
+                    <button mat-button type="button" (click)="resume(campaign)" [disabled]="busyId() === campaign.id">Resume</button>
+                    <button mat-button type="button" (click)="startEnd(campaign)" [disabled]="busyId() === campaign.id">End</button>
+                  }
+                </div>
+              }
+            </article>
+          }
+        </div>
+
+        @if (campaignPages() > 1) {
+          <div class="pager">
+            <span class="muted">Page {{ campaignPageNumber() }} of {{ campaignPages() }} · {{ campaignTotal() }} campaigns</span>
+            <span class="spacer"></span>
+            <button mat-stroked-button type="button" (click)="pageCampaigns(-1)" [disabled]="campaignPageNumber() <= 1 || loading()">Previous</button>
+            <button mat-stroked-button type="button" (click)="pageCampaigns(1)" [disabled]="campaignPageNumber() >= campaignPages() || loading()">Next</button>
+          </div>
+        }
+      }
+    </section>
+
+    <aside class="panel queue-panel" aria-labelledby="queue-title">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">Fair allocation</p>
+          <h2 id="queue-title">Activation queue</h2>
+          <p class="muted small">{{ eligibleQueue().length }} eligible partner{{ eligibleQueue().length === 1 ? '' : 's' }} ready</p>
+        </div>
+        <span class="count">{{ queue().length }}</span>
+      </div>
+
+      @if (queueLoading()) {
+        <mat-progress-bar mode="indeterminate" aria-label="Loading activation queue" />
+      }
+
+      @if (queue().length === 0 && !queueLoading()) {
+        <async-empty-state
+          icon="task_alt"
+          title="The activation queue is clear"
+          message="No eligible partners are waiting for a campaign placement right now."
+        />
+      } @else {
+        <div class="queue-list">
+          @for (row of queue(); track row.queueEntryId) {
+            <article class="queue-row">
+              <span class="queue-position">#{{ row.position }}</span>
+              <div class="queue-main">
+                <strong>{{ row.partner?.name || 'Missing partner' }}</strong>
+                <p>{{ row.partner?.state || 'State unknown' }} · waiting {{ row.waitDays }} days · KYC {{ row.partner?.kycStatus || 'unknown' }}</p>
+                @if (!row.eligible) {
+                  <p class="queue-reason">{{ row.reasons.join(' · ') }}</p>
+                }
+              </div>
+              <span class="eligibility" [class.ok]="row.eligible">{{ row.eligible ? 'Eligible' : 'Blocked' }}</span>
+            </article>
+          }
+        </div>
+      }
+    </aside>
+  </div>
+
+  <section class="panel allocation-panel" aria-labelledby="allocation-title">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">Placement controls</p>
+        <h2 id="allocation-title">Allocation desk</h2>
+        <p class="muted small">Manual placement bypasses the fairness score but still obeys campaign capacity, budget, weekly caps and partner eligibility. Every override and reversal is audited.</p>
+      </div>
+      <span class="count">{{ allocations().length }} active</span>
+    </div>
+
+    @if (reverseTarget(); as target) {
+      <div id="allocation-action" class="action-bar is-danger" role="region" aria-live="polite">
+        <span class="action-icon"><mat-icon aria-hidden="true">undo</mat-icon></span>
+        <div class="action-copy">
+          <p class="eyebrow">Reverse placement</p>
+          <strong>{{ target.partner?.name || 'Partner' }} · {{ target.campaign?.name || 'Campaign' }}</strong>
+          <small>The partner returns to the queue and the campaign slot/cost is released. This is audited.</small>
+        </div>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="action-field">
+          <mat-label>Reason</mat-label>
+          <textarea matInput rows="2" [ngModel]="reverseReason()" (ngModelChange)="reverseReason.set($event)" maxlength="500" placeholder="Wrong owner, duplicate allocation, data correction..."></textarea>
+        </mat-form-field>
+        <div class="action-buttons">
+          <button mat-flat-button color="warn" type="button" (click)="submitReverse()" [disabled]="reversingId() === target.id || reverseReason().trim().length < 3">
+            {{ reversingId() === target.id ? 'Reversing...' : 'Reverse allocation' }}
+          </button>
+          <button mat-button type="button" (click)="cancelReverse()" [disabled]="reversingId() === target.id">Cancel</button>
+        </div>
+      </div>
+    }
+
+    <div class="placement-card">
+      <div class="placement-copy">
+        <strong>Place a queued partner manually</strong>
+        <p class="muted small">Use when a verified placement needs an operator correction.</p>
+        @if (eligibleQueue().length === 0 && !queueLoading()) {
+          <p class="placement-hint"><mat-icon aria-hidden="true">info</mat-icon> No eligible partners are queued, so manual placement is unavailable.</p>
+        }
+      </div>
+      <div class="placement-form">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Active campaign</mat-label>
+          <mat-select [ngModel]="overrideCampaignId()" (ngModelChange)="overrideCampaignId.set($event)">
+            @for (campaign of activeCampaigns(); track campaign.id) {
+              <mat-option [value]="campaign.id">{{ campaign.name }} · {{ campaign.owner?.name || 'Owner' }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Eligible queued partner</mat-label>
+          <mat-select [ngModel]="overridePartnerId()" (ngModelChange)="overridePartnerId.set($event)">
+            @for (row of eligibleQueue(); track row.queueEntryId) {
+              <mat-option [value]="row.partner?.id">{{ row.partner?.name }} · {{ row.partner?.state || 'State unknown' }} · {{ row.waitDays }}d</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Override reason</mat-label>
+          <input matInput [ngModel]="overrideReason()" (ngModelChange)="overrideReason.set($event)" maxlength="500" placeholder="Phone placement correction, verified by ops" />
+        </mat-form-field>
+        <button mat-flat-button color="primary" type="button" (click)="overridePlacement()" [disabled]="busyId() !== null || !overrideCampaignId() || !overridePartnerId() || overrideReason().trim().length < 3">
+          Place manually
+        </button>
+      </div>
+    </div>
+
+    @if (allocationsLoading()) {
+      <mat-progress-bar mode="indeterminate" aria-label="Loading active allocations" />
+    }
+
+    @if (allocations().length === 0 && !allocationsLoading()) {
+      <async-empty-state
+        icon="hub"
+        title="No active placements"
+        message="Partners placed by the fairness sweep or manually will appear here."
+      />
+    } @else {
+      <div class="allocation-list">
+        @for (row of allocations(); track row.id) {
+          <article class="allocation-row">
+            <div class="allocation-main">
+              <strong>{{ row.partner?.name || 'Partner' }}</strong>
+              <span>{{ row.partner?.email || 'No email' }} · placed {{ row.allocatedAt | date:'mediumDate' }}</span>
+              <span>Campaign: {{ row.campaign?.name || '-' }} · Owner: {{ row.owner?.name || '-' }}</span>
+            </div>
+            <span class="allocation-score">Score {{ row.score?.total ?? 0 }}</span>
+            <button mat-stroked-button color="warn" type="button" (click)="reversePlacement(row)" [disabled]="reversingId() === row.id">
+              {{ reversingId() === row.id ? 'Reversing...' : 'Reverse' }}
+            </button>
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="panel attribution-panel" aria-labelledby="attribution-title">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">Attribution</p>
+        <h2 id="attribution-title">Signups by campaign link</h2>
+        <p class="muted small">Acquisition quality for every tracked <code>/join?campaign=...</code> link.</p>
+      </div>
+      <span class="count">{{ attribution().length }}</span>
+    </div>
+
+    @if (attributionLoading()) {
+      <mat-progress-bar mode="indeterminate" aria-label="Loading attribution" />
+    }
+
+    @if (attribution().length === 0 && !attributionLoading()) {
+      <async-empty-state
+        icon="insights"
+        title="No attributed signups yet"
+        message="Share a campaign tracking link (/join?campaign=...) to start measuring acquisition, activation and retention."
+      />
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Campaign</th>
+              <th>Signups</th>
+              <th>Activated</th>
+              <th>KYC</th>
+              <th>Activation rate</th>
+              <th>7d retention</th>
+              <th>Last signup</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of attribution(); track row.campaignCode) {
+              <tr>
+                <td>
+                  <div class="attribution-campaign">
+                    <strong>{{ row.campaign?.name || 'Untracked campaign' }}</strong>
+                    <span>{{ row.campaignCode }}@if (row.campaign) { · {{ row.campaign.status }} }</span>
+                  </div>
+                </td>
+                <td>{{ row.signups }}</td>
+                <td>{{ row.activated }}</td>
+                <td>{{ row.kycVerified }}</td>
+                <td><strong class="rate">{{ row.activationRate }}%</strong></td>
+                <td>{{ row.retentionRate === null ? '-' : row.retentionRate + '%' }}</td>
+                <td>{{ row.lastSignupAt ? (row.lastSignupAt | date:'mediumDate') : '-' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</section>

@@ -1,0 +1,284 @@
+<section class="pages-page">
+  <async-page-header
+    eyebrow="Commerce · Partner pages"
+    title="Public pages"
+    subtitle="Review every partner's public one-pager, see completeness, inspect the live content and clear a section when it needs moderation. Account deletion stays in Members."
+  >
+    <button mat-stroked-button type="button" (click)="reload()" [disabled]="loading()">
+      <mat-icon aria-hidden="true">refresh</mat-icon>
+      Refresh
+    </button>
+  </async-page-header>
+
+  @if (notice(); as note) {
+    <div class="alert ok" role="status"><mat-icon aria-hidden="true">check_circle</mat-icon><p>{{ note }}</p></div>
+  }
+
+  @if (error() && rows().length === 0) {
+    <async-error-state [message]="error()!" context="the public pages directory">
+      <button mat-stroked-button type="button" (click)="reload()">Try again</button>
+    </async-error-state>
+  } @else {
+    @if (error(); as err) {
+      <div class="alert error" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon><p>{{ err }}</p>
+        <button mat-button type="button" (click)="reload()">Retry</button>
+      </div>
+    }
+
+    @if (detailLoading()) {
+      <section id="page-review" class="dp-card page-review loading" aria-label="Loading page review">
+        <mat-progress-bar mode="indeterminate" aria-label="Loading page content" />
+        <p class="muted">Loading page content...</p>
+      </section>
+    } @else if (detail(); as d) {
+      <section id="page-review" class="dp-card page-review" aria-labelledby="page-review-title">
+        <div class="review-head">
+          <async-avatar [photo]="null" [name]="d.name" size="md" />
+          <div class="review-title">
+            <p class="eyebrow">Page review</p>
+            <h2 id="page-review-title">/{{ d.username }} <span>{{ d.name }}</span></h2>
+            @if (selectedRow(); as summary) {
+              <p class="muted">Updated {{ ageOf(summary) }} · {{ summary.email || 'No email on file' }}</p>
+            }
+          </div>
+          <div class="review-actions">
+            <a mat-stroked-button [href]="publicPageUrl(d.username)" target="_blank" rel="noopener">
+              <mat-icon aria-hidden="true">open_in_new</mat-icon>
+              Open public page
+            </a>
+            <button mat-button color="warn" type="button" (click)="beginReset('all')" [disabled]="acting()">Clear all content</button>
+            <button mat-button type="button" (click)="closeDetail()">Close</button>
+          </div>
+        </div>
+
+        @if (selectedRow(); as summary) {
+          <div class="review-summary">
+            <div class="review-score">
+              <strong [class]="'tone-' + completenessTone(summary.completeness)">{{ summary.completeness }}%</strong>
+              <span>{{ completenessLabel(summary) }}</span>
+            </div>
+            <span class="review-meter" aria-hidden="true">
+              <span [class]="'is-' + completenessTone(summary.completeness)" [style.width.%]="summary.completeness"></span>
+            </span>
+            <div class="content-chips">
+              <span class="content-chip" [class.is-on]="summary.hasStory"><mat-icon aria-hidden="true">{{ summary.hasStory ? 'check' : 'remove' }}</mat-icon>Story</span>
+              <span class="content-chip" [class.is-on]="summary.hasTestimonial"><mat-icon aria-hidden="true">{{ summary.hasTestimonial ? 'check' : 'remove' }}</mat-icon>Proof</span>
+              <span class="content-chip" [class.is-on]="summary.opportunityCount > 0"><mat-icon aria-hidden="true">{{ summary.opportunityCount > 0 ? 'check' : 'remove' }}</mat-icon>{{ summary.opportunityCount }} points</span>
+              <span class="content-chip" [class.is-on]="summary.socials > 0"><mat-icon aria-hidden="true">{{ summary.socials > 0 ? 'check' : 'remove' }}</mat-icon>{{ summary.socials }} socials</span>
+            </div>
+          </div>
+        }
+
+        @if (confirmReset()) {
+          <div id="page-reset-confirm" class="reset-confirm" role="region" aria-live="polite">
+            <mat-icon aria-hidden="true">warning</mat-icon>
+            <p>Clear <strong>{{ sectionLabel(resetSection()) }}</strong> for /{{ d.username }}? The page content is emptied; the account stays untouched.</p>
+            <button mat-flat-button color="warn" type="button" (click)="reset()" [disabled]="acting()">
+              {{ acting() ? 'Clearing...' : 'Confirm clear' }}
+            </button>
+            <button mat-button type="button" (click)="cancelReset()" [disabled]="acting()">Back</button>
+          </div>
+        }
+
+        @if (actionError(); as aerr) {
+          <div class="alert error" role="alert"><mat-icon aria-hidden="true">error_outline</mat-icon><p>{{ aerr }}</p></div>
+        }
+
+        <div class="review-sections">
+          @for (section of landingSections(); track section.key) {
+            <article class="review-section" [class.is-empty]="!section.hasContent">
+              <div class="review-section-head">
+                <div class="section-title">
+                  <mat-icon aria-hidden="true">{{ section.icon }}</mat-icon>
+                  <h3>{{ section.label }}</h3>
+                </div>
+                @if (section.hasContent) {
+                  <button mat-button color="warn" type="button" (click)="beginReset(section.key)" [disabled]="acting()">Clear</button>
+                }
+              </div>
+              @if (section.fields.length > 0) {
+                <dl class="field-list">
+                  @for (field of section.fields; track field.key) {
+                    <div>
+                      <dt>{{ field.label }}</dt>
+                      <dd>{{ field.value }}</dd>
+                    </div>
+                  }
+                </dl>
+              } @else {
+                <p class="muted">No content in this section.</p>
+              }
+            </article>
+          }
+        </div>
+      </section>
+    }
+
+    @if (countsReady()) {
+      <section class="summary-grid" aria-label="Public page summary">
+        <div class="summary-card">
+          <span class="summary-icon"><mat-icon aria-hidden="true">public</mat-icon></span>
+          <div><span>Public pages</span><strong>{{ allCount() | number }}</strong><small>Matching current search</small></div>
+        </div>
+        <div class="summary-card">
+          <span class="summary-icon is-ok"><mat-icon aria-hidden="true">task_alt</mat-icon></span>
+          <div><span>Complete</span><strong>{{ counts().complete | number }}</strong><small>80%+ landing content</small></div>
+        </div>
+        <div class="summary-card">
+          <span class="summary-icon is-warn"><mat-icon aria-hidden="true">pending</mat-icon></span>
+          <div><span>Partial</span><strong>{{ counts().partial | number }}</strong><small>Needs more content</small></div>
+        </div>
+        <div class="summary-card">
+          <span class="summary-icon is-info"><mat-icon aria-hidden="true">article</mat-icon></span>
+          <div><span>Empty</span><strong>{{ counts().empty | number }}</strong><small>No landing copy yet</small></div>
+        </div>
+      </section>
+    }
+
+    <section class="directory" aria-labelledby="directory-title">
+      <div class="directory-head">
+        <div>
+          <p class="eyebrow">Directory</p>
+          <h2 id="directory-title">Public page directory</h2>
+          <p class="muted">Page {{ pageNumber() }} of {{ pageCount() }} · {{ pageStart() }}-{{ pageEnd() }} of {{ total() }} pages</p>
+        </div>
+        <div class="toolbar">
+          <label class="search-box">
+            <mat-icon aria-hidden="true">search</mat-icon>
+            <input
+              type="search"
+              [value]="searchText()"
+              (input)="onSearch($event)"
+              placeholder="Username, name or email"
+              aria-label="Search public pages" />
+          </label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="size-field">
+            <mat-label>Rows</mat-label>
+            <mat-select [value]="limit()" (selectionChange)="setLimit($event.value)">
+              <mat-option [value]="25">25</mat-option>
+              <mat-option [value]="50">50</mat-option>
+              <mat-option [value]="100">100</mat-option>
+            </mat-select>
+          </mat-form-field>
+          @if (hasFilters()) {
+            <button mat-button type="button" (click)="clearFilters()">Clear</button>
+          }
+        </div>
+      </div>
+
+      @if (countsReady()) {
+        <div class="status-tabs" role="group" aria-label="Filter public pages by completeness">
+          @for (tab of statusTabs(); track tab.key) {
+            <button
+              type="button"
+              class="status-tab"
+              [class.is-active]="status() === tab.key"
+              [attr.aria-pressed]="status() === tab.key"
+              (click)="setStatus(tab.key)">
+              {{ tab.label }} <span>{{ tab.count }}</span>
+            </button>
+          }
+        </div>
+      }
+
+      @if (loading() && rows().length === 0) {
+        <async-page-skeleton layout="table" [rows]="6" label="public pages" [showHeader]="false" />
+      } @else if (rows().length > 0) {
+        @if (loading()) {
+          <mat-progress-bar mode="indeterminate" aria-label="Refreshing public pages" />
+        }
+        <div class="table-wrap">
+          <table mat-table [dataSource]="rows()" class="mat-elevation-z2">
+            <ng-container matColumnDef="page">
+              <th mat-header-cell *matHeaderCellDef>Page</th>
+              <td mat-cell *matCellDef="let row">
+                <div class="page-cell">
+                  <async-avatar [photo]="null" [name]="row.name || row.username" size="sm" />
+                  <div class="page-copy">
+                    @if (row.username) {
+                      <a class="page-handle" [href]="publicPageUrl(row.username)" target="_blank" rel="noopener">
+                        /{{ row.username }} <mat-icon aria-hidden="true">open_in_new</mat-icon>
+                      </a>
+                    } @else {
+                      <span class="muted">No handle yet</span>
+                    }
+                    <strong>{{ row.name || 'Unnamed partner' }}</strong>
+                    <span class="muted">{{ row.email || 'No email' }}</span>
+                    <span class="headline">{{ row.headline || 'No headline yet' }}</span>
+                  </div>
+                </div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="completeness">
+              <th mat-header-cell *matHeaderCellDef>Completeness</th>
+              <td mat-cell *matCellDef="let row">
+                <div class="completeness-cell">
+                  <div class="completeness-top">
+                    <strong [class]="'tone-' + completenessTone(row.completeness)">{{ row.completeness }}%</strong>
+                    <span class="muted">{{ completenessLabel(row) }}</span>
+                  </div>
+                  <span class="meter" aria-hidden="true">
+                    <span [class]="'is-' + completenessTone(row.completeness)" [style.width.%]="row.completeness"></span>
+                  </span>
+                </div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="content">
+              <th mat-header-cell *matHeaderCellDef>Content</th>
+              <td mat-cell *matCellDef="let row">
+                <div class="content-chips">
+                  <span class="content-chip" [class.is-on]="row.hasStory"><mat-icon aria-hidden="true">{{ row.hasStory ? 'check' : 'remove' }}</mat-icon>Story</span>
+                  <span class="content-chip" [class.is-on]="row.hasTestimonial"><mat-icon aria-hidden="true">{{ row.hasTestimonial ? 'check' : 'remove' }}</mat-icon>Proof</span>
+                  <span class="content-chip" [class.is-on]="row.opportunityCount > 0"><mat-icon aria-hidden="true">{{ row.opportunityCount > 0 ? 'check' : 'remove' }}</mat-icon>{{ row.opportunityCount }} points</span>
+                  <span class="content-chip" [class.is-on]="row.socials > 0"><mat-icon aria-hidden="true">{{ row.socials > 0 ? 'check' : 'remove' }}</mat-icon>{{ row.socials }} socials</span>
+                </div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="updated">
+              <th mat-header-cell *matHeaderCellDef>Updated</th>
+              <td mat-cell *matCellDef="let row"><span class="muted">{{ ageOf(row) }}</span></td>
+            </ng-container>
+
+            <ng-container matColumnDef="manage">
+              <th mat-header-cell *matHeaderCellDef>Actions</th>
+              <td mat-cell *matCellDef="let row">
+                <div class="row-actions">
+                  <button mat-stroked-button type="button" (click)="inspect(row)" [disabled]="detailLoading() || acting()">
+                    {{ inspectingId() === row.id ? 'Loading...' : 'Inspect' }}
+                  </button>
+                </div>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="columns"></tr>
+            <tr mat-row *matRowDef="let row; columns: columns;"></tr>
+          </table>
+        </div>
+
+        <div class="pager">
+          <span class="muted">Showing {{ pageStart() }}-{{ pageEnd() }} of {{ total() }}</span>
+          <span class="spacer"></span>
+          <button mat-stroked-button type="button" (click)="page(-1)" [disabled]="skip() === 0 || loading()">Previous</button>
+          <span class="page-number">Page {{ pageNumber() }} of {{ pageCount() }}</span>
+          <button mat-stroked-button type="button" (click)="page(1)" [disabled]="skip() + limit() >= total() || loading()">Next</button>
+        </div>
+      } @else {
+        <async-empty-state
+          icon="public_off"
+          [title]="hasFilters() ? 'No public pages match this view' : 'No public pages yet'"
+          [message]="hasFilters() ? 'We could not find a page for this search or completeness filter.' : 'Partner pages appear here as soon as partners create their public one-pager.'"
+          [reason]="hasFilters() ? 'The username, name or email may be different, or the completeness filter may hide the page.' : ''"
+          [next]="hasFilters() ? 'Try a shorter search or clear the filters.' : 'Check back after partners publish their pages.'"
+        >
+          @if (hasFilters()) {
+            <button mat-stroked-button type="button" (click)="clearFilters()">Clear filters</button>
+          }
+        </async-empty-state>
+      }
+    </section>
+  }
+</section>

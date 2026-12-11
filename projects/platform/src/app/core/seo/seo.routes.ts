@@ -176,7 +176,7 @@ const howToSchema = () => ({
       '@type': 'HowToStep',
       position: 4,
       name: 'Activate with the starter product',
-      text: 'Buy the real MarketSpase starter product shown before payment. Activation unlocks commissions and the allocation queue.',
+      text: 'Buy the real MarketSpase starter product shown before payment. KYC opens commerce and commissions; activation unlocks withdrawals and outgoing wallet transfers.',
       url: `${SITE_URL}/join`,
     },
     {

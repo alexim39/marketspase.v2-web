@@ -1,0 +1,414 @@
+<section class="products-page">
+  @if (wizardOpen()) {
+    <async-admin-product-wizard
+      [product]="editingProduct()"
+      (saved)="onSaved($event)"
+      (cancelled)="closeWizard()"
+    />
+  } @else {
+    <async-page-header
+      eyebrow="Commerce · Catalog"
+      title="Products"
+      subtitle="Manage the platform catalog, pricing health and launch readiness. Products can go live only when pricing clears the margin gate and media is attached."
+    >
+      <a mat-stroked-button routerLink="/partner-products">
+        <mat-icon aria-hidden="true">fact_check</mat-icon>
+        Partner submissions
+      </a>
+      <button mat-stroked-button type="button" (click)="reload()" [disabled]="refreshing()">
+        <mat-icon aria-hidden="true">refresh</mat-icon>
+        Refresh
+      </button>
+      <button mat-flat-button color="primary" type="button" (click)="openNew()" [disabled]="!!busyId()">
+        <mat-icon aria-hidden="true">add</mat-icon>
+        New product
+      </button>
+    </async-page-header>
+
+    @if (loading() && !rows().length) {
+      <async-page-skeleton layout="table" [rows]="4" label="products" [showHeader]="false" />
+    } @else if (error() && !rows().length) {
+      <async-error-state [message]="error()!" context="the product catalog">
+        <button mat-stroked-button type="button" (click)="reload()">Try again</button>
+        <a mat-button routerLink="/dashboard">Back to dashboard</a>
+      </async-error-state>
+    } @else {
+      @if (loading()) {
+        <mat-progress-bar class="refresh-bar" mode="indeterminate" aria-label="Refreshing products" />
+      }
+
+      @if (notice(); as note) {
+        <div class="alert ok" role="status">
+          <mat-icon aria-hidden="true">check_circle_outline</mat-icon>
+          <p>{{ note }}</p>
+          <button mat-icon-button type="button" aria-label="Dismiss message" (click)="notice.set(null)">
+            <mat-icon aria-hidden="true">close</mat-icon>
+          </button>
+        </div>
+      }
+
+      @if (actionError(); as err) {
+        <div class="alert error" role="alert">
+          <mat-icon aria-hidden="true">error_outline</mat-icon>
+          <p>{{ err }}</p>
+          <button mat-icon-button type="button" aria-label="Dismiss error" (click)="actionError.set(null)">
+            <mat-icon aria-hidden="true">close</mat-icon>
+          </button>
+        </div>
+      }
+
+      @if (error(); as err) {
+        <div class="alert error" role="alert">
+          <mat-icon aria-hidden="true">error_outline</mat-icon>
+          <p>{{ err }}</p>
+          <button mat-button type="button" (click)="reload()">Retry</button>
+        </div>
+      }
+
+      <section class="summary-grid" aria-label="Product catalog summary">
+        <div class="summary-card">
+          <span class="summary-icon"><mat-icon aria-hidden="true">inventory_2</mat-icon></span>
+          <div>
+            <span>Total products</span>
+            <strong>{{ rows().length }}</strong>
+            <small>Platform and partner</small>
+          </div>
+        </div>
+        <div class="summary-card">
+          <span class="summary-icon is-ok"><mat-icon aria-hidden="true">storefront</mat-icon></span>
+          <div>
+            <span>Live on storefront</span>
+            <strong>{{ publishedCount() }}</strong>
+            <small>Published and visible</small>
+          </div>
+        </div>
+        <div class="summary-card">
+          <span class="summary-icon is-neutral"><mat-icon aria-hidden="true">edit_note</mat-icon></span>
+          <div>
+            <span>Drafts</span>
+            <strong>{{ draftCount() }}</strong>
+            <small>Waiting to launch</small>
+          </div>
+        </div>
+        <div class="summary-card">
+          <span class="summary-icon" [class.is-warn]="attentionCount() > 0" [class.is-ok]="attentionCount() === 0">
+            <mat-icon aria-hidden="true">{{ attentionCount() > 0 ? 'warning' : 'check_circle' }}</mat-icon>
+          </span>
+          <div>
+            <span>Needs attention</span>
+            <strong>{{ attentionCount() }}</strong>
+            <small>{{ attentionSummary() || 'All checks clear' }}</small>
+          </div>
+        </div>
+        <div class="summary-card">
+          <span class="summary-icon is-info"><mat-icon aria-hidden="true">handshake</mat-icon></span>
+          <div>
+            <span>Partner supplied</span>
+            <strong>{{ partnerCount() }}</strong>
+            <small>Partner-owned listings</small>
+          </div>
+        </div>
+      </section>
+
+      @if (attentionCount() > 0) {
+        <div class="attention-strip" role="status">
+          <span class="attention-icon"><mat-icon aria-hidden="true">warning</mat-icon></span>
+          <div class="attention-copy">
+            <strong>
+              {{ attentionCount() }} product{{ attentionCount() === 1 ? '' : 's' }} need{{ attentionCount() === 1 ? 's' : '' }} attention
+            </strong>
+            <small>{{ attentionSummary() || 'Pricing or media needs review' }}. Review the flagged products below.</small>
+          </div>
+          <button mat-stroked-button type="button" (click)="reviewAttention()">Review attention</button>
+        </div>
+      }
+
+      <section class="panel catalog-panel" aria-labelledby="catalog-title">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Catalog</p>
+            <h2 id="catalog-title">Product catalog</h2>
+            <p class="muted small">
+              {{ filteredRows().length }} of {{ productsLabel(rows().length) }} shown
+            </p>
+          </div>
+          <span class="count">{{ filteredRows().length }}</span>
+        </div>
+
+        @if (rows().length === 0) {
+          <async-empty-state
+            icon="inventory_2"
+            title="No products yet"
+            message="Start with one product and capture its real landed cost before publishing."
+            next="Products need a publishable margin and at least one image or video before they can go live.">
+            <button mat-flat-button color="primary" type="button" (click)="openNew()">Create first product</button>
+            <a mat-button routerLink="/partner-products">Review partner submissions</a>
+          </async-empty-state>
+        } @else {
+          <div class="filter-bar">
+            <div class="search-box">
+              <mat-icon aria-hidden="true">search</mat-icon>
+              <input
+                type="search"
+                [value]="searchText()"
+                (input)="onSearch($event)"
+                placeholder="Product, SKU, category or supplier"
+                aria-label="Search products" />
+              @if (searchText()) {
+                <button class="search-clear" type="button" aria-label="Clear search" (click)="clearSearch()">
+                  <mat-icon aria-hidden="true">close</mat-icon>
+                </button>
+              }
+            </div>
+
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-field status-field">
+              <mat-label>Status</mat-label>
+              <mat-select [value]="statusFilter()" (selectionChange)="setStatusFilter($event.value)">
+                @for (option of statusOptions; track option.value) {
+                  <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-field source-field">
+              <mat-label>Source</mat-label>
+              <mat-select [value]="sourceFilter()" (selectionChange)="setSourceFilter($event.value)">
+                @for (option of sourceOptions; track option.value) {
+                  <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-field health-field">
+              <mat-label>Health</mat-label>
+              <mat-select [value]="healthFilter()" (selectionChange)="setHealthFilter($event.value)">
+                @for (option of healthOptions; track option.value) {
+                  <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+
+            @if (hasFilters()) {
+              <button mat-button type="button" class="filter-reset" (click)="clearFilters()">Reset</button>
+            }
+          </div>
+
+          @if (actionTarget(); as target) {
+            <div
+              id="product-action"
+              class="action-bar"
+              [class.is-danger]="target.kind === 'delete'"
+              [class.is-primary]="target.kind === 'publish'"
+              role="region"
+              aria-live="polite">
+              <span class="action-icon">
+                <mat-icon aria-hidden="true">{{ target.kind === 'delete' ? 'delete_forever' : 'publish' }}</mat-icon>
+              </span>
+              <div class="action-copy">
+                <p class="eyebrow">{{ target.kind === 'delete' ? 'Delete product' : 'Publish product' }}</p>
+                <strong>{{ target.row.name ?? 'Product' }}</strong>
+                <small>
+                  @if (target.kind === 'delete') {
+                    Store listings and available stock will be removed. If order history exists, the product is archived and its media is kept. Active orders or partner-held stock block deletion.
+                  } @else {
+                    {{ publishActionCopy(target.row) }}
+                  }
+                </small>
+              </div>
+              <div class="action-buttons">
+                <button
+                  mat-flat-button
+                  [color]="target.kind === 'delete' ? 'warn' : 'primary'"
+                  [class.danger-confirm]="target.kind === 'delete'"
+                  type="button"
+                  (click)="confirmAction()"
+                  [disabled]="!!busyId()">
+                  {{ busyId() ? (target.kind === 'delete' ? 'Deleting…' : 'Publishing…') : (target.kind === 'delete' ? 'Delete product' : 'Publish product') }}
+                </button>
+                <button mat-button type="button" (click)="cancelAction()" [disabled]="!!busyId()">Cancel</button>
+              </div>
+            </div>
+          }
+
+          @if (filteredRows().length === 0) {
+            <async-empty-state
+              icon="search_off"
+              title="No products match these filters"
+              message="Try another search, or change the status, source or health filter.">
+              <button mat-stroked-button type="button" (click)="clearFilters()">Clear filters</button>
+            </async-empty-state>
+          } @else {
+            <div class="table-scroll">
+              <table mat-table [dataSource]="filteredRows()" class="catalog-table">
+                <ng-container matColumnDef="name">
+                  <th mat-header-cell *matHeaderCellDef>Product</th>
+                  <td mat-cell *matCellDef="let row">
+                    <div class="product-cell">
+                      <span class="product-thumb">
+                        @if (cover(row); as image) {
+                          <img [src]="image" [alt]="row.name ?? 'Product'" loading="lazy" />
+                        } @else {
+                          <mat-icon aria-hidden="true">inventory_2</mat-icon>
+                        }
+                      </span>
+                      <div class="product-copy">
+                        <div class="product-name-line">
+                          <button type="button" class="product-name" (click)="openEdit(row)">
+                            {{ row.name ?? '—' }}
+                          </button>
+                          @if (row.featured) {
+                            <mat-icon
+                              class="featured-mark"
+                              matTooltip="Featured product"
+                              role="img"
+                              aria-label="Featured product">star</mat-icon>
+                          }
+                        </div>
+                        <div class="product-meta">
+                          <span class="source-chip" [class.is-partner]="isPartner(row)">{{ sourceLabel(row) }}</span>
+                          <span>{{ row.category || 'Essentials' }}</span>
+                          <span class="dot" aria-hidden="true">·</span>
+                          <span>{{ mediaCount(row) }} media</span>
+                        </div>
+                        <small class="product-sub">
+                          {{ row.sku || 'No SKU' }}
+                          @if (isPartner(row) && row.supplierName) {
+                            <span class="dot" aria-hidden="true">·</span> {{ row.supplierName }}
+                          }
+                        </small>
+                      </div>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="price">
+                  <th mat-header-cell *matHeaderCellDef>Prices</th>
+                  <td mat-cell *matCellDef="let row">
+                    <div class="price-lines">
+                      <span>Direct <strong>{{ money(row.price) }}</strong></span>
+                      <span>Partner <strong>{{ money(row.partnerPrice) }}</strong></span>
+                      <span>Retail <strong>{{ money(row.retailPrice) }}</strong></span>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="margin">
+                  <th mat-header-cell *matHeaderCellDef>Platform share</th>
+                  <td mat-cell *matCellDef="let row">
+                    @if (row.pricing; as pricing) {
+                      <div class="contribution-cell">
+                        <div class="contribution">
+                          <strong>{{ money(pricing.platformContribution) }}</strong>
+                          <small>{{ (pricing.platformContributionPct * 100) | number: '1.1-1' }}%</small>
+                        </div>
+                        <span
+                          [class]="'pricing-chip is-' + pricingTone(row)"
+                          [matTooltip]="pricingHint(row)">
+                          {{ pricingLabel(row) }}
+                        </span>
+                      </div>
+                    } @else {
+                      <span class="pricing-chip is-missing" matTooltip="Pricing has not been calculated.">
+                        Not calculated
+                      </span>
+                    }
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="stock">
+                  <th mat-header-cell *matHeaderCellDef>Stock</th>
+                  <td mat-cell *matCellDef="let row">
+                    @if (row.stock === null || row.stock === undefined) {
+                      <span class="stock-pill is-unlimited">Unlimited</span>
+                    } @else {
+                      <span class="stock-pill" [class.is-low]="(row.stock ?? 0) <= 5">{{ row.stock ?? 0 }}</span>
+                    }
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="commission">
+                  <th mat-header-cell *matHeaderCellDef>Commission</th>
+                  <td mat-cell *matCellDef="let row">
+                    <span class="status-pill" [class.is-ok]="row.commissionable">
+                      {{ row.commissionable ? 'On' : 'Off' }}
+                    </span>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="status">
+                  <th mat-header-cell *matHeaderCellDef>Status</th>
+                  <td mat-cell *matCellDef="let row">
+                    <span [class]="'status-pill is-' + statusTone(row)">{{ row.status ?? 'active' }}</span>
+                    @if (row.status === 'active' && row.publishedAt) {
+                      <small
+                        class="status-date"
+                        [matTooltip]="(row.publishedAt | date: 'mediumDate') ?? ''">
+                        Live {{ row.publishedAt | date: 'MMM d' }}
+                      </small>
+                    } @else if (row.status === 'draft') {
+                      <small class="status-date">Not published</small>
+                    }
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="action">
+                  <th mat-header-cell *matHeaderCellDef>Actions</th>
+                  <td mat-cell *matCellDef="let row">
+                    <div class="row-actions">
+                      <button
+                        mat-icon-button
+                        type="button"
+                        (click)="openEdit(row)"
+                        [disabled]="!!busyId()"
+                        matTooltip="Edit product"
+                        [attr.aria-label]="'Edit ' + (row.name ?? 'product')">
+                        <mat-icon aria-hidden="true">edit</mat-icon>
+                      </button>
+
+                      @if (isPartner(row)) {
+                        <a
+                          mat-icon-button
+                          routerLink="/partner-products"
+                          class="review-icon"
+                          matTooltip="Review partner product"
+                          [attr.aria-label]="'Review ' + (row.name ?? 'partner product')">
+                          <mat-icon aria-hidden="true">fact_check</mat-icon>
+                        </a>
+                      } @else if (row.status === 'draft') {
+                        <span class="action-tip" [matTooltip]="canPublish(row) ? 'Publish product' : publishBlockReason(row)">
+                          <button
+                            mat-icon-button
+                            type="button"
+                            class="publish-icon"
+                            [disabled]="!canPublish(row) || !!busyId()"
+                            (click)="startAction(row, 'publish')"
+                            [attr.aria-label]="(canPublish(row) ? 'Publish ' : 'Publish unavailable for ') + (row.name ?? 'product')">
+                            <mat-icon aria-hidden="true">publish</mat-icon>
+                          </button>
+                        </span>
+                      }
+
+                      <button
+                        mat-icon-button
+                        type="button"
+                        class="danger-icon"
+                        (click)="startAction(row, 'delete')"
+                        [disabled]="!!busyId()"
+                        matTooltip="Delete product"
+                        [attr.aria-label]="'Delete ' + (row.name ?? 'product')">
+                        <mat-icon aria-hidden="true">delete</mat-icon>
+                      </button>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+              </table>
+            </div>
+          }
+        }
+      </section>
+    }
+  }
+</section>

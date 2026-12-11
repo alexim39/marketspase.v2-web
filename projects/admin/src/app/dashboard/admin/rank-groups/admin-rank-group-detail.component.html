@@ -1,0 +1,513 @@
+<section class="group-page">
+  <async-page-header
+    eyebrow="People · Rank groups"
+    [title]="groupTitle()"
+    [subtitle]="groupDescription()"
+  >
+    <a mat-stroked-button routerLink="/rank-groups">
+      <mat-icon aria-hidden="true">arrow_back</mat-icon>
+      All groups
+    </a>
+    @if (detail(); as d) {
+      <a mat-stroked-button [href]="groupUrl(d.groupId)" target="_blank" rel="noopener">
+        <mat-icon aria-hidden="true">open_in_new</mat-icon>
+        Partner view
+      </a>
+    }
+    <button mat-stroked-button type="button" (click)="load()" [disabled]="loading() || !!busy()">
+      <mat-icon aria-hidden="true">refresh</mat-icon>
+      Refresh
+    </button>
+  </async-page-header>
+
+  @if (notice(); as note) {
+    <div class="alert ok" role="status">
+      <mat-icon aria-hidden="true">check_circle</mat-icon>
+      <p>{{ note }}</p>
+      <button mat-icon-button type="button" aria-label="Dismiss message" (click)="notice.set(null)">
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+    </div>
+  }
+
+  @if (error() && detail()) {
+    <div class="alert error" role="alert">
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      <p>{{ error() }}</p>
+      <button mat-button type="button" (click)="load()">Retry</button>
+      <button mat-icon-button type="button" aria-label="Dismiss error" (click)="error.set(null)">
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+    </div>
+  }
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading group" />
+  }
+
+  @if (error() && !detail() && !loading()) {
+    <async-error-state [message]="error()!" context="this rank group">
+      @if (rank()) {
+        <button mat-stroked-button type="button" (click)="load()">Try again</button>
+      }
+      <a mat-stroked-button routerLink="/rank-groups">All groups</a>
+    </async-error-state>
+  } @else if (detail(); as d) {
+    <div class="context-row">
+      <span class="rank-pill">
+        <mat-icon aria-hidden="true">{{ rankIcon(d.rank) }}</mat-icon>
+        {{ d.rank }} group
+      </span>
+      <span class="context-chip"><mat-icon aria-hidden="true">auto_awesome</mat-icon>Auto-managed by journey rank</span>
+      <span class="context-chip">
+        <mat-icon aria-hidden="true">push_pin</mat-icon>
+        {{ d.pinnedMessage ? 'Welcome pinned' : 'No pinned welcome' }}
+      </span>
+    </div>
+
+    <section class="summary-grid" aria-label="Group summary">
+      <div class="summary-card">
+        <span class="summary-icon"><mat-icon aria-hidden="true">groups</mat-icon></span>
+        <div>
+          <span>Members</span>
+          <strong>{{ d.memberCount | number }}</strong>
+          <small>Journey-rank membership</small>
+        </div>
+      </div>
+      <div class="summary-card">
+        <span class="summary-icon is-info"><mat-icon aria-hidden="true">shield</mat-icon></span>
+        <div>
+          <span>Admins</span>
+          <strong>{{ d.adminCount | number }}</strong>
+          <small>Moderator access</small>
+        </div>
+      </div>
+      <div class="summary-card">
+        <span class="summary-icon" [class.is-warn]="d.bans.length > 0"><mat-icon aria-hidden="true">block</mat-icon></span>
+        <div>
+          <span>Banned</span>
+          <strong>{{ d.bans.length | number }}</strong>
+          <small>{{ d.bans.length ? 'Awaiting unban' : 'No bans' }}</small>
+        </div>
+      </div>
+      <div class="summary-card">
+        <span class="summary-icon" [class.is-bad]="d.reports.length > 0"><mat-icon aria-hidden="true">flag</mat-icon></span>
+        <div>
+          <span>Open reports</span>
+          <strong>{{ d.reports.length | number }}</strong>
+          <small>{{ d.reports.length ? 'Needs review' : 'No open reports' }}</small>
+        </div>
+      </div>
+    </section>
+
+    <div class="group-layout">
+      <section class="panel chat-panel" aria-labelledby="messages-title">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Conversation</p>
+            <h2 id="messages-title">Recent messages</h2>
+            <p class="muted small">Newest first · {{ d.messages.length }} loaded</p>
+          </div>
+          <span class="count">{{ d.messages.length }}</span>
+        </div>
+
+        @if (deleteTarget(); as target) {
+          <div id="message-action" class="action-bar is-danger" role="region" aria-live="polite">
+            <span class="action-icon"><mat-icon aria-hidden="true">delete_outline</mat-icon></span>
+            <div class="action-copy">
+              <p class="eyebrow">Delete message</p>
+              <strong>Remove this message from {{ target.senderName || 'the member' }}?</strong>
+              <small>
+                It disappears for everyone in the group.
+                @if (d.pinnedMessage?.id === target.id) {
+                  This message is also the pinned welcome, so the pinned welcome will be cleared.
+                }
+              </small>
+            </div>
+            <div class="action-buttons">
+              <button
+                mat-flat-button
+                color="warn"
+                type="button"
+                (click)="confirmDelete()"
+                [disabled]="!!busy()">
+                {{ busy() === 'message:' + target.id ? 'Deleting…' : 'Delete message' }}
+              </button>
+              <button mat-button type="button" (click)="cancelDelete()" [disabled]="!!busy()">Cancel</button>
+            </div>
+          </div>
+        }
+
+        @if (messages().length === 0) {
+          <async-empty-state
+            icon="forum"
+            title="No messages yet"
+            message="Send the first message or set a pinned welcome to help new members get started."
+          />
+        } @else {
+          <div class="message-list">
+            @for (message of messages(); track message.id) {
+              <article class="message-row">
+                <async-avatar
+                  [photo]="message.senderPhoto"
+                  [name]="message.senderName || 'Member'"
+                  size="sm" />
+                <div class="message-main">
+                  <div class="message-meta">
+                    <strong>{{ message.senderName || 'Member' }}</strong>
+                    @if (message.senderRole === 'admin') {
+                      <span class="mini-badge">admin</span>
+                    }
+                    @if (message.id === d.pinnedMessage?.id) {
+                      <span class="mini-badge pinned">pinned</span>
+                    }
+                    <span class="muted">{{ message.createdAt | date: 'medium' }}</span>
+                  </div>
+                  <p>{{ message.body }}</p>
+                  @if (message.attachments?.length) {
+                    <span class="attachment-note">
+                      <mat-icon aria-hidden="true">attach_file</mat-icon>
+                      {{ message.attachments!.length }} attachment{{ message.attachments!.length === 1 ? '' : 's' }}
+                    </span>
+                  }
+                </div>
+                <button
+                  mat-icon-button
+                  type="button"
+                  color="warn"
+                  aria-label="Delete message"
+                  title="Delete message"
+                  (click)="startDelete(message)"
+                  [disabled]="!!busy()">
+                  <mat-icon>delete_outline</mat-icon>
+                </button>
+              </article>
+            }
+          </div>
+        }
+
+        <div class="composer">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Message the group</mat-label>
+            <textarea
+              matInput
+              rows="2"
+              maxlength="2000"
+              [value]="draft()"
+              (input)="draft.set($any($event.target).value)"
+              placeholder="Reply as an admin…"></textarea>
+            <mat-hint>Sending as an admin. Visible to every group member.</mat-hint>
+          </mat-form-field>
+          <button
+            mat-flat-button
+            color="primary"
+            type="button"
+            (click)="send()"
+            [disabled]="!!busy() || !draft().trim()">
+            <mat-icon aria-hidden="true">send</mat-icon>
+            {{ busy() === 'send' ? 'Sending…' : 'Send' }}
+          </button>
+        </div>
+      </section>
+
+      <aside class="group-side">
+        <section class="panel welcome-panel" aria-labelledby="welcome-title">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Group welcome</p>
+              <h2 id="welcome-title">Pinned welcome</h2>
+              <p class="muted small">Shown to members when they join.</p>
+            </div>
+            @if (!editingPinned()) {
+              <button mat-stroked-button type="button" (click)="startPinnedEdit()" [disabled]="!!busy()">
+                <mat-icon aria-hidden="true">edit</mat-icon>
+                {{ d.pinnedMessage ? 'Edit' : 'Add welcome' }}
+              </button>
+            }
+          </div>
+
+          @if (editingPinned()) {
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Welcome message</mat-label>
+              <textarea
+                matInput
+                rows="4"
+                maxlength="2000"
+                [value]="pinnedDraft()"
+                (input)="pinnedDraft.set($any($event.target).value)"></textarea>
+            </mat-form-field>
+            <div class="form-actions">
+              <button
+                mat-flat-button
+                color="primary"
+                type="button"
+                (click)="savePinned()"
+                [disabled]="!!busy() || !pinnedDraft().trim()">
+                {{ busy() === 'pinned' ? 'Saving…' : 'Save welcome' }}
+              </button>
+              <button mat-button type="button" (click)="cancelPinnedEdit()" [disabled]="!!busy()">Cancel</button>
+            </div>
+          } @else {
+            <div class="pinned-preview">
+              <mat-icon aria-hidden="true">push_pin</mat-icon>
+              <p>{{ pinnedBody() || 'No pinned welcome yet. Add one so new members know how to start.' }}</p>
+            </div>
+          }
+        </section>
+
+        <section class="panel moderation-panel" aria-labelledby="moderation-title">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Moderation</p>
+              <h2 id="moderation-title">Group controls</h2>
+              <p class="muted small">Membership, bans and reported messages.</p>
+            </div>
+          </div>
+
+          <div class="side-tabs" role="tablist" aria-label="Moderation sections">
+            <button
+              id="members-tab"
+              type="button"
+              role="tab"
+              [class.is-active]="sideTab() === 'members'"
+              [attr.aria-selected]="sideTab() === 'members'"
+              aria-controls="members-panel"
+              (click)="setSideTab('members')">
+              Members
+              <span>{{ d.memberCount }}</span>
+            </button>
+            <button
+              id="bans-tab"
+              type="button"
+              role="tab"
+              [class.is-active]="sideTab() === 'bans'"
+              [attr.aria-selected]="sideTab() === 'bans'"
+              aria-controls="bans-panel"
+              (click)="setSideTab('bans')">
+              Bans
+              <span>{{ d.bans.length }}</span>
+            </button>
+            <button
+              id="reports-tab"
+              type="button"
+              role="tab"
+              [class.is-active]="sideTab() === 'reports'"
+              [attr.aria-selected]="sideTab() === 'reports'"
+              aria-controls="reports-panel"
+              (click)="setSideTab('reports')">
+              Reports
+              <span [class.is-hot]="d.reports.length > 0">{{ d.reports.length }}</span>
+            </button>
+          </div>
+
+          @if (sideTab() === 'members') {
+            <section id="members-panel" role="tabpanel" aria-labelledby="members-tab" class="side-panel">
+              <div class="member-tools">
+                <div class="search-box">
+                  <mat-icon aria-hidden="true">search</mat-icon>
+                  <input
+                    type="search"
+                    [value]="memberQuery()"
+                    (input)="onMemberQuery($event)"
+                    placeholder="Name or username"
+                    aria-label="Search group members" />
+                  @if (memberQuery()) {
+                    <button class="search-clear" type="button" aria-label="Clear member search" (click)="clearMemberSearch()">
+                      <mat-icon aria-hidden="true">close</mat-icon>
+                    </button>
+                  }
+                </div>
+                <div class="filter-chips" role="group" aria-label="Filter members by role">
+                  @for (filter of memberRoleFilters; track filter.value) {
+                    <button
+                      type="button"
+                      [class.is-active]="memberRole() === filter.value"
+                      [attr.aria-pressed]="memberRole() === filter.value"
+                      (click)="setMemberRole(filter.value)">
+                      {{ filter.label }}
+                    </button>
+                  }
+                </div>
+              </div>
+
+              @if (banTarget(); as member) {
+                <div id="ban-action" class="action-bar is-danger" role="region" aria-live="polite">
+                  <span class="action-icon"><mat-icon aria-hidden="true">block</mat-icon></span>
+                  <div class="action-copy">
+                    <p class="eyebrow">Ban member</p>
+                    <strong>{{ member.name }}</strong>
+                    <small>They are removed from the group and can rejoin only after an admin unbans them and their journey rank matches.</small>
+                  </div>
+                  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="action-field">
+                    <mat-label>Reason (optional)</mat-label>
+                    <input
+                      matInput
+                      maxlength="300"
+                      [value]="banReason()"
+                      (input)="banReason.set($any($event.target).value)"
+                      placeholder="Spam, abuse, repeated reports…" />
+                  </mat-form-field>
+                  <div class="action-buttons">
+                    <button
+                      mat-flat-button
+                      color="warn"
+                      type="button"
+                      (click)="confirmBan()"
+                      [disabled]="!!busy()">
+                      {{ busy() === 'ban:' + member.id ? 'Banning…' : 'Ban member' }}
+                    </button>
+                    <button mat-button type="button" (click)="cancelBan()" [disabled]="!!busy()">Cancel</button>
+                  </div>
+                </div>
+              }
+
+              <p class="muted small list-count">{{ filteredMembers().length }} of {{ d.memberCount }} members</p>
+
+              @if (filteredMembers().length === 0) {
+                <p class="empty-note">No members match this search or role filter.</p>
+              } @else {
+                <ul class="member-list">
+                  @for (member of filteredMembers(); track member.id) {
+                    <li class="member-row">
+                      <async-avatar [photo]="member.photo" [name]="member.name" size="sm" />
+                      <div class="member-copy">
+                        <strong>{{ member.name }}</strong>
+                        <span>
+                          &#64;{{ member.username || 'member' }} · {{ memberRoleLabel(member.role) }}
+                          @if (member.joinedAt) { · joined {{ member.joinedAt | date: 'mediumDate' }} }
+                        </span>
+                        @if (member.muted) {
+                          <span class="mini-badge">muted</span>
+                        }
+                      </div>
+                      <div class="row-actions">
+                        <button
+                          mat-icon-button
+                          type="button"
+                          aria-label="Open Member 360"
+                          title="Open Member 360"
+                          (click)="openMember(member.id)">
+                          <mat-icon>person_search</mat-icon>
+                        </button>
+                        @if (member.role !== 'admin') {
+                          <button
+                            mat-button
+                            type="button"
+                            class="danger"
+                            (click)="startBan(member)"
+                            [disabled]="!!busy()">
+                            Ban
+                          </button>
+                        }
+                      </div>
+                    </li>
+                  }
+                </ul>
+              }
+            </section>
+          } @else if (sideTab() === 'bans') {
+            <section id="bans-panel" role="tabpanel" aria-labelledby="bans-tab" class="side-panel">
+              @if (d.bans.length === 0) {
+                <p class="empty-note">No banned members in this group.</p>
+              } @else {
+                <ul class="ban-list">
+                  @for (ban of d.bans; track ban.partnerId) {
+                    <li class="ban-row">
+                      <async-avatar [photo]="ban.photo" [name]="ban.name || 'Former member'" size="xs" />
+                      <div class="ban-copy">
+                        <strong>{{ ban.name || 'Former member' }}</strong>
+                        <span>{{ ban.reason || 'No reason given' }}</span>
+                        @if (ban.createdAt) {
+                          <small>Banned {{ ban.createdAt | date: 'mediumDate' }}</small>
+                        }
+                      </div>
+                      <div class="row-actions">
+                        <button
+                          mat-icon-button
+                          type="button"
+                          aria-label="Open Member 360"
+                          title="Open Member 360"
+                          (click)="openMember(ban.partnerId)">
+                          <mat-icon>person_search</mat-icon>
+                        </button>
+                        <button
+                          mat-button
+                          type="button"
+                          (click)="unban(ban.partnerId)"
+                          [disabled]="!!busy()">
+                          {{ busy() === 'unban:' + ban.partnerId ? 'Unbanning…' : 'Unban' }}
+                        </button>
+                      </div>
+                    </li>
+                  }
+                </ul>
+              }
+            </section>
+          } @else {
+            <section id="reports-panel" role="tabpanel" aria-labelledby="reports-tab" class="side-panel">
+              @if (reportTarget(); as target) {
+                <div id="report-action" class="action-bar is-danger" role="region" aria-live="polite">
+                  <span class="action-icon"><mat-icon aria-hidden="true">{{ target.banMember ? 'block' : 'delete_outline' }}</mat-icon></span>
+                  <div class="action-copy">
+                    <p class="eyebrow">{{ target.banMember ? 'Remove and ban' : 'Remove message' }}</p>
+                    <strong>{{ target.banMember ? 'Remove the message and ban the sender?' : 'Remove the reported message?' }}</strong>
+                    <small>
+                      @if (target.banMember) {
+                        The message is removed, the report is resolved and the sender is removed from the group.
+                      } @else {
+                        The message is removed and the report is resolved.
+                      }
+                    </small>
+                  </div>
+                  <div class="action-buttons">
+                    <button
+                      mat-flat-button
+                      color="warn"
+                      type="button"
+                      (click)="confirmReportRemoval()"
+                      [disabled]="!!busy()">
+                      {{ busy() === 'report:' + target.report.id ? 'Resolving…' : 'Confirm' }}
+                    </button>
+                    <button mat-button type="button" (click)="cancelReportRemoval()" [disabled]="!!busy()">Cancel</button>
+                  </div>
+                </div>
+              }
+
+              @if (d.reports.length === 0) {
+                <p class="empty-note">No open reports for this group.</p>
+              } @else {
+                <div class="report-list">
+                  @for (report of d.reports; track report.id) {
+                    <article class="report-card">
+                      <div class="report-head">
+                        <span class="status-pill is-warn">Open report</span>
+                        <span class="muted">{{ report.createdAt ? (report.createdAt | date: 'medium') : 'Date unavailable' }}</span>
+                      </div>
+                      <p class="report-reason">{{ report.reason || 'No reason given' }}</p>
+                      <div class="reported-message">
+                        @if (report.message; as message) {
+                          <div class="message-meta">
+                            <strong>{{ message.senderName || 'Member' }}</strong>
+                            <span class="muted">{{ message.createdAt | date: 'medium' }}</span>
+                          </div>
+                          <p>{{ message.body }}</p>
+                        } @else {
+                          <p>(message removed)</p>
+                        }
+                      </div>
+                      <div class="report-actions">
+                        <button mat-button type="button" (click)="dismissReport(report)" [disabled]="!!busy()">Dismiss</button>
+                        <button mat-button type="button" class="danger" (click)="startReportRemoval(report, false)" [disabled]="!!busy()">Remove</button>
+                        <button mat-button type="button" class="danger" (click)="startReportRemoval(report, true)" [disabled]="!!busy()">Remove + ban</button>
+                      </div>
+                    </article>
+                  }
+                </div>
+              }
+            </section>
+          }
+        </section>
+      </aside>
+    </div>
+  }
+</section>

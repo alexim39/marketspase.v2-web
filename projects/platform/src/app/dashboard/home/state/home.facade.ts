@@ -138,8 +138,8 @@ export class HomeFacade {
   growthHeadline(): string {
     const position = this.onboarding()?.queue?.position;
     switch (this.growthState()) {
-      case 'member': return 'Activate your partner business';
-      case 'kyc': return 'Complete the identity step to unlock allocation';
+      case 'member': return 'Use the platform while you decide on activation';
+      case 'kyc': return 'Complete the identity step to use commerce and enter allocation';
       case 'queued': return position ? `You are #${position} in the allocation queue` : 'You are in the allocation queue';
       case 'placed': return 'Placed with a campaign owner';
       default: return 'Your growth engine is ready';
@@ -148,8 +148,8 @@ export class HomeFacade {
 
   growthDetail(): string {
     switch (this.growthState()) {
-      case 'member': return 'Choose the Essential or Signature activation plan to enter the allocation queue and unlock commissions.';
-      case 'kyc': return 'Your activation order is paid — complete KYC so the allocation engine can place you.';
+      case 'member': return 'Complete KYC to sell, resell, own a store, fund campaigns and earn. Activate later only when you want to withdraw or transfer wallet funds.';
+      case 'kyc': return 'Complete KYC so commerce and the allocation engine can use your account. Activation is optional until you want cash-out.';
       case 'queued': return 'We will place you as soon as an eligible funded campaign has capacity. You can fund partner acquisition while you wait.';
       case 'placed': return 'Your mentor handoff is active. Keep your team supported and your commissions accruing.';
       default: return 'Fund partner acquisition to receive activated partners, or keep building your team.';

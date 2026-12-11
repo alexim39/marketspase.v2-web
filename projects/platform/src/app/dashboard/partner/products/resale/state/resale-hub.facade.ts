@@ -37,8 +37,16 @@ export class ResaleHubFacade {
 
   readonly cart = toSignal(this.cartApi.cart$, { initialValue: [] as ProductInterface[] });
   readonly partner = computed(() => this.auth.currentUser());
-  readonly isPartner = computed(() => this.partner()?.accountState === 'partner');
-  readonly kycReady = computed(() => (this.partner()?.kycStatus ?? 'verified') === 'verified');
+  readonly isPartner = computed(() => {
+    const partner = this.partner();
+    return !!partner && partner.capabilities?.suspended !== true;
+  });
+  readonly kycReady = computed(() => {
+    const partner = this.partner();
+    if (!partner) return false;
+    if (partner.capabilities?.kycVerified === true) return true;
+    return (partner.kycStatus ?? 'not_started') === 'verified';
+  });
   readonly publicUrl = computed(() => {
     const handle = String(this.partner()?.storeSlug ?? this.partner()?.username ?? '').trim();
     return publicStorefrontUrl(handle);

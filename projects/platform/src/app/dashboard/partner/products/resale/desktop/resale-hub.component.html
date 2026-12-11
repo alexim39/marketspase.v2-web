@@ -28,10 +28,9 @@
   @if (!isPartner()) {
     <section class="state-card dp-card">
       <span class="state-icon" aria-hidden="true"><mat-icon>lock</mat-icon></span>
-      <h2>Resale is a partner benefit</h2>
-      <p>Activate your partner account to unlock partner pricing, suggested retail prices and your own margin.</p>
+      <h2>Your account cannot resell right now</h2>
+      <p>Contact support if your account has been restricted.</p>
       <div class="state-actions">
-        <a mat-flat-button color="primary" routerLink="/dashboard/activate">Activate partner account</a>
         <a mat-stroked-button routerLink="/dashboard/products/guides">Read product guides</a>
       </div>
     </section>
@@ -39,9 +38,9 @@
     <section class="state-card dp-card">
       <span class="state-icon" aria-hidden="true"><mat-icon>verified_user</mat-icon></span>
       <h2>Finish verification to resell</h2>
-      <p>Resale pricing is available to verified partners. Complete your identity verification, then come back here.</p>
+      <p>Resale pricing is available to KYC-verified members and partners. Activation is not required. Complete your identity verification, then come back here.</p>
       <div class="state-actions">
-        <a mat-flat-button color="primary" routerLink="/dashboard/activate">Continue verification</a>
+        <a mat-flat-button color="primary" routerLink="/dashboard/settings/verification">Continue verification</a>
         <a mat-stroked-button routerLink="/dashboard/support/ticket">Contact support</a>
       </div>
     </section>

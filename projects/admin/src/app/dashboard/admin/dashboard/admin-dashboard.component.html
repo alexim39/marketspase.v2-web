@@ -68,7 +68,7 @@
       <async-stat-card label="Total members" [value]="s.total | number" [meta]="(s.new7d | number) + ' joined in 7 days'" icon="groups" tone="brand" />
       <async-stat-card label="Admin accounts" [value]="s.roles.admin | number" [meta]="(s.roles.leader | number) + ' leaders'" icon="badge" tone="violet" />
       <async-stat-card label="New in 30 days" [value]="s.new30d | number" [meta]="(s.total - s.suspended | number) + ' active'" icon="person_add" tone="teal" />
-      <async-stat-card label="Suspended" [value]="s.suspended | number" meta="Accounts under review" icon="block" tone="rose" />
+      <async-stat-card label="Suspended" [value]="s.suspended | number" [meta]="s.suspended ? 'Accounts under review' : 'No restricted accounts'" icon="block" tone="rose" />
     </section>
   }
 

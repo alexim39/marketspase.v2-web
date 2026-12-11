@@ -160,7 +160,9 @@ export class AdminProductsService {
   }
 
   create(form: ProductForm, publish = false): Observable<ApiEnvelope<AdminProduct>> {
-    return this.api.post<ApiEnvelope<AdminProduct>>('products', this.body(form, publish));
+    // Trailing slash keeps the dev proxy scoped to `/products/...` API routes
+    // instead of swallowing the `/products` admin page navigation.
+    return this.api.post<ApiEnvelope<AdminProduct>>('products/', this.body(form, publish));
   }
 
   update(id: string, form: ProductForm, publish = false): Observable<ApiEnvelope<AdminProduct>> {

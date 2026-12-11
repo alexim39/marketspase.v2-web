@@ -1,0 +1,399 @@
+<section class="orders-page">
+  <async-page-header
+    eyebrow="Commerce · Product orders"
+    title="Product orders"
+    subtitle="Fulfill paid product orders or cancel with a full refund. Money is already debited; every decision notifies the buyer."
+  >
+    <a mat-stroked-button routerLink="/products">
+      <mat-icon aria-hidden="true">inventory_2</mat-icon>
+      Platform products
+    </a>
+    <a mat-stroked-button routerLink="/partner-products">
+      <mat-icon aria-hidden="true">fact_check</mat-icon>
+      Partner products
+    </a>
+    <button mat-stroked-button type="button" (click)="load()" [disabled]="refreshing()">
+      <mat-icon aria-hidden="true">refresh</mat-icon>
+      Refresh
+    </button>
+  </async-page-header>
+
+  @if (loading() && !rows().length && totalCount() === 0) {
+    <async-page-skeleton layout="dashboard" [rows]="4" label="product orders" [showHeader]="false" />
+  } @else if (error() && !rows().length && totalCount() === 0) {
+    <async-error-state [message]="error()!" context="product orders">
+      <button mat-stroked-button type="button" (click)="load()">Try again</button>
+      <a mat-button routerLink="/dashboard">Back to dashboard</a>
+    </async-error-state>
+  } @else {
+    @if (loading()) {
+      <mat-progress-bar class="refresh-bar" mode="indeterminate" aria-label="Refreshing product orders" />
+    }
+
+    @if (notice(); as note) {
+      <div class="alert ok" role="status">
+        <mat-icon aria-hidden="true">check_circle_outline</mat-icon>
+        <p>{{ note }}</p>
+        <button mat-icon-button type="button" aria-label="Dismiss message" (click)="notice.set(null)">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      </div>
+    }
+
+    @if (actionError(); as err) {
+      <div class="alert error" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <p>{{ err }}</p>
+        <button mat-icon-button type="button" aria-label="Dismiss error" (click)="actionError.set(null)">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      </div>
+    }
+
+    @if (error(); as err) {
+      <div class="alert error" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <p>{{ err }}</p>
+        <button mat-button type="button" (click)="load()">Retry</button>
+      </div>
+    }
+
+    <section class="summary-grid" aria-label="Product order summary">
+      <div class="summary-card">
+        <span class="summary-icon is-warn"><mat-icon aria-hidden="true">pending_actions</mat-icon></span>
+        <div>
+          <span>Pending fulfillment</span>
+          <strong>{{ pendingCount() }}</strong>
+          <small>Paid and waiting</small>
+        </div>
+      </div>
+      <div class="summary-card">
+        <span class="summary-icon is-ok"><mat-icon aria-hidden="true">task_alt</mat-icon></span>
+        <div>
+          <span>Fulfilled</span>
+          <strong>{{ fulfilledCount() }}</strong>
+          <small>Completed orders</small>
+        </div>
+      </div>
+      <div class="summary-card">
+        <span class="summary-icon is-neutral"><mat-icon aria-hidden="true">undo</mat-icon></span>
+        <div>
+          <span>Cancelled</span>
+          <strong>{{ cancelledCount() }}</strong>
+          <small>Refunded to buyers</small>
+        </div>
+      </div>
+      <div class="summary-card">
+        <span class="summary-icon"><mat-icon aria-hidden="true">receipt_long</mat-icon></span>
+        <div>
+          <span>Total orders</span>
+          <strong>{{ totalCount() }}</strong>
+          <small>All time</small>
+        </div>
+      </div>
+    </section>
+
+    @if (pendingCount() > 0) {
+      <div class="attention-strip" role="status">
+        <span class="attention-icon"><mat-icon aria-hidden="true">warning</mat-icon></span>
+        <div class="attention-copy">
+          <strong>
+            {{ pendingCount() }} paid order{{ pendingCount() === 1 ? '' : 's' }} waiting for fulfillment
+          </strong>
+          <small>Fulfill or refund from the order detail. Oldest orders are first in the queue.</small>
+        </div>
+        <button mat-stroked-button type="button" (click)="reviewPending()">Review pending</button>
+      </div>
+    }
+
+    <div class="tab-bar" role="group" aria-label="Filter product orders">
+      @for (tab of filters; track tab.value) {
+        <button
+          type="button"
+          class="tab-button"
+          [class.is-active]="filter() === tab.value"
+          [attr.aria-pressed]="filter() === tab.value"
+          (click)="setFilter(tab.value)">
+          {{ tab.label }}
+          <span class="tab-badge" [class.is-hot]="tab.value === 'Pending' && pendingCount() > 0">
+            {{ countFor(tab.value) }}
+          </span>
+        </button>
+      }
+    </div>
+
+    <div id="order-queue" class="orders-layout" [class.has-selection]="!!selectedOrder()">
+      <section class="panel list-panel" aria-labelledby="order-list-title">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Fulfillment queue</p>
+            <h2 id="order-list-title">Product orders</h2>
+            <p class="muted small">
+              {{ rows().length }} shown of {{ total() }} · oldest first
+            </p>
+          </div>
+          <span class="count">{{ total() }}</span>
+        </div>
+
+        @if (loading() && !rows().length) {
+          <async-page-skeleton layout="list" [rows]="3" label="product orders" [showHeader]="false" />
+        } @else if (!rows().length) {
+          <async-empty-state
+            [icon]="listEmptyIcon()"
+            [title]="listEmptyTitle()"
+            [message]="listEmptyMessage()">
+            @if (totalCount() > 0) {
+              <button mat-stroked-button type="button" (click)="showAllOrders()">View all orders</button>
+            }
+          </async-empty-state>
+        } @else {
+          <div class="order-list" role="list">
+            @for (row of rows(); track row._id) {
+              <button
+                type="button"
+                class="order-card"
+                role="listitem"
+                [class.is-selected]="selectedId() === row._id"
+                [attr.aria-current]="selectedId() === row._id ? 'true' : null"
+                (click)="selectOrder(row)">
+                <span class="order-card-body">
+                  <span class="order-card-head">
+                    <strong>{{ row.orderNumber || 'Product order' }}</strong>
+                    <span [class]="'status-pill is-' + statusTone(row)">{{ row.orderStatus }}</span>
+                  </span>
+                  <span class="order-card-sub">
+                    {{ row.owner?.name || 'Member' }} · {{ itemSummary(row) }}
+                  </span>
+                  <span class="order-card-meta">
+                    <span>{{ queueTiming(row) }}</span>
+                    @if (isResale(row)) {
+                      <span>Resale</span>
+                    }
+                  </span>
+                </span>
+                <span class="order-card-total">
+                  <small>Total</small>
+                  <strong>{{ money(row.totalCost) }}</strong>
+                </span>
+                <mat-icon class="chevron" aria-hidden="true">chevron_right</mat-icon>
+              </button>
+            }
+          </div>
+
+          @if (total() > pageSize()) {
+            <mat-paginator
+              [length]="total()"
+              [pageSize]="pageSize()"
+              [pageIndex]="pageIndex()"
+              [pageSizeOptions]="[10, 25, 50]"
+              (page)="onPage($event)"
+              aria-label="Product order pages" />
+          }
+        }
+      </section>
+
+      <aside id="order-detail" class="panel detail-panel" aria-label="Product order detail">
+        @if (selectedOrder(); as row) {
+          <div class="detail-top">
+            <button mat-button type="button" class="back-button" (click)="clearSelection()">
+              <mat-icon aria-hidden="true">arrow_back</mat-icon>
+              Order queue
+            </button>
+            <span class="detail-ref">Placed {{ row.createdAt | date: 'medium' }}</span>
+          </div>
+
+          @if (actionTarget(); as target) {
+            <div
+              id="order-action"
+              class="action-bar"
+              [class.is-primary]="actionTone(target.kind) === 'primary'"
+              [class.is-danger]="actionTone(target.kind) === 'danger'"
+              role="region"
+              aria-live="polite">
+              <span class="action-icon">
+                <mat-icon aria-hidden="true">{{ actionIcon(target.kind) }}</mat-icon>
+              </span>
+              <div class="action-copy">
+                <p class="eyebrow">{{ actionTitle(target.kind) }}</p>
+                <strong>{{ target.row.orderNumber || 'Product order' }}</strong>
+                <small>{{ actionCopy(target) }}</small>
+              </div>
+              <div class="action-buttons">
+                <button
+                  mat-flat-button
+                  [color]="target.kind === 'fulfill' ? 'primary' : 'warn'"
+                  [class.danger-confirm]="target.kind === 'cancel'"
+                  type="button"
+                  (click)="confirmAction()"
+                  [disabled]="!!actingId()">
+                  {{ actingId() ? actionBusyLabel(target.kind) : actionConfirmLabel(target.kind) }}
+                </button>
+                <button mat-button type="button" (click)="cancelAction()" [disabled]="!!actingId()">Dismiss</button>
+              </div>
+            </div>
+          }
+
+          <div class="detail-head">
+            <div class="detail-head-main">
+              <div class="detail-pills">
+                <span [class]="'status-pill is-' + statusTone(row)">{{ row.orderStatus }}</span>
+                @if (isResale(row)) {
+                  <span class="source-chip">Resale</span>
+                }
+                @if (row.commissionPlan) {
+                  <span class="source-chip">{{ row.commissionPlan === 'growth' ? 'Growth plan' : 'Legacy plan' }}</span>
+                }
+              </div>
+              <h2>{{ row.orderNumber || 'Product order' }}</h2>
+              <p class="detail-meta">
+                {{ row.owner?.name || 'Member' }}
+                <span class="dot" aria-hidden="true">·</span>
+                {{ queueTiming(row) }}
+              </p>
+            </div>
+            <div class="detail-total">
+              <span>Order total</span>
+              <strong>{{ money(row.totalCost) }}</strong>
+              <small>Margin {{ money(row.grossMargin) }}</small>
+            </div>
+          </div>
+
+          <div class="member-card">
+            <span class="member-avatar"><mat-icon aria-hidden="true">local_shipping</mat-icon></span>
+            <div class="member-copy">
+              <strong>{{ row.shipping?.fullName || row.owner?.name || 'Buyer' }}</strong>
+              <span>{{ row.shipping?.phone || row.owner?.phone || 'No phone supplied' }}</span>
+              @if (row.shipping) {
+                <span>{{ row.shipping.street }}, {{ row.shipping.city }}, {{ row.shipping.state }}, {{ row.shipping.country }}</span>
+                @if (row.shipping.notes) {
+                  <small>“{{ row.shipping.notes }}”</small>
+                }
+              } @else {
+                <span>No shipping address supplied.</span>
+              }
+            </div>
+          </div>
+
+          <section class="detail-section" aria-labelledby="items-title">
+            <div class="section-head">
+              <h3 id="items-title">Items and totals</h3>
+              <span class="section-count">{{ units(row) }} unit{{ units(row) === 1 ? '' : 's' }}</span>
+            </div>
+            <div class="info-card">
+              @for (item of row.products; track $index) {
+                <div class="item-line">
+                  <div class="item-copy">
+                    <strong>{{ item.quantity }} × {{ item.product?.name ?? 'Item' }}</strong>
+                    <small>
+                      {{ money(item.price ?? item.product?.price) }} each
+                      @if (item.retailPrice && item.retailPrice > (item.price ?? 0)) {
+                        · Retail {{ money(item.retailPrice) }}
+                      }
+                    </small>
+                  </div>
+                  <strong>{{ money(lineTotal(item)) }}</strong>
+                </div>
+              }
+              <div class="price-line is-total">
+                <span>Order total</span>
+                <strong>{{ money(row.totalCost) }}</strong>
+              </div>
+              <div class="price-line is-muted">
+                <span>Gross margin</span>
+                <strong>{{ money(row.grossMargin) }}</strong>
+              </div>
+              <div class="price-line is-muted">
+                <span>Commissionable margin</span>
+                <strong>{{ money(row.commissionableMargin) }}</strong>
+              </div>
+            </div>
+          </section>
+
+          <section class="detail-section" aria-labelledby="payment-title">
+            <div class="section-head">
+              <h3 id="payment-title">Payment and escrow</h3>
+            </div>
+            <div class="metric-grid">
+              <div class="metric">
+                <span>Payment method</span>
+                <strong>{{ row.paymentMethod || 'Not recorded' }}</strong>
+              </div>
+              <div class="metric">
+                <span>Reference</span>
+                <strong>{{ row.paymentReference || row.orderNumber || '—' }}</strong>
+              </div>
+              <div class="metric">
+                <span>Escrow</span>
+                <strong [class]="'metric-tone is-' + escrowTone(row.escrow?.status)">{{ escrowLabel(row) }}</strong>
+              </div>
+              <div class="metric">
+                <span>Supplier amount</span>
+                <strong>{{ money(row.supplierAmount ?? row.escrow?.amount) }}</strong>
+              </div>
+              <div class="metric">
+                <span>Release</span>
+                <strong>{{ row.escrow?.releaseAt ? (row.escrow?.releaseAt | date: 'mediumDate') : '—' }}</strong>
+              </div>
+              <div class="metric">
+                <span>Decision</span>
+                <strong>{{ decisionDate(row) ? (decisionDate(row) | date: 'mediumDate') : '—' }}</strong>
+              </div>
+            </div>
+          </section>
+
+          <section class="detail-section" aria-labelledby="timeline-title">
+            <div class="section-head">
+              <h3 id="timeline-title">Timeline</h3>
+            </div>
+            <ol class="timeline">
+              @for (event of orderTimeline(row); track $index) {
+                <li>
+                  <span class="timeline-dot" [class]="'timeline-dot is-' + event.tone" aria-hidden="true"></span>
+                  <div>
+                    <strong>{{ event.label }}</strong>
+                    <small>{{ event.at | date: 'medium' }}</small>
+                  </div>
+                </li>
+              }
+            </ol>
+          </section>
+
+          @if (!actionTarget()) {
+            <div class="detail-actions">
+              @if (canFulfill(row)) {
+                <button mat-flat-button color="primary" type="button" (click)="startAction(row, 'fulfill')" [disabled]="!!actingId()">
+                  <mat-icon aria-hidden="true">local_shipping</mat-icon>
+                  Fulfill order
+                </button>
+              }
+              @if (canCancel(row)) {
+                <button mat-button type="button" class="danger-text" (click)="startAction(row, 'cancel')" [disabled]="!!actingId()">
+                  <mat-icon aria-hidden="true">undo</mat-icon>
+                  Cancel &amp; refund
+                </button>
+              }
+              @if (!canFulfill(row) && !canCancel(row)) {
+                <p class="status-note">
+                  @if (row.orderStatus === 'Fulfilled') {
+                    This order has been fulfilled. No further fulfillment action is available.
+                  } @else if (row.orderStatus === 'Cancelled') {
+                    This order was cancelled and the buyer was refunded.
+                  } @else {
+                    No fulfillment action is available for this order.
+                  }
+                </p>
+              }
+            </div>
+          }
+        } @else if (loading()) {
+          <async-page-skeleton layout="list" [rows]="3" label="order detail" [showHeader]="false" />
+        } @else {
+          <async-empty-state
+            [icon]="detailEmptyIcon()"
+            [title]="detailEmptyTitle()"
+            [message]="detailEmptyMessage()" />
+        }
+      </aside>
+    </div>
+  }
+</section>

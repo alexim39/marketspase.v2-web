@@ -1,186 +1,603 @@
 <section class="store-orders-page">
-  <header class="page-head">
-    <div>
-      <p class="eyebrow">Commerce</p>
-      <h1>Store orders.</h1>
-      <p class="subtitle">Every customer order across partner stores, with escrow and settlement state in one place.</p>
-    </div>
-  </header>
+  <async-page-header
+    eyebrow="Commerce · Store orders"
+    title="Store orders"
+    subtitle="Track customer orders across partner stores, release delivered escrow and handle refunds and returns. Money-moving decisions are explicit and audited."
+  >
+    <a mat-stroked-button routerLink="/store-settlements">
+      <mat-icon aria-hidden="true">account_balance_wallet</mat-icon>
+      Escrow &amp; settlements
+    </a>
+    <a mat-stroked-button routerLink="/stores">
+      <mat-icon aria-hidden="true">storefront</mat-icon>
+      Partner stores
+    </a>
+    <button mat-stroked-button type="button" (click)="load()" [disabled]="refreshing()">
+      <mat-icon aria-hidden="true">refresh</mat-icon>
+      Refresh
+    </button>
+  </async-page-header>
 
-  @if (error(); as message) {
-    <async-error-state [message]="message" context="the store orders list">
-      <button mat-stroked-button type="button" (click)="search()">Try again</button>
+  @if (error() && !orders().length && !returns().length && !settlements() && !loading()) {
+    <async-error-state [message]="error()!" context="store orders">
+      <button mat-stroked-button type="button" (click)="load()">Try again</button>
       <a mat-button routerLink="/dashboard">Back to dashboard</a>
     </async-error-state>
-  }
-
-  @if (settlements(); as s) {
-    <section class="stats-grid">
-      <article class="dp-card stat"><span>Held in escrow</span><strong>{{ s.heldAmount | currency:'₦':'symbol':'1.0-0' }}</strong><small>{{ s.heldOrders }} orders</small></article>
-      <article class="dp-card stat"><span>Released</span><strong>{{ s.releasedAmount | currency:'₦':'symbol':'1.0-0' }}</strong><small>{{ s.releasedOrders }} orders</small></article>
-      <article class="dp-card stat"><span>Service fees</span><strong>{{ s.serviceFees | currency:'₦':'symbol':'1.0-0' }}</strong><small>Platform revenue</small></article>
-      <article class="dp-card stat"><span>Delivered · awaiting release</span><strong>{{ s.deliveredAwaitingRelease }}</strong><small>Return window active</small></article>
-    </section>
-  }
-
-  @if (returns().length > 0) {
-    <section class="dp-card returns-panel">
-      <div class="returns-head">
-        <div>
-          <p class="eyebrow">After-sales</p>
-          <h2>Return requests</h2>
-          <p class="muted">Refund only after the partner confirms the item was received.</p>
-        </div>
-        <span class="dp-status dp-status--warn">{{ counts().returns }} open</span>
-      </div>
-      @for (request of returns(); track request.id) {
-        <article class="return-row">
-          <div class="return-main">
-            <strong>{{ request.orderNumber }} · {{ request.reason }}</strong>
-            <span class="muted small">{{ request.customerEmail || 'Customer' }} · {{ request.requestedAt | date:'medium' }}</span>
-            @if (request.note) { <p>{{ request.note }}</p> }
-            <span class="muted small">Status: {{ request.status }}</span>
-          </div>
-          <div class="return-actions">
-            @if (request.status === 'received') {
-              <button mat-flat-button color="warn" type="button" (click)="refundReturn(request)" [disabled]="refundingId() === 'return:' + request.id">
-                {{ refundingId() === 'return:' + request.id ? 'Refunding…' : 'Refund return' }}
-              </button>
-            } @else {
-              <span class="muted small">{{ request.status === 'refunded' ? 'Refunded' : 'Waiting for partner receipt' }}</span>
-            }
-          </div>
-        </article>
-      }
-    </section>
-  }
-
-  @if (refundTarget(); as target) {
-    <section class="dp-card refund-panel" aria-label="Refund order">
-      <div>
-        <p class="eyebrow">Refund order</p>
-        <h2>{{ target.orderNumber }}</h2>
-        <p class="muted">
-          Refund <strong>{{ money(target.amounts.total) }}</strong> to {{ target.customer.name }}
-          through Paystack. This cannot be undone.
-        </p>
-      </div>
-      <mat-form-field appearance="outline" class="refund-reason">
-        <mat-label>Reason for refund</mat-label>
-        <textarea matInput rows="2" maxlength="500" [ngModel]="refundReason()" (ngModelChange)="refundReason.set($event)" placeholder="Item returned, damaged in transit, customer request…"></textarea>
-      </mat-form-field>
-      <div class="actions">
-        <button mat-flat-button color="warn" type="button" (click)="submitRefund()" [disabled]="refundingId() === target.id || refundReason().trim().length < 3">
-          {{ refundingId() === target.id ? 'Refunding…' : 'Refund ' + money(target.amounts.total) }}
-        </button>
-        <button mat-button type="button" (click)="cancelRefund()" [disabled]="refundingId() === target.id">Cancel</button>
-      </div>
-    </section>
-  }
-
-  <div class="toolbar">
-    <mat-form-field appearance="outline" subscriptSizing="dynamic">
-      <mat-label>Search orders</mat-label>
-      <input matInput type="search" [(ngModel)]="query" (keyup.enter)="search()" placeholder="Order number, store, customer or email" />
-      <mat-icon matSuffix>search</mat-icon>
-    </mat-form-field>
-    <mat-form-field appearance="outline" subscriptSizing="dynamic">
-      <mat-label>Status</mat-label>
-      <mat-select [value]="status()" (selectionChange)="setStatus($event.value)">
-        <mat-option value="all">All orders</mat-option>
-        <mat-option value="pending_payment">Awaiting payment</mat-option>
-        <mat-option value="paid">Paid</mat-option>
-        <mat-option value="processing">Processing</mat-option>
-        <mat-option value="shipped">Shipped</mat-option>
-        <mat-option value="delivered">Delivered</mat-option>
-        <mat-option value="cancelled">Cancelled</mat-option>
-      </mat-select>
-    </mat-form-field>
-    <button mat-flat-button color="primary" type="button" (click)="search()" [disabled]="loading()">Search</button>
-  </div>
-
-  @if (loading()) {
-    <async-page-skeleton layout="list" [rows]="4" label="store orders" [showHeader]="false" />
-  } @else if (orders().length === 0) {
-    <async-state-panel
-      kind="search"
-      icon="search_off"
-      title="No store orders match those filters"
-      message="We could not find an order for this search."
-      reason="The order number may be mistyped, or the status filter may hide it."
-      fix="Check the reference, clear the search, or switch status to All orders."
-    >
-      <button mat-stroked-button type="button" (click)="clearFilters()">Clear filters</button>
-    </async-state-panel>
   } @else {
-    <div class="order-list">
-      @for (order of orders(); track order.id) {
-        <article class="dp-card order-card">
-          <div class="order-head">
-            <div>
-              <div class="title-line">
-                <strong>{{ order.orderNumber }}</strong>
-                <span class="status-pill" [class.done]="order.status === 'delivered'" [class.cancelled]="order.status === 'cancelled'">{{ statusLabel(order.status) }}</span>
-                <span class="escrow-pill" [class.released]="order.escrow.status === 'released'">{{ escrowLabel(order) }}</span>
-              </div>
-              <span class="muted">{{ order.createdAt | date:'medium' }} · {{ units(order) }} units · <a [href]="storeUrl + '/' + order.store.slug" target="_blank" rel="noopener">{{ order.store.name }}</a></span>
-            </div>
-            <div class="order-total">
-              <span>Customer paid</span>
-              <strong>{{ order.amounts.total | currency:'₦':'symbol':'1.0-0' }}</strong>
-              <small>Partner pending {{ order.amounts.partnerPending | currency:'₦':'symbol':'1.0-0' }}</small>
-            </div>
-          </div>
+    @if (actionError(); as err) {
+      <div class="alert error" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <p>{{ err }}</p>
+        <button mat-icon-button type="button" aria-label="Dismiss error" (click)="actionError.set(null)">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      </div>
+    }
 
-          <div class="order-body">
-            <div>
-              <p class="label">Deliver to</p>
-              <strong class="customer-name">{{ order.customer.name }}</strong>
-              <p class="muted">{{ order.customer.street }}, {{ order.customer.city }}, {{ order.customer.state }}</p>
-              <p class="muted">{{ order.customer.phone }} · {{ order.customer.email }}</p>
-              @if (order.customer.note) { <p class="note">“{{ order.customer.note }}”</p> }
-            </div>
-            <div>
-              <p class="label">Items</p>
-              @for (item of order.items; track item.storeProductId) {
-                <div class="item-line"><span>{{ item.quantity }} × {{ item.name }}</span><strong>{{ item.lineTotal | currency:'₦':'symbol':'1.0-0' }}</strong></div>
-              }
-              <div class="item-line muted"><span>Delivery</span><strong>{{ order.amounts.delivery | currency:'₦':'symbol':'1.0-0' }}</strong></div>
-              <div class="item-line muted"><span>Service fee ({{ order.amounts.serviceFeePercent }}%)</span><strong>−{{ order.amounts.serviceFee | currency:'₦':'symbol':'1.0-0' }}</strong></div>
-              <div class="item-line muted"><span>Payment fee</span><strong>−{{ order.amounts.paymentFee | currency:'₦':'symbol':'1.0-0' }}</strong></div>
-            </div>
-          </div>
+    @if (error(); as err) {
+      <div class="alert error" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <p>{{ err }}</p>
+        <button mat-button type="button" (click)="load()">Retry</button>
+      </div>
+    }
 
-          <div class="order-foot">
-            <div class="timeline">
-              <span [class.done]="order.payment.status === 'paid'">Paid {{ order.paidAt ? (order.paidAt | date:'mediumDate') : '' }}</span>
-              @if (order.deliveredAt) { <span class="done">Delivered {{ order.deliveredAt | date:'mediumDate' }}</span> }
-              @if (order.escrow.releaseAt) { <span [class.done]="order.escrow.status === 'released'">Release {{ order.escrow.releaseAt | date:'mediumDate' }}</span> }
-              @if (order.escrow.releasedAt) { <span class="done">Released {{ order.escrow.releasedAt | date:'mediumDate' }}</span> }
-              @if (order.refundedAt) { <span class="done">Refunded {{ order.refundedAt | date:'mediumDate' }}</span> }
-            </div>
-            @if (order.refundReason) {
-              <p class="muted small refund-note">
-                Refund reason: {{ order.refundReason }}
-                @if (order.refundReference) { · Reference {{ order.refundReference }} }
-              </p>
+    <section class="summary-grid" aria-label="Store order summary">
+      <div class="summary-card">
+        <span class="summary-icon is-warn"><mat-icon aria-hidden="true">lock</mat-icon></span>
+        <div>
+          <span>Held in escrow</span>
+          <strong>{{ money(settlements()?.heldAmount) }}</strong>
+          <small>{{ settlements()?.heldOrders ?? '–' }} orders held</small>
+        </div>
+      </div>
+      <div class="summary-card">
+        <span class="summary-icon is-ok"><mat-icon aria-hidden="true">task_alt</mat-icon></span>
+        <div>
+          <span>Released to partners</span>
+          <strong>{{ money(settlements()?.releasedAmount) }}</strong>
+          <small>{{ settlements()?.releasedOrders ?? '–' }} orders released</small>
+        </div>
+      </div>
+      <div class="summary-card">
+        <span class="summary-icon is-info"><mat-icon aria-hidden="true">payments</mat-icon></span>
+        <div>
+          <span>Service fees</span>
+          <strong>{{ money(settlements()?.serviceFees) }}</strong>
+          <small>Platform revenue</small>
+        </div>
+      </div>
+      <div class="summary-card">
+        <span class="summary-icon is-info"><mat-icon aria-hidden="true">local_shipping</mat-icon></span>
+        <div>
+          <span>Delivered · awaiting release</span>
+          <strong>{{ settlements()?.deliveredAwaitingRelease ?? '–' }}</strong>
+          <small>{{ settlements()?.escrowHoldDays ? 'Release after ' + settlements()?.escrowHoldDays + ' days' : 'Return window active' }}</small>
+        </div>
+      </div>
+      <div class="summary-card">
+        <span class="summary-icon" [class.is-bad]="returnCounts().open > 0">
+          <mat-icon aria-hidden="true">assignment_return</mat-icon>
+        </span>
+        <div>
+          <span>Open returns</span>
+          <strong>{{ loading() && returns().length === 0 ? '–' : returnCounts().open }}</strong>
+          <small>After-sales queue</small>
+        </div>
+      </div>
+    </section>
+
+    @if (returnCounts().open > 0 || (settlements()?.deliveredAwaitingRelease ?? 0) > 0) {
+      <div class="attention-strip" role="status">
+        <span class="attention-icon"><mat-icon aria-hidden="true">warning</mat-icon></span>
+        <div class="attention-copy">
+          <strong>
+            @if (returnCounts().open > 0) {
+              {{ returnCounts().open }} return{{ returnCounts().open === 1 ? '' : 's' }} need review
             }
-            <div class="actions">
-              <a mat-stroked-button [href]="storeUrl + '/' + order.store.slug" target="_blank" rel="noopener">View store</a>
-              @if (order.status === 'delivered' && order.escrow.status === 'held') {
-                <button mat-flat-button color="primary" type="button" (click)="releaseEscrow(order)" [disabled]="busyId() === order.id">
-                  Release escrow
-                </button>
+            @if (returnCounts().open > 0 && (settlements()?.deliveredAwaitingRelease ?? 0) > 0) { · }
+            @if ((settlements()?.deliveredAwaitingRelease ?? 0) > 0) {
+              {{ settlements()?.deliveredAwaitingRelease }} delivered order{{ settlements()?.deliveredAwaitingRelease === 1 ? '' : 's' }} await release
+            }
+          </strong>
+          <small>Review after-sales requests and release delivered escrow from the order detail.</small>
+        </div>
+        @if (returnCounts().open > 0) {
+          <button mat-stroked-button type="button" (click)="reviewReturns()">Review returns</button>
+        }
+        @if ((settlements()?.deliveredAwaitingRelease ?? 0) > 0) {
+          <button mat-stroked-button type="button" (click)="reviewReleaseQueue()">Release queue</button>
+        }
+      </div>
+    }
+
+    <div id="order-tabs" class="tab-bar" role="tablist" aria-label="Store order workspaces">
+      <button
+        id="orders-tab"
+        type="button"
+        role="tab"
+        class="tab-button"
+        [class.is-active]="tab() === 'orders'"
+        [attr.aria-selected]="tab() === 'orders'"
+        aria-controls="orders-panel"
+        (click)="setTab('orders')">
+        <mat-icon aria-hidden="true">receipt_long</mat-icon>
+        Orders
+      </button>
+      <button
+        id="returns-tab"
+        type="button"
+        role="tab"
+        class="tab-button"
+        [class.is-active]="tab() === 'returns'"
+        [attr.aria-selected]="tab() === 'returns'"
+        aria-controls="returns-panel"
+        (click)="setTab('returns')">
+        <mat-icon aria-hidden="true">assignment_return</mat-icon>
+        Returns
+        @if (returnCounts().open > 0) {
+          <span class="tab-badge is-hot">{{ returnCounts().open }}</span>
+        }
+      </button>
+    </div>
+
+    @if (tab() === 'orders') {
+      <section id="orders-panel" role="tabpanel" aria-labelledby="orders-tab" class="tab-panel">
+        <div class="filter-bar">
+          <div class="search-box">
+            <mat-icon aria-hidden="true">search</mat-icon>
+            <input
+              type="search"
+              [value]="searchText()"
+              (input)="onSearch($event)"
+              placeholder="Order number, store, customer or email"
+              aria-label="Search store orders" />
+            @if (searchText()) {
+              <button class="search-clear" type="button" aria-label="Clear search" (click)="clearSearch()">
+                <mat-icon aria-hidden="true">close</mat-icon>
+              </button>
+            }
+          </div>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="status-field">
+            <mat-label>Status</mat-label>
+            <mat-select [value]="statusFilter()" (selectionChange)="setStatusFilter($event.value)">
+              @for (option of orderStatusOptions; track option.value) {
+                <mat-option [value]="option.value">{{ option.label }}</mat-option>
               }
-              @if (order.payment.status === 'paid' && order.status !== 'refunded' && order.status !== 'cancelled') {
-                <button mat-stroked-button color="warn" type="button" (click)="refund(order)" [disabled]="refundingId() === order.id">
-                  {{ refundingId() === order.id ? 'Refunding…' : 'Refund customer' }}
+            </mat-select>
+          </mat-form-field>
+          @if (hasOrderFilters()) {
+            <button mat-button type="button" class="filter-reset" (click)="clearOrderFilters()">Reset</button>
+          }
+        </div>
+
+        <div class="orders-layout" [class.has-selection]="!!selectedOrder()">
+          <section id="orders-list" class="panel list-panel" aria-labelledby="orders-title">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Order queue</p>
+                <h2 id="orders-title">Store orders</h2>
+                <p class="muted small">
+                  {{ orders().length }} order{{ orders().length === 1 ? '' : 's' }} · newest first
+                </p>
+              </div>
+              <span class="count">{{ orders().length }}</span>
+            </div>
+
+            @if (loading() && orders().length === 0) {
+              <async-page-skeleton layout="list" [rows]="4" label="store orders" [showHeader]="false" />
+            } @else if (error() && orders().length === 0) {
+              <async-error-state [message]="error()!" context="store orders" [compact]="true">
+                <button mat-stroked-button type="button" (click)="load()">Try again</button>
+              </async-error-state>
+            } @else if (orders().length === 0) {
+              <async-empty-state
+                icon="receipt_long"
+                [title]="emptyOrderTitle()"
+                [message]="emptyOrderMessage()">
+                @if (hasOrderFilters()) {
+                  <button mat-stroked-button type="button" (click)="clearOrderFilters()">Clear filters</button>
+                }
+              </async-empty-state>
+            } @else {
+              @if (loading()) {
+                <mat-progress-bar mode="indeterminate" aria-label="Refreshing orders" />
+              }
+              <div class="order-list">
+                @for (order of orders(); track order.id) {
+                  <button
+                    type="button"
+                    class="order-card"
+                    [class.is-selected]="selectedOrderId() === order.id"
+                    [attr.aria-current]="selectedOrderId() === order.id ? 'true' : null"
+                    (click)="selectOrder(order)">
+                    <span class="order-card-body">
+                      <span class="order-card-head">
+                        <strong>{{ order.orderNumber }}</strong>
+                        <span class="order-card-pills">
+                          <span [class]="orderStatusClass(order.status)">{{ orderStatusLabel(order.status) }}</span>
+                          <span [class]="escrowClass(order)">{{ escrowLabel(order) }}</span>
+                        </span>
+                      </span>
+                      <span class="order-card-sub">
+                        {{ order.store.name }} · {{ order.customer.name }} · {{ order.createdAt | date: 'mediumDate' }}
+                      </span>
+                      <span class="order-card-meta">
+                        <span>{{ units(order) }} unit{{ units(order) === 1 ? '' : 's' }}</span>
+                        <span>Payment: {{ paymentStatusLabel(order.payment.status) }}</span>
+                        <span>{{ order.items.length }} line{{ order.items.length === 1 ? '' : 's' }}</span>
+                      </span>
+                    </span>
+                    <span class="order-card-total">
+                      <small>Customer paid</small>
+                      <strong>{{ money(order.amounts.total) }}</strong>
+                    </span>
+                    <mat-icon class="chevron" aria-hidden="true">chevron_right</mat-icon>
+                  </button>
+                }
+              </div>
+            }
+          </section>
+
+          <aside id="order-detail" class="panel order-detail" aria-label="Store order detail">
+            @if (selectedOrder(); as order) {
+              <div class="detail-top">
+                <button mat-button type="button" class="back-button" (click)="clearOrderSelection()">
+                  <mat-icon aria-hidden="true">arrow_back</mat-icon>
+                  Orders
                 </button>
+                <span class="detail-ref">{{ order.orderNumber }}</span>
+              </div>
+
+              @if (orderAction(); as target) {
+                <div
+                  id="order-action"
+                  class="action-bar"
+                  [class.is-primary]="target.kind === 'release'"
+                  [class.is-danger]="target.kind === 'refund'"
+                  role="region"
+                  aria-live="polite">
+                  <span class="action-icon"><mat-icon aria-hidden="true">{{ target.kind === 'release' ? 'account_balance_wallet' : 'undo' }}</mat-icon></span>
+                  <div class="action-copy">
+                    <p class="eyebrow">{{ orderActionTitle(target.kind) }}</p>
+                    <strong>{{ target.order.orderNumber }}</strong>
+                    <small>{{ orderActionCopy(target) }}</small>
+                  </div>
+                  @if (target.kind === 'refund') {
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="action-field">
+                      <mat-label>Reason for refund</mat-label>
+                      <textarea
+                        matInput
+                        rows="2"
+                        maxlength="500"
+                        [value]="orderActionReason()"
+                        (input)="orderActionReason.set($any($event.target).value)"
+                        placeholder="Item returned, damaged in transit, customer request…"></textarea>
+                    </mat-form-field>
+                  }
+                  <div class="action-buttons">
+                    <button
+                      mat-flat-button
+                      [color]="target.kind === 'refund' ? 'warn' : 'primary'"
+                      type="button"
+                      (click)="confirmOrderAction()"
+                      [disabled]="!!busyId() || (target.kind === 'refund' && orderActionReason().trim().length < 3)">
+                      {{ busyId() === target.order.id ? 'Working…' : orderActionConfirmLabel(target) }}
+                    </button>
+                    <button mat-button type="button" (click)="cancelOrderAction()" [disabled]="!!busyId()">Cancel</button>
+                  </div>
+                </div>
+              }
+
+              <div class="detail-head">
+                <div class="detail-head-main">
+                  <div class="detail-pills">
+                    <span [class]="orderStatusClass(order.status)">{{ orderStatusLabel(order.status) }}</span>
+                    <span [class]="paymentStatusClass(order.payment.status)">{{ paymentStatusLabel(order.payment.status) }}</span>
+                    <span [class]="escrowClass(order)">{{ escrowLabel(order) }}</span>
+                  </div>
+                  <h2>{{ order.orderNumber }}</h2>
+                  <p class="detail-meta">
+                    {{ order.createdAt | date: 'medium' }}
+                    <span class="dot" aria-hidden="true">·</span>
+                    <a [href]="storeUrl + '/' + order.store.slug" target="_blank" rel="noopener">{{ order.store.name }}</a>
+                  </p>
+                </div>
+                <div class="detail-total">
+                  <span>Customer paid</span>
+                  <strong>{{ money(order.amounts.total) }}</strong>
+                  <small>Partner pending {{ money(order.amounts.partnerPending) }}</small>
+                </div>
+              </div>
+
+              <div class="member-card">
+                <span class="member-avatar"><mat-icon aria-hidden="true">local_shipping</mat-icon></span>
+                <div class="member-copy">
+                  <strong>{{ order.customer.name }}</strong>
+                  <span>{{ order.customer.phone }} · {{ order.customer.email }}</span>
+                  <span>{{ order.customer.street }}, {{ order.customer.city }}, {{ order.customer.state }}</span>
+                  @if (order.customer.note) {
+                    <small>“{{ order.customer.note }}”</small>
+                  }
+                </div>
+              </div>
+
+              <section class="detail-section" aria-labelledby="items-title">
+                <div class="section-head">
+                  <h3 id="items-title">Items and totals</h3>
+                  <span class="section-count">{{ units(order) }} unit{{ units(order) === 1 ? '' : 's' }}</span>
+                </div>
+                <div class="info-card">
+                  @for (item of order.items; track item.storeProductId) {
+                    <div class="price-line">
+                      <span>{{ item.quantity }} × {{ item.name }}</span>
+                      <strong>{{ money(item.lineTotal) }}</strong>
+                    </div>
+                  }
+                  <div class="price-line is-muted">
+                    <span>Delivery</span>
+                    <strong>{{ money(order.amounts.delivery) }}</strong>
+                  </div>
+                  <div class="price-line is-muted">
+                    <span>Service fee ({{ order.amounts.serviceFeePercent }}%)</span>
+                    <strong>−{{ money(order.amounts.serviceFee) }}</strong>
+                  </div>
+                  <div class="price-line is-muted">
+                    <span>Payment fee</span>
+                    <strong>−{{ money(order.amounts.paymentFee) }}</strong>
+                  </div>
+                  <div class="price-line is-total">
+                    <span>Total charged</span>
+                    <strong>{{ money(order.amounts.total) }}</strong>
+                  </div>
+                  <div class="price-line is-muted">
+                    <span>Partner pending</span>
+                    <strong>{{ money(order.amounts.partnerPending) }}</strong>
+                  </div>
+                </div>
+              </section>
+
+              <section class="detail-section" aria-labelledby="payment-title">
+                <div class="section-head">
+                  <h3 id="payment-title">Payment and escrow</h3>
+                </div>
+                <div class="metric-grid">
+                  <div class="metric">
+                    <span>Provider</span>
+                    <strong>{{ order.payment.provider || 'Not recorded' }}</strong>
+                  </div>
+                  <div class="metric">
+                    <span>Payment</span>
+                    <strong>{{ paymentStatusLabel(order.payment.status) }}</strong>
+                  </div>
+                  <div class="metric">
+                    <span>Escrow</span>
+                    <strong>{{ escrowLabel(order) }}</strong>
+                  </div>
+                  <div class="metric">
+                    <span>Reference</span>
+                    <strong>{{ order.payment.reference || '—' }}</strong>
+                  </div>
+                  <div class="metric">
+                    <span>Paid</span>
+                    <strong>{{ order.paidAt ? (order.paidAt | date: 'mediumDate') : 'Not paid' }}</strong>
+                  </div>
+                  <div class="metric">
+                    <span>Release</span>
+                    <strong>{{ order.escrow.releasedAt ? (order.escrow.releasedAt | date: 'mediumDate') : (order.escrow.releaseAt ? (order.escrow.releaseAt | date: 'mediumDate') : 'Not scheduled') }}</strong>
+                  </div>
+                </div>
+              </section>
+
+              <section class="detail-section" aria-labelledby="timeline-title">
+                <div class="section-head">
+                  <h3 id="timeline-title">Timeline</h3>
+                </div>
+                <ol class="timeline">
+                  @for (event of orderTimeline(order); track $index) {
+                    <li>
+                      <span class="timeline-dot" [class]="'timeline-dot is-' + event.tone" aria-hidden="true"></span>
+                      <div>
+                        <strong>{{ event.label }}</strong>
+                        <small>{{ event.at | date: 'medium' }}</small>
+                      </div>
+                    </li>
+                  }
+                </ol>
+              </section>
+
+              @if (order.fulfilment.courier || order.fulfilment.trackingNumber || order.fulfilment.note) {
+                <section class="detail-section" aria-labelledby="fulfilment-title">
+                  <div class="section-head">
+                    <h3 id="fulfilment-title">Fulfilment</h3>
+                  </div>
+                  <div class="info-card">
+                    @if (order.fulfilment.courier) { <span>Courier: {{ order.fulfilment.courier }}</span> }
+                    @if (order.fulfilment.trackingNumber) {
+                      <span>
+                        Tracking:
+                        @if (order.fulfilment.trackingUrl) {
+                          <a [href]="order.fulfilment.trackingUrl" target="_blank" rel="noopener">{{ order.fulfilment.trackingNumber }}</a>
+                        } @else {
+                          {{ order.fulfilment.trackingNumber }}
+                        }
+                      </span>
+                    }
+                    @if (order.fulfilment.note) { <p>{{ order.fulfilment.note }}</p> }
+                  </div>
+                </section>
+              }
+
+              @if (order.refundReason || order.refundedAt) {
+                <div class="info-card is-danger">
+                  <h3>Refund</h3>
+                  @if (order.refundReason) { <p>{{ order.refundReason }}</p> }
+                  @if (order.refundedAt) { <small>Refunded {{ order.refundedAt | date: 'medium' }}</small> }
+                  @if (order.refundReference) { <small>Reference {{ order.refundReference }}</small> }
+                </div>
+              }
+
+              @if (!orderAction()) {
+                <div class="detail-actions">
+                  <a mat-stroked-button [href]="storeUrl + '/' + order.store.slug" target="_blank" rel="noopener">
+                    <mat-icon aria-hidden="true">open_in_new</mat-icon>
+                    View store
+                  </a>
+                  @if (order.status === 'delivered' && order.escrow.status === 'held') {
+                    <button mat-flat-button color="primary" type="button" (click)="startOrderAction(order, 'release')" [disabled]="!!busyId()">
+                      Release escrow
+                    </button>
+                  }
+                  @if (order.payment.status === 'paid' && order.status !== 'refunded' && order.status !== 'cancelled') {
+                    <button mat-stroked-button type="button" class="danger" (click)="startOrderAction(order, 'refund')" [disabled]="!!busyId()">
+                      Refund customer
+                    </button>
+                  }
+                  @if (
+                    !(order.status === 'delivered' && order.escrow.status === 'held')
+                    && !(order.payment.status === 'paid' && order.status !== 'refunded' && order.status !== 'cancelled')
+                  ) {
+                    <span class="status-note">
+                      @if (order.status === 'refunded') {
+                        This order has already been refunded.
+                      } @else if (order.status === 'cancelled') {
+                        This order was cancelled; no refund action is available here.
+                      } @else {
+                        No escrow release or refund action is available for this order.
+                      }
+                    </span>
+                  }
+                </div>
+              }
+            } @else {
+              <async-empty-state
+                icon="receipt_long"
+                title="Select an order"
+                message="Choose an order from the queue to inspect the customer, items, payment, escrow and available actions."
+              />
+            }
+          </aside>
+        </div>
+      </section>
+    } @else {
+      <section id="returns-panel" role="tabpanel" aria-labelledby="returns-tab" class="tab-panel">
+        <section class="panel returns-panel" aria-labelledby="returns-title">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">After-sales</p>
+              <h2 id="returns-title">Return requests</h2>
+              <p class="muted small">Refund only after the partner confirms the item was received.</p>
+            </div>
+            <span class="count">{{ returnCounts().open }} open</span>
+          </div>
+
+          <div class="filter-chips" role="group" aria-label="Filter returns">
+            @for (filter of returnFilters; track filter.value) {
+              <button
+                type="button"
+                [class.is-active]="returnFilter() === filter.value"
+                [attr.aria-pressed]="returnFilter() === filter.value"
+                (click)="setReturnFilter(filter.value)">
+                {{ filter.label }}
+                <span>{{ returnCountFor(filter.value) }}</span>
+              </button>
+            }
+          </div>
+
+          @if (returnTarget(); as target) {
+            <div id="return-action" class="action-bar is-danger" role="region" aria-live="polite">
+              <span class="action-icon"><mat-icon aria-hidden="true">undo</mat-icon></span>
+              <div class="action-copy">
+                <p class="eyebrow">Refund return</p>
+                <strong>{{ target.orderNumber }}</strong>
+                <small>Refund {{ target.customerEmail || 'the customer' }} through Paystack. The return is marked refunded; this cannot be undone.</small>
+              </div>
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="action-field">
+                <mat-label>Reason for refund</mat-label>
+                <textarea
+                  matInput
+                  rows="2"
+                  maxlength="500"
+                  [value]="returnReason()"
+                  (input)="returnReason.set($any($event.target).value)"
+                  placeholder="Item received, return approved, customer refund…"></textarea>
+              </mat-form-field>
+              <div class="action-buttons">
+                <button
+                  mat-flat-button
+                  color="warn"
+                  type="button"
+                  (click)="confirmReturnRefund()"
+                  [disabled]="!!busyId() || returnReason().trim().length < 3">
+                  {{ busyId() === 'return:' + target.id ? 'Refunding…' : 'Refund return' }}
+                </button>
+                <button mat-button type="button" (click)="cancelReturnRefund()" [disabled]="!!busyId()">Cancel</button>
+              </div>
+            </div>
+          }
+
+          @if (loading() && returns().length === 0) {
+            <mat-progress-bar mode="indeterminate" aria-label="Loading returns" />
+          } @else if (error() && returns().length === 0) {
+            <async-error-state [message]="error()!" context="return requests" [compact]="true">
+              <button mat-stroked-button type="button" (click)="load()">Try again</button>
+            </async-error-state>
+          } @else if (filteredReturns().length === 0) {
+            <async-empty-state
+              icon="assignment_return"
+              [title]="emptyReturnTitle()"
+              [message]="emptyReturnMessage()">
+              @if (returnFilter() === 'open' && returns().length > 0) {
+                <button mat-stroked-button type="button" (click)="showAllReturns()">View all returns</button>
+              }
+            </async-empty-state>
+          } @else {
+            @if (loading()) {
+              <mat-progress-bar mode="indeterminate" aria-label="Refreshing returns" />
+            }
+            <div class="return-list">
+              @for (request of filteredReturns(); track request.id) {
+                <article class="return-card">
+                  <div class="return-head">
+                    <div>
+                      <strong>{{ request.orderNumber }}</strong>
+                      <span class="muted">{{ request.customerEmail || 'Customer' }}</span>
+                    </div>
+                    <span [class]="returnStatusClass(request.status)">{{ returnStatusLabel(request.status) }}</span>
+                  </div>
+                  <p class="return-reason">{{ request.reason || 'No reason given' }}</p>
+                  <div class="return-meta">
+                    <span>Requested {{ request.requestedAt ? (request.requestedAt | date: 'medium') : 'date unavailable' }}</span>
+                    @if (request.items.length) {
+                      <span>{{ request.items.length }} item{{ request.items.length === 1 ? '' : 's' }}</span>
+                    }
+                  </div>
+                  @if (request.items.length) {
+                    <div class="return-items">
+                      @for (item of request.items; track item.storeProductId) {
+                        <span>{{ item.quantity }} × {{ item.name }}</span>
+                      }
+                    </div>
+                  }
+                  @if (request.note) { <p class="return-note">{{ request.note }}</p> }
+                  @if (request.adminNote) { <p class="return-note">Admin note: {{ request.adminNote }}</p> }
+                  <div class="return-actions">
+                    @if (request.status === 'received') {
+                      <button mat-flat-button color="warn" type="button" (click)="startReturnRefund(request)" [disabled]="!!busyId()">
+                        Refund return
+                      </button>
+                    } @else {
+                      <span class="status-note">
+                        {{ request.status === 'refunded' ? 'Refunded.' : 'Waiting for the partner to receive the item.' }}
+                      </span>
+                    }
+                  </div>
+                </article>
               }
             </div>
-          </div>
-        </article>
-      }
-    </div>
+          }
+        </section>
+      </section>
+    }
   }
 </section>

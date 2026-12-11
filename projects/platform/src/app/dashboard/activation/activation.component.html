@@ -32,7 +32,7 @@
           <p>
             {{ isPartner()
               ? 'Your welcome product is on the way and your place in the partner network is secured.'
-              : 'Choose your welcome set, confirm delivery and pay securely from your wallet. Full partner rights from day one.' }}
+              : 'Choose your welcome set, confirm delivery and pay securely from your wallet. Activation unlocks withdrawals and outgoing wallet transfers.' }}
           </p>
         </div>
         <div class="head-aside">
@@ -160,13 +160,13 @@
           </section>
 
           <section class="panel" aria-labelledby="toolkit-title">
-            <span class="eyebrow">What you unlocked</span>
-            <h2 id="toolkit-title">Your partner toolkit</h2>
+            <span class="eyebrow">What activation adds</span>
+            <h2 id="toolkit-title">Cash-out access</h2>
             <ul class="check-list">
-              <li><mat-icon aria-hidden="true">check_circle</mat-icon>Campaign-funded prospect allocation</li>
-              <li><mat-icon aria-hidden="true">check_circle</mat-icon>Five-level, rank-depth-capped commission plan</li>
-              <li><mat-icon aria-hidden="true">check_circle</mat-icon>Mentorship and activation support</li>
-              <li><mat-icon aria-hidden="true">check_circle</mat-icon>Welcome product for your own retail sales</li>
+              <li><mat-icon aria-hidden="true">check_circle</mat-icon>Withdrawals to your verified bank account</li>
+              <li><mat-icon aria-hidden="true">check_circle</mat-icon>Outgoing wallet transfers</li>
+              <li><mat-icon aria-hidden="true">check_circle</mat-icon>Activated partner status and mentor support</li>
+              <li><mat-icon aria-hidden="true">check_circle</mat-icon>Welcome product for your own use or retail</li>
             </ul>
             <div class="toolkit-actions">
               <a class="btn btn-primary" routerLink="/dashboard">Go to dashboard</a>
@@ -336,7 +336,7 @@
                   <div>
                     <span class="eyebrow">Step 1 of 3</span>
                     <h2 id="plan-title">Choose your welcome set</h2>
-                    <p>Both plans carry full partner rights. Pick the clothing set you want delivered.</p>
+                    <p>Both plans unlock withdrawals and transfers. Pick the clothing set you want delivered.</p>
                   </div>
                   <span class="step-badge"><mat-icon aria-hidden="true">local_shipping</mat-icon>Free delivery</span>
                 </header>
@@ -435,13 +435,13 @@
                         @if (p.tier === 'essential') {
                           <li><mat-icon aria-hidden="true">check_circle</mat-icon>Complete everyday clothing set — five looks</li>
                           <li><mat-icon aria-hidden="true">check_circle</mat-icon>Nationwide delivery included</li>
-                          <li><mat-icon aria-hidden="true">check_circle</mat-icon>Full partner rights, campaigns and store</li>
+                          <li><mat-icon aria-hidden="true">check_circle</mat-icon>Withdrawal and wallet-transfer access</li>
                           <li><mat-icon aria-hidden="true">check_circle</mat-icon>Upgrade to Signature any time</li>
                         } @else {
                           <li><mat-icon aria-hidden="true">check_circle</mat-icon>Premium Signature set — two hoodie looks</li>
                           <li><mat-icon aria-hidden="true">check_circle</mat-icon>Nationwide delivery included</li>
-                          <li><mat-icon aria-hidden="true">check_circle</mat-icon>Full partner rights and the higher mentor rate</li>
-                          <li><mat-icon aria-hidden="true">check_circle</mat-icon>Five-level commission eligibility</li>
+                          <li><mat-icon aria-hidden="true">check_circle</mat-icon>Withdrawal and wallet-transfer access</li>
+                          <li><mat-icon aria-hidden="true">check_circle</mat-icon>Higher mentor rate on every activation you mentor</li>
                         }
                       </ul>
                       <div class="assurance-grid">
@@ -723,7 +723,7 @@
                         <div>
                           <span class="eyebrow">{{ planLabel(p.tier) }} plan</span>
                           <strong>{{ p.name }}</strong>
-                          <small>Full partner rights · welcome product</small>
+                          <small>Cash-out access · welcome product</small>
                         </div>
                         <span class="review-price">₦{{ p.price | number: '1.0-0' }}</span>
                       </div>
@@ -860,7 +860,7 @@
                   <img [src]="planImage(summaryProduct)" [alt]="summaryProduct.name" />
                   <div>
                     <strong>{{ summaryProduct.name }}</strong>
-                    <span>Full partner rights</span>
+                    <span>Cash-out access</span>
                   </div>
                 </div>
 

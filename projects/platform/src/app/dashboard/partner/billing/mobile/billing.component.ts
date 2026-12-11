@@ -44,7 +44,17 @@ export class BillingMobileComponent {
 
   protected readonly minWithdrawal = MIN_WITHDRAWAL;
   protected readonly walletTotal = computed(() => this.balance() + this.bonusBalance());
-  protected readonly canWithdraw = computed(() => this.balance() >= MIN_WITHDRAWAL);
+  protected readonly activationReady = computed(() => {
+    const partner = this.partner();
+    return partner.capabilities?.activated === true || partner.accountState === 'partner';
+  });
+  protected readonly kycVerified = computed(() => {
+    const partner = this.partner();
+    return partner.capabilities?.kycVerified === true || partner.kycStatus === 'verified';
+  });
+  protected readonly canWithdraw = computed(() => (
+    this.activationReady() && this.kycVerified() && this.balance() >= MIN_WITHDRAWAL
+  ));
   protected readonly hasAccounts = computed(() => this.savedAccounts().length > 0);
   protected readonly accountCount = computed(() => this.savedAccounts().length);
   protected readonly activity = computed(() => summarizeTransactions(this.transactions()));

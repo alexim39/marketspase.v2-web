@@ -1,0 +1,367 @@
+<section class="tickets-page">
+  <async-page-header
+    eyebrow="Support · Helpdesk"
+    title="Support tickets"
+    subtitle="Triage member requests, assign an owner and resolve with a clear note. Requesters are notified in-app when a ticket is resolved or closed."
+  >
+    <button mat-stroked-button type="button" (click)="refresh()" [disabled]="loading()">
+      <mat-icon aria-hidden="true">refresh</mat-icon>
+      Refresh
+    </button>
+  </async-page-header>
+
+  @if (error() && rows().length === 0 && !loading()) {
+    <async-error-state [message]="error()!" context="the ticket inbox">
+      <button mat-stroked-button type="button" (click)="refresh()">Try again</button>
+    </async-error-state>
+  } @else {
+    @if (notice(); as note) {
+      <div class="alert ok" role="status">
+        <mat-icon aria-hidden="true">check_circle</mat-icon>
+        <p>{{ note }}</p>
+        <button mat-icon-button type="button" aria-label="Dismiss message" (click)="notice.set(null)">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      </div>
+    }
+
+    @if (error(); as err) {
+      <div class="alert error" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <p>{{ err }}</p>
+        <button mat-button type="button" (click)="refresh()">Retry</button>
+      </div>
+    }
+
+    <section class="summary-grid" aria-label="Ticket summary">
+      <div class="summary-card">
+        <span class="summary-icon"><mat-icon aria-hidden="true">confirmation_number</mat-icon></span>
+        <div>
+          <span>All tickets</span>
+          <strong>{{ countsReady() ? totalCount() : '–' }}</strong>
+          <small>Across all statuses</small>
+        </div>
+      </div>
+      <div class="summary-card">
+        <span class="summary-icon is-warn"><mat-icon aria-hidden="true">mark_email_unread</mat-icon></span>
+        <div>
+          <span>Open</span>
+          <strong>{{ countsReady() ? counts().open : '–' }}</strong>
+          <small>Awaiting triage</small>
+        </div>
+      </div>
+      <div class="summary-card">
+        <span class="summary-icon is-info"><mat-icon aria-hidden="true">support_agent</mat-icon></span>
+        <div>
+          <span>In progress</span>
+          <strong>{{ countsReady() ? counts()['in-progress'] : '–' }}</strong>
+          <small>Owned and moving</small>
+        </div>
+      </div>
+      <div class="summary-card">
+        <span class="summary-icon is-ok"><mat-icon aria-hidden="true">task_alt</mat-icon></span>
+        <div>
+          <span>Resolved</span>
+          <strong>{{ countsReady() ? counts().resolved : '–' }}</strong>
+          <small>Outcome delivered</small>
+        </div>
+      </div>
+      <div class="summary-card">
+        <span class="summary-icon is-muted"><mat-icon aria-hidden="true">archive</mat-icon></span>
+        <div>
+          <span>Closed</span>
+          <strong>{{ countsReady() ? counts().closed : '–' }}</strong>
+          <small>Terminal unless reopened</small>
+        </div>
+      </div>
+    </section>
+
+    <div class="inbox-layout" [class.has-selection]="!!selected()">
+      <section id="ticket-inbox" class="panel inbox-panel" aria-labelledby="inbox-title">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Inbox</p>
+            <h2 id="inbox-title">Ticket queue</h2>
+            <p class="muted small">
+              Newest first · {{ pageStart() }}–{{ pageEnd() }} of {{ total() }} {{ total() === 1 ? 'ticket' : 'tickets' }}
+            </p>
+          </div>
+          <span class="count">{{ total() }}</span>
+        </div>
+
+        <div class="inbox-tools">
+          <div class="search-box">
+            <mat-icon aria-hidden="true">search</mat-icon>
+            <input
+              type="search"
+              [value]="query()"
+              (input)="query.set($any($event.target).value)"
+              (keyup.enter)="applySearch()"
+              maxlength="120"
+              placeholder="Search subject, description or category"
+              aria-label="Search tickets" />
+            @if (query()) {
+              <button class="search-clear" type="button" aria-label="Clear search" (click)="clearSearch()">
+                <mat-icon aria-hidden="true">close</mat-icon>
+              </button>
+            }
+          </div>
+          <button mat-stroked-button type="button" (click)="applySearch()" [disabled]="loading()">
+            <mat-icon aria-hidden="true">search</mat-icon>
+            Search
+          </button>
+          @if (hasFilters()) {
+            <button mat-button type="button" (click)="clearFilters()">Reset</button>
+          }
+        </div>
+
+        <div class="filters" role="group" aria-label="Filter tickets by status">
+          @for (filter of filters; track filter.value) {
+            <button
+              type="button"
+              class="filter-chip"
+              [class.is-active]="status() === filter.value"
+              [attr.aria-pressed]="status() === filter.value"
+              (click)="setStatus(filter.value)">
+              {{ filter.label }}
+              <span class="filter-count">{{ countsReady() ? countFor(filter.value) : '–' }}</span>
+            </button>
+          }
+        </div>
+
+        @if (loading() && rows().length === 0) {
+          <mat-progress-bar mode="indeterminate" aria-label="Loading tickets" />
+        } @else if (rows().length === 0) {
+          <async-empty-state
+            icon="support_agent"
+            [title]="hasFilters() ? 'No tickets match' : 'The inbox is clear'"
+            [message]="hasFilters() ? 'Try a different status or search term.' : 'New member requests will appear here for triage and resolution.'"
+          >
+            @if (hasFilters()) {
+              <button mat-stroked-button type="button" (click)="clearFilters()">Clear filters</button>
+            }
+          </async-empty-state>
+        } @else {
+          @if (loading()) {
+            <mat-progress-bar mode="indeterminate" aria-label="Loading tickets" />
+          }
+          <div class="ticket-list">
+            @for (ticket of rows(); track ticket.id) {
+              <button
+                type="button"
+                class="ticket-card"
+                [class.is-selected]="selectedId() === ticket.id"
+                [attr.aria-current]="selectedId() === ticket.id ? 'true' : null"
+                [attr.aria-label]="'View ticket ' + ticket.subject + ', ' + statusLabel(ticket.status) + ', ' + priorityLabel(ticket.priority) + ' priority'"
+                (click)="select(ticket)">
+                <span class="ticket-card-body">
+                  <span class="ticket-card-head">
+                    <span class="ticket-category">{{ ticket.category }}</span>
+                    <span class="ticket-pills">
+                      <span [class]="priorityClass(ticket.priority)">{{ priorityLabel(ticket.priority) }}</span>
+                      <span [class]="statusClass(ticket.status)">{{ statusLabel(ticket.status) }}</span>
+                    </span>
+                  </span>
+
+                  <strong class="ticket-subject">{{ ticket.subject }}</strong>
+                  <span class="ticket-excerpt">{{ ticket.description }}</span>
+
+                  <span class="ticket-foot">
+                    <span class="reporter">
+                      @if (ticket.reporter; as reporter) {
+                        <async-avatar [photo]="null" [name]="reporter.name" size="xs" />
+                        <span>{{ reporter.name }}</span>
+                      } @else {
+                        <span class="muted">Requester unavailable</span>
+                      }
+                    </span>
+                    <span class="dot" aria-hidden="true">·</span>
+                    <span>{{ (ticket.createdAt | date:'mediumDate') || 'Date unavailable' }}</span>
+                    @if (isWorking(ticket) && ageDays(ticket) >= 3) {
+                      <span class="aging">
+                        <mat-icon aria-hidden="true">schedule</mat-icon>
+                        {{ ageDays(ticket) }}d open
+                      </span>
+                    }
+                    @if (!ticket.assigneeId) {
+                      <span class="unassigned">Unassigned</span>
+                    } @else {
+                      <span class="owner">
+                        <mat-icon aria-hidden="true">person</mat-icon>
+                        {{ assigneeLabel(ticket) }}
+                      </span>
+                    }
+                  </span>
+                </span>
+                <mat-icon class="chevron" aria-hidden="true">chevron_right</mat-icon>
+              </button>
+            }
+          </div>
+
+          <div class="pager">
+            <span class="muted">Page {{ pageNumber() }} of {{ pageCount() }}</span>
+            <span class="spacer"></span>
+            <button mat-stroked-button type="button" (click)="page(-1)" [disabled]="skip() === 0 || loading()">Previous</button>
+            <button mat-stroked-button type="button" (click)="page(1)" [disabled]="pageEnd() >= total() || loading()">Next</button>
+          </div>
+        }
+      </section>
+
+      <aside id="ticket-detail" class="panel detail-panel" aria-label="Ticket detail">
+        @if (selected(); as ticket) {
+          <div class="detail-top">
+            <button mat-button type="button" class="back-button" (click)="clearSelection()">
+              <mat-icon aria-hidden="true">arrow_back</mat-icon>
+              Inbox
+            </button>
+            <span class="detail-ref">Ticket {{ shortId(ticket.id) }}</span>
+          </div>
+
+          <div class="detail-head">
+            <div class="detail-pills">
+              <span [class]="statusClass(ticket.status)">{{ statusLabel(ticket.status) }}</span>
+              <span [class]="priorityClass(ticket.priority)">{{ priorityLabel(ticket.priority) }} priority</span>
+            </div>
+            <h2 id="ticket-detail-title">{{ ticket.subject }}</h2>
+            <p class="detail-meta">
+              <mat-icon aria-hidden="true">sell</mat-icon>
+              {{ ticket.category }}
+              <span class="dot" aria-hidden="true">·</span>
+              <mat-icon aria-hidden="true">event</mat-icon>
+              Opened {{ (ticket.createdAt | date:'medium') || 'date unavailable' }}
+            </p>
+          </div>
+
+          <div class="reporter-card">
+            @if (ticket.reporter; as reporter) {
+              <async-avatar [photo]="null" [name]="reporter.name" size="sm" />
+              <div class="reporter-copy">
+                <strong>{{ reporter.name }}</strong>
+                <span>{{ reporter.username ? '@' + reporter.username : 'Member account' }} · requester</span>
+              </div>
+            } @else {
+              <span class="reporter-fallback"><mat-icon aria-hidden="true">person_off</mat-icon></span>
+              <div class="reporter-copy">
+                <strong>Requester unavailable</strong>
+                <span>Directory lookup did not return a member.</span>
+              </div>
+            }
+            <button mat-stroked-button type="button" (click)="openMember(ticket.partnerId)" [disabled]="!ticket.partnerId">
+              <mat-icon aria-hidden="true">person_search</mat-icon>
+              Member 360
+            </button>
+          </div>
+
+          <section class="detail-section" aria-labelledby="request-title">
+            <div class="section-head">
+              <h3 id="request-title">Request</h3>
+            </div>
+            <p class="description">{{ ticket.description }}</p>
+            @if (ticket.comment) {
+              <div class="follow-up">
+                <span class="follow-up-label">
+                  <mat-icon aria-hidden="true">chat_bubble_outline</mat-icon>
+                  Context note
+                </span>
+                <p>{{ ticket.comment }}</p>
+              </div>
+            }
+          </section>
+
+          @if ((ticket.status === 'resolved' || ticket.status === 'closed') && (ticket.resolutionNote || ticket.resolvedAt)) {
+            <section class="resolution-card" aria-labelledby="resolution-title">
+              <span class="resolution-icon"><mat-icon aria-hidden="true">task_alt</mat-icon></span>
+              <div>
+                <h3 id="resolution-title">Resolution</h3>
+                @if (ticket.resolutionNote) {
+                  <p>{{ ticket.resolutionNote }}</p>
+                }
+                @if (ticket.resolvedAt) {
+                  <small>Recorded {{ ticket.resolvedAt | date:'medium' }}</small>
+                }
+              </div>
+            </section>
+          }
+
+          <section class="workflow" aria-labelledby="workflow-title">
+            <div class="workflow-head">
+              <h3 id="workflow-title">Workflow</h3>
+              <span class="workflow-assignee">
+                <mat-icon aria-hidden="true">badge</mat-icon>
+                {{ assigneeLabel(ticket) }}
+              </span>
+            </div>
+
+            @if (ticket.status === 'closed') {
+              <div class="closed-note">
+                <mat-icon aria-hidden="true">lock</mat-icon>
+                <p>Closed is terminal. Add context to the record below or reopen the ticket to keep working.</p>
+              </div>
+            } @else {
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>Move to</mat-label>
+                <mat-select [value]="moveTo()" (selectionChange)="moveTo.set($event.value)">
+                  @for (s of statuses; track s) {
+                    <mat-option [value]="s">{{ statusLabel(s) }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            }
+
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Resolution note</mat-label>
+              <textarea
+                matInput
+                rows="3"
+                [value]="note()"
+                (input)="note.set($any($event.target).value)"
+                maxlength="2000"
+                placeholder="What was done, and what the member should expect next..."></textarea>
+            </mat-form-field>
+
+            <p class="helper">
+              <mat-icon aria-hidden="true">notifications</mat-icon>
+              Resolving or closing notifies the requester in-app; the note is included when provided.
+            </p>
+
+            <div class="workflow-actions">
+              <button
+                mat-flat-button
+                color="primary"
+                type="button"
+                (click)="save(ticket)"
+                [disabled]="!!actingId() || loading() || !formDirty()">
+                {{ actingId() === ticket.id ? 'Saving...' : saveLabel(ticket) }}
+              </button>
+              @if (ticket.status === 'closed') {
+                <button
+                  mat-stroked-button
+                  type="button"
+                  (click)="reopen(ticket)"
+                  [disabled]="!!actingId() || loading()">
+                  <mat-icon aria-hidden="true">lock_open</mat-icon>
+                  Reopen ticket
+                </button>
+              } @else {
+                <button
+                  mat-stroked-button
+                  type="button"
+                  (click)="assignMe(ticket)"
+                  [disabled]="!!actingId() || loading() || ticket.assigneeId === me()">
+                  <mat-icon aria-hidden="true">person_add</mat-icon>
+                  {{ ticket.assigneeId === me() ? 'Assigned to you' : 'Assign to me' }}
+                </button>
+              }
+            </div>
+          </section>
+        } @else {
+          <async-empty-state
+            icon="support_agent"
+            title="Select a ticket"
+            message="Choose a ticket from the inbox to read the request, assign ownership and move it forward."
+          />
+        }
+      </aside>
+    </div>
+  }
+</section>

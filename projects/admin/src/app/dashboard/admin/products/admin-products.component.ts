@@ -1,243 +1,60 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, OnInit, signal } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterModule } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AdminProductsService, AdminProduct } from './admin-products.service';
+import { finalize, Observable } from 'rxjs';
+import { EmptyStateComponent } from '@marketspase/shared/ui/empty-state/empty-state.component';
+import { ErrorStateComponent } from '@marketspase/shared/ui/error-state/error-state.component';
+import { PageHeaderComponent } from '@marketspase/shared/ui/page-header/page-header.component';
+import { PageSkeletonComponent } from '@marketspase/shared/ui/page-skeleton/page-skeleton.component';
+import { AdminProductsService, AdminProduct, AdminProductStatus } from './admin-products.service';
 import { AdminProductWizardComponent } from './product-wizard.component';
-import { ApiError } from '../../../core/http/api-error';
+import { ApiError, userError } from '../../../core/http/api-error';
+
+type ProductActionKind = 'publish' | 'delete';
+type StatusFilter = 'all' | AdminProductStatus;
+type SourceFilter = 'all' | 'platform' | 'partner';
+type HealthFilter = 'all' | 'healthy' | 'attention';
+
+interface ProductActionTarget {
+  kind: ProductActionKind;
+  row: AdminProduct;
+}
 
 /**
- * Admin product catalog + launch wizard.
- *
- * The wizard owns create/edit, costs, media and the profitability gate.
- * This component is the list, status overview and entry point.
+ * Product catalog and launch desk. The catalog list owns search, status/source
+ * filters, pricing-health signals and the explicit publish/delete confirmations.
+ * The wizard remains the single create/edit surface.
  */
 @Component({
   selector: 'async-admin-products',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DatePipe,
     DecimalPipe,
+    EmptyStateComponent,
+    ErrorStateComponent,
     MatButtonModule,
+    MatFormFieldModule,
     MatIconModule,
     MatProgressBarModule,
+    MatSelectModule,
     MatTableModule,
+    MatTooltipModule,
+    PageHeaderComponent,
+    PageSkeletonComponent,
     RouterModule,
     AdminProductWizardComponent,
   ],
-  template: `
-    <section class="breadcrumb-wrapper">
-      <div class="breadcrumb">
-        <a routerLink="/dashboard">Dashboard</a> &gt;
-        <a>Admin</a> &gt;
-        <span>Products</span>
-      </div>
-    </section>
-
-    <section class="queue-page">
-      <div class="page-head">
-        <div>
-          <p class="eyebrow">Catalog</p>
-          <h2>Products</h2>
-          <p class="subtitle">
-            Upload products with real landed costs, 1–5 images or videos, and a server-checked
-            margin. Loss-making products cannot be published.
-          </p>
-        </div>
-        @if (!wizardOpen()) {
-          <button mat-flat-button color="primary" type="button" (click)="openNew()">
-            <mat-icon>add</mat-icon> New product
-          </button>
-        }
-      </div>
-
-      @if (!wizardOpen()) {
-        @if (notice(); as note) {
-          <p class="notice" role="status"><mat-icon>check_circle</mat-icon>{{ note }}</p>
-        }
-
-        @if (loading()) {
-          <mat-progress-bar mode="indeterminate" aria-label="Loading products" />
-        }
-
-        @if (error(); as err) {
-          <p class="error" role="alert">
-            <mat-icon>error_outline</mat-icon>
-            {{ err }}
-            <button mat-button type="button" (click)="reload()">Retry</button>
-          </p>
-        }
-
-        <div class="stats">
-          <div><span>Total products</span><strong>{{ rows().length }}</strong></div>
-          <div><span>Published</span><strong>{{ activeCount() }}</strong></div>
-          <div><span>Drafts</span><strong>{{ draftCount() }}</strong></div>
-          <div><span>Blocked pricing</span><strong>{{ blockedCount() }}</strong></div>
-        </div>
-
-        @if (rows().length > 0) {
-          <div class="table-wrap">
-            <table mat-table [dataSource]="rows()" class="mat-elevation-z2">
-              <ng-container matColumnDef="name">
-                <th mat-header-cell *matHeaderCellDef>Product</th>
-                <td mat-cell *matCellDef="let row">
-                  <div class="product-cell">
-                    <span class="product-thumb">
-                      @if (cover(row); as image) {
-                        <img [src]="image" [alt]="row.name" loading="lazy" />
-                      } @else {
-                        <mat-icon>inventory_2</mat-icon>
-                      }
-                    </span>
-                    <span>
-                      <strong>{{ row.name ?? '—' }}</strong>
-                      <small>{{ row.category || 'Essentials' }} · {{ row.media?.length || legacyMediaCount(row) }} media</small>
-                    </span>
-                  </div>
-                </td>
-              </ng-container>
-
-              <ng-container matColumnDef="price">
-                <th mat-header-cell *matHeaderCellDef>Prices</th>
-                <td mat-cell *matCellDef="let row">
-                  <div class="price-cell">
-                    <span>Direct <strong>{{ money(row.price) }}</strong></span>
-                    <span>Partner <strong>{{ money(row.partnerPrice) }}</strong></span>
-                    <span>Retail <strong>{{ money(row.retailPrice) }}</strong></span>
-                  </div>
-                </td>
-              </ng-container>
-
-              <ng-container matColumnDef="margin">
-                <th mat-header-cell *matHeaderCellDef>Platform contribution</th>
-                <td mat-cell *matCellDef="let row">
-                  @if (row.pricing; as pricing) {
-                    <span class="margin" [class.bad]="pricing.status === 'blocked' || pricing.status === 'incomplete'">
-                      {{ pricing.platformContribution | number:'1.0-0' }}
-                      <small>{{ (pricing.platformContributionPct * 100) | number:'1.1-1' }}%</small>
-                    </span>
-                  } @else {
-                    <span class="muted">Not calculated</span>
-                  }
-                </td>
-              </ng-container>
-
-              <ng-container matColumnDef="stock">
-                <th mat-header-cell *matHeaderCellDef>Stock</th>
-                <td mat-cell *matCellDef="let row">
-                  @if (row.stock === null || row.stock === undefined) {
-                    <span class="muted">Unlimited</span>
-                  } @else {
-                    <span [class.low-stock]="row.stock <= 5">{{ row.stock }}</span>
-                  }
-                </td>
-              </ng-container>
-
-              <ng-container matColumnDef="commission">
-                <th mat-header-cell *matHeaderCellDef>Commission</th>
-                <td mat-cell *matCellDef="let row">
-                  <span class="dp-status" [class.dp-status--ok]="row.commissionable" [class.dp-status--neutral]="!row.commissionable">
-                    {{ row.commissionable ? 'On' : 'Off' }}
-                  </span>
-                </td>
-              </ng-container>
-
-              <ng-container matColumnDef="status">
-                <th mat-header-cell *matHeaderCellDef>Status</th>
-                <td mat-cell *matCellDef="let row">
-                  <span [class]="'status-chip status-chip--' + (row.status ?? 'active')">{{ row.status ?? 'active' }}</span>
-                </td>
-              </ng-container>
-
-              <ng-container matColumnDef="action">
-                <th mat-header-cell *matHeaderCellDef>Action</th>
-                <td mat-cell *matCellDef="let row">
-                  <div class="row-actions">
-                    <button mat-button type="button" (click)="openEdit(row)">Edit</button>
-                    @if (row.supplierType === 'partner') {
-                      <a mat-button routerLink="/partner-products">Review</a>
-                    } @else if (row.status === 'draft') {
-                      <button mat-button type="button" color="primary" [disabled]="!row.pricing?.canPublish || (!row.media?.length && legacyMediaCount(row) === 0)" (click)="publish(row)">
-                        Publish
-                      </button>
-                    }
-                    <button mat-button type="button" color="warn" (click)="deleteProduct(row)" [disabled]="deletingId() === row._id">
-                      {{ deletingId() === row._id ? 'Deleting…' : 'Delete' }}
-                    </button>
-                  </div>
-                </td>
-              </ng-container>
-
-              <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-              <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
-            </table>
-          </div>
-        } @else if (!loading() && !error()) {
-          <div class="state-card">
-            <mat-icon>inventory_2</mat-icon>
-            <h3>No products yet</h3>
-            <p>Start with one product and capture its true landed cost before publishing.</p>
-            <button mat-flat-button color="primary" type="button" (click)="openNew()">Create first product</button>
-          </div>
-        }
-      } @else {
-        <async-admin-product-wizard
-          [product]="editingProduct()"
-          (saved)="onSaved($event)"
-          (cancelled)="closeWizard()"
-        />
-      }
-    </section>
-  `,
-  styles: [`
-    .breadcrumb-wrapper { margin-bottom: 1em; }
-    .breadcrumb a { text-decoration: none; }
-    .queue-page { display: flex; flex-direction: column; gap: 1em; padding-bottom: 2em; }
-    .page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
-    .page-head h2 { margin: 2px 0 4px; }
-    .eyebrow { margin: 0; text-transform: uppercase; letter-spacing: .08em; font-size: .68rem; font-weight: 700; color: var(--ms-primary-strong); }
-    .subtitle { margin: .25em 0 0; color: var(--ms-text-muted); max-width: 52em; line-height: 1.5; }
-    .notice, .error { display: flex; gap: 8px; align-items: center; margin: 0; }
-    .notice { color: var(--ms-success, #157347); }
-    .error { color: var(--ms-error, #b42318); }
-    .notice mat-icon, .error mat-icon { font-size: 18px; width: 18px; height: 18px; }
-    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-    .stats > div { border: 1px solid var(--ms-line); border-radius: 12px; background: var(--ms-surface); padding: 12px 14px; }
-    .stats span { display: block; color: var(--ms-text-muted); font-size: .74rem; text-transform: uppercase; letter-spacing: .05em; }
-    .stats strong { display: block; margin-top: 3px; font-size: 1.35rem; }
-    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--ms-line); background: var(--ms-surface); }
-    table { width: 100%; }
-    .product-cell { display: flex; align-items: center; gap: 10px; min-width: 210px; padding: 6px 0; }
-    .product-thumb { width: 44px; height: 44px; border-radius: 9px; overflow: hidden; background: var(--ms-surface-3); display: grid; place-items: center; flex: 0 0 44px; }
-    .product-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .product-thumb mat-icon { font-size: 22px; width: 22px; height: 22px; color: var(--ms-text-muted); }
-    .product-cell strong { display: block; }
-    .product-cell small { color: var(--ms-text-muted); font-size: .74rem; }
-    .price-cell { display: grid; gap: 2px; font-size: .76rem; white-space: nowrap; }
-    .price-cell span { display: flex; justify-content: space-between; gap: 10px; color: var(--ms-text-muted); }
-    .price-cell strong { color: var(--ms-text); }
-    .margin { display: inline-flex; flex-direction: column; font-weight: 700; }
-    .margin small { color: var(--ms-text-muted); font-weight: 500; }
-    .margin.bad { color: var(--ms-error, #b42318); }
-    .low-stock { color: var(--ms-error, #b42318); font-weight: 700; }
-    .muted { color: var(--ms-text-muted); }
-    .row-actions { display: flex; align-items: center; gap: 2px; white-space: nowrap; }
-    .status-chip { text-transform: capitalize; font-size: .75rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--ms-surface-3); }
-    .status-chip--active { background: var(--ms-primary-soft, #e9f6ef); color: var(--ms-primary-strong, #155e3a); }
-    .status-chip--draft { background: #fff7e6; color: #8a5a00; }
-    .status-chip--inactive, .status-chip--archived { background: var(--ms-surface-3); color: var(--ms-text-muted); }
-    .state-card { display: grid; place-items: center; gap: 8px; padding: 48px 20px; text-align: center; border: 1px dashed var(--ms-line); border-radius: 14px; }
-    .state-card mat-icon { font-size: 38px; width: 38px; height: 38px; color: var(--ms-text-muted); }
-    .state-card h3, .state-card p { margin: 0; }
-    button { min-height: 44px; }
-    @media (max-width: 900px) {
-      .page-head { flex-direction: column; }
-      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-  `],
+  templateUrl: './admin-products.component.html',
+  styleUrls: ['./admin-products.component.scss'],
 })
 export class AdminProductsComponent implements OnInit {
   private readonly products = inject(AdminProductsService);
@@ -245,99 +62,311 @@ export class AdminProductsComponent implements OnInit {
 
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
+  protected readonly actionError = signal<string | null>(null);
   protected readonly notice = signal<string | null>(null);
   protected readonly rows = signal<AdminProduct[]>([]);
   protected readonly wizardOpen = signal(false);
-  protected readonly deletingId = signal<string | null>(null);
   protected readonly editingProduct = signal<AdminProduct | null>(null);
+  protected readonly busyId = signal<string | null>(null);
+  protected readonly actionTarget = signal<ProductActionTarget | null>(null);
+
+  protected readonly searchText = signal('');
+  protected readonly statusFilter = signal<StatusFilter>('all');
+  protected readonly sourceFilter = signal<SourceFilter>('all');
+  protected readonly healthFilter = signal<HealthFilter>('all');
 
   protected readonly displayedColumns = ['name', 'price', 'margin', 'stock', 'commission', 'status', 'action'];
 
-  protected readonly activeCount = computed(() => this.rows().filter((row) => row.status === 'active').length);
-  protected readonly draftCount = computed(() => this.rows().filter((row) => row.status === 'draft').length);
-  protected readonly blockedCount = computed(() => this.rows().filter((row) => (
-    row.pricing?.status === 'blocked' || row.pricing?.status === 'incomplete'
-  )).length);
+  protected readonly statusOptions: ReadonlyArray<{ label: string; value: StatusFilter }> = [
+    { label: 'All statuses', value: 'all' },
+    { label: 'Active', value: 'active' },
+    { label: 'Draft', value: 'draft' },
+    { label: 'Inactive', value: 'inactive' },
+    { label: 'Archived', value: 'archived' },
+  ];
+
+  protected readonly sourceOptions: ReadonlyArray<{ label: string; value: SourceFilter }> = [
+    { label: 'All sources', value: 'all' },
+    { label: 'Platform', value: 'platform' },
+    { label: 'Partner', value: 'partner' },
+  ];
+
+  protected readonly healthOptions: ReadonlyArray<{ label: string; value: HealthFilter }> = [
+    { label: 'All health', value: 'all' },
+    { label: 'Healthy', value: 'healthy' },
+    { label: 'Needs attention', value: 'attention' },
+  ];
+
+  protected readonly publishedCount = computed(
+    () => this.rows().filter((row) => row.status === 'active').length,
+  );
+
+  protected readonly draftCount = computed(
+    () => this.rows().filter((row) => row.status === 'draft').length,
+  );
+
+  protected readonly partnerCount = computed(
+    () => this.rows().filter((row) => this.isPartner(row)).length,
+  );
+
+  protected readonly attentionRows = computed(
+    () => this.rows().filter((row) => this.needsAttention(row)),
+  );
+
+  protected readonly attentionCount = computed(() => this.attentionRows().length);
+
+  protected readonly attentionSummary = computed(() => {
+    const rows = this.rows().filter((row) => row.status !== 'archived');
+    const pricingIssues = rows.filter((row) => (
+      !row.pricing || row.pricing.status === 'blocked' || row.pricing.status === 'incomplete'
+    )).length;
+    const thinMargins = rows.filter((row) => row.pricing?.status === 'thin').length;
+    const missingMedia = rows.filter((row) => this.mediaCount(row) === 0).length;
+    const parts: string[] = [];
+    if (pricingIssues) {
+      parts.push(`${pricingIssues} pricing ${pricingIssues === 1 ? 'issue' : 'issues'}`);
+    }
+    if (thinMargins) {
+      parts.push(`${thinMargins} thin ${thinMargins === 1 ? 'margin' : 'margins'}`);
+    }
+    if (missingMedia) {
+      parts.push(`${missingMedia} missing media`);
+    }
+    return parts.join(' · ');
+  });
+
+  protected readonly filteredRows = computed(() => {
+    const term = this.searchText().trim().toLowerCase();
+    const status = this.statusFilter();
+    const source = this.sourceFilter();
+    const health = this.healthFilter();
+
+    return this.rows().filter((row) => {
+      if (status !== 'all' && (row.status ?? 'active') !== status) return false;
+      if (source !== 'all' && this.sourceValue(row) !== source) return false;
+      if (health === 'healthy' && this.needsAttention(row)) return false;
+      if (health === 'attention' && !this.needsAttention(row)) return false;
+      if (term) {
+        const haystack = [
+          row.name,
+          row.sku,
+          row.category,
+          row.supplierName,
+          row.shortDesc,
+        ].filter(Boolean).join(' ').toLowerCase();
+        if (!haystack.includes(term)) return false;
+      }
+      return true;
+    });
+  });
+
+  protected readonly hasFilters = computed(
+    () => this.searchText().trim() !== ''
+      || this.statusFilter() !== 'all'
+      || this.sourceFilter() !== 'all'
+      || this.healthFilter() !== 'all',
+  );
+
+  protected readonly refreshing = computed(() => this.loading() || !!this.busyId());
+
+  private loadRequest = 0;
 
   ngOnInit(): void {
-    this.reload();
+    this.load();
   }
 
   protected reload(): void {
-    this.loading.set(true);
-    this.error.set(null);
-    this.products
-      .list()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (res) => {
-          this.rows.set(res.data ?? []);
-          this.loading.set(false);
-        },
-        error: (err: ApiError) => {
-          this.error.set(err.message);
-          this.loading.set(false);
-        },
-      });
+    this.load();
+  }
+
+  protected onSearch(event: Event): void {
+    this.searchText.set((event.target as HTMLInputElement).value);
+    this.cancelAction();
+  }
+
+  protected clearSearch(): void {
+    this.searchText.set('');
+    this.cancelAction();
+  }
+
+  protected setStatusFilter(value: string): void {
+    this.statusFilter.set(value as StatusFilter);
+    this.cancelAction();
+  }
+
+  protected setSourceFilter(value: string): void {
+    this.sourceFilter.set(value as SourceFilter);
+    this.cancelAction();
+  }
+
+  protected setHealthFilter(value: string): void {
+    this.healthFilter.set(value as HealthFilter);
+    this.cancelAction();
+  }
+
+  protected clearFilters(): void {
+    this.searchText.set('');
+    this.statusFilter.set('all');
+    this.sourceFilter.set('all');
+    this.healthFilter.set('all');
+    this.cancelAction();
+  }
+
+  protected reviewAttention(): void {
+    this.searchText.set('');
+    this.statusFilter.set('all');
+    this.sourceFilter.set('all');
+    this.healthFilter.set('attention');
+    this.cancelAction();
   }
 
   protected openNew(): void {
+    if (this.busyId()) return;
     this.editingProduct.set(null);
     this.wizardOpen.set(true);
     this.notice.set(null);
+    this.actionError.set(null);
+    this.cancelAction();
   }
 
   protected openEdit(row: AdminProduct): void {
+    if (this.busyId()) return;
     this.editingProduct.set(row);
     this.wizardOpen.set(true);
     this.notice.set(null);
+    this.actionError.set(null);
+    this.cancelAction();
   }
 
   protected closeWizard(): void {
     this.wizardOpen.set(false);
     this.editingProduct.set(null);
-    this.reload();
+    this.load();
   }
 
   protected onSaved(product: AdminProduct): void {
+    const existing = !!this.editingProduct();
     const name = product.name ?? 'Product';
-    const published = product.status === 'active';
-    this.notice.set(`${name} ${published ? 'published' : 'saved as draft'}.`);
+    const status = product.status ?? 'draft';
+    const message = status === 'active'
+      ? (existing ? `${name} saved and remains live.` : `${name} published.`)
+      : `${name} saved as ${status}.`;
+    this.notice.set(message);
     this.closeWizard();
   }
 
-  protected publish(row: AdminProduct): void {
-    const id = String(row._id ?? row.id ?? '');
-    if (!id) return;
-    this.products.publish(id).subscribe({
-      next: () => {
-        this.notice.set(`${row.name ?? 'Product'} published.`);
-        this.reload();
-      },
-      error: (err: ApiError) => this.error.set(err.message),
-    });
+  protected startAction(row: AdminProduct, kind: ProductActionKind): void {
+    if (this.busyId()) return;
+    if (kind === 'publish' && !this.canPublish(row)) return;
+    this.actionTarget.set({ row, kind });
+    this.actionError.set(null);
+    this.scrollTo('product-action');
   }
 
-  protected deleteProduct(row: AdminProduct): void {
-    const id = String(row._id ?? row.id ?? '');
-    if (!id || this.deletingId()) return;
-    const confirmed = typeof window === 'undefined'
-      ? true
-      : window.confirm(`Delete "${row.name ?? 'this product'}"? Store listings and available stock will be removed. If order history exists, the product is archived and its media is retained. Active orders or partner-held stock block deletion.`);
-    if (!confirmed) return;
-    this.deletingId.set(id);
-    this.error.set(null);
-    this.products.deleteProduct(id).subscribe({
-      next: (response) => {
-        this.deletingId.set(null);
-        this.notice.set(response.message ?? `${row.name ?? 'Product'} deleted.`);
-        this.reload();
-      },
-      error: (err: ApiError) => {
-        this.deletingId.set(null);
-        this.error.set(err.message);
-      },
-    });
+  protected cancelAction(): void {
+    this.actionTarget.set(null);
+  }
+
+  protected confirmAction(): void {
+    const target = this.actionTarget();
+    if (!target || this.busyId()) return;
+    const id = String(target.row._id ?? target.row.id ?? '');
+    if (!id) {
+      this.actionError.set('This product is missing an identifier. Reload and try again.');
+      return;
+    }
+
+    this.busyId.set(id);
+    this.actionError.set(null);
+    const request: Observable<{ message?: string }> = target.kind === 'delete'
+      ? this.products.deleteProduct(id)
+      : this.products.publish(id);
+
+    request
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.busyId.set(null)),
+      )
+      .subscribe({
+        next: (response) => {
+          const name = target.row.name ?? 'Product';
+          const fallback = target.kind === 'delete' ? `${name} deleted.` : `${name} published.`;
+          this.notice.set(response.message ?? fallback);
+          this.cancelAction();
+          this.load();
+        },
+        error: (err: ApiError) => {
+          this.actionError.set(userError(err));
+        },
+      });
+  }
+
+  protected publishActionCopy(row: AdminProduct): string {
+    const media = this.mediaCount(row);
+    const pricing = row.pricing?.status === 'healthy'
+      ? 'healthy'
+      : `marked ${this.pricingLabel(row).toLowerCase()}`;
+    const mediaLabel = `${media} media item${media === 1 ? '' : 's'}`;
+    return `Publish this product with ${mediaLabel}. Pricing is ${pricing}. It can be edited or unpublished later.`;
+  }
+
+  protected canPublish(row: AdminProduct): boolean {
+    return row.pricing?.canPublish === true && this.mediaCount(row) > 0;
+  }
+
+  protected publishBlockReason(row: AdminProduct): string {
+    if (this.isPartner(row)) return 'Partner products are reviewed from the partner submissions queue.';
+    if (!row.pricing) return 'Pricing has not been calculated. Open the editor to complete landed costs.';
+    if (!row.pricing.canPublish) {
+      return row.pricing.reasons?.[0] || 'The pricing gate blocks publication.';
+    }
+    if (this.mediaCount(row) === 0) return 'Add at least one image or video before publishing.';
+    return 'Publish product';
+  }
+
+  protected pricingTone(row: AdminProduct): string {
+    return row.pricing?.status ?? 'missing';
+  }
+
+  protected pricingLabel(row: AdminProduct): string {
+    switch (row.pricing?.status) {
+      case 'healthy': return 'Healthy';
+      case 'thin': return 'Thin margin';
+      case 'blocked': return 'Blocked';
+      case 'incomplete': return 'Incomplete';
+      default: return 'Not calculated';
+    }
+  }
+
+  protected pricingHint(row: AdminProduct): string {
+    if (!row.pricing) return 'Pricing has not been calculated. Complete landed costs in the editor.';
+    const hint = row.pricing.warnings?.[0] ?? row.pricing.reasons?.[0];
+    if (hint) return hint;
+    if (row.pricing.status === 'healthy') return 'Pricing clears the margin gate.';
+    return 'Review the pricing gate in the editor.';
+  }
+
+  protected statusTone(row: AdminProduct): string {
+    const status = row.status ?? 'active';
+    if (status === 'active') return 'ok';
+    if (status === 'draft') return 'warn';
+    return 'neutral';
+  }
+
+  protected sourceLabel(row: AdminProduct): string {
+    return this.isPartner(row) ? 'Partner' : 'Platform';
+  }
+
+  protected isPartner(row: AdminProduct): boolean {
+    return row.supplierType === 'partner';
+  }
+
+  protected productsLabel(count: number): string {
+    return `${count} product${count === 1 ? '' : 's'}`;
+  }
+
+  protected mediaCount(row: AdminProduct): number {
+    return (row.media?.length ?? 0) || this.legacyMediaCount(row);
   }
 
   protected cover(row: AdminProduct): string {
@@ -353,5 +382,51 @@ export class AdminProductsComponent implements OnInit {
   protected money(value: number | undefined | null): string {
     if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return '—';
     return `₦${value.toLocaleString('en-NG', { maximumFractionDigits: 0 })}`;
+  }
+
+  private sourceValue(row: AdminProduct): SourceFilter {
+    return this.isPartner(row) ? 'partner' : 'platform';
+  }
+
+  private needsAttention(row: AdminProduct): boolean {
+    if (row.status === 'archived') return false;
+    const mediaGap = this.mediaCount(row) === 0;
+    const pricingStatus = row.pricing?.status;
+    const pricingIssue = !row.pricing
+      || pricingStatus === 'thin'
+      || pricingStatus === 'blocked'
+      || pricingStatus === 'incomplete';
+    const launchBlocked = row.status === 'draft' && !this.canPublish(row);
+    return mediaGap || pricingIssue || launchBlocked;
+  }
+
+  private load(): void {
+    const request = ++this.loadRequest;
+    this.loading.set(true);
+    this.error.set(null);
+    this.actionError.set(null);
+    this.cancelAction();
+    this.products
+      .list()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => {
+          if (request !== this.loadRequest) return;
+          this.rows.set(res.data ?? []);
+          this.loading.set(false);
+        },
+        error: (err: ApiError) => {
+          if (request !== this.loadRequest) return;
+          this.error.set(userError(err));
+          this.loading.set(false);
+        },
+      });
+  }
+
+  private scrollTo(id: string): void {
+    setTimeout(() => {
+      if (typeof document === 'undefined') return;
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 0);
   }
 }

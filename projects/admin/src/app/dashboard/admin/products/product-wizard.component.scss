@@ -301,11 +301,16 @@ mat-form-field { width: 100%; }
 .wizard-actions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
-  padding: 16px 0 0;
   position: sticky;
-  bottom: 0;
-  background: linear-gradient(180deg, transparent, var(--ms-bg, #fff) 28%);
+  z-index: 5;
+  bottom: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--ms-line);
+  border-radius: var(--ms-radius-lg);
+  background: var(--ms-canvas);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
 }
 .wizard-actions .spacer { flex: 1; }
 

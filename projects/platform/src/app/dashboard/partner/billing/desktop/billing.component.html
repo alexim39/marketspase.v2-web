@@ -87,7 +87,7 @@
           <span class="eyebrow">Payout readiness</span>
           <h2 id="readiness-title">Ready when you are</h2>
         </div>
-        <span class="readiness-score">{{ readyCount() }}/3</span>
+        <span class="readiness-score">{{ readyCount() }}/{{ readiness().length }}</span>
       </header>
 
       <div class="readiness-progress" aria-hidden="true">

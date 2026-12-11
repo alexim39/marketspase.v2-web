@@ -26,9 +26,9 @@
     </div>
 
     @if (activationNeeded()) {
-      <a class="ms-activate-banner" routerLink="/dashboard/activate" (click)="onNavigate(drawer)" title="Complete activation to unlock campaign allocation">
+      <a class="ms-activate-banner" routerLink="/dashboard/activate" (click)="onNavigate(drawer)" title="Activate when you are ready to withdraw or transfer wallet funds">
         <mat-icon>verified_user</mat-icon>
-        <span class="ms-nav-text">Complete activation</span>
+        <span class="ms-nav-text">Activate cash-out</span>
         <mat-icon class="ms-nav-chev">chevron_right</mat-icon>
       </a>
     }

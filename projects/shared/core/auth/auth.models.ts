@@ -47,10 +47,14 @@ export interface AuthUser {
     kycVerified?: boolean;
     suspended?: boolean;
     canActivate?: boolean;
+    canTrade?: boolean;
     canFundCampaign?: boolean;
     canOpenStore?: boolean;
     canBuyResale?: boolean;
+    canSupplyProducts?: boolean;
     canReceiveCommissions?: boolean;
+    canWithdraw?: boolean;
+    canTransferOut?: boolean;
     canUsePartnerWorkspace?: boolean;
   };
   commissionRank?: 'Partner' | 'Builder' | 'Leader' | 'Ambassador';

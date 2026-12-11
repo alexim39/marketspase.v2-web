@@ -42,26 +42,16 @@
       <section class="gate panel">
         <span class="gate-icon" aria-hidden="true"><mat-icon>verified_user</mat-icon></span>
         <div class="gate-copy">
-          <p class="eyebrow">Activation required</p>
+          <p class="eyebrow">Verification required</p>
           <h2>Unlock campaign funding</h2>
-          <p>
-            @if (partner()?.accountState !== 'partner') {
-              Activate your partner account with an activation plan before funding growth campaigns.
-            } @else {
-              Complete the identity step in activation to unlock campaign funding.
-            }
-          </p>
+          <p>Complete identity verification to fund growth campaigns. Activation is optional and only needed before withdrawing earnings.</p>
           <div class="gate-steps">
-            <div [class.done]="partner()?.accountState === 'partner'">
-              <mat-icon aria-hidden="true">{{ partner()?.accountState === 'partner' ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
-              <span>Partner account activated</span>
-            </div>
             <div [class.done]="partner()?.kycStatus === 'verified'">
               <mat-icon aria-hidden="true">{{ partner()?.kycStatus === 'verified' ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
               <span>Identity verified</span>
             </div>
           </div>
-          <a mat-flat-button color="primary" routerLink="/dashboard/activate">Open activation</a>
+          <a mat-flat-button color="primary" routerLink="/dashboard/settings/verification">Complete verification</a>
         </div>
       </section>
     } @else {
@@ -129,7 +119,7 @@
               <span class="allocation-icon" aria-hidden="true"><mat-icon>info</mat-icon></span>
             </div>
             <h2>No active placement yet</h2>
-            <p class="allocation-meta">You will be queued automatically when your activation is valid. You can still fund a campaign now.</p>
+            <p class="allocation-meta">You will be queued automatically once identity verification is complete. You can fund a campaign now.</p>
           </aside>
         }
       </section>

@@ -1,107 +1,477 @@
 <section class="stores-page">
-  <header class="page-head">
-    <div>
-      <p class="eyebrow">Commerce</p>
-      <h1>Partner stores.</h1>
-      <p class="subtitle">Every public storefront, its stock, orders and publishing state.</p>
-    </div>
-    <a mat-stroked-button [href]="storeUrl" target="_blank" rel="noopener">
-      <mat-icon>open_in_new</mat-icon> Open storefront
+  <async-page-header
+    eyebrow="Commerce · Partner stores"
+    title="Partner stores"
+    subtitle="Review storefront health, catalogue, orders and publishing state. Publishing and suspension changes are manual and audited."
+  >
+    <a mat-stroked-button routerLink="/store-orders">
+      <mat-icon aria-hidden="true">receipt_long</mat-icon>
+      Store orders
     </a>
-  </header>
+    <a mat-stroked-button [href]="storeUrl" target="_blank" rel="noopener">
+      <mat-icon aria-hidden="true">open_in_new</mat-icon>
+      Open storefront
+    </a>
+    <button mat-stroked-button type="button" (click)="loadStores()" [disabled]="refreshing()">
+      <mat-icon aria-hidden="true">refresh</mat-icon>
+      Refresh
+    </button>
+  </async-page-header>
 
-  @if (error(); as message) {
-    <async-error-state [message]="message" context="the partner stores list">
-      <button mat-stroked-button type="button" (click)="search()">Try again</button>
+  @if (error() && stores().length === 0) {
+    <async-error-state [message]="error()!" context="the partner stores list">
+      <button mat-stroked-button type="button" (click)="loadStores()">Try again</button>
       <a mat-button routerLink="/dashboard">Back to dashboard</a>
     </async-error-state>
-  }
-
-  <section class="stats-grid">
-    <article class="dp-card stat"><span>Total stores</span><strong>{{ counts().total }}</strong></article>
-    <article class="dp-card stat"><span>Live stores</span><strong>{{ counts().published }}</strong></article>
-    <article class="dp-card stat"><span>Suspended</span><strong>{{ counts().suspended }}</strong></article>
-    <article class="dp-card stat"><span>Published listings</span><strong>{{ counts().products }}</strong></article>
-  </section>
-
-  <div class="toolbar">
-    <mat-form-field appearance="outline" subscriptSizing="dynamic">
-      <mat-label>Search stores</mat-label>
-      <input matInput type="search" [(ngModel)]="query" (keyup.enter)="search()" placeholder="Store name, slug or tagline" />
-      <mat-icon matSuffix>search</mat-icon>
-    </mat-form-field>
-    <mat-form-field appearance="outline" subscriptSizing="dynamic">
-      <mat-label>Status</mat-label>
-      <mat-select [value]="status()" (selectionChange)="setStatus($event.value)">
-        <mat-option value="all">All stores</mat-option>
-        <mat-option value="published">Live</mat-option>
-        <mat-option value="draft">Draft</mat-option>
-        <mat-option value="suspended">Suspended</mat-option>
-      </mat-select>
-    </mat-form-field>
-    <button mat-flat-button color="primary" type="button" (click)="search()" [disabled]="loading()">Search</button>
-  </div>
-
-  @if (loading()) {
-    <async-page-skeleton layout="cards" [rows]="4" label="partner stores" [showHeader]="false" />
-  } @else if (stores().length === 0) {
-    <async-state-panel
-      kind="search"
-      icon="search_off"
-      title="No stores match those filters"
-      message="We could not find a partner store for this search."
-      reason="The name may be misspelled, or the status filter may be hiding the store."
-      fix="Use a shorter name, clear the search, or switch status to All stores."
-    >
-      <button mat-stroked-button type="button" (click)="clearFilters()">Clear filters</button>
-    </async-state-panel>
   } @else {
-    <div class="store-list">
-      @for (store of stores(); track store.id) {
-        <article class="dp-card store-card">
-          <div class="store-main">
-            <span class="store-logo">
+    @if (actionError(); as err) {
+      <div class="alert error" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <p>{{ err }}</p>
+        <button mat-icon-button type="button" aria-label="Dismiss error" (click)="actionError.set(null)">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      </div>
+    }
+
+    @if (error(); as err) {
+      <div class="alert error" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <p>{{ err }}</p>
+        <button mat-button type="button" (click)="loadStores()">Retry</button>
+      </div>
+    }
+
+    <section class="summary-grid" aria-label="Store summary">
+      <div class="summary-card">
+        <span class="summary-icon"><mat-icon aria-hidden="true">storefront</mat-icon></span>
+        <div>
+          <span>Total stores</span>
+          <strong>{{ loading() ? '–' : (counts().total | number) }}</strong>
+          <small>Partner storefronts</small>
+        </div>
+      </div>
+      <div class="summary-card">
+        <span class="summary-icon is-ok"><mat-icon aria-hidden="true">public</mat-icon></span>
+        <div>
+          <span>Live stores</span>
+          <strong>{{ loading() ? '–' : (counts().published | number) }}</strong>
+          <small>Visible to shoppers</small>
+        </div>
+      </div>
+      <div class="summary-card">
+        <span class="summary-icon is-info"><mat-icon aria-hidden="true">edit_note</mat-icon></span>
+        <div>
+          <span>Draft stores</span>
+          <strong>{{ loading() ? '–' : (counts().draft | number) }}</strong>
+          <small>Not yet published</small>
+        </div>
+      </div>
+      <div class="summary-card">
+        <span class="summary-icon" [class.is-warn]="counts().suspended > 0">
+          <mat-icon aria-hidden="true">block</mat-icon>
+        </span>
+        <div>
+          <span>Suspended</span>
+          <strong>{{ loading() ? '–' : (counts().suspended | number) }}</strong>
+          <small>{{ counts().suspended ? 'Offline for review' : 'No suspensions' }}</small>
+        </div>
+      </div>
+      <div class="summary-card">
+        <span class="summary-icon is-warn"><mat-icon aria-hidden="true">inventory_2</mat-icon></span>
+        <div>
+          <span>Published listings</span>
+          <strong>{{ loading() ? '–' : (counts().listings | number) }}</strong>
+          <small>{{ counts().stock | number }} stock units · {{ counts().orders | number }} orders</small>
+        </div>
+      </div>
+    </section>
+
+    <div class="filter-bar">
+      <div class="search-box">
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <input
+          type="search"
+          [value]="searchText()"
+          (input)="onSearch($event)"
+          placeholder="Store name, slug, tagline or owner"
+          aria-label="Search stores" />
+        @if (searchText()) {
+          <button class="search-clear" type="button" aria-label="Clear search" (click)="clearSearch()">
+            <mat-icon aria-hidden="true">close</mat-icon>
+          </button>
+        }
+      </div>
+      <div class="filter-chips" role="group" aria-label="Filter stores by status">
+        @for (filter of statusFilters; track filter.value) {
+          <button
+            type="button"
+            [class.is-active]="statusFilter() === filter.value"
+            [attr.aria-pressed]="statusFilter() === filter.value"
+            (click)="setStatusFilter(filter.value)">
+            {{ filter.label }}
+            <span>{{ loading() ? '–' : countsFor(filter.value) }}</span>
+          </button>
+        }
+      </div>
+      @if (hasFilters()) {
+        <button mat-button type="button" class="filter-reset" (click)="clearFilters()">Reset</button>
+      }
+    </div>
+
+    @if (attentionStores().length > 0) {
+      <div class="attention-strip" role="status">
+        <span class="attention-icon"><mat-icon aria-hidden="true">warning</mat-icon></span>
+        <div class="attention-copy">
+          <strong>{{ attentionStores().length }} live store{{ attentionStores().length === 1 ? '' : 's' }} need attention</strong>
+          <small>{{ attentionNames() }} — no published listings or no stock.</small>
+        </div>
+        <button mat-stroked-button type="button" (click)="showLive()">Review live stores</button>
+      </div>
+    }
+
+    <div class="stores-layout" [class.has-selection]="!!selectedStore()">
+      <section id="stores-list" class="panel list-panel" aria-labelledby="stores-title">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Directory</p>
+            <h2 id="stores-title">Storefronts</h2>
+            <p class="muted small">
+              Page {{ effectivePage() }} of {{ pageCount() }} · {{ pageStart() }}–{{ pageEnd() }} of {{ filteredStores().length }}
+            </p>
+          </div>
+          <span class="count">{{ filteredStores().length }}</span>
+        </div>
+
+        @if (loading() && stores().length === 0) {
+          <async-page-skeleton layout="cards" [rows]="3" label="partner stores" [showHeader]="false" />
+        } @else if (pagedStores().length === 0) {
+          <async-empty-state
+            icon="storefront"
+            [title]="emptyTitle()"
+            [message]="emptyMessage()">
+            @if (hasFilters()) {
+              <button mat-stroked-button type="button" (click)="clearFilters()">Clear filters</button>
+            }
+          </async-empty-state>
+        } @else {
+          @if (loading()) {
+            <mat-progress-bar mode="indeterminate" aria-label="Refreshing stores" />
+          }
+
+          <div class="store-list">
+            @for (store of pagedStores(); track store.id) {
+              <button
+                type="button"
+                class="store-card"
+                [class.is-selected]="selectedStoreId() === store.id"
+                [attr.aria-current]="selectedStoreId() === store.id ? 'true' : null"
+                (click)="selectStore(store)">
+                <span class="store-logo">
+                  @if (store.logo) {
+                    <img [src]="store.logo" [alt]="store.name" />
+                  } @else {
+                    {{ initials(store) }}
+                  }
+                </span>
+
+                <span class="store-body">
+                  <span class="store-head">
+                    <strong>{{ store.name }}</strong>
+                    <span [class]="statusPillClass(store.status)">{{ statusLabel(store.status) }}</span>
+                  </span>
+                  <span class="store-sub">
+                    /{{ store.slug }}
+                    @if (store.partner?.name) { · {{ store.partner?.name }} }
+                  </span>
+                  <span class="store-sub is-small">
+                    {{ store.partner?.email || 'No email' }} · {{ store.partner?.phone || 'No phone' }}
+                  </span>
+
+                  @if (store.suspensionReason) {
+                    <span class="suspension-line">Suspended: {{ store.suspensionReason }}</span>
+                  }
+
+                  @if (healthIssue(store); as issue) {
+                    <span class="health-flag" [class.is-warn]="issue.tone === 'warn'">
+                      <mat-icon aria-hidden="true">warning</mat-icon>
+                      {{ issue.label }}
+                    </span>
+                  }
+
+                  <span class="store-stats">
+                    <span><small>Listings</small><strong>{{ store.publishedCount }}/{{ store.productCount }}</strong></span>
+                    <span><small>Stock</small><strong>{{ store.stockUnits | number }}</strong></span>
+                    <span><small>Orders</small><strong>{{ store.orderCount | number }}</strong></span>
+                    <span><small>Paid</small><strong>{{ store.paidOrders | number }}</strong></span>
+                    <span><small>Delivery</small><strong>{{ store.deliveryFee | currency: '₦' : 'symbol' : '1.0-0' }}</strong></span>
+                  </span>
+                </span>
+
+                <mat-icon class="chevron" aria-hidden="true">chevron_right</mat-icon>
+              </button>
+            }
+          </div>
+
+          @if (pageCount() > 1) {
+            <div class="pager">
+              <span class="muted">Page {{ effectivePage() }} of {{ pageCount() }}</span>
+              <span class="spacer"></span>
+              <button mat-stroked-button type="button" (click)="pageBy(-1)" [disabled]="effectivePage() <= 1 || loading()">Previous</button>
+              <button mat-stroked-button type="button" (click)="pageBy(1)" [disabled]="effectivePage() >= pageCount() || loading()">Next</button>
+            </div>
+          }
+        }
+      </section>
+
+      <aside id="store-detail" class="panel store-detail" aria-label="Store detail">
+        @if (selectedStore(); as store) {
+          <div class="detail-top">
+            <button mat-button type="button" class="back-button" (click)="clearStoreSelection()">
+              <mat-icon aria-hidden="true">arrow_back</mat-icon>
+              Stores
+            </button>
+            <span class="detail-ref">/{{ store.slug }}</span>
+          </div>
+
+          @if (statusTarget(); as target) {
+            <div
+              id="store-action"
+              class="action-bar"
+              [class.is-primary]="target.status === 'published'"
+              [class.is-danger]="target.status === 'suspended'"
+              role="region"
+              aria-live="polite">
+              <span class="action-icon"><mat-icon aria-hidden="true">{{ statusIcon(target.status) }}</mat-icon></span>
+              <div class="action-copy">
+                <p class="eyebrow">{{ statusActionLabel(target) }}</p>
+                <strong>{{ target.store.name }}</strong>
+                <small>{{ statusActionCopy(target) }}</small>
+                @if (target.status === 'published' && target.store.publishedCount === 0) {
+                  <span class="action-warning">
+                    <mat-icon aria-hidden="true">warning</mat-icon>
+                    This store has no published listings and will look empty to shoppers.
+                  </span>
+                }
+              </div>
+              @if (target.status === 'suspended') {
+                <mat-form-field appearance="outline" subscriptSizing="dynamic" class="action-field">
+                  <mat-label>Reason shown to the owner</mat-label>
+                  <textarea
+                    matInput
+                    rows="2"
+                    maxlength="500"
+                    [value]="statusReason()"
+                    (input)="statusReason.set($any($event.target).value)"
+                    placeholder="Policy issue, misleading claims, repeated complaints…"></textarea>
+                </mat-form-field>
+              }
+              <div class="action-buttons">
+                <button
+                  mat-flat-button
+                  [color]="target.status === 'suspended' ? 'warn' : 'primary'"
+                  type="button"
+                  (click)="confirmStatus()"
+                  [disabled]="!!busyId() || (target.status === 'suspended' && statusReason().trim().length < 3)">
+                  {{ busyId() === target.store.id ? 'Saving…' : statusConfirmLabel(target) }}
+                </button>
+                <button mat-button type="button" (click)="cancelStatusAction()" [disabled]="!!busyId()">Cancel</button>
+              </div>
+            </div>
+          }
+
+          <div class="store-hero" [class.is-fallback]="!store.banner">
+            @if (store.banner) {
+              <img [src]="store.banner" [alt]="store.name + ' banner'" />
+            }
+            <span class="hero-logo">
               @if (store.logo) {
-                <img [src]="store.logo" [alt]="store.name">
+                <img [src]="store.logo" [alt]="store.name" />
               } @else {
                 {{ initials(store) }}
               }
             </span>
-            <div class="store-copy">
-              <div class="title-line">
-                <strong>{{ store.name }}</strong>
-                <span class="status-pill" [class.live]="store.status === 'published'" [class.suspended]="store.status === 'suspended'">{{ statusLabel(store.status) }}</span>
-              </div>
-              <span class="muted">/{{ store.slug }}{{ store.partner ? ' · ' + store.partner.name : '' }}</span>
-              <span class="muted small">{{ store.partner?.email }} · {{ store.partner?.phone }}</span>
-              @if (store.suspensionReason) {
-                <span class="suspend-reason">Suspended: {{ store.suspensionReason }}</span>
+            <span class="hero-status" [class]="statusPillClass(store.status)">{{ statusLabel(store.status) }}</span>
+          </div>
+
+          <div class="detail-head">
+            <h2>{{ store.name }}</h2>
+            <p class="detail-meta">
+              /{{ store.slug }}
+              <span class="dot" aria-hidden="true">·</span>
+              {{ store.partner?.name || 'Partner unavailable' }}
+            </p>
+            @if (store.tagline) {
+              <p class="tagline">{{ store.tagline }}</p>
+            }
+          </div>
+
+          @if (!statusTarget()) {
+            <div class="detail-actions">
+              <a mat-stroked-button [href]="storeUrl + '/' + store.slug" target="_blank" rel="noopener">
+                <mat-icon aria-hidden="true">open_in_new</mat-icon>
+                {{ store.status === 'published' ? 'View storefront' : 'Preview storefront' }}
+              </a>
+              @if (store.status === 'draft') {
+                <button mat-flat-button color="primary" type="button" (click)="startStatus(store, 'published')" [disabled]="!!busyId()">
+                  Publish
+                </button>
               }
+              @if (store.status === 'published') {
+                <button mat-stroked-button type="button" (click)="startStatus(store, 'draft')" [disabled]="!!busyId()">
+                  Unpublish
+                </button>
+                <button mat-button type="button" class="danger" (click)="startStatus(store, 'suspended')" [disabled]="!!busyId()">
+                  Suspend
+                </button>
+              }
+              @if (store.status === 'suspended') {
+                <button mat-stroked-button type="button" (click)="startStatus(store, 'draft')" [disabled]="!!busyId()">
+                  Move to draft
+                </button>
+              }
+            </div>
+          }
+
+          @if (store.suspensionReason) {
+            <div class="info-card is-danger">
+              <h3>Suspension</h3>
+              <p>{{ store.suspensionReason }}</p>
+              @if (store.suspendedAt) {
+                <small>Suspended {{ store.suspendedAt | date: 'medium' }}</small>
+              }
+            </div>
+          }
+
+          @if (store.partner; as partner) {
+            <div class="member-card">
+              <span class="member-avatar"><mat-icon aria-hidden="true">person</mat-icon></span>
+              <div class="member-copy">
+                <strong>{{ partner.name || 'Partner unavailable' }}</strong>
+                <span>{{ partner.username ? '@' + partner.username : 'Partner account' }} · {{ partner.email || 'No email' }}</span>
+                <span>{{ partner.phone || 'No phone' }}</span>
+              </div>
+              <button mat-stroked-button type="button" (click)="openMember(partner.id)">
+                <mat-icon aria-hidden="true">person_search</mat-icon>
+                Member 360
+              </button>
+            </div>
+          } @else {
+            <div class="member-card">
+              <span class="member-avatar"><mat-icon aria-hidden="true">person_off</mat-icon></span>
+              <div class="member-copy">
+                <strong>Partner unavailable</strong>
+                <span>The owner account is not available for this store.</span>
+              </div>
+            </div>
+          }
+
+          <div class="metric-grid">
+            <div class="metric">
+              <span>Listings</span>
+              <strong>{{ store.publishedCount }}/{{ store.productCount }}</strong>
+            </div>
+            <div class="metric">
+              <span>Stock</span>
+              <strong>{{ store.stockUnits | number }}</strong>
+            </div>
+            <div class="metric">
+              <span>Orders</span>
+              <strong>{{ store.orderCount | number }}</strong>
+            </div>
+            <div class="metric">
+              <span>Paid</span>
+              <strong>{{ store.paidOrders | number }}</strong>
+            </div>
+            <div class="metric">
+              <span>Delivery</span>
+              <strong>{{ store.deliveryFee | currency: '₦' : 'symbol' : '1.0-0' }}</strong>
             </div>
           </div>
 
-          <div class="store-stats">
-            <span><small>Listings</small><strong>{{ store.publishedCount }}/{{ store.productCount }}</strong></span>
-            <span><small>Stock</small><strong>{{ store.stockUnits }}</strong></span>
-            <span><small>Orders</small><strong>{{ store.orderCount }}</strong></span>
-            <span><small>Paid</small><strong>{{ store.paidOrders }}</strong></span>
-            <span><small>Delivery</small><strong>{{ store.deliveryFee | currency:'₦':'symbol':'1.0-0' }}</strong></span>
-          </div>
+          @if (detailLoading()) {
+            <mat-progress-bar mode="indeterminate" aria-label="Loading store details" />
+          } @else if (detailError()) {
+            <async-error-state [message]="detailError()!" context="this store's listings and orders" [compact]="true">
+              <button mat-stroked-button type="button" (click)="loadDetail(store.id)">Try again</button>
+            </async-error-state>
+          } @else if (detail(); as data) {
+            <section class="detail-section" aria-labelledby="listings-title">
+              <div class="section-head">
+                <h3 id="listings-title">Listings</h3>
+                <span class="section-count">{{ data.listings.length }}</span>
+              </div>
+              @if (data.listings.length === 0) {
+                <p class="empty-note">No listings yet. The partner has not added products to this store.</p>
+              } @else {
+                <div class="listing-list">
+                  @for (listing of data.listings; track listing.id) {
+                    <article class="listing-row">
+                      <span class="listing-image">
+                        @if (listing.image) {
+                          <img [src]="listing.image" [alt]="listing.name" />
+                        } @else {
+                          <mat-icon aria-hidden="true">inventory_2</mat-icon>
+                        }
+                      </span>
+                      <div class="listing-copy">
+                        <strong>{{ listing.name }}</strong>
+                        <span>
+                          {{ listing.category }} · {{ listing.retailPrice | currency: '₦' : 'symbol' : '1.0-0' }}
+                          · Stock {{ listing.stock | number }} · Sold {{ listing.soldCount | number }}
+                        </span>
+                      </div>
+                      <span [class]="listingStatusClass(listing.status)">{{ listingStatusLabel(listing.status) }}</span>
+                    </article>
+                  }
+                </div>
+              }
+            </section>
 
-          <div class="store-actions">
-            <a mat-stroked-button [href]="storeUrl + '/' + store.slug" target="_blank" rel="noopener">View store</a>
-            @if (store.status !== 'published') {
-              <button mat-flat-button color="primary" type="button" (click)="changeStatus(store, 'published')" [disabled]="busyId() === store.id">Publish</button>
-            } @else {
-              <button mat-stroked-button type="button" (click)="changeStatus(store, 'draft')" [disabled]="busyId() === store.id">Unpublish</button>
-              <button mat-button type="button" class="danger" (click)="changeStatus(store, 'suspended')" [disabled]="busyId() === store.id">Suspend</button>
-            }
-            @if (store.status === 'suspended') {
-              <button mat-stroked-button type="button" (click)="changeStatus(store, 'draft')" [disabled]="busyId() === store.id">Move to draft</button>
-            }
-          </div>
-        </article>
-      }
+            <section class="detail-section" aria-labelledby="orders-title">
+              <div class="section-head">
+                <h3 id="orders-title">Recent orders</h3>
+                <span class="section-count">{{ data.orders.length }}</span>
+              </div>
+              @if (data.orders.length === 0) {
+                <p class="empty-note">No orders yet for this storefront.</p>
+              } @else {
+                <div class="order-list">
+                  @for (order of data.orders; track order.id) {
+                    <article class="order-row">
+                      <div class="order-copy">
+                        <strong>{{ order.orderNumber }}</strong>
+                        <span>
+                          {{ order.customer.name }} · {{ order.createdAt | date: 'mediumDate' }}
+                          · {{ escrowLabel(order.escrow.status) }}
+                        </span>
+                      </div>
+                      <span class="order-total">{{ order.amounts.total | currency: '₦' : 'symbol' : '1.0-0' }}</span>
+                      <span [class]="orderStatusClass(order.status)">{{ orderStatusLabel(order.status) }}</span>
+                    </article>
+                  }
+                </div>
+              }
+            </section>
+
+            <section class="detail-section" aria-labelledby="record-title">
+              <div class="section-head">
+                <h3 id="record-title">Store record</h3>
+              </div>
+              <div class="info-card">
+                <span>Created {{ store.createdAt ? (store.createdAt | date: 'medium') : 'date unavailable' }}</span>
+                <span>Last updated {{ store.updatedAt ? (store.updatedAt | date: 'medium') : 'date unavailable' }}</span>
+              </div>
+            </section>
+          }
+        } @else {
+          <async-empty-state
+            icon="storefront"
+            title="Select a store"
+            message="Choose a storefront from the directory to inspect its catalogue, recent orders and publishing controls."
+          />
+        }
+      </aside>
     </div>
   }
 </section>

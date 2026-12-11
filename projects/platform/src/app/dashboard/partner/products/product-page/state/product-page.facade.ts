@@ -120,9 +120,12 @@ export class ProductPageFacade {
     this.cart().reduce((total, item) => total + (item.quantity ?? 1), 0)
   ));
 
-  readonly isPartner = computed(() => (
-    this.auth.currentUser()?.accountState === 'partner'
-  ));
+  readonly isPartner = computed(() => {
+    const user = this.auth.currentUser();
+    if (!user || user.capabilities?.suspended) return false;
+    if (user.capabilities?.canBuyResale === true) return true;
+    return (user.kycStatus ?? 'not_started') === 'verified';
+  });
 
   readonly listingPrice = signal<number | null>(null);
   readonly listingBusy = signal(false);
@@ -130,7 +133,10 @@ export class ProductPageFacade {
   readonly canListInStore = computed(() => {
     const product = this.product();
     const user = this.auth.currentUser();
-    if (!product || !user) return false;
+    if (!product || !user || user.capabilities?.suspended) return false;
+    if (user.capabilities?.canOpenStore === false) return false;
+    if ((user.capabilities?.canOpenStore !== true)
+      && (user.kycStatus ?? 'not_started') !== 'verified') return false;
     if (product.supplier?.type !== 'partner') return false;
     if (!product.supplier?.id) return false;
     return product.approvalStatus === undefined || product.approvalStatus === 'approved';

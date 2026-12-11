@@ -89,12 +89,19 @@ export class AdminShellComponent {
   protected readonly user = this.auth.currentUser;
   protected readonly theme = this.themes.theme;
 
-  private readonly activeGroupKey = computed<string | null>(() => {
+  private readonly activeGroup = computed<AdminNavGroup | null>(() => {
     const path = this.currentUrl();
-    const group = this.nav.find((candidate) =>
-      candidate.children.some((item) => this.isLinkActive(item.link, path)));
-    return group?.key ?? null;
+    return this.nav.find((candidate) =>
+      candidate.children.some((item) => this.isLinkActive(item.link, path))) ?? null;
   });
+
+  private readonly activeGroupKey = computed<string | null>(() => this.activeGroup()?.key ?? null);
+
+  private readonly activeLeaf = computed<AdminNavLeaf | null>(() => this.matchLeaf(this.currentUrl()) ?? null);
+
+  protected readonly activeGroupLabel = computed(() => this.activeGroup()?.label ?? 'MarketSpase');
+
+  protected readonly activeLeafLabel = computed(() => this.activeLeaf()?.label ?? 'Admin console');
 
   protected readonly filteredGroups = computed<AdminNavGroup[]>(() => {
     const needle = this.query().trim().toLowerCase();
@@ -154,6 +161,7 @@ export class AdminShellComponent {
   protected close(): void {
     this.menuOpen.set(false);
     this.query.set('');
+    this.searchInput()?.nativeElement.blur();
   }
 
   protected toggleMenu(): void {
@@ -162,6 +170,12 @@ export class AdminShellComponent {
       return;
     }
     this.menuOpen.set(true);
+  }
+
+  /** Topbar and Ctrl/Cmd+K both land in the same menu search. */
+  protected openSearch(): void {
+    this.menuOpen.set(true);
+    setTimeout(() => this.searchInput()?.nativeElement.focus(), 0);
   }
 
   protected toggleTheme(): void {
@@ -225,15 +239,14 @@ export class AdminShellComponent {
       this.clearSearch();
       return;
     }
-    this.menuOpen.set(false);
+    this.close();
   }
 
   @HostListener('document:keydown', ['$event'])
   protected onKeydown(event: KeyboardEvent): void {
     if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k') return;
     event.preventDefault();
-    this.menuOpen.set(true);
-    setTimeout(() => this.searchInput()?.nativeElement.focus(), 0);
+    this.openSearch();
   }
 
   private isLinkActive(link: string, path: string): boolean {

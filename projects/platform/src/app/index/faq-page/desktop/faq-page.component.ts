@@ -84,8 +84,9 @@ import { RouterModule } from '@angular/router';
           <details>
             <summary>Can I explore before paying anything?</summary>
             <p>
-              Yes. You can look around, learn and talk to Ora before activation. Activation is what
-              unlocks the allocation queue and commission eligibility.
+              Yes. You can look around, learn and talk to Ora before activation. After KYC you can
+              use campaigns, the store, resale and commissions. Activation only unlocks withdrawals
+              and outgoing wallet transfers.
             </p>
           </details>
         </div>

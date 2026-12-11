@@ -6,12 +6,27 @@ export interface OrderRow {
   _id: string;
   partner: string;
   orderNumber?: string;
-  products: Array<{ product: { _id: string; name: string; price: number } | null; quantity: number }>;
+  products: Array<{
+    product: { _id: string; name: string; price: number } | null;
+    quantity: number;
+    price?: number;
+    retailPrice?: number;
+    cogs?: number;
+    shippingCost?: number;
+    saleMode?: 'personal' | 'resale' | 'mixed';
+    commissionable?: boolean;
+  }>;
   totalCost: number;
   grossMargin?: number;
   commissionableMargin?: number;
   commissionPlan?: 'legacy' | 'growth';
   saleMode?: 'personal' | 'resale' | 'mixed';
+  paymentMethod?: string;
+  paymentReference?: string;
+  fulfilledAt?: string | null;
+  cancelledAt?: string | null;
+  decidedAt?: string | null;
+  storeReceivedAt?: string | null;
   shipping?: {
     fullName?: string;
     phone?: string;

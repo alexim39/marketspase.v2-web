@@ -21,6 +21,7 @@ export interface AdminPublicPage {
 export interface AdminPublicPageList {
   items: AdminPublicPage[];
   total: number;
+  counts: { complete: number; partial: number; empty: number };
 }
 
 export interface AdminPublicPageDetail {

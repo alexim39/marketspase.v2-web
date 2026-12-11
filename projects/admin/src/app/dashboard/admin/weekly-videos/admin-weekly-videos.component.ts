@@ -19,8 +19,11 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
-import { RouterModule } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { EmptyStateComponent } from '@marketspase/shared/ui/empty-state/empty-state.component';
+import { ErrorStateComponent } from '@marketspase/shared/ui/error-state/error-state.component';
+import { PageHeaderComponent } from '@marketspase/shared/ui/page-header/page-header.component';
+import { PageSkeletonComponent } from '@marketspase/shared/ui/page-skeleton/page-skeleton.component';
 import { YouTubeApiService } from '@marketspase/shared/core/youtube/youtube-api.service';
 import { ApiError, userError } from '../../../core/http/api-error';
 import {
@@ -28,9 +31,11 @@ import {
   AdminWeeklyVideosService,
   WeeklyComment,
   WeeklyVideoStats,
+  WeeklyVideoStatus,
 } from './admin-weekly-videos.service';
 
 type PublishMode = 'draft' | 'now' | 'schedule';
+type StatusFilter = 'all' | WeeklyVideoStatus;
 
 const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
 
@@ -87,12 +92,26 @@ const mondayOf = (date: Date): string => {
   return `${copy.getFullYear()}-${pad(copy.getMonth() + 1)}-${pad(copy.getDate())}`;
 };
 
+const timeOf = (value?: string | null): number => {
+  const ms = value ? new Date(value).getTime() : 0;
+  return Number.isFinite(ms) ? ms : 0;
+};
+
+/**
+ * @title Weekly video operations desk.
+ *
+ * One professional workspace for the weekly briefing: spotlight the current
+ * or next video, publish or schedule it, inspect delivery health, and open
+ * engagement and reflection moderation without leaving the page.
+ */
 @Component({
   selector: 'async-admin-weekly-videos',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     DatePipe,
     DecimalPipe,
+    EmptyStateComponent,
+    ErrorStateComponent,
     MatButtonModule,
     MatFormFieldModule,
     MatIconModule,
@@ -100,8 +119,9 @@ const mondayOf = (date: Date): string => {
     MatProgressBarModule,
     MatSelectModule,
     MatTableModule,
+    PageHeaderComponent,
+    PageSkeletonComponent,
     ReactiveFormsModule,
-    RouterModule,
   ],
   templateUrl: './admin-weekly-videos.component.html',
   styleUrls: ['./admin-weekly-videos.component.scss'],
@@ -130,17 +150,70 @@ export class AdminWeeklyVideosComponent implements OnInit, OnDestroy {
   protected readonly commentsLoadingMore = signal(false);
   protected readonly busyId = signal<string | null>(null);
   protected readonly archiveConfirm = signal<string | null>(null);
-  protected readonly displayedColumns = ['week', 'video', 'status', 'delivery', 'engagement', 'actions'];
-  protected readonly participantColumns = ['member', 'watch', 'completed', 'reflection', 'lastSeen'];
-  protected readonly commentColumns = ['author', 'reflection', 'status', 'action'];
+  protected readonly statusFilter = signal<StatusFilter>('all');
+  protected readonly query = signal('');
 
-  protected readonly selected = computed(() => (
-    this.rows().find((row) => row.id === this.selectedId()) ?? null
-  ));
+  protected readonly participantColumns = ['member', 'watch', 'completed', 'reflection', 'lastSeen'];
+
   protected readonly editing = computed(() => (
     this.rows().find((row) => row.id === this.editingId()) ?? null
   ));
   protected readonly isPublished = computed(() => this.editing()?.status === 'published');
+
+  protected readonly summary = computed(() => {
+    const rows = this.rows();
+    const currentWeek = mondayOf(new Date());
+    const current = rows.find((row) => row.weekStart === currentWeek && row.status !== 'archived') ?? null;
+    return {
+      total: rows.length,
+      published: rows.filter((row) => row.status === 'published').length,
+      scheduled: rows.filter((row) => row.status === 'scheduled').length,
+      drafts: rows.filter((row) => row.status === 'draft').length,
+      archived: rows.filter((row) => row.status === 'archived').length,
+      needsAttention: rows.filter((row) => this.needsAttention(row)).length,
+      current,
+    };
+  });
+
+  protected readonly statusFilters = computed<Array<{ key: StatusFilter; label: string; count: number }>>(() => {
+    const summary = this.summary();
+    return [
+      { key: 'all', label: 'All', count: summary.total },
+      { key: 'published', label: 'Published', count: summary.published },
+      { key: 'scheduled', label: 'Scheduled', count: summary.scheduled },
+      { key: 'draft', label: 'Drafts', count: summary.drafts },
+      { key: 'archived', label: 'Archived', count: summary.archived },
+    ];
+  });
+
+  protected readonly filteredRows = computed(() => {
+    const needle = this.query().trim().toLowerCase();
+    const status = this.statusFilter();
+    const rows = this.rows().filter((row) => {
+      if (status !== 'all' && row.status !== status) return false;
+      if (!needle) return true;
+      return `${row.title} ${row.description} ${row.weekLabel}`.toLowerCase().includes(needle);
+    });
+    return [...rows].sort((a, b) => (
+      timeOf(b.weekStart) - timeOf(a.weekStart)
+      || timeOf(b.createdAt) - timeOf(a.createdAt)
+    ));
+  });
+
+  protected readonly spotlight = computed<AdminWeeklyVideo | null>(() => {
+    const active = this.rows().filter((row) => row.status !== 'archived');
+    const currentWeek = mondayOf(new Date());
+    const current = active.find((row) => row.weekStart === currentWeek) ?? null;
+    if (current) return current;
+    const scheduled = active
+      .filter((row) => row.status === 'scheduled')
+      .sort((a, b) => timeOf(a.publishAt) - timeOf(b.publishAt))[0];
+    if (scheduled) return scheduled;
+    const published = active
+      .filter((row) => row.status === 'published')
+      .sort((a, b) => timeOf(b.publishedAt) - timeOf(a.publishedAt))[0];
+    return published ?? active[0] ?? null;
+  });
 
   protected readonly form = this.fb.nonNullable.group({
     youtubeUrl: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(300)]],
@@ -153,6 +226,7 @@ export class AdminWeeklyVideosComponent implements OnInit, OnDestroy {
   });
 
   private player: any = null;
+  private statsRequestId = 0;
 
   ngOnInit(): void {
     this.form.controls.youtubeUrl.valueChanges
@@ -205,9 +279,9 @@ export class AdminWeeklyVideosComponent implements OnInit, OnDestroy {
     this.destroyPlayer();
     this.enableEditingFields();
     this.editingId.set(null);
-    this.selectedId.set(null);
-    this.stats.set(null);
+    this.closeInsights();
     this.showForm.set(true);
+    this.notice.set(null);
     this.formError.set(null);
     this.previewId.set(null);
     this.form.reset({
@@ -219,13 +293,16 @@ export class AdminWeeklyVideosComponent implements OnInit, OnDestroy {
       publishMode: 'now',
       publishAt: localDateTime(nextMonday()),
     });
+    this.reveal('weekly-editor');
   }
 
   protected startEdit(row: AdminWeeklyVideo): void {
     this.destroyPlayer();
+    this.enableEditingFields();
     this.editingId.set(row.id);
-    this.selectedId.set(row.id);
+    this.closeInsights();
     this.showForm.set(true);
+    this.notice.set(null);
     this.formError.set(null);
     this.previewId.set(row.youtubeId);
     this.form.reset({
@@ -241,12 +318,8 @@ export class AdminWeeklyVideosComponent implements OnInit, OnDestroy {
       this.form.controls.youtubeUrl.disable();
       this.form.controls.weekStart.disable();
       this.form.controls.durationSeconds.disable();
-    } else {
-      this.form.controls.youtubeUrl.enable();
-      this.form.controls.weekStart.enable();
-      this.form.controls.durationSeconds.enable();
     }
-    this.loadStats(row.id);
+    this.reveal('weekly-editor');
   }
 
   protected cancelForm(): void {
@@ -261,6 +334,10 @@ export class AdminWeeklyVideosComponent implements OnInit, OnDestroy {
     return id ? `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg` : '';
   }
 
+  protected youtubeUrl(id: string): string {
+    return `https://www.youtube.com/watch?v=${encodeURIComponent(id)}`;
+  }
+
   protected previewTitle(): string {
     return this.form.controls.title.value || 'Weekly video preview';
   }
@@ -272,10 +349,19 @@ export class AdminWeeklyVideosComponent implements OnInit, OnDestroy {
     return `${mins}:${pad(secs)}`;
   }
 
+  protected durationSummary(seconds: number): string {
+    return Number(seconds) > 0 ? this.durationLabel(seconds) : 'Not detected';
+  }
+
+  protected statusLabel(status: string): string {
+    if (!status) return 'Draft';
+    return status.charAt(0).toUpperCase() + status.slice(1);
+  }
+
   protected statusTone(status: string): string {
     if (status === 'published') return 'ok';
     if (status === 'scheduled') return 'info';
-    if (status === 'archived') return 'muted';
+    if (status === 'archived') return 'neutral';
     return 'warn';
   }
 
@@ -283,6 +369,67 @@ export class AdminWeeklyVideosComponent implements OnInit, OnDestroy {
     if (value >= 80) return 'ok';
     if (value >= 40) return 'warn';
     return 'bad';
+  }
+
+  protected publishLabel(row: AdminWeeklyVideo): string {
+    const format = (value?: string | null): string => (
+      value
+        ? new Date(value).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+        : ''
+    );
+    if (row.status === 'published') return row.publishedAt ? `Published ${format(row.publishedAt)}` : 'Published';
+    if (row.status === 'scheduled') return row.publishAt ? `Goes live ${format(row.publishAt)}` : 'Scheduled';
+    if (row.status === 'archived') return row.archivedAt ? `Archived ${format(row.archivedAt)}` : 'Archived';
+    return 'Draft';
+  }
+
+  protected deliveryLabel(row: AdminWeeklyVideo): string {
+    const sent = row.notificationCount ?? 0;
+    const failed = row.notificationFailed ?? 0;
+    if (failed > 0) return `${sent} sent · ${failed} failed`;
+    if (row.notificationCapped) return `${sent} sent · capped`;
+    return `${sent} notified`;
+  }
+
+  protected spotlightLabel(): string {
+    const video = this.spotlight();
+    if (!video) return '';
+    if (video.weekStart === mondayOf(new Date())) return 'This week';
+    if (video.status === 'scheduled') return 'Next briefing';
+    if (video.status === 'published') return 'Latest briefing';
+    return 'Working draft';
+  }
+
+  protected needsAttention(row: AdminWeeklyVideo): boolean {
+    return row.status === 'published' && ((row.notificationFailed ?? 0) > 0 || !row.notifiedAt);
+  }
+
+  protected canRetry(row: AdminWeeklyVideo): boolean {
+    return this.needsAttention(row);
+  }
+
+  protected setStatus(status: StatusFilter): void {
+    this.statusFilter.set(status);
+  }
+
+  protected setQuery(event: Event): void {
+    this.query.set((event.target as HTMLInputElement).value);
+  }
+
+  protected clearQuery(): void {
+    this.query.set('');
+  }
+
+  protected resetFilters(): void {
+    this.statusFilter.set('all');
+    this.query.set('');
+  }
+
+  protected closeInsights(): void {
+    this.statsRequestId += 1;
+    this.statsLoading.set(false);
+    this.selectedId.set(null);
+    this.stats.set(null);
   }
 
   protected async loadPreview(): Promise<void> {
@@ -317,7 +464,7 @@ export class AdminWeeklyVideosComponent implements OnInit, OnDestroy {
         events: {
           onReady: (event: any) => {
             const duration = Math.round(Number(event.target.getDuration()) || 0);
-            if (duration > 0) {
+            if (duration > 0 && !this.form.controls.durationSeconds.disabled) {
               this.form.controls.durationSeconds.setValue(duration);
               this.form.controls.durationSeconds.markAsDirty();
             }
@@ -356,6 +503,8 @@ export class AdminWeeklyVideosComponent implements OnInit, OnDestroy {
         return;
       }
     }
+    const wasPublished = this.editing()?.status === 'published';
+    const wasScheduled = this.editing()?.status === 'scheduled';
     const payload = {
       youtubeUrl: raw.youtubeUrl,
       title: raw.title.trim(),
@@ -408,14 +557,16 @@ export class AdminWeeklyVideosComponent implements OnInit, OnDestroy {
         });
         this.notice.set(published.scheduled
           ? `Scheduled for ${new Date(raw.publishAt).toLocaleString()}.`
-          : `Published — ${published.notification?.delivered ?? 0} members notified.`);
+          : `Published - ${published.notification?.delivered ?? 0} members notified.`);
       } else {
-        this.notice.set('Draft saved.');
+        this.notice.set(wasPublished || wasScheduled ? 'Changes saved.' : 'Draft saved.');
       }
       this.showForm.set(false);
       this.editingId.set(null);
       this.destroyPlayer();
       this.enableEditingFields();
+      this.statusFilter.set('all');
+      this.query.set('');
       this.reload();
     } catch (error) {
       this.formError.set(userError(error as ApiError));
@@ -432,7 +583,7 @@ export class AdminWeeklyVideosComponent implements OnInit, OnDestroy {
       next: (response) => {
         this.busyId.set(null);
         const delivered = response.data?.notification?.delivered ?? 0;
-        this.notice.set(`${row.title} published — ${delivered} members notified.`);
+        this.notice.set(`${row.title} published - ${delivered} members notified.`);
         this.reload();
       },
       error: (err: ApiError) => {
@@ -454,7 +605,7 @@ export class AdminWeeklyVideosComponent implements OnInit, OnDestroy {
       next: () => {
         this.busyId.set(null);
         this.notice.set(`${row.title} archived.`);
-        if (this.selectedId() === row.id) this.selectedId.set(null);
+        if (this.selectedId() === row.id) this.closeInsights();
         this.reload();
       },
       error: (err: ApiError) => {
@@ -470,7 +621,7 @@ export class AdminWeeklyVideosComponent implements OnInit, OnDestroy {
     this.api.notify(row.id).subscribe({
       next: (response) => {
         this.busyId.set(null);
-        this.notice.set(`Notifications retried — ${response.data?.notification?.delivered ?? 0} delivered.`);
+        this.notice.set(`Notifications retried - ${response.data?.notification?.delivered ?? 0} delivered.`);
         this.reload();
         if (this.selectedId() === row.id) this.loadStats(row.id);
       },
@@ -483,22 +634,27 @@ export class AdminWeeklyVideosComponent implements OnInit, OnDestroy {
 
   protected toggleStats(row: AdminWeeklyVideo): void {
     if (this.selectedId() === row.id) {
-      this.selectedId.set(null);
-      this.stats.set(null);
+      this.closeInsights();
       return;
     }
     this.selectedId.set(row.id);
+    this.stats.set(null);
     this.loadStats(row.id);
+    this.reveal('weekly-insights');
   }
 
   protected loadStats(id: string): void {
+    const requestId = ++this.statsRequestId;
     this.statsLoading.set(true);
+    this.error.set(null);
     this.api.stats(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (response) => {
+        if (requestId !== this.statsRequestId || this.selectedId() !== id) return;
         this.stats.set(response.data ?? null);
         this.statsLoading.set(false);
       },
       error: (err: ApiError) => {
+        if (requestId !== this.statsRequestId) return;
         this.error.set(userError(err));
         this.statsLoading.set(false);
       },
@@ -525,7 +681,7 @@ export class AdminWeeklyVideosComponent implements OnInit, OnDestroy {
           error: reject,
         });
       });
-      if (data) {
+      if (data && this.selectedId() === id) {
         this.stats.update((stats) => {
           if (!stats) return stats;
           const seen = new Set(stats.comments.items.map((item) => item.id));
@@ -586,6 +742,13 @@ export class AdminWeeklyVideosComponent implements OnInit, OnDestroy {
     this.form.controls.youtubeUrl.enable();
     this.form.controls.weekStart.enable();
     this.form.controls.durationSeconds.enable();
+  }
+
+  private reveal(id: string): void {
+    setTimeout(() => {
+      if (typeof document === 'undefined') return;
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 0);
   }
 
   private destroyPlayer(): void {

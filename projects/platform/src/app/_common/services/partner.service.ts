@@ -15,6 +15,21 @@ export interface PartnerInterface {
   kycStatus?: 'not_started' | 'pending' | 'verified' | 'rejected';
   commissionRank?: 'Partner' | 'Builder' | 'Leader' | 'Ambassador';
   activatedAt?: string | null;
+  capabilities?: {
+    activated?: boolean;
+    kycVerified?: boolean;
+    suspended?: boolean;
+    canActivate?: boolean;
+    canTrade?: boolean;
+    canFundCampaign?: boolean;
+    canOpenStore?: boolean;
+    canBuyResale?: boolean;
+    canSupplyProducts?: boolean;
+    canReceiveCommissions?: boolean;
+    canWithdraw?: boolean;
+    canTransferOut?: boolean;
+    canUsePartnerWorkspace?: boolean;
+  };
   mentorContactPreference?: 'in_app' | 'email' | 'whatsapp' | 'phone' | 'prefer_not_now';
   mentorContactConsentAt?: string | null;
   mentorContactPreferenceUpdatedAt?: string | null;
@@ -121,6 +136,7 @@ export class PartnerService {
       kycStatus: data.kycStatus,
       commissionRank: data.commissionRank,
       activatedAt: data.activatedAt,
+      capabilities: data.capabilities,
     });
   }
 

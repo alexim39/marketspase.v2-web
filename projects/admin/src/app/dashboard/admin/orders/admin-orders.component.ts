@@ -1,213 +1,55 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
-import { MatChipsModule } from '@angular/material/chips';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTableModule } from '@angular/material/table';
 import { RouterModule } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, finalize, forkJoin, of } from 'rxjs';
+import { EmptyStateComponent } from '@marketspase/shared/ui/empty-state/empty-state.component';
+import { ErrorStateComponent } from '@marketspase/shared/ui/error-state/error-state.component';
+import { PageHeaderComponent } from '@marketspase/shared/ui/page-header/page-header.component';
+import { PageSkeletonComponent } from '@marketspase/shared/ui/page-skeleton/page-skeleton.component';
 import { AdminOrderService, OrderRow } from './admin-order.service';
-import { ApiError } from '../../../core/http/api-error';
+import { ApiError, userError } from '../../../core/http/api-error';
 
 type QueueFilter = 'Pending' | 'Fulfilled' | 'Cancelled' | 'All';
+type OrderActionKind = 'fulfill' | 'cancel';
+
+interface OrderActionTarget {
+  kind: OrderActionKind;
+  row: OrderRow;
+}
+
+interface TimelineEvent {
+  label: string;
+  at: string;
+  tone: 'ok' | 'info' | 'bad';
+}
 
 /**
- * @title Product orders — admin fulfillment queue.
- *
- * Money is already debited when rows land here: fulfill them (ship) or
- * cancel with a full refund. FIFO oldest-first; buyer notified on every
- * move. OnPush + signals.
+ * Product-order fulfillment desk. Money is already debited when an order lands
+ * here: fulfill it (ship) or cancel with a full refund. The queue is server
+ * paginated; summary counts are fetched globally so tabs never lie.
  */
 @Component({
   selector: 'async-admin-orders',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    DatePipe, DecimalPipe, MatButtonModule, MatChipsModule, MatFormFieldModule,
-    MatIconModule, MatInputModule, MatPaginatorModule, MatProgressBarModule, MatSelectModule,
-    MatTableModule, RouterModule,
+    DatePipe,
+    EmptyStateComponent,
+    ErrorStateComponent,
+    MatButtonModule,
+    MatIconModule,
+    MatPaginatorModule,
+    MatProgressBarModule,
+    PageHeaderComponent,
+    PageSkeletonComponent,
+    RouterModule,
   ],
-  template: `
-    <section class="breadcrumb-wrapper">
-      <div class="breadcrumb">
-        <a routerLink="/dashboard">Dashboard</a> &gt;
-        <a>Admin</a> &gt;
-        <span>Product orders</span>
-      </div>
-    </section>
-
-    <section class="queue-page">
-      <div class="page-head">
-        <div>
-          <h2>Product orders</h2>
-          <p class="subtitle">Paid orders waiting on fulfillment — ship them or cancel with a full refund.</p>
-        </div>
-      </div>
-
-      @if (notice(); as note) {
-        <p class="notice" role="status">
-          <mat-icon>check_circle</mat-icon> {{ note }}
-        </p>
-      }
-
-      @if (loading()) {
-        <mat-progress-bar mode="indeterminate" aria-label="Loading" />
-      }
-
-      @if (error(); as err) {
-        <p class="error" role="alert">
-          {{ err }}
-          <button mat-button (click)="reload()">Retry</button>
-        </p>
-      }
-
-      <div class="toolbar">
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>Status</mat-label>
-          <mat-select [value]="filter()" (selectionChange)="filter.set($event.value); pageIndex.set(0); reload()">
-            @for (f of filters; track f) {
-              <mat-option [value]="f">{{ f === 'All' ? 'All statuses' : f }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-        @if (total() > 0) {
-          <mat-chip highlighted>{{ total() }} order{{ total() === 1 ? '' : 's' }}</mat-chip>
-        }
-      </div>
-
-      @if (rows().length > 0) {
-        <div class="table-wrap">
-          <table mat-table [dataSource]="rows()" class="mat-elevation-z2">
-            <ng-container matColumnDef="buyer">
-              <th mat-header-cell *matHeaderCellDef>Buyer</th>
-              <td mat-cell *matCellDef="let row" class="name-cell">
-                {{ row.owner?.name ?? '—' }}
-                <span class="muted">{{ row.owner?.phone ?? '' }}</span>
-              </td>
-            </ng-container>
-            <ng-container matColumnDef="items">
-              <th mat-header-cell *matHeaderCellDef>Items</th>
-              <td mat-cell *matCellDef="let row">{{ itemSummary(row) }}</td>
-            </ng-container>
-            <ng-container matColumnDef="ship">
-              <th mat-header-cell *matHeaderCellDef>Ship to</th>
-              <td mat-cell *matCellDef="let row">
-                @if (row.shipping) {
-                  <span class="ship-name">{{ row.shipping.fullName }}</span>
-                  <span class="muted margin-sub">{{ row.shipping.street }}, {{ row.shipping.city }}, {{ row.shipping.state }}</span>
-                  <span class="muted margin-sub">{{ row.shipping.phone }}</span>
-                } @else {
-                  <span class="muted">—</span>
-                }
-              </td>
-            </ng-container>
-            <ng-container matColumnDef="total">
-              <th mat-header-cell *matHeaderCellDef>Total</th>
-              <td mat-cell *matCellDef="let row" class="num-cell">₦{{ row.totalCost | number }}</td>
-            </ng-container>
-            <ng-container matColumnDef="margin">
-              <th mat-header-cell *matHeaderCellDef>Margin</th>
-              <td mat-cell *matCellDef="let row">
-                @if (row.grossMargin !== undefined && row.grossMargin !== null) {
-                  <span class="num-cell">₦{{ row.grossMargin | number }}</span>
-                  <span class="muted margin-sub">commissionable ₦{{ row.commissionableMargin ?? 0 | number }}</span>
-                } @else {
-                  <span class="muted">—</span>
-                }
-              </td>
-            </ng-container>
-            <ng-container matColumnDef="age">
-              <th mat-header-cell *matHeaderCellDef>Waiting</th>
-              <td mat-cell *matCellDef="let row">{{ ageInQueue(row) }}</td>
-            </ng-container>
-            <ng-container matColumnDef="status">
-              <th mat-header-cell *matHeaderCellDef>Status</th>
-              <td mat-cell *matCellDef="let row">
-                <span class="dp-status {{ statusTone(row.orderStatus) }}">{{ row.orderStatus }}</span>
-                @if (row.saleMode === 'resale' || row.saleMode === 'mixed') {
-                  <span class="muted margin-sub">Resale</span>
-                }
-              </td>
-            </ng-container>
-            <ng-container matColumnDef="escrow">
-              <th mat-header-cell *matHeaderCellDef>Supplier escrow</th>
-              <td mat-cell *matCellDef="let row">
-                @if (row.escrow && row.escrow.status && row.escrow.status !== 'none') {
-                  <span class="dp-status {{ escrowTone(row.escrow.status) }}">{{ escrowLabel(row) }}</span>
-                  @if (row.escrow.releaseAt && row.escrow.status === 'held') {
-                    <span class="muted margin-sub">Releases {{ row.escrow.releaseAt | date:'mediumDate' }}</span>
-                  }
-                  @if (row.supplierAmount) {
-                    <span class="muted margin-sub">Supplier ₦{{ row.supplierAmount | number }}</span>
-                  }
-                } @else {
-                  <span class="muted">—</span>
-                }
-              </td>
-            </ng-container>
-            <ng-container matColumnDef="action">
-              <th mat-header-cell *matHeaderCellDef>Action</th>
-              <td mat-cell *matCellDef="let row">
-                @if (confirming()?.id === row._id) {
-                  <button
-                    mat-flat-button
-                    [color]="confirming()?.kind === 'fulfill' ? 'primary' : 'warn'"
-                    (click)="apply(row)"
-                    [disabled]="actingId() === row._id"
-                  >{{ actingLabel(row) }}</button>
-                  <button mat-button (click)="confirming.set(null)">Cancel</button>
-                } @else {
-                  @if (row.orderStatus === 'Pending') {
-                    <button mat-flat-button color="primary" (click)="arm(row._id, 'fulfill')" [disabled]="actingId() === row._id">Fulfill</button>
-                    <button mat-button color="warn" (click)="arm(row._id, 'cancel')" [disabled]="actingId() === row._id">Cancel</button>
-                  } @else if (row.orderStatus === 'Fulfilled' && row.supplierType === 'partner' && row.escrow?.status === 'held') {
-                    <button mat-button color="warn" (click)="arm(row._id, 'cancel')" [disabled]="actingId() === row._id">Cancel &amp; refund</button>
-                  }
-                }
-              </td>
-            </ng-container>
-            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-          </table>
-          <mat-paginator
-            [length]="total()"
-            [pageSize]="pageSize()"
-            [pageIndex]="pageIndex()"
-            [pageSizeOptions]="[10, 25, 50]"
-            (page)="onPage($event)"
-          ></mat-paginator>
-        </div>
-      } @else if (!loading() && !error()) {
-        <p class="empty">Queue clear — no orders{{ filter() === 'All' ? '' : ' under ' + filter() }}.</p>
-      }
-    </section>
-  `,
-  styles: [`
-    .breadcrumb-wrapper { margin-bottom: 1em; }
-    .breadcrumb a { text-decoration: none; }
-    .queue-page { display: flex; flex-direction: column; gap: 1em; padding-bottom: 2em; }
-    .page-head h2 { margin: 0; }
-    .subtitle { margin: 0.25em 0 0; color: var(--ms-text-muted); max-width: 44em; }
-    .notice { display: flex; align-items: center; gap: 0.5em; background: var(--ms-success-soft); color: var(--ms-success); border-radius: 8px; padding: 0.7em 1em; margin: 0; }
-    html[data-theme='dark'] .notice { color: #9ccc9f; }
-    .toolbar { display: flex; gap: 0.75em; align-items: center; flex-wrap: wrap; }
-    .table-wrap { overflow-x: auto; border-radius: 8px; }
-    table { width: 100%; }
-    .name-cell { font-weight: 600; }
-    .name-cell .muted { display: block; font-weight: 400; }
-    .num-cell { text-align: right; }
-    .muted { color: var(--ms-text-muted); font-size: 0.85em; }
-    .margin-sub { display: block; font-size: 0.72em; }
-    .ship-name { display: block; font-weight: 600; font-size: 0.85em; }
-    .error { color: var(--ms-error); display: flex; align-items: center; gap: 0.5em; }
-    html[data-theme='dark'] .error { color: #e89a9a; }
-    .empty { color: var(--ms-text-muted); }
-    button { min-height: 44px; }
-  `],
+  templateUrl: './admin-orders.component.html',
+  styleUrls: ['./admin-orders.component.scss'],
 })
 export class AdminOrdersComponent implements OnInit {
   private readonly admin = inject(AdminOrderService);
@@ -215,55 +57,214 @@ export class AdminOrdersComponent implements OnInit {
 
   protected readonly loading = signal(true);
   protected readonly actingId = signal<string | null>(null);
-  protected readonly confirming = signal<{ id: string; kind: 'fulfill' | 'cancel' } | null>(null);
   protected readonly notice = signal<string | null>(null);
   protected readonly error = signal<string | null>(null);
+  protected readonly actionError = signal<string | null>(null);
   protected readonly rows = signal<OrderRow[]>([]);
   protected readonly total = signal(0);
+  protected readonly pendingCount = signal(0);
+  protected readonly fulfilledCount = signal(0);
+  protected readonly cancelledCount = signal(0);
   protected readonly filter = signal<QueueFilter>('Pending');
   protected readonly pageIndex = signal(0);
-  protected readonly pageSize = signal(25);
+  protected readonly pageSize = signal(10);
+  protected readonly selectedId = signal<string | null>(null);
+  protected readonly actionTarget = signal<OrderActionTarget | null>(null);
 
-  protected readonly filters: QueueFilter[] = ['Pending', 'Fulfilled', 'Cancelled', 'All'];
-  protected readonly displayedColumns = ['buyer', 'items', 'ship', 'total', 'margin', 'age', 'status', 'escrow', 'action'];
+  protected readonly filters: ReadonlyArray<{ value: QueueFilter; label: string }> = [
+    { value: 'Pending', label: 'Pending' },
+    { value: 'Fulfilled', label: 'Fulfilled' },
+    { value: 'Cancelled', label: 'Cancelled' },
+    { value: 'All', label: 'All' },
+  ];
+
+  protected readonly totalCount = computed(
+    () => this.pendingCount() + this.fulfilledCount() + this.cancelledCount(),
+  );
+
+  protected readonly selectedOrder = computed(() => {
+    const id = this.selectedId();
+    if (!id) return null;
+    return this.rows().find((row) => row._id === id) ?? null;
+  });
+
+  protected readonly refreshing = computed(() => this.loading() || !!this.actingId());
+
+  private loadRequest = 0;
 
   ngOnInit(): void {
-    this.reload();
+    this.load();
   }
 
-  protected reload(): void {
-    this.loading.set(true);
-    this.error.set(null);
-    this.admin
-      .queue(this.filter(), this.pageIndex() * this.pageSize(), this.pageSize())
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (res) => {
-          this.rows.set(res.data ?? []);
-          this.total.set(res.meta?.total ?? 0);
-          this.loading.set(false);
-        },
-        error: (err: ApiError) => {
-          this.error.set(err.message);
-          this.loading.set(false);
-        },
-      });
+  protected load(): void {
+    this.loadWithCounts();
+  }
+
+  protected setFilter(value: QueueFilter): void {
+    if (this.filter() === value) return;
+    this.filter.set(value);
+    this.pageIndex.set(0);
+    this.cancelAction();
+    this.loadQueue();
   }
 
   protected onPage(event: PageEvent): void {
     this.pageIndex.set(event.pageIndex);
     this.pageSize.set(event.pageSize);
-    this.reload();
+    this.cancelAction();
+    this.loadQueue();
+  }
+
+  protected countFor(filter: QueueFilter): number {
+    switch (filter) {
+      case 'Pending': return this.pendingCount();
+      case 'Fulfilled': return this.fulfilledCount();
+      case 'Cancelled': return this.cancelledCount();
+      default: return this.totalCount();
+    }
+  }
+
+  protected reviewPending(): void {
+    this.filter.set('Pending');
+    this.pageIndex.set(0);
+    this.cancelAction();
+    this.loadQueue();
+    this.scrollTo('order-queue');
+  }
+
+  protected showAllOrders(): void {
+    this.filter.set('All');
+    this.pageIndex.set(0);
+    this.cancelAction();
+    this.loadQueue();
+  }
+
+  protected selectOrder(row: OrderRow): void {
+    this.cancelAction();
+    this.selectedId.set(row._id);
+    this.scrollTo('order-detail');
+  }
+
+  protected clearSelection(): void {
+    this.cancelAction();
+    this.selectedId.set(null);
+  }
+
+  protected startAction(row: OrderRow, kind: OrderActionKind): void {
+    if (this.actingId()) return;
+    if (kind === 'fulfill' && !this.canFulfill(row)) return;
+    if (kind === 'cancel' && !this.canCancel(row)) return;
+    this.actionTarget.set({ row, kind });
+    this.actionError.set(null);
+    this.scrollTo('order-action');
+  }
+
+  protected cancelAction(): void {
+    this.actionTarget.set(null);
+  }
+
+  protected confirmAction(): void {
+    const target = this.actionTarget();
+    if (!target || this.actingId()) return;
+    this.actingId.set(target.row._id);
+    this.actionError.set(null);
+    this.admin
+      .decide(target.row._id, target.kind === 'fulfill' ? 'Fulfilled' : 'Cancelled')
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.actingId.set(null)),
+      )
+      .subscribe({
+        next: (res: any) => {
+          const commission = res?.commission;
+          const escrow = res?.data?.escrow;
+          this.cancelAction();
+          if (commission?.error) {
+            this.actionError.set('Order updated, but product commission release failed. Check the compensation console.');
+            this.loadWithCounts({ preserveActionError: true });
+            return;
+          }
+          if (target.kind === 'fulfill' && escrow?.status === 'held') {
+            const when = escrow.releaseAt
+              ? ` until ${new Date(escrow.releaseAt).toLocaleDateString()}`
+              : '';
+            this.notice.set(`Order fulfilled — supplier payout held${when} for buyer protection.`);
+          } else if (target.kind === 'fulfill' && Number(commission?.released) > 0) {
+            this.notice.set(
+              `Order fulfilled — ${commission.released} commission ${commission.released === 1 ? 'entry' : 'entries'} released.`,
+            );
+          } else {
+            this.notice.set(
+              target.kind === 'fulfill'
+                ? 'Order fulfilled — buyer notified.'
+                : 'Order cancelled — full refund issued, buyer notified.',
+            );
+          }
+          this.loadWithCounts();
+        },
+        error: (err: ApiError) => {
+          this.actionError.set(userError(err));
+        },
+      });
+  }
+
+  protected canFulfill(row: OrderRow): boolean {
+    return row.orderStatus === 'Pending';
+  }
+
+  protected canCancel(row: OrderRow): boolean {
+    return row.orderStatus === 'Pending'
+      || (row.orderStatus === 'Fulfilled' && row.supplierType === 'partner' && row.escrow?.status === 'held');
+  }
+
+  protected actionTone(kind: OrderActionKind): 'primary' | 'danger' {
+    return kind === 'fulfill' ? 'primary' : 'danger';
+  }
+
+  protected actionIcon(kind: OrderActionKind): string {
+    return kind === 'fulfill' ? 'local_shipping' : 'undo';
+  }
+
+  protected actionTitle(kind: OrderActionKind): string {
+    return kind === 'fulfill' ? 'Fulfill order' : 'Cancel & refund';
+  }
+
+  protected actionCopy(target: OrderActionTarget): string {
+    const row = target.row;
+    if (target.kind === 'fulfill') {
+      return `Mark this paid order as fulfilled and notify the buyer. Order total ${this.money(row.totalCost)}. Any supplier payout or commission is processed under the order's escrow rules.`;
+    }
+    if (row.orderStatus === 'Fulfilled' && row.escrow?.status === 'held') {
+      return `Cancel this fulfilled order and refund ${this.money(row.totalCost)} to the buyer in full. The supplier escrow is returned and the buyer is notified.`;
+    }
+    return `Cancel this paid order and refund ${this.money(row.totalCost)} to the buyer in full. The buyer is notified and stock is restored where applicable.`;
+  }
+
+  protected actionConfirmLabel(kind: OrderActionKind): string {
+    return kind === 'fulfill' ? 'Fulfill order' : 'Cancel + refund';
+  }
+
+  protected actionBusyLabel(kind: OrderActionKind): string {
+    return kind === 'fulfill' ? 'Fulfilling…' : 'Refunding…';
   }
 
   protected itemSummary(row: OrderRow): string {
     const items = row.products ?? [];
-    if (items.length === 0) return '—';
+    if (items.length === 0) return 'No items';
     const first = items[0];
     const name = first?.product?.name ?? 'Item';
     const qty = first?.quantity ?? 1;
     const head = `${qty}× ${name}`;
     return items.length > 1 ? `${head} +${items.length - 1} more` : head;
+  }
+
+  protected units(row: OrderRow): number {
+    return (row.products ?? []).reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+  }
+
+  protected lineTotal(item: OrderRow['products'][number]): number {
+    const unit = Number(item.price ?? item.product?.price ?? 0);
+    return unit * Number(item.quantity || 0);
   }
 
   protected ageInQueue(row: OrderRow): string {
@@ -285,21 +286,34 @@ export class AdminOrdersComponent implements OnInit {
     return parts.join(' ');
   }
 
-  protected statusTone(status: string): string {
-    switch (String(status ?? '').toLowerCase()) {
-      case 'fulfilled': return 'dp-status--ok';
-      case 'pending': return 'dp-status--warn';
-      case 'cancelled': return 'dp-status--bad';
-      default: return 'dp-status--info';
+  protected decisionDate(row: OrderRow): string | null {
+    return row.fulfilledAt ?? row.cancelledAt ?? row.decidedAt ?? null;
+  }
+
+  protected queueTiming(row: OrderRow): string {
+    if (row.orderStatus === 'Pending') return `${this.ageInQueue(row)} in queue`;
+    const at = this.decisionDate(row);
+    if (!at) return row.orderStatus;
+    const date = new Date(at);
+    if (Number.isNaN(date.getTime())) return row.orderStatus;
+    return `${row.orderStatus} ${date.toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+  }
+
+  protected statusTone(row: OrderRow): string {
+    switch (String(row.orderStatus ?? '').toLowerCase()) {
+      case 'fulfilled': return 'ok';
+      case 'pending': return 'warn';
+      case 'cancelled': return 'bad';
+      default: return 'neutral';
     }
   }
 
-  protected escrowTone(status: string): string {
+  protected escrowTone(status: string | undefined): string {
     switch (status) {
-      case 'held': return 'dp-status--warn';
-      case 'released': return 'dp-status--ok';
-      case 'refunded': return 'dp-status--bad';
-      default: return 'dp-status--info';
+      case 'held': return 'warn';
+      case 'released': return 'ok';
+      case 'refunded': return 'bad';
+      default: return 'neutral';
     }
   }
 
@@ -312,49 +326,148 @@ export class AdminOrdersComponent implements OnInit {
     }
   }
 
-  protected arm(id: string, kind: 'fulfill' | 'cancel'): void {
-    this.confirming.set({ id, kind });
-    this.notice.set(null);
+  protected isResale(row: OrderRow): boolean {
+    return row.saleMode === 'resale' || row.saleMode === 'mixed';
   }
 
-  protected actingLabel(row: OrderRow): string {
-    if (this.actingId() === row._id) return 'Working…';
-    return this.confirming()?.kind === 'fulfill' ? 'Confirm fulfill?' : 'Confirm cancel + refund?';
+  protected orderTimeline(row: OrderRow): TimelineEvent[] {
+    const events: TimelineEvent[] = [];
+    if (row.createdAt) events.push({ label: 'Order placed', at: row.createdAt, tone: 'info' });
+    if (row.orderStatus === 'Fulfilled') {
+      const at = row.fulfilledAt ?? row.decidedAt;
+      if (at) events.push({ label: 'Fulfilled', at, tone: 'ok' });
+    } else if (row.orderStatus === 'Cancelled') {
+      const at = row.cancelledAt ?? row.decidedAt;
+      if (at) events.push({ label: 'Cancelled and refunded', at, tone: 'bad' });
+    }
+    if (row.storeReceivedAt) {
+      events.push({ label: 'Store received the order', at: row.storeReceivedAt, tone: 'info' });
+    }
+    return events;
   }
 
-  protected apply(row: OrderRow): void {
-    const c = this.confirming();
-    if (!c || this.actingId()) return;
-    this.actingId.set(row._id);
-    this.admin
-      .decide(row._id, c.kind === 'fulfill' ? 'Fulfilled' : 'Cancelled')
+  protected listEmptyIcon(): string {
+    if (this.totalCount() === 0) return 'receipt_long';
+    return this.filter() === 'Pending' ? 'task_alt' : 'inbox';
+  }
+
+  protected listEmptyTitle(): string {
+    if (this.totalCount() === 0) return 'No product orders yet';
+    if (this.filter() === 'Pending') return 'No orders waiting for fulfillment';
+    if (this.filter() === 'Fulfilled') return 'No fulfilled orders';
+    if (this.filter() === 'Cancelled') return 'No cancelled orders';
+    return 'No orders in this view';
+  }
+
+  protected listEmptyMessage(): string {
+    if (this.totalCount() === 0) return 'New paid product orders will appear here for fulfillment.';
+    if (this.filter() === 'Pending') return 'Paid product orders will appear here when they are ready to ship.';
+    return 'Orders in this status will appear here.';
+  }
+
+  protected detailEmptyIcon(): string {
+    if (this.totalCount() === 0) return 'receipt_long';
+    if (this.filter() === 'Pending' && this.pendingCount() === 0) return 'task_alt';
+    return 'receipt_long';
+  }
+
+  protected detailEmptyTitle(): string {
+    if (this.totalCount() === 0) return 'No orders to review';
+    if (this.filter() === 'Pending' && this.pendingCount() === 0) return 'Fulfillment queue is clear';
+    if (!this.rows().length) return 'No orders in this view';
+    return 'Select an order';
+  }
+
+  protected detailEmptyMessage(): string {
+    if (this.totalCount() === 0) return 'Paid product orders will appear here once members complete checkout.';
+    if (this.filter() === 'Pending' && this.pendingCount() === 0) {
+      return 'No paid orders are waiting to ship. Fulfilled and cancelled orders are in the other tabs.';
+    }
+    if (!this.rows().length) return 'Move to another status to see orders.';
+    return 'Choose an order from the queue to inspect items, shipping, payment and available actions.';
+  }
+
+  protected money(value: number | null | undefined): string {
+    if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
+    return `₦${value.toLocaleString('en-NG', { maximumFractionDigits: 0 })}`;
+  }
+
+  private loadWithCounts(options: { preserveActionError?: boolean } = {}): void {
+    const request = ++this.loadRequest;
+    this.loading.set(true);
+    this.error.set(null);
+    if (!options.preserveActionError) this.actionError.set(null);
+    this.cancelAction();
+
+    const count$ = (status: QueueFilter) => this.admin.queue(status, 0, 1).pipe(
+      catchError(() => of({ data: [] as OrderRow[], meta: { total: 0 } })),
+    );
+
+    forkJoin({
+      queue: this.admin.queue(this.filter(), this.pageIndex() * this.pageSize(), this.pageSize()),
+      pending: count$('Pending'),
+      fulfilled: count$('Fulfilled'),
+      cancelled: count$('Cancelled'),
+    })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (res: any) => {
-          this.actingId.set(null);
-          this.confirming.set(null);
-          const commission = res?.commission;
-          const escrow = res?.data?.escrow;
-          if (commission?.error) {
-            this.error.set('Order updated, but product commission release failed. Check the compensation console.');
-          } else if (c.kind === 'fulfill' && escrow?.status === 'held') {
-            const when = escrow.releaseAt ? ` until ${new Date(escrow.releaseAt).toLocaleDateString()}` : '';
-            this.notice.set(`Order fulfilled — supplier payout held${when} for buyer protection.`);
-          } else if (c.kind === 'fulfill' && Number(commission?.released) > 0) {
-            this.notice.set(`Order fulfilled — ${commission.released} commission ${commission.released === 1 ? 'entry' : 'entries'} released.`);
-          } else {
-            this.notice.set(
-              c.kind === 'fulfill'
-                ? 'Order fulfilled — buyer notified.'
-                : 'Order cancelled — full refund issued, buyer notified.',
-            );
-          }
-          this.reload();
+        next: (res) => {
+          if (request !== this.loadRequest) return;
+          this.rows.set(res.queue.data ?? []);
+          this.total.set(res.queue.meta?.total ?? 0);
+          this.pendingCount.set(res.pending.meta?.total ?? 0);
+          this.fulfilledCount.set(res.fulfilled.meta?.total ?? 0);
+          this.cancelledCount.set(res.cancelled.meta?.total ?? 0);
+          this.loading.set(false);
+          this.ensureSelection();
         },
         error: (err: ApiError) => {
-          this.actingId.set(null);
-          this.error.set(err.message);
+          if (request !== this.loadRequest) return;
+          this.error.set(userError(err));
+          this.loading.set(false);
         },
       });
+  }
+
+  private loadQueue(): void {
+    const request = ++this.loadRequest;
+    this.loading.set(true);
+    this.error.set(null);
+    this.actionError.set(null);
+    this.cancelAction();
+    this.rows.set([]);
+    this.total.set(0);
+    this.selectedId.set(null);
+    this.admin
+      .queue(this.filter(), this.pageIndex() * this.pageSize(), this.pageSize())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => {
+          if (request !== this.loadRequest) return;
+          this.rows.set(res.data ?? []);
+          this.total.set(res.meta?.total ?? 0);
+          this.loading.set(false);
+          this.ensureSelection();
+        },
+        error: (err: ApiError) => {
+          if (request !== this.loadRequest) return;
+          this.error.set(userError(err));
+          this.loading.set(false);
+        },
+      });
+  }
+
+  private ensureSelection(): void {
+    const rows = this.rows();
+    const current = this.selectedId();
+    if (current && rows.some((row) => row._id === current)) return;
+    this.selectedId.set(rows[0]?._id ?? null);
+  }
+
+  private scrollTo(id: string): void {
+    setTimeout(() => {
+      if (typeof document === 'undefined') return;
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 0);
   }
 }

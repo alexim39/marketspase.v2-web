@@ -52,7 +52,11 @@
         <strong class="balance-value">{{ money(balance()) }}</strong>
         <span class="balance-status" [class.is-low]="!canWithdraw()">
           <i aria-hidden="true"></i>
-          {{ canWithdraw() ? 'Ready to cash out' : 'Minimum ' + money(minWithdrawal, 0) + ' to withdraw' }}
+          {{ !activationReady()
+            ? 'Activate to withdraw'
+            : canWithdraw()
+              ? 'Ready to cash out'
+              : 'Minimum ' + money(minWithdrawal, 0) + ' to withdraw' }}
         </span>
       </div>
 

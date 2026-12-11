@@ -136,10 +136,9 @@ export class SellProductComponent implements OnInit {
   protected readonly canSell = computed(() => {
     const user = this.partner();
     const caps = user?.capabilities;
-    return !!user
-      && (user.accountState === 'partner' || caps?.activated === true)
-      && ((user.kycStatus ?? 'verified') === 'verified' || caps?.kycVerified === true)
-      && !caps?.suspended;
+    if (!user || caps?.suspended) return false;
+    if (caps?.canSupplyProducts === true) return true;
+    return (user.kycStatus ?? 'verified') === 'verified' || caps?.kycVerified === true;
   });
 
   protected readonly pendingCount = computed(() => (

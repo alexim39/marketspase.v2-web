@@ -1,63 +1,284 @@
 <section class="settlements-page">
-  <header class="page-head">
-    <div>
-      <p class="eyebrow">Commerce · Money</p>
-      <h1>Escrow & settlements.</h1>
-      <p class="subtitle">Customer money held for partner stores, the platform service fee and the payment processing cost — separated and visible.</p>
-    </div>
-    <a mat-stroked-button routerLink="/store-orders"><mat-icon>receipt_long</mat-icon> All store orders</a>
-  </header>
+  <async-page-header
+    eyebrow="Commerce · Escrow &amp; settlement"
+    title="Escrow &amp; settlements"
+    subtitle="Track partner earnings held in escrow, release delivered payouts and see platform and payment fees. Every release is an explicit, audited decision."
+  >
+    <a mat-stroked-button routerLink="/store-orders">
+      <mat-icon aria-hidden="true">receipt_long</mat-icon>
+      All store orders
+    </a>
+    <a mat-stroked-button routerLink="/stores">
+      <mat-icon aria-hidden="true">storefront</mat-icon>
+      Partner stores
+    </a>
+    <button mat-stroked-button type="button" (click)="reload()" [disabled]="refreshing()">
+      <mat-icon aria-hidden="true">refresh</mat-icon>
+      Refresh
+    </button>
+  </async-page-header>
 
-  @if (error(); as message) {
-    <async-error-state [message]="message" context="escrow and settlements">
+  @if (loading() && !summary() && !heldOrders().length) {
+    <async-page-skeleton layout="dashboard" [rows]="3" label="escrow and settlements" [showHeader]="false" />
+  } @else if (error() && !summary() && !heldOrders().length) {
+    <async-error-state [message]="error()!" context="escrow and settlements">
       <button mat-stroked-button type="button" (click)="reload()">Try again</button>
       <a mat-button routerLink="/dashboard">Back to dashboard</a>
     </async-error-state>
-  }
-
-  @if (loading()) {
-    <async-page-skeleton layout="list" [rows]="4" label="settlements" [showHeader]="false" />
   } @else {
+    @if (loading()) {
+      <mat-progress-bar class="refresh-bar" mode="indeterminate" aria-label="Refreshing escrow and settlements" />
+    }
 
-  @if (summary(); as s) {
-    <section class="stats-grid">
-      <article class="dp-card stat"><span>Held in escrow</span><strong>{{ s.heldAmount | currency:'₦':'symbol':'1.0-0' }}</strong><small>{{ s.heldOrders }} orders</small></article>
-      <article class="dp-card stat"><span>Released to partners</span><strong>{{ s.releasedAmount | currency:'₦':'symbol':'1.0-0' }}</strong><small>{{ s.releasedOrders }} orders</small></article>
-      <article class="dp-card stat"><span>Service fee earned</span><strong>{{ s.serviceFees | currency:'₦':'symbol':'1.0-0' }}</strong><small>Platform revenue</small></article>
-      <article class="dp-card stat"><span>Payment fees</span><strong>{{ s.paymentFees | currency:'₦':'symbol':'1.0-0' }}</strong><small>Paid to Paystack</small></article>
-    </section>
-    <p class="note"><mat-icon>info</mat-icon> Standard release is delivery plus {{ s.escrowHoldDays }} days. Admins can release early only after the order is marked delivered.</p>
-  }
-
-  <section class="dp-card panel">
-    <div class="panel-head">
-      <div><p class="eyebrow">Awaiting release</p><h2>Delivered orders in escrow</h2></div>
-      <span class="count">{{ heldOrders().length }}</span>
-    </div>
-
-    @if (heldOrders().length === 0) {
-      <async-empty-state icon="verified" title="No delivered orders waiting" message="Delivered orders appear here until their escrow is released." />
-    } @else {
-      <div class="settlement-list">
-        @for (order of heldOrders(); track order.id) {
-          <article class="settlement-row">
-            <div>
-              <div class="title-line">
-                <strong>{{ order.orderNumber }}</strong>
-                <a [routerLink]="['/store-orders']" class="muted">{{ order.store.name }}</a>
-              </div>
-              <span class="muted small">Delivered {{ order.deliveredAt | date:'mediumDate' }} · release {{ order.escrow.releaseAt | date:'mediumDate' }}</span>
-            </div>
-            <div class="money">
-              <span>Partner receives</span>
-              <strong>{{ order.amounts.partnerPending | currency:'₦':'symbol':'1.0-0' }}</strong>
-              <small>Service {{ order.amounts.serviceFee | currency:'₦':'symbol':'1.0-0' }} · payment {{ order.amounts.paymentFee | currency:'₦':'symbol':'1.0-0' }}</small>
-            </div>
-            <button mat-flat-button color="primary" type="button" (click)="release(order)" [disabled]="busyId() === order.id">Release early</button>
-          </article>
-        }
+    @if (actionError(); as err) {
+      <div class="alert error" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <p>{{ err }}</p>
+        <button mat-icon-button type="button" aria-label="Dismiss error" (click)="actionError.set(null)">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
       </div>
     }
-  </section>
+
+    @if (error(); as err) {
+      <div class="alert error" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <p>{{ err }}</p>
+        <button mat-button type="button" (click)="reload()">Retry</button>
+      </div>
+    }
+
+    <section class="summary-grid" aria-label="Settlement summary">
+      <div class="summary-card">
+        <span class="summary-icon is-warn"><mat-icon aria-hidden="true">lock</mat-icon></span>
+        <div>
+          <span>Partner payouts held</span>
+          <strong>{{ money(summary()?.heldAmount) }}</strong>
+          <small>{{ summary()?.heldOrders ?? '–' }} in escrow</small>
+        </div>
+      </div>
+      <div class="summary-card">
+        <span class="summary-icon is-ok"><mat-icon aria-hidden="true">task_alt</mat-icon></span>
+        <div>
+          <span>Released to partners</span>
+          <strong>{{ money(summary()?.releasedAmount) }}</strong>
+          <small>{{ summary()?.releasedOrders ?? '–' }} settled</small>
+        </div>
+      </div>
+      <div class="summary-card">
+        <span class="summary-icon is-info"><mat-icon aria-hidden="true">payments</mat-icon></span>
+        <div>
+          <span>Service fees</span>
+          <strong>{{ money(summary()?.serviceFees) }}</strong>
+          <small>Platform revenue</small>
+        </div>
+      </div>
+      <div class="summary-card">
+        <span class="summary-icon is-neutral"><mat-icon aria-hidden="true">credit_card</mat-icon></span>
+        <div>
+          <span>Payment fees</span>
+          <strong>{{ money(summary()?.paymentFees) }}</strong>
+          <small>Paystack processing</small>
+        </div>
+      </div>
+    </section>
+
+    <div class="workbench">
+      <section class="panel queue-panel" aria-labelledby="release-queue-title">
+        <div class="queue-head">
+          <div class="queue-title">
+            <p class="eyebrow">Release queue</p>
+            <h2 id="release-queue-title">Delivered orders in escrow</h2>
+            <p class="muted small">
+              Earliest release first. Standard releases run automatically after the hold; early releases are explicit and audited.
+            </p>
+          </div>
+          <div class="queue-stats" aria-label="Release queue totals">
+            <div>
+              <span>Due now</span>
+              <strong>{{ dueNowCount() }}</strong>
+            </div>
+            <div>
+              <span>Within hold</span>
+              <strong>{{ scheduledCount() }}</strong>
+            </div>
+            <div>
+              <span>Partner payout</span>
+              <strong>{{ money(queuePending()) }}</strong>
+            </div>
+          </div>
+        </div>
+
+        @if (releaseTarget(); as target) {
+          <div
+            id="release-action"
+            class="action-bar"
+            [class.is-warn]="isEarly(target)"
+            [class.is-primary]="!isEarly(target)"
+            role="region"
+            aria-live="polite">
+            <span class="action-icon">
+              <mat-icon aria-hidden="true">{{ isEarly(target) ? 'bolt' : 'account_balance_wallet' }}</mat-icon>
+            </span>
+            <div class="action-copy">
+              <p class="eyebrow">{{ isEarly(target) ? 'Early release' : 'Release escrow' }}</p>
+              <strong>{{ target.orderNumber }} · {{ target.store.name }}</strong>
+              <small>
+                Credit {{ money(target.amounts.partnerPending) }} to the partner wallet.
+                @if (isEarly(target)) {
+                  The standard release date is {{ target.escrow.releaseAt | date: 'mediumDate' }}; releasing now bypasses the hold.
+                }
+                Confirm there is no open return for this order. The decision is recorded in the audit log.
+              </small>
+            </div>
+            <div class="action-buttons">
+              <button
+                mat-flat-button
+                [color]="isEarly(target) ? 'warn' : 'primary'"
+                type="button"
+                (click)="confirmRelease()"
+                [disabled]="!!busyId()">
+                {{ busyId() === target.id ? 'Releasing…' : 'Confirm release' }}
+              </button>
+              <button mat-button type="button" (click)="cancelRelease()" [disabled]="!!busyId()">Cancel</button>
+            </div>
+          </div>
+        }
+
+        @if (!heldOrders().length) {
+          <async-empty-state
+            icon="verified"
+            title="No delivered orders waiting for release"
+            message="Delivered orders with held escrow appear here until their release date."
+            next="Releases run automatically after the hold; early release is an admin decision.">
+            <a mat-stroked-button routerLink="/store-orders">View store orders</a>
+          </async-empty-state>
+        } @else {
+          <div class="queue-list" role="list" aria-label="Delivered orders in escrow">
+            @for (order of heldOrders(); track order.id) {
+              <article class="queue-row" role="listitem" [class.is-target]="releaseTarget()?.id === order.id">
+                <div class="order-main">
+                  <div class="order-head">
+                    <strong>{{ order.orderNumber }}</strong>
+                    <span class="status-pill is-ok">Delivered</span>
+                    <span class="status-pill" [class.is-info]="!isEarly(order)">
+                      {{ releaseTiming(order) }}
+                    </span>
+                  </div>
+                  <p class="order-store">
+                    <a [href]="storeUrl + '/' + order.store.slug" target="_blank" rel="noopener">{{ order.store.name }}</a>
+                    <span class="dot" aria-hidden="true">·</span>
+                    {{ order.customer.name }}
+                  </p>
+                  <div class="order-meta">
+                    <span>
+                      <mat-icon aria-hidden="true">local_shipping</mat-icon>
+                      Delivered {{ order.deliveredAt ? (order.deliveredAt | date: 'mediumDate') : '—' }}
+                    </span>
+                    <span>
+                      <mat-icon aria-hidden="true">event</mat-icon>
+                      Release {{ order.escrow.releaseAt ? (order.escrow.releaseAt | date: 'mediumDate') : 'not scheduled' }}
+                    </span>
+                    <span>
+                      <mat-icon aria-hidden="true">inventory_2</mat-icon>
+                      {{ order.items.length }} line{{ order.items.length === 1 ? '' : 's' }}
+                    </span>
+                  </div>
+                </div>
+
+                <div class="payout">
+                  <span>Partner receives</span>
+                  <strong>{{ money(order.amounts.partnerPending) }}</strong>
+                  <small>Total {{ money(order.amounts.total) }} · fee {{ money(order.amounts.serviceFee) }}</small>
+                </div>
+
+                <div class="row-actions">
+                  <button
+                    mat-flat-button
+                    color="primary"
+                    type="button"
+                    (click)="startRelease(order)"
+                    [disabled]="!!busyId()"
+                    [attr.aria-label]="releaseActionLabel(order) + ' for order ' + order.orderNumber">
+                    <mat-icon aria-hidden="true">account_balance_wallet</mat-icon>
+                    {{ releaseActionLabel(order) }}
+                  </button>
+                </div>
+              </article>
+            }
+          </div>
+        }
+      </section>
+
+      <aside class="side-rail" aria-label="Settlement guidance">
+        <section class="panel side-card" aria-labelledby="policy-title">
+          <div class="side-head">
+            <span class="side-icon is-info"><mat-icon aria-hidden="true">policy</mat-icon></span>
+            <div>
+              <p class="eyebrow">Settlement policy</p>
+              <h2 id="policy-title">How releases work</h2>
+            </div>
+          </div>
+          <ul class="policy-list">
+            <li>
+              <span class="policy-icon"><mat-icon aria-hidden="true">schedule</mat-icon></span>
+              <div>
+                <strong>Standard release</strong>
+                <span>Automatically {{ summary()?.escrowHoldDays ?? '—' }} days after delivery.</span>
+              </div>
+            </li>
+            <li>
+              <span class="policy-icon is-warn"><mat-icon aria-hidden="true">bolt</mat-icon></span>
+              <div>
+                <strong>Early release</strong>
+                <span>Delivered orders only. Confirm there is no open return first.</span>
+              </div>
+            </li>
+            <li>
+              <span class="policy-icon"><mat-icon aria-hidden="true">history</mat-icon></span>
+              <div>
+                <strong>Audited decision</strong>
+                <span>Every release is recorded against your admin account.</span>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <section class="panel side-card" aria-labelledby="position-title">
+          <div class="side-head">
+            <span class="side-icon is-warn"><mat-icon aria-hidden="true">account_balance_wallet</mat-icon></span>
+            <div>
+              <p class="eyebrow">Escrow position</p>
+              <h2 id="position-title">Where money sits</h2>
+            </div>
+          </div>
+          <div class="position-grid">
+            <div class="position-item">
+              <span>Held orders</span>
+              <strong>{{ summary()?.heldOrders ?? '–' }}</strong>
+            </div>
+            <div class="position-item">
+              <span>Delivered awaiting release</span>
+              <strong>{{ summary()?.deliveredAwaitingRelease ?? '–' }}</strong>
+            </div>
+            <div class="position-item">
+              <span>Released orders</span>
+              <strong>{{ summary()?.releasedOrders ?? '–' }}</strong>
+            </div>
+            <div class="position-item">
+              <span>Not yet delivered</span>
+              <strong>{{ notYetDelivered() ?? '–' }}</strong>
+            </div>
+          </div>
+          <p class="position-note">
+            Only delivered orders can be released. Money for orders still in progress stays held until delivery.
+          </p>
+          <a mat-button routerLink="/store-orders" class="side-link">
+            <mat-icon aria-hidden="true">receipt_long</mat-icon>
+            Review store orders
+          </a>
+        </section>
+      </aside>
+    </div>
   }
 </section>

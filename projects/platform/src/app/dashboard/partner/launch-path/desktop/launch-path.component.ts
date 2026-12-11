@@ -22,7 +22,7 @@ type MilestoneFilter = 'all' | 'todo' | 'done';
 const UNLOCK_COPY: Record<string, string> = {
   verified: 'A verified email keeps account recovery and notifications secure.',
   profile: 'A complete profile helps your mentor, team and prospects reach you.',
-  activation: 'Activation unlocks commissions, partner allocation and the partner toolkit.',
+  activation: 'Activation unlocks withdrawals and outgoing wallet transfers. Commerce, commissions and rank are open after KYC.',
   prospect: 'Your first prospect starts the pipeline and gives Ora real context to help with.',
   customer: 'A first customer proves the store and product engine with real revenue.',
   commission: 'A first commission confirms your payout path end to end.',

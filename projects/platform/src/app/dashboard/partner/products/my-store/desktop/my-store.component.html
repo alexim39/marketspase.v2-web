@@ -10,16 +10,15 @@
   @if (!isPartner()) {
     <section class="state-card dp-card">
       <mat-icon aria-hidden="true">lock</mat-icon>
-      <h1>A store is a partner benefit</h1>
-      <p>Activate your partner account to receive wholesale stock and open your public shop.</p>
-      <a mat-flat-button color="primary" routerLink="/dashboard/activate">Activate partner account</a>
+      <h1>Your account cannot open a store right now</h1>
+      <p>Contact support if your account has been restricted.</p>
     </section>
   } @else if (!kycReady()) {
     <section class="state-card dp-card">
       <mat-icon aria-hidden="true">verified_user</mat-icon>
       <h1>Finish verification to open your store</h1>
-      <p>Your store needs a verified partner identity before it can receive stock and publish listings.</p>
-      <a mat-flat-button color="primary" routerLink="/dashboard/activate">Continue verification</a>
+      <p>Your store needs a KYC-verified identity before it can receive stock and publish listings. Activation is not required to open it.</p>
+      <a mat-flat-button color="primary" routerLink="/dashboard/settings/verification">Continue verification</a>
     </section>
   } @else if (loading()) {
     <async-page-skeleton layout="dashboard" [rows]="3" label="your store" [showHeader]="false" />

@@ -55,8 +55,16 @@ export class MyStoreFacade {
   readonly stockDrafts = signal<Record<string, string>>({});
   readonly tab = signal<Tab>('overview');
 
-  readonly isPartner = computed(() => this.auth.currentUser()?.accountState === 'partner');
-  readonly kycReady = computed(() => (this.auth.currentUser()?.kycStatus ?? 'verified') === 'verified');
+  readonly isPartner = computed(() => {
+    const user = this.auth.currentUser();
+    return !!user && user.capabilities?.suspended !== true;
+  });
+  readonly kycReady = computed(() => {
+    const user = this.auth.currentUser();
+    if (!user) return false;
+    if (user.capabilities?.kycVerified === true) return true;
+    return (user.kycStatus ?? 'not_started') === 'verified';
+  });
   readonly storeUrl = computed(() => {
     const slug = this.store()?.slug ?? this.auth.currentUser()?.username ?? '';
     return slug ? publicStorefrontUrl(slug) : '';

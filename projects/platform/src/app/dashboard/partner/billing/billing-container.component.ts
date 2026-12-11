@@ -207,6 +207,16 @@ export class BillingContainerComponent implements OnInit {
   private openWithdraw(account: SavedWithdrawalAccount | null, startNew: boolean): void {
     const partner = this.partner();
     if (!partner) return;
+    const activated = partner.capabilities?.activated === true || partner.accountState === 'partner';
+    const kycVerified = partner.capabilities?.kycVerified === true || partner.kycStatus === 'verified';
+    if (!activated) {
+      this.ui.info('Activate your account with an Essential or Signature plan before withdrawing funds.');
+      return;
+    }
+    if (!kycVerified) {
+      this.ui.info('Complete identity verification before withdrawing funds.');
+      return;
+    }
 
     const data: WithdrawDialogData = {
       partner,

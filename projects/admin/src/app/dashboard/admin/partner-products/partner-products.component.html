@@ -1,0 +1,488 @@
+<section class="partner-products-page">
+  <async-page-header
+    eyebrow="Marketplace · Partner supply"
+    title="Partner product approvals"
+    subtitle="Review products partners submit for the catalog. Check supplier details, pricing health and media before approving, or reject with a clear reason."
+  >
+    <a mat-stroked-button routerLink="/products">
+      <mat-icon aria-hidden="true">inventory_2</mat-icon>
+      Platform products
+    </a>
+    <a mat-stroked-button routerLink="/stores">
+      <mat-icon aria-hidden="true">storefront</mat-icon>
+      Partner stores
+    </a>
+    <button mat-stroked-button type="button" (click)="load()" [disabled]="refreshing()">
+      <mat-icon aria-hidden="true">refresh</mat-icon>
+      Refresh
+    </button>
+  </async-page-header>
+
+  @if (loading() && !rows().length) {
+    <async-page-skeleton layout="dashboard" [rows]="4" label="partner product approvals" [showHeader]="false" />
+  } @else if (error() && !rows().length) {
+    <async-error-state [message]="error()!" context="partner product approvals">
+      <button mat-stroked-button type="button" (click)="load()">Try again</button>
+      <a mat-button routerLink="/products">Platform products</a>
+    </async-error-state>
+  } @else {
+    @if (loading()) {
+      <mat-progress-bar class="refresh-bar" mode="indeterminate" aria-label="Refreshing partner submissions" />
+    }
+
+    @if (notice(); as note) {
+      <div class="alert ok" role="status">
+        <mat-icon aria-hidden="true">check_circle_outline</mat-icon>
+        <p>{{ note }}</p>
+        <button mat-icon-button type="button" aria-label="Dismiss message" (click)="notice.set(null)">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      </div>
+    }
+
+    @if (actionError(); as err) {
+      <div class="alert error" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <p>{{ err }}</p>
+        <button mat-icon-button type="button" aria-label="Dismiss error" (click)="actionError.set(null)">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      </div>
+    }
+
+    @if (error(); as err) {
+      <div class="alert error" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <p>{{ err }}</p>
+        <button mat-button type="button" (click)="load()">Retry</button>
+      </div>
+    }
+
+    <section class="summary-grid" aria-label="Partner submission summary">
+      <div class="summary-card">
+        <span class="summary-icon is-warn"><mat-icon aria-hidden="true">pending_actions</mat-icon></span>
+        <div>
+          <span>Pending review</span>
+          <strong>{{ pendingCount() }}</strong>
+          <small>Waiting for a decision</small>
+        </div>
+      </div>
+      <div class="summary-card">
+        <span class="summary-icon is-ok"><mat-icon aria-hidden="true">task_alt</mat-icon></span>
+        <div>
+          <span>Approved</span>
+          <strong>{{ approvedCount() }}</strong>
+          <small>Live in the catalog</small>
+        </div>
+      </div>
+      <div class="summary-card">
+        <span class="summary-icon is-bad"><mat-icon aria-hidden="true">cancel</mat-icon></span>
+        <div>
+          <span>Rejected</span>
+          <strong>{{ rejectedCount() }}</strong>
+          <small>Needs partner changes</small>
+        </div>
+      </div>
+      <div class="summary-card">
+        <span class="summary-icon is-neutral"><mat-icon aria-hidden="true">pause_circle</mat-icon></span>
+        <div>
+          <span>Suspended</span>
+          <strong>{{ suspendedCount() }}</strong>
+          <small>Paused by admin</small>
+        </div>
+      </div>
+    </section>
+
+    @if (pendingCount() > 0) {
+      <div class="attention-strip" role="status">
+        <span class="attention-icon"><mat-icon aria-hidden="true">warning</mat-icon></span>
+        <div class="attention-copy">
+          <strong>
+            {{ pendingCount() }} submission{{ pendingCount() === 1 ? '' : 's' }} waiting for review
+          </strong>
+          <small>Check supplier details, pricing health and media before approving.</small>
+        </div>
+        <button mat-stroked-button type="button" (click)="reviewPending()">Review pending</button>
+      </div>
+    }
+
+    <div class="tab-bar" role="group" aria-label="Filter partner submissions">
+      @for (tab of reviewTabs; track tab.value) {
+        <button
+          type="button"
+          class="tab-button"
+          [class.is-active]="statusFilter() === tab.value"
+          [attr.aria-pressed]="statusFilter() === tab.value"
+          (click)="setStatusFilter(tab.value)">
+          {{ tab.label }}
+          <span class="tab-badge" [class.is-hot]="tab.value === 'pending' && pendingCount() > 0">
+            {{ countFor(tab.value) }}
+          </span>
+        </button>
+      }
+    </div>
+
+    <div id="review-queue" class="review-layout" [class.has-selection]="!!selectedSubmission()">
+      <section class="panel list-panel" aria-labelledby="review-list-title">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Review queue</p>
+            <h2 id="review-list-title">Partner submissions</h2>
+            <p class="muted small">{{ filteredRows().length }} of {{ rows().length }} shown</p>
+          </div>
+          <span class="count">{{ filteredRows().length }}</span>
+        </div>
+
+        @if (rows().length && (filteredRows().length || searchText())) {
+          <div class="filter-bar">
+            <div class="search-box">
+              <mat-icon aria-hidden="true">search</mat-icon>
+              <input
+                type="search"
+                [value]="searchText()"
+                (input)="onSearch($event)"
+                placeholder="Product, supplier, category or location"
+                aria-label="Search partner submissions" />
+              @if (searchText()) {
+                <button class="search-clear" type="button" aria-label="Clear search" (click)="clearSearch()">
+                  <mat-icon aria-hidden="true">close</mat-icon>
+                </button>
+              }
+            </div>
+          </div>
+        }
+
+        @if (!rows().length) {
+          <async-empty-state
+            icon="inventory_2"
+            title="No partner submissions yet"
+            message="When a partner submits a product for review, it will appear here.">
+            <a mat-stroked-button routerLink="/products">Platform products</a>
+          </async-empty-state>
+        } @else if (!filteredRows().length) {
+          <async-empty-state
+            [icon]="listEmptyIcon()"
+            [title]="listEmptyTitle()"
+            [message]="listEmptyMessage()">
+            @if (searchText().trim()) {
+              <button mat-stroked-button type="button" (click)="clearSearch()">Clear search</button>
+            } @else {
+              <button mat-stroked-button type="button" (click)="showAll()">View all submissions</button>
+            }
+          </async-empty-state>
+        } @else {
+          <div class="submission-list" role="list">
+            @for (row of filteredRows(); track rowId(row)) {
+              <button
+                type="button"
+                class="submission-card"
+                role="listitem"
+                [class.is-selected]="selectedId() === rowId(row)"
+                [attr.aria-current]="selectedId() === rowId(row) ? 'true' : null"
+                (click)="selectSubmission(row)">
+                <span class="submission-thumb">
+                  @if (cover(row); as image) {
+                    <img [src]="image" [alt]="row.name ?? 'Product'" loading="lazy" />
+                  } @else {
+                    <mat-icon aria-hidden="true">inventory_2</mat-icon>
+                  }
+                </span>
+                <span class="submission-body">
+                  <span class="submission-head">
+                    <strong>{{ row.name ?? '—' }}</strong>
+                    <span [class]="'status-pill is-' + statusTone(row)">{{ statusLabel(row) }}</span>
+                  </span>
+                  <span class="submission-supplier">
+                    {{ row.supplierName || 'Partner supplier' }} · {{ supplierLocation(row) }}
+                  </span>
+                  <span class="submission-meta">
+                    {{ row.category || 'Essentials' }} · {{ mediaCount(row) }} media
+                  </span>
+                  <span class="submission-foot">
+                    <span [class]="'pricing-chip is-' + pricingTone(row)" [matTooltip]="pricingHint(row)">
+                      {{ pricingLabel(row) }}
+                    </span>
+                    <span class="muted small">
+                      Submitted {{ row.submittedAt ? (row.submittedAt | date: 'mediumDate') : 'date unavailable' }}
+                    </span>
+                  </span>
+                </span>
+                <mat-icon class="chevron" aria-hidden="true">chevron_right</mat-icon>
+              </button>
+            }
+          </div>
+        }
+      </section>
+
+      <aside id="submission-detail" class="panel detail-panel" aria-label="Submission review">
+        @if (selectedSubmission(); as row) {
+          <div class="detail-top">
+            <button mat-button type="button" class="back-button" (click)="clearSelection()">
+              <mat-icon aria-hidden="true">arrow_back</mat-icon>
+              Review queue
+            </button>
+            <span class="detail-ref">
+              Submitted {{ row.submittedAt ? (row.submittedAt | date: 'mediumDate') : 'date unavailable' }}
+              @if (row.reviewedAt) {
+                · Reviewed {{ row.reviewedAt | date: 'mediumDate' }}
+              }
+            </span>
+          </div>
+
+          @if (actionTarget(); as target) {
+            <div
+              id="review-action"
+              class="action-bar"
+              [class.is-primary]="actionTone(target.kind) === 'primary'"
+              [class.is-warn]="actionTone(target.kind) === 'warn'"
+              [class.is-danger]="actionTone(target.kind) === 'danger'"
+              role="region"
+              aria-live="polite">
+              <span class="action-icon">
+                <mat-icon aria-hidden="true">{{ actionIcon(target) }}</mat-icon>
+              </span>
+              <div class="action-copy">
+                <p class="eyebrow">{{ actionTitle(target) }}</p>
+                <strong>{{ target.row.name ?? 'Product' }}</strong>
+                <small>{{ actionCopy(target) }}</small>
+              </div>
+
+              @if (target.kind === 'reject') {
+                <mat-form-field appearance="outline" subscriptSizing="dynamic" class="action-field">
+                  <mat-label>Reason for rejection</mat-label>
+                  <textarea
+                    matInput
+                    rows="2"
+                    maxlength="500"
+                    [value]="actionReason()"
+                    (input)="actionReason.set($any($event.target).value)"
+                    placeholder="What should the partner fix before resubmitting?"></textarea>
+                </mat-form-field>
+              }
+
+              <div class="action-buttons">
+                <button
+                  mat-flat-button
+                  [color]="target.kind === 'approve' ? 'primary' : 'warn'"
+                  [class.danger-confirm]="actionTone(target.kind) === 'danger'"
+                  [class.warning-confirm]="actionTone(target.kind) === 'warn'"
+                  type="button"
+                  (click)="confirmAction()"
+                  [disabled]="!!busyId() || (target.kind === 'reject' && actionReason().trim().length < 3)">
+                  {{ busyId() ? actionBusyLabel(target) : actionConfirmLabel(target) }}
+                </button>
+                <button mat-button type="button" (click)="cancelAction()" [disabled]="!!busyId()">Cancel</button>
+              </div>
+            </div>
+          }
+
+          <div class="submission-hero">
+            <div class="hero-media">
+              @if (cover(row); as image) {
+                <img [src]="image" [alt]="row.name ?? 'Product'" loading="lazy" />
+              } @else {
+                <mat-icon aria-hidden="true">inventory_2</mat-icon>
+              }
+              <span class="media-count">{{ mediaCount(row) }} media</span>
+            </div>
+            <div class="hero-copy">
+              <div class="detail-pills">
+                <span [class]="'status-pill is-' + statusTone(row)">{{ statusLabel(row) }}</span>
+                <span [class]="'pricing-chip is-' + pricingTone(row)" [matTooltip]="pricingHint(row)">
+                  {{ pricingLabel(row) }}
+                </span>
+                @if (row.featured) {
+                  <mat-icon class="featured-mark" matTooltip="Featured product" role="img" aria-label="Featured product">
+                    star
+                  </mat-icon>
+                }
+              </div>
+              <h2>{{ row.name ?? 'Product' }}</h2>
+              <p class="hero-desc">{{ row.shortDesc || 'No short description supplied.' }}</p>
+              <div class="hero-meta">
+                <span><mat-icon aria-hidden="true">category</mat-icon>{{ row.category || 'Essentials' }}</span>
+                <span><mat-icon aria-hidden="true">perm_media</mat-icon>{{ mediaCount(row) }} media</span>
+                <span><mat-icon aria-hidden="true">inventory_2</mat-icon>{{ stockLabel(row) }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="supplier-card">
+            <span class="supplier-avatar"><mat-icon aria-hidden="true">storefront</mat-icon></span>
+            <div class="supplier-copy">
+              <strong>{{ row.supplierName || 'Partner supplier' }}</strong>
+              <span>{{ supplierLocation(row) }}</span>
+            </div>
+          </div>
+
+          @if (row.approvalStatus === 'rejected' && row.rejectionReason) {
+            <div class="info-card is-danger">
+              <h3>Rejection reason</h3>
+              <p>{{ row.rejectionReason }}</p>
+            </div>
+          }
+
+          @if (row.approvalStatus === 'suspended') {
+            <div class="info-card is-warn">
+              <h3>Suspended</h3>
+              <p>This submission is inactive and removed from published partner listings.</p>
+            </div>
+          }
+
+          <section class="detail-section" aria-labelledby="pricing-title">
+            <div class="section-head">
+              <h3 id="pricing-title">Supplier pricing</h3>
+              <span [class]="'pricing-chip is-' + pricingTone(row)" [matTooltip]="pricingHint(row)">
+                {{ pricingLabel(row) }}
+              </span>
+            </div>
+            <div class="info-card">
+              <div class="price-grid">
+                <div class="price-box">
+                  <span>Supplier net</span>
+                  <strong>{{ money(row.supplierNetPrice) }}</strong>
+                  <small>Partner receives</small>
+                </div>
+                <div class="price-box">
+                  <span>Wholesale</span>
+                  <strong>{{ money(row.price) }}</strong>
+                  <small>Reseller cost</small>
+                </div>
+                <div class="price-box">
+                  <span>Retail</span>
+                  <strong>{{ money(row.retailPrice) }}</strong>
+                  <small>Customer price</small>
+                </div>
+              </div>
+              <div class="margin-list">
+                <div class="margin-row">
+                  <span>Platform margin</span>
+                  <strong>
+                    {{ money(numberField(row, 'platformMargin') ?? row.platformMargin) }}
+                    <small>{{ percent(numberField(row, 'platformMarginRate') ?? row.platformMarginRate) }}</small>
+                  </strong>
+                </div>
+                <div class="margin-row">
+                  <span>Reseller margin</span>
+                  <strong>
+                    {{ money(numberField(row, 'resellerMargin')) }}
+                    <small>{{ percent(numberField(row, 'resellerMarginPct')) }}</small>
+                  </strong>
+                </div>
+                <div class="margin-row">
+                  <span>Minimum retail</span>
+                  <strong>{{ money(numberField(row, 'minimumRetailPrice')) }}</strong>
+                </div>
+                <div class="margin-row">
+                  <span>Recommended retail</span>
+                  <strong>{{ money(numberField(row, 'recommendedRetailPrice')) }}</strong>
+                </div>
+              </div>
+              @if (pricingNotes(row).length) {
+                <ul
+                  class="pricing-notes"
+                  [class.is-danger]="pricingTone(row) === 'blocked' || pricingTone(row) === 'incomplete'">
+                  @for (note of pricingNotes(row); track note) {
+                    <li>{{ note }}</li>
+                  }
+                </ul>
+              }
+            </div>
+          </section>
+
+          <section class="detail-section" aria-labelledby="checklist-title">
+            <div class="section-head">
+              <h3 id="checklist-title">Approval checklist</h3>
+            </div>
+            <ul class="checklist">
+              <li [class.is-ok]="mediaCount(row) > 0" [class.is-bad]="mediaCount(row) === 0">
+                <mat-icon aria-hidden="true">{{ mediaCount(row) > 0 ? 'check_circle' : 'cancel' }}</mat-icon>
+                <div>
+                  <strong>Media attached</strong>
+                  <span>
+                    {{ mediaCount(row) }} image or video file{{ mediaCount(row) === 1 ? '' : 's' }}
+                  </span>
+                </div>
+              </li>
+              <li [class.is-ok]="pricingReady(row)" [class.is-bad]="!pricingReady(row)">
+                <mat-icon aria-hidden="true">{{ pricingReady(row) ? 'check_circle' : 'cancel' }}</mat-icon>
+                <div>
+                  <strong>Pricing gate</strong>
+                  <span>{{ pricingReady(row) ? 'Pricing clears the approval gate.' : pricingGateReason(row) }}</span>
+                </div>
+              </li>
+            </ul>
+          </section>
+
+          @if (statusOf(row) !== 'approved' && !canApprove(row)) {
+            <p class="status-note">Approval is blocked: {{ approvalBlockReason(row) }}</p>
+          }
+
+          @if (!actionTarget()) {
+            <div class="detail-actions">
+              @if (statusOf(row) === 'pending' || statusOf(row) === 'rejected') {
+                <button
+                  mat-flat-button
+                  color="primary"
+                  type="button"
+                  (click)="startAction(row, 'approve')"
+                  [disabled]="!canApprove(row) || !!busyId()">
+                  <mat-icon aria-hidden="true">check_circle</mat-icon>
+                  Approve product
+                </button>
+                <button
+                  mat-button
+                  type="button"
+                  class="danger-text"
+                  (click)="startAction(row, 'reject')"
+                  [disabled]="!!busyId()">
+                  <mat-icon aria-hidden="true">cancel</mat-icon>
+                  Reject
+                </button>
+              }
+
+              @if (statusOf(row) === 'suspended') {
+                <button
+                  mat-flat-button
+                  color="primary"
+                  type="button"
+                  (click)="startAction(row, 'approve')"
+                  [disabled]="!canApprove(row) || !!busyId()">
+                  <mat-icon aria-hidden="true">restore</mat-icon>
+                  Restore to catalog
+                </button>
+              }
+
+              @if (statusOf(row) === 'approved') {
+                <button
+                  mat-stroked-button
+                  type="button"
+                  (click)="startAction(row, 'suspend')"
+                  [disabled]="!!busyId()">
+                  <mat-icon aria-hidden="true">pause_circle</mat-icon>
+                  Suspend product
+                </button>
+              }
+
+              <span class="spacer"></span>
+              <button
+                mat-button
+                type="button"
+                class="danger-text"
+                (click)="startAction(row, 'delete')"
+                [disabled]="!!busyId()">
+                <mat-icon aria-hidden="true">delete</mat-icon>
+                Delete
+              </button>
+            </div>
+          }
+        } @else {
+          <async-empty-state
+            [icon]="detailEmptyIcon()"
+            [title]="detailEmptyTitle()"
+            [message]="detailEmptyMessage()" />
+        }
+      </aside>
+    </div>
+  }
+</section>

@@ -1,0 +1,348 @@
+<section class="roles-page">
+  <async-page-header
+    eyebrow="People · Access control"
+    title="Access &amp; roles"
+    subtitle="Decide who can enter the admin console. Activation controls partner status; Builder, Leader and Ambassador are journey ranks managed in Compensation."
+  >
+    <button mat-stroked-button type="button" (click)="reload()" [disabled]="loading()">
+      <mat-icon aria-hidden="true">refresh</mat-icon>
+      Refresh
+    </button>
+  </async-page-header>
+
+  @if (notice(); as note) {
+    <div class="alert ok" role="status"><mat-icon aria-hidden="true">check_circle</mat-icon><p>{{ note }}</p></div>
+  }
+
+  @if (error() && rows().length === 0) {
+    <async-error-state [message]="error()!" context="the people directory">
+      <button mat-stroked-button type="button" (click)="reload()">Try again</button>
+    </async-error-state>
+  } @else {
+    @if (error(); as err) {
+      <div class="alert error" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon><p>{{ err }}</p>
+        <button mat-button type="button" (click)="reload()">Retry</button>
+      </div>
+    }
+
+    @if (stats(); as s) {
+      <section class="summary-grid" aria-label="Access summary">
+        <div class="summary-card">
+          <span class="summary-icon"><mat-icon aria-hidden="true">groups</mat-icon></span>
+          <div><span>Directory</span><strong>{{ s.total | number }}</strong><small>+{{ s.new7d | number }} this week · +{{ s.new30d | number }} in 30d</small></div>
+        </div>
+        <div class="summary-card">
+          <span class="summary-icon is-admin"><mat-icon aria-hidden="true">admin_panel_settings</mat-icon></span>
+          <div><span>Admins</span><strong>{{ s.roles.admin | number }}</strong><small>Full console access</small></div>
+        </div>
+        <div class="summary-card">
+          <span class="summary-icon is-ok"><mat-icon aria-hidden="true">verified</mat-icon></span>
+          <div><span>Partners</span><strong>{{ (s.partners ?? 0) | number }}</strong><small>Activated accounts</small></div>
+        </div>
+        <div class="summary-card">
+          <span class="summary-icon is-info"><mat-icon aria-hidden="true">person</mat-icon></span>
+          <div><span>Members</span><strong>{{ (s.members ?? 0) | number }}</strong><small>Not activated yet</small></div>
+        </div>
+        <div class="summary-card">
+          <span class="summary-icon" [class.is-bad]="s.suspended > 0"><mat-icon aria-hidden="true">block</mat-icon></span>
+          <div><span>Suspended</span><strong>{{ s.suspended | number }}</strong><small>{{ s.suspended ? 'Restricted access' : 'No active suspensions' }}</small></div>
+        </div>
+      </section>
+    }
+
+    <section class="role-guide" aria-labelledby="role-guide-title">
+      <div class="guide-copy">
+        <span class="guide-icon" aria-hidden="true"><mat-icon>shield_person</mat-icon></span>
+        <div>
+          <p class="eyebrow">Access model</p>
+          <h2 id="role-guide-title">Roles decide console access. Ranks decide earnings.</h2>
+          <p>Admin opens the console. Partner is the standard member account, and activation unlocks partner tools. Legacy leader is an old account role that is no longer assignable.</p>
+        </div>
+      </div>
+      <div class="role-guide-grid">
+        <div class="guide-role is-admin">
+          <mat-icon aria-hidden="true">admin_panel_settings</mat-icon>
+          <div><strong>Admin</strong><small>Full console access · {{ stats()?.roles?.admin ?? 0 }} on record</small></div>
+        </div>
+        <div class="guide-role is-partner">
+          <mat-icon aria-hidden="true">person</mat-icon>
+          <div><strong>Partner</strong><small>Standard account · {{ stats()?.partners ?? 0 }} activated</small></div>
+        </div>
+        <div class="guide-role is-legacy">
+          <mat-icon aria-hidden="true">history</mat-icon>
+          <div><strong>Legacy leader</strong><small>Old access role · {{ stats()?.roles?.leader ?? 0 }} on record</small></div>
+        </div>
+      </div>
+      <a mat-button routerLink="/compensation">Manage rank exceptions <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+    </section>
+
+    <section class="directory" aria-labelledby="directory-title">
+      <div class="directory-head">
+        <div>
+          <p class="eyebrow">Directory</p>
+          <h2 id="directory-title">People and access</h2>
+          <p class="muted">
+            Page {{ pageNumber() }} of {{ pageCount() }} · {{ pageStart() }}-{{ pageEnd() }} of {{ total() }} people
+          </p>
+        </div>
+        <div class="toolbar">
+          <label class="search-box">
+            <mat-icon aria-hidden="true">search</mat-icon>
+            <input
+              type="search"
+              [value]="searchText()"
+              (input)="onSearch($event)"
+              placeholder="Name, username, email or phone"
+              aria-label="Search people" />
+          </label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Role</mat-label>
+            <mat-select [value]="roleFilter()" (selectionChange)="roleFilter.set($event.value); skip.set(0); reload()">
+              <mat-option value="all">All roles</mat-option>
+              <mat-option value="user">Partner</mat-option>
+              <mat-option value="leader">Legacy leader</mat-option>
+              <mat-option value="admin">Admin</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Status</mat-label>
+            <mat-select [value]="statusFilter()" (selectionChange)="statusFilter.set($event.value); skip.set(0); reload()">
+              <mat-option value="all">Active + suspended</mat-option>
+              <mat-option value="no">Active only</mat-option>
+              <mat-option value="yes">Suspended only</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Activity</mat-label>
+            <mat-select [value]="loginFilter()" (selectionChange)="loginFilter.set($event.value); skip.set(0); reload()">
+              <mat-option value="all">Any activity</mat-option>
+              <mat-option value="online">Online now</mat-option>
+              <mat-option value="active1h">Active 1h</mat-option>
+              <mat-option value="dormant30">Dormant 30d+</mat-option>
+              <mat-option value="new7">Joined 7d</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="size-field">
+            <mat-label>Rows</mat-label>
+            <mat-select [value]="limit()" (selectionChange)="setLimit($event.value)">
+              <mat-option [value]="25">25</mat-option>
+              <mat-option [value]="50">50</mat-option>
+              <mat-option [value]="100">100</mat-option>
+            </mat-select>
+          </mat-form-field>
+          @if (hasFilters()) {
+            <button mat-button type="button" (click)="clearFilters()">Clear</button>
+          }
+        </div>
+      </div>
+
+      @if (pendingRow(); as row) {
+        <div id="pending-action" class="pending-bar" role="region" aria-live="polite">
+          <div class="pending-person">
+            <async-avatar [photo]="row.profileImage" [name]="displayName(row)" size="sm" />
+            <div><strong>{{ displayName(row) }}</strong><small>@{{ row.username || '-' }}</small></div>
+          </div>
+
+          @if (confirmId() === row.id) {
+            <div class="pending-copy">
+              <strong>Change access to {{ roleLabel(pendingRole()) }}?</strong>
+              <small>{{ pendingRole() === 'admin' ? 'This grants full console access.' : 'This switches the account to the standard partner role.' }}</small>
+            </div>
+            <span class="spacer"></span>
+            <button mat-flat-button color="primary" type="button" (click)="applyRole(row, pendingRole())" [disabled]="actingId() === row.id">Confirm change</button>
+            <button mat-button type="button" (click)="cancelPending()" [disabled]="actingId() === row.id">Cancel</button>
+          } @else if (suspendId() === row.id) {
+            <div class="pending-copy">
+              <strong>Suspend this account?</strong>
+              <small>The member is signed out and blocked until reactivated.</small>
+            </div>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="pending-input">
+              <mat-label>Reason (optional)</mat-label>
+              <input matInput [value]="suspendReason()" (input)="suspendReason.set($any($event.target).value)" maxlength="500" />
+            </mat-form-field>
+            <button mat-flat-button color="warn" type="button" (click)="applySuspend(row, true)" [disabled]="actingId() === row.id">Confirm suspend</button>
+            <button mat-button type="button" (click)="cancelPending()" [disabled]="actingId() === row.id">Cancel</button>
+          } @else if (uplineId() === row.id) {
+            <div class="pending-copy">
+              <strong>Move to a new upline?</strong>
+              <small>This rewires their team and commission path.</small>
+            </div>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="pending-input">
+              <mat-label>New upline @username</mat-label>
+              <input matInput [value]="uplineUsername()" (input)="uplineUsername.set($any($event.target).value)" placeholder="e.g. market" maxlength="80" />
+            </mat-form-field>
+            <button mat-flat-button color="primary" type="button" (click)="applyUpline(row)" [disabled]="actingId() === row.id || !uplineUsername().trim()">Confirm move</button>
+            <button mat-button type="button" (click)="cancelPending()" [disabled]="actingId() === row.id">Cancel</button>
+          } @else if (eraseId() === row.id) {
+            <div class="pending-copy is-danger">
+              <strong>Erase this account?</strong>
+              <small>Profile is anonymized; prospects, tickets and codes are deleted; ledger, orders and posts are retained. Move any downline first.</small>
+            </div>
+            <span class="spacer"></span>
+            <button mat-flat-button color="warn" type="button" (click)="erase(row)" [disabled]="actingId() === row.id">
+              {{ actingId() === row.id ? 'Erasing...' : 'Confirm erase' }}
+            </button>
+            <button mat-button type="button" (click)="cancelPending()" [disabled]="actingId() === row.id">Cancel</button>
+          }
+        </div>
+      }
+
+      @if (loading() && rows().length === 0) {
+        <async-page-skeleton layout="table" [rows]="6" label="people" [showHeader]="false" />
+      } @else if (rows().length > 0) {
+        @if (loading()) {
+          <mat-progress-bar mode="indeterminate" aria-label="Refreshing people" />
+        }
+        <div class="table-wrap">
+          <table mat-table [dataSource]="rows()" class="mat-elevation-z2">
+            <ng-container matColumnDef="name">
+              <th mat-header-cell *matHeaderCellDef>Person</th>
+              <td mat-cell *matCellDef="let row">
+                <div class="member-cell">
+                  <async-avatar [photo]="row.profileImage" [name]="displayName(row)" size="sm" />
+                  <div class="member-copy">
+                    <button type="button" class="member-link" (click)="open360(row)" [matTooltip]="'Open member 360 for ' + displayName(row)">
+                      {{ displayName(row) }}
+                    </button>
+                    <span class="muted">@{{ row.username || '-' }}</span>
+                  </div>
+                </div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="contact">
+              <th mat-header-cell *matHeaderCellDef>Contact</th>
+              <td mat-cell *matCellDef="let row">
+                <div class="contact-cell">
+                  <span>{{ row.email }}</span>
+                  <small>{{ row.phone || 'No phone' }}</small>
+                </div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="activity">
+              <th mat-header-cell *matHeaderCellDef>Last activity</th>
+              <td mat-cell *matCellDef="let row">
+                <div class="activity-cell">
+                  @if (presenceOf(row) === 'online') {
+                    <span class="dp-status dp-status--ok presence-pulse">Online</span>
+                  } @else if (presenceOf(row) === 'recent') {
+                    <span class="dp-status dp-status--info">Active 1h</span>
+                  }
+                  <span>{{ loginLabel(row) }}</span>
+                  @if (isDormant(row)) {
+                    <span class="dp-status dp-status--warn">Dormant</span>
+                  }
+                </div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="role">
+              <th mat-header-cell *matHeaderCellDef>Access role</th>
+              <td mat-cell *matCellDef="let row">
+                <div class="role-cell">
+                  <span [class]="roleClass(row.role)">{{ meta(row.role).label }}</span>
+                  @if (row.suspended) {
+                    <span class="dp-status dp-status--bad" [matTooltip]="row.suspendReason || 'Suspended'">Suspended</span>
+                  }
+                </div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="account">
+              <th mat-header-cell *matHeaderCellDef>Account</th>
+              <td mat-cell *matCellDef="let row">
+                <span class="dp-status" [class.dp-status--ok]="isActivated(row)" [class.dp-status--warn]="!isActivated(row)"
+                  [matTooltip]="isActivated(row) ? 'Activated account (partner)' : 'Signed up but not activated (member)'">
+                  {{ isActivated(row) ? 'Partner' : 'Member' }}
+                </span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="plan">
+              <th mat-header-cell *matHeaderCellDef>Plan</th>
+              <td mat-cell *matCellDef="let row">{{ row.subscription?.plan ?? '-' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="action">
+              <th mat-header-cell *matHeaderCellDef>Actions</th>
+              <td mat-cell *matCellDef="let row">
+                <div class="row-actions">
+                  <button mat-stroked-button type="button" (click)="open360(row)" [disabled]="actingId() === row.id">Member 360</button>
+                  <button mat-icon-button type="button" [matMenuTriggerFor]="rowMenu" [disabled]="actingId() === row.id" aria-label="Manage access">
+                    <mat-icon aria-hidden="true">more_vert</mat-icon>
+                  </button>
+                  <mat-menu #rowMenu="matMenu">
+                    <a mat-menu-item [routerLink]="['/members', row.id]">
+                      <mat-icon aria-hidden="true">route</mat-icon>
+                      View journey
+                    </a>
+                    @for (target of transitions(row.role); track target) {
+                      <button mat-menu-item type="button" (click)="beginRole(row, target)" [disabled]="actingId() === row.id">
+                        <mat-icon aria-hidden="true">{{ target === 'admin' ? 'admin_panel_settings' : 'person' }}</mat-icon>
+                        {{ roleActionLabel(target) }}
+                      </button>
+                    }
+                    <mat-divider />
+                    <button mat-menu-item type="button" (click)="beginUpline(row)" [disabled]="actingId() === row.id">
+                      <mat-icon aria-hidden="true">account_tree</mat-icon>
+                      Change upline
+                    </button>
+                    <button mat-menu-item type="button" (click)="resetOnBehalf(row)" [disabled]="actingId() === row.id">
+                      <mat-icon aria-hidden="true">lock_reset</mat-icon>
+                      Reset password
+                    </button>
+                    <button mat-menu-item type="button" (click)="forceSignOut(row)" [disabled]="actingId() === row.id">
+                      <mat-icon aria-hidden="true">logout</mat-icon>
+                      Sign out all sessions
+                    </button>
+                    @if (row.suspended) {
+                      <button mat-menu-item type="button" (click)="applySuspend(row, false)" [disabled]="actingId() === row.id">
+                        <mat-icon aria-hidden="true">undo</mat-icon>
+                        Reactivate account
+                      </button>
+                    } @else {
+                      <button mat-menu-item type="button" (click)="beginSuspend(row)" [disabled]="actingId() === row.id">
+                        <mat-icon aria-hidden="true">block</mat-icon>
+                        Suspend account
+                      </button>
+                    }
+                    <mat-divider />
+                    <button mat-menu-item type="button" class="danger-item" (click)="beginErase(row)" [disabled]="actingId() === row.id">
+                      <mat-icon aria-hidden="true">delete_forever</mat-icon>
+                      Erase account
+                    </button>
+                  </mat-menu>
+                </div>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+          </table>
+        </div>
+
+        <div class="pager">
+          <span class="muted">Showing {{ pageStart() }}-{{ pageEnd() }} of {{ total() }}</span>
+          <span class="spacer"></span>
+          <button mat-stroked-button type="button" (click)="page(-1)" [disabled]="skip() === 0 || loading()">Previous</button>
+          <span class="page-number">Page {{ pageNumber() }} of {{ pageCount() }}</span>
+          <button mat-stroked-button type="button" (click)="page(1)" [disabled]="skip() + limit() >= total() || loading()">Next</button>
+        </div>
+      } @else {
+        <async-empty-state
+          [icon]="statusFilter() === 'yes' ? 'block' : 'group_off'"
+          [title]="emptyTitle()"
+          [message]="emptyMessage()"
+          [reason]="emptyReason()"
+          [next]="emptyNext()"
+        >
+          @if (hasFilters()) {
+            <button mat-stroked-button type="button" (click)="clearFilters()">Clear filters</button>
+          }
+        </async-empty-state>
+      }
+    </section>
+  }
+</section>

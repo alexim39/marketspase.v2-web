@@ -52,7 +52,17 @@ export class BillingDesktopComponent {
   protected readonly minWithdrawal = MIN_WITHDRAWAL;
 
   protected readonly walletTotal = computed(() => this.balance() + this.bonusBalance());
-  protected readonly canWithdraw = computed(() => this.balance() >= MIN_WITHDRAWAL);
+  protected readonly activationReady = computed(() => {
+    const partner = this.partner();
+    return partner.capabilities?.activated === true || partner.accountState === 'partner';
+  });
+  protected readonly kycVerified = computed(() => {
+    const partner = this.partner();
+    return partner.capabilities?.kycVerified === true || partner.kycStatus === 'verified';
+  });
+  protected readonly canWithdraw = computed(() => (
+    this.activationReady() && this.kycVerified() && this.balance() >= MIN_WITHDRAWAL
+  ));
   protected readonly hasAccounts = computed(() => this.savedAccounts().length > 0);
   protected readonly accountCount = computed(() => this.savedAccounts().length);
   protected readonly fullName = computed(() => (
@@ -68,24 +78,31 @@ export class BillingDesktopComponent {
   protected readonly rankLabel = computed(() => this.partner().commissionRank ?? 'Partner');
   protected readonly activity = computed(() => summarizeTransactions(this.transactions()));
 
-  protected readonly kycVerified = computed(() => this.partner().kycStatus === 'verified');
-
   protected readonly readiness = computed<ReadinessStep[]>(() => {
     const partner = this.partner();
     const kyc = partner.kycStatus;
     return [
       {
-        key: 'identity',
+        key: 'activation',
         icon: 'verified_user',
+        label: 'Activated partner',
+        detail: this.activationReady()
+          ? 'Withdrawals and transfers unlocked'
+          : 'Activate with Essential or Signature to unlock cash-out',
+        done: this.activationReady(),
+      },
+      {
+        key: 'identity',
+        icon: 'badge',
         label: 'Identity check',
-        detail: kyc === 'verified'
+        detail: this.kycVerified()
           ? 'Verified with Paystack'
           : kyc === 'pending'
             ? 'Verification in review'
             : kyc === 'rejected'
               ? 'Needs another look'
               : 'Not started yet',
-        done: kyc === 'verified',
+        done: this.kycVerified(),
       },
       {
         key: 'account',
@@ -100,19 +117,22 @@ export class BillingDesktopComponent {
         key: 'balance',
         icon: 'payments',
         label: 'Withdrawable funds',
-        detail: this.canWithdraw()
-          ? `${this.money(this.balance())} available`
-          : `Minimum ${this.money(MIN_WITHDRAWAL, 0)} to withdraw`,
+        detail: !this.activationReady()
+          ? 'Activate to unlock withdrawals'
+          : this.canWithdraw()
+            ? `${this.money(this.balance())} available`
+            : `Minimum ${this.money(MIN_WITHDRAWAL, 0)} to withdraw`,
         done: this.canWithdraw(),
       },
     ];
   });
 
   protected readonly readyCount = computed(() => this.readiness().filter((step) => step.done).length);
-  protected readonly readinessPercent = computed(() => Math.round((this.readyCount() / 3) * 100));
+  protected readonly readinessPercent = computed(() => Math.round((this.readyCount() / this.readiness().length) * 100));
 
   protected readonly readinessCta = computed(() => {
     if (!this.hasAccounts()) return 'Add payout account';
+    if (!this.activationReady()) return 'Activate to withdraw';
     return this.canWithdraw() ? 'Withdraw funds' : 'Manage payout accounts';
   });
 

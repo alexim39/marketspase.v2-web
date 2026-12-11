@@ -218,7 +218,7 @@ import { RouterModule } from '@angular/router';
         <div class="mkt-faq">
           <details open>
             <summary>Can I start before I activate?</summary>
-            <p>Yes. Create a free account, verify your email and explore the platform. Activation unlocks the allocation queue and commission eligibility.</p>
+            <p>Yes. Create a free account, verify your email and complete KYC to use the platform, campaigns, store and commissions. Activation only unlocks withdrawals and outgoing wallet transfers.</p>
           </details>
           <details>
             <summary>Do I have to chase or call people?</summary>

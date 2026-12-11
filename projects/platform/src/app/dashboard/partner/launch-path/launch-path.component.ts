@@ -119,7 +119,7 @@ import { FeatureEventsService } from '../../../core/analytics/feature-events.ser
               <section class="aside-card">
                 <div class="aside-head"><span class="aside-icon"><mat-icon>lightbulb</mat-icon></span><h2>Why this path</h2></div>
                 <ul class="reasons">
-                  <li><strong>Activation</strong> unlocks commissions, allocation and the partner toolkit.</li>
+                  <li><strong>Activation</strong> unlocks withdrawals and outgoing wallet transfers. Commerce, commissions and rank are open after KYC.</li>
                   <li><strong>First customer</strong> proves the product engine with real revenue.</li>
                   <li><strong>First commission</strong> confirms your payout path end to end.</li>
                   <li><strong>Builder</strong> opens Level 2 team commissions.</li>
