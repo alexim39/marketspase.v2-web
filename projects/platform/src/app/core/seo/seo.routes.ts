@@ -5,7 +5,7 @@
  * prerender) and can later drive sitemap generation without drift.
  */
 export const SITE_URL = 'https://marketspase.com';
-export const DEFAULT_OG_IMAGE = `${SITE_URL}/logo/og-image-v2.jpg`;
+export const DEFAULT_OG_IMAGE = `${SITE_URL}/logo/og-image-v3.jpg`;
 
 export interface SeoPage {
   path: string;

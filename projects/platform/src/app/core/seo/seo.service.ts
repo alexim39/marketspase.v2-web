@@ -41,11 +41,13 @@ export class SeoService {
     this.setMeta('property', 'og:image:type', 'image/jpeg');
     this.setMeta('property', 'og:image:width', '1200');
     this.setMeta('property', 'og:image:height', '630');
+    this.setMeta('property', 'og:image:alt', 'MarketSpase online business opportunity — your online business without the chase');
 
     this.setMeta('name', 'twitter:card', 'summary_large_image');
     this.setMeta('name', 'twitter:title', page.ogTitle ?? page.title);
     this.setMeta('name', 'twitter:description', page.ogDescription ?? page.description);
     this.setMeta('name', 'twitter:image', DEFAULT_OG_IMAGE);
+    this.setMeta('name', 'twitter:image:alt', 'MarketSpase online business opportunity — your online business without the chase');
     this.setMeta('name', 'twitter:url', page.canonical);
 
     this.setCanonical(page.canonical);
