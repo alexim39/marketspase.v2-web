@@ -22,7 +22,7 @@ export const ProspectsRoutes: Routes = [
         {
             path: 'customer-leads',
             component: CustomerLeadsIndexComponent,
-            title: "Customer leads - Buyers, repeat orders and retention",
+            title: "Store customers - Buyers, repeat orders and retention",
         },
         {
             path: 'personal-list',
@@ -32,7 +32,7 @@ export const ProspectsRoutes: Routes = [
         {
             path: 'pipeline',
             component: LeadPipelineIndexComponent,
-            title: "Lead Pipeline - Track prospects through to conversion",
+            title: "All prospects - Track prospects through to conversion",
         },
         {
             path: 'new',

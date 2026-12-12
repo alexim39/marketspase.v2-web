@@ -88,8 +88,15 @@
 .store-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
   margin-top: 16px;
+}
+
+.share-note {
+  color: var(--ms-primary-strong);
+  font-size: 0.78rem;
+  font-weight: 600;
 }
 
 .btn {

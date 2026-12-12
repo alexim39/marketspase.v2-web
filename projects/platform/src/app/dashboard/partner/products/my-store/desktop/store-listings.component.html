@@ -135,6 +135,10 @@
 
               <div class="action-cell" role="cell">
                 @if (product.status === 'published') {
+                  <button mat-stroked-button type="button" (click)="shareListing(product)">
+                    <mat-icon aria-hidden="true">ios_share</mat-icon>
+                    Share
+                  </button>
                   <button mat-stroked-button type="button" (click)="toggleListing(product)" [disabled]="busyId() === product.id || product.stock <= 0">
                     <mat-icon aria-hidden="true">pause_circle</mat-icon>
                     Pause

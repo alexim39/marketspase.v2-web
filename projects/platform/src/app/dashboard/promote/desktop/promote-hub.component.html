@@ -2,7 +2,7 @@
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <a routerLink="/dashboard">Dashboard</a>
     <span aria-hidden="true">/</span>
-    <span aria-current="page">Promote</span>
+    <span aria-current="page">Marketing</span>
   </nav>
 
   @if (facade.loading() && !facade.partner()) {
@@ -35,7 +35,7 @@
                 <span class="hero-risk">{{ facade.overdueFollowUps() }} overdue follow-ups</span>
               }
             </div>
-            <h1>Promotion hub</h1>
+            <h1>Marketing hub</h1>
             <p class="hero-subtitle">Turn one personal page into a steady lead source. Share it, capture the conversation and follow up while it is warm.</p>
             <div class="hero-chips">
               <span>{{ facade.readiness() }}% page ready</span>

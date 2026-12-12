@@ -26,7 +26,7 @@
     <nav class="tab-bar" aria-label="Supplier sections">
       <button type="button" [class.active]="tab() === 'products'" (click)="setTab('products')">
         <mat-icon aria-hidden="true">inventory_2</mat-icon>
-        My products
+        Products I supply
         @if (products().length) { <span class="tab-count">{{ products().length }}</span> }
       </button>
       <button type="button" [class.active]="tab() === 'new'" (click)="setTab('new')">

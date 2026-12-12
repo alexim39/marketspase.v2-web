@@ -18,6 +18,10 @@
     </div>
   } @else if (product(); as p) {
     @if (store(); as s) {
+      <button class="mobile-share-fab" type="button" (click)="share()" [disabled]="sharing()" aria-label="Share product">
+        <mat-icon aria-hidden="true">ios_share</mat-icon>
+        <span>{{ sharing() ? 'Preparing…' : 'Share' }}</span>
+      </button>
       <div class="ms-store-page">
         <nav class="breadcrumb" aria-label="Breadcrumb">
           <a routerLink="/">MarketSpase Store</a>
@@ -75,7 +79,13 @@
               @if (whatsappLink()) {
                 <a class="btn ghost" [href]="whatsappLink()" target="_blank" rel="noopener">Ask the partner</a>
               }
-              <button class="btn ghost" type="button" (click)="share()">Share product</button>
+              <button class="btn ghost" type="button" (click)="share()" [disabled]="sharing()">
+                <mat-icon aria-hidden="true">ios_share</mat-icon>
+                {{ sharing() ? 'Preparing share…' : 'Share product' }}
+              </button>
+              @if (shareMessage(); as message) {
+                <p class="order-note share-note" role="status">{{ message }}</p>
+              }
             </div>
 
             <div class="mini-store">

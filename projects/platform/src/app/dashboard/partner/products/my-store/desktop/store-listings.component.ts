@@ -59,6 +59,7 @@ export class StoreListingsDesktopComponent {
   protected saveStock(product: Parameters<MyStoreFacade['saveStock']>[0]): void { this.facade.saveStock(product); }
   protected deleteListing(product: Parameters<MyStoreFacade['deleteListing']>[0]): void { this.facade.deleteListing(product); }
   protected toggleListing(product: Parameters<MyStoreFacade['toggleListing']>[0]): void { this.facade.toggleListing(product); }
+  protected shareListing(product: Parameters<MyStoreFacade['shareListing']>[0]): void { void this.facade.shareListing(product); }
   protected statusLabel(status: string): string { return this.facade.statusLabel(status); }
   protected imageUrl(image: string): string { return this.facade.imageUrl(image); }
   protected setTab(tab: Parameters<MyStoreFacade['setTab']>[0]): void { this.facade.setTab(tab); }

@@ -33,6 +33,7 @@ export class StorefrontComponent implements OnInit {
   protected readonly error = signal<string | null>(null);
   protected readonly detail = signal<StoreDetail | null>(null);
   protected readonly category = signal('all');
+  protected readonly shareNotice = signal<string | null>(null);
 
   protected readonly store = computed(() => this.detail()?.store ?? null);
   protected readonly products = computed(() => this.detail()?.products ?? []);
@@ -139,11 +140,28 @@ export class StorefrontComponent implements OnInit {
     return marketing.subHeadline || marketing.jobTitle || 'Independent MarketSpase partner';
   }
 
-  protected shareStore(): void {
+  protected async shareStore(): Promise<void> {
+    const store = this.store();
+    if (!store) return;
     const url = window.location.href;
-    const done = () => undefined;
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(url).then(done, done);
+    const text = `Shop ${store.name} on MarketSpase Store: ${url}`;
+    const nav = typeof navigator === 'undefined' ? null : navigator;
+    if (nav?.share) {
+      try {
+        await nav.share({ title: store.name, text, url });
+        return;
+      } catch (error) {
+        if ((error as { name?: string })?.name === 'AbortError') return;
+      }
+    }
+    try {
+      if (nav?.clipboard?.writeText) {
+        await nav.clipboard.writeText(text);
+        this.shareNotice.set('Store link copied.');
+        setTimeout(() => this.shareNotice.set(null), 2400);
+      }
+    } catch {
+      this.shareNotice.set('Could not share this store.');
     }
   }
 

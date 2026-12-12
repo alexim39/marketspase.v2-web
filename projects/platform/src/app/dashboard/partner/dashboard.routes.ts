@@ -26,13 +26,13 @@ export const dashboardRoutes: Routes = [
             {
                 path: 'campaigns',
                 loadComponent: () => import('../campaigns/index.component').then(r => r.CampaignsIndexComponent),
-                title: "Partner acquisition - Fund central acquisition",
+                title: "Partner campaigns - Fund central acquisition",
             },
             {
                 path: 'promote',
                 pathMatch: 'full',
                 loadComponent: () => import('../promote/index.component').then(r => r.PromoteHubIndexComponent),
-                title: "Promote - Share your page, content and outreach",
+                title: "Marketing - Page, content and outreach",
             },
             {
                 path: 'compensation',
@@ -63,14 +63,14 @@ export const dashboardRoutes: Routes = [
             { path: 'ora', loadChildren: () => import('../ora/ora.routes').then(r => r.OraRoutes) },
 
             // New IA landing pages
-            { path: 'pipeline', loadComponent: () => import('./pipeline/index.component').then(m => m.PipelineHubIndexComponent), title: "Pipeline - Who needs you today" },
-            { path: 'team/handoffs', loadComponent: () => import('./mentorship/handoffs/index.component').then(m => m.MentorHandoffsIndexComponent), title: "New member tasks - Mentor onboarding" },
+            { path: 'pipeline', loadComponent: () => import('./pipeline/index.component').then(m => m.PipelineHubIndexComponent), title: "Prospects - Who needs you today" },
+            { path: 'team/handoffs', loadComponent: () => import('./mentorship/handoffs/index.component').then(m => m.MentorHandoffsIndexComponent), title: "Welcome new partners - Mentor onboarding" },
             { path: 'team', loadComponent: () => import('./team/index.component').then(m => m.TeamHubIndexComponent), title: "Team - Who needs you today" },
             { path: 'learn/video-of-the-week', loadComponent: () => import('./learn/weekly-video/index.component').then(m => m.WeeklyVideoIndexComponent), title: "Video of the Week - Weekly briefing" },
             { path: 'learn/video-of-the-week/:id/reflections', loadComponent: () => import('./learn/weekly-video/reflections/index.component').then(m => m.WeeklyVideoReflectionsIndexComponent), title: "Reflections from the team - Weekly briefing" },
             { path: 'learn/video-of-the-week/:id', loadComponent: () => import('./learn/weekly-video/index.component').then(m => m.WeeklyVideoIndexComponent), title: "Video of the Week - Weekly briefing" },
             { path: 'learn', loadComponent: () => import('./learn/index.component').then(m => m.LearnHubIndexComponent), title: "Learn - Your next step is clear" },
-            { path: 'more', loadComponent: () => import('./more/index.component').then(m => m.MoreHubIndexComponent), title: "More - Account and utilities" }, 
+            { path: 'more', loadComponent: () => import('./more/index.component').then(m => m.MoreHubIndexComponent), title: "Settings & support - Account and utilities" }, 
                 
                  
             { path: 'checkout',

@@ -49,12 +49,11 @@ export class MoreFacade {
       icon: 'person',
       tone: 'brand',
       links: [
-        { label: 'Settings', detail: 'Profile, contact details and security.', icon: 'settings', link: '/dashboard/settings/profiles', quick: true },
+        { label: 'Profile settings', detail: 'Profile, contact details and security.', icon: 'settings', link: '/dashboard/settings/profiles', quick: true },
         { label: 'Appearance', detail: 'Light, dark or system theme for this device.', icon: 'palette', link: '/dashboard/settings/appearance' },
-        { label: 'Verification & KYC', detail: 'Identity status, age check and review notes.', icon: 'verified_user', link: '/dashboard/settings/verification', quick: true },
-        { label: 'Trust & compliance', detail: 'Identity, consent, statements, data export and deletion.', icon: 'shield', link: '/dashboard/settings/trust' },
-        { label: 'Personal page', detail: 'Set up the public lead page prospects see.', icon: 'public', link: '/dashboard/settings/landing-page' },
-        { label: 'Notification settings', detail: 'Channels and categories.', icon: 'notifications', link: '/dashboard/notifications/preferences' },
+        { label: 'Identity verification', detail: 'Identity status, age check and review notes.', icon: 'verified_user', link: '/dashboard/settings/verification', quick: true },
+        { label: 'Compliance & data', detail: 'Identity, consent, statements, data export and deletion.', icon: 'shield', link: '/dashboard/settings/trust' },
+        { label: 'Notification preferences', detail: 'Choose channels and categories.', icon: 'notifications', link: '/dashboard/notifications/preferences' },
         { label: 'Notifications center', detail: 'Everything that needs your attention.', icon: 'inbox', link: '/dashboard/notifications/center' },
       ],
     },
@@ -71,7 +70,7 @@ export class MoreFacade {
     },
     {
       key: 'support',
-      label: 'Support & help',
+      label: 'Help & support',
       icon: 'support_agent',
       tone: 'warm',
       links: [

@@ -13,7 +13,7 @@ import { RouterModule } from '@angular/router';
         <mat-icon aria-hidden="true">home</mat-icon><span>Home</span>
       </a>
       <a routerLink="/dashboard/pipeline" routerLinkActive="active" (click)="scrollToTop()">
-        <mat-icon aria-hidden="true">person_search</mat-icon><span>Pipeline</span>
+        <mat-icon aria-hidden="true">person_search</mat-icon><span>Prospects</span>
       </a>
       <a routerLink="/dashboard/products" routerLinkActive="active" (click)="scrollToTop()">
         <mat-icon aria-hidden="true">storefront</mat-icon><span>Products</span>

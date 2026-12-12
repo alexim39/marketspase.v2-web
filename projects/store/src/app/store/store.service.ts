@@ -12,6 +12,7 @@ import {
   StoreProductEnvelope,
   StoreProductMedia,
   StoreProductPublic,
+  StoreProductShareEnvelope,
   StoreReturnEnvelope,
   PublicLeadPageEnvelope,
   PublicLeadSubmitEnvelope,
@@ -49,6 +50,12 @@ export class StoreService {
   getProduct(slug: string, productId: string): Observable<StoreProductEnvelope> {
     return this.api.get<StoreProductEnvelope>(
       `v1/stores/${encodeURIComponent(slug)}/products/${productId}`,
+    );
+  }
+
+  getProductShare(slug: string, productId: string): Observable<StoreProductShareEnvelope> {
+    return this.api.get<StoreProductShareEnvelope>(
+      `v1/stores/${encodeURIComponent(slug)}/products/${productId}/share`,
     );
   }
 

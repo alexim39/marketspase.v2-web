@@ -37,6 +37,9 @@
           <p class="tagline">{{ s.tagline || 'Independent MarketSpase partner store' }}</p>
           <div class="store-actions">
             <button class="btn btn-ghost" type="button" (click)="shareStore()">Share store</button>
+            @if (shareNotice(); as notice) {
+              <span class="share-note" role="status">{{ notice }}</span>
+            }
           </div>
         </div>
       </div>

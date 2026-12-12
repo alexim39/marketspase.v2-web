@@ -21,6 +21,24 @@ export const publicStorefrontUrl = (handle: string): string => {
   return slug ? `${publicStoreBaseUrl()}/${encodeURIComponent(slug)}` : publicStoreBaseUrl();
 };
 
+/** Public product page inside a specific reseller storefront. */
+export const publicStoreProductUrl = (handle: string, productId: string): string => {
+  const slug = String(handle ?? '').trim();
+  const id = String(productId ?? '').trim();
+  return slug && id
+    ? `${publicStorefrontUrl(slug)}/product/${encodeURIComponent(id)}`
+    : publicStorefrontUrl(slug);
+};
+
+/** Social-preview URL that carries the reseller product's Open Graph tags. */
+export const publicStoreProductShareUrl = (handle: string, productId: string): string => {
+  const slug = String(handle ?? '').trim();
+  const id = String(productId ?? '').trim();
+  const apiBase = String((environment as { apiUrl?: string }).apiUrl ?? '').replace(/\/+$/, '');
+  if (!slug || !id || !apiBase) return publicStoreProductUrl(slug, id);
+  return `${apiBase}/share/store/${encodeURIComponent(slug)}/product/${encodeURIComponent(id)}`;
+};
+
 /** Public personal lead page for a username. */
 export const publicLeadPageUrl = (username: string): string => {
   const handle = String(username ?? '').trim();

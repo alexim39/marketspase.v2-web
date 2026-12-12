@@ -3,7 +3,11 @@ import { finalize, switchMap } from 'rxjs';
 import { AuthService } from '../../../../../core/auth/auth.service';
 import { ApiError, userError } from '../../../../../core/http/api-error';
 import { StoreService } from '../../../../../core/store/store.service';
-import { publicLeadPageUrl, publicStorefrontUrl } from '../../../../../core/store/public-links';
+import {
+  publicLeadPageUrl,
+  publicStorefrontUrl,
+  publicStoreProductShareUrl,
+} from '../../../../../core/store/public-links';
 import { StoreCounts, StoreProduct, StoreProfile, StoreReceipt } from '../../../../../core/store/store.models';
 import { UiFeedbackService } from '../../../../../core/ui/ui-feedback.service';
 
@@ -279,12 +283,50 @@ export class MyStoreFacade {
     this.error.set(null);
     this.storeApi.updateProduct(product.id, { status: nextStatus }).pipe(finalize(() => this.busyId.set(null))).subscribe({
       next: () => {
-        this.ui.success(nextStatus === 'published' ? 'Listing published' : 'Listing paused');
+        this.ui.success(
+          nextStatus === 'published'
+            ? 'Listing published — share it with your network'
+            : 'Listing paused',
+        );
         this.loadProducts();
         this.loadStore();
       },
       error: (err: ApiError) => this.error.set(userError(err)),
     });
+  }
+
+  async shareListing(product: StoreProduct): Promise<void> {
+    if (product.status !== 'published') {
+      this.ui.info('Publish this listing before sharing it with customers.');
+      return;
+    }
+    const slug = String(this.store()?.slug ?? this.auth.currentUser()?.username ?? '').trim();
+    if (!slug) {
+      this.ui.info('Finish your store setup before sharing this product.');
+      return;
+    }
+    const url = publicStoreProductShareUrl(slug, product.id);
+    const price = Number(product.retailPrice ?? 0).toLocaleString('en-NG');
+    const text = `${product.name} \u2014 \u20a6${price}\nShop from my store: ${url}`;
+    const nav = typeof navigator === 'undefined' ? null : navigator;
+    if (nav?.share) {
+      try {
+        await nav.share({ title: product.name, text });
+        return;
+      } catch (error) {
+        if ((error as { name?: string })?.name === 'AbortError') return;
+      }
+    }
+    try {
+      if (nav?.clipboard?.writeText) {
+        await nav.clipboard.writeText(text);
+        this.ui.success('Product caption and link copied');
+        return;
+      }
+    } catch {
+      /* fall through */
+    }
+    this.ui.info('Could not open sharing. Open your storefront and share from the product page.');
   }
 
   confirmReceipt(receipt: StoreReceipt): void {

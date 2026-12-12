@@ -14,6 +14,7 @@ import {
   storeProductMedia,
 } from '../store.service';
 import { CartService } from '../cart/cart.service';
+import { ProductShareService } from '../share/product-share.service';
 
 @Component({
   selector: 'async-store-product',
@@ -29,12 +30,15 @@ export class StoreProductComponent implements OnInit {
   private readonly seo = inject(SeoService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly cart = inject(CartService);
+  private readonly productShare = inject(ProductShareService);
 
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
   protected readonly detail = signal<StoreProductDetail | null>(null);
   protected readonly addMessage = signal<string | null>(null);
   protected readonly differentStore = signal<string | null>(null);
+  protected readonly shareMessage = signal<string | null>(null);
+  protected readonly sharing = signal(false);
 
   protected readonly store = computed(() => this.detail()?.store ?? null);
   protected readonly product = computed(() => this.detail()?.product ?? null);
@@ -124,11 +128,31 @@ export class StoreProductComponent implements OnInit {
   }
 
   protected share(): void {
-    const url = window.location.href;
-    const done = () => undefined;
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(url).then(done, done);
-    }
+    const store = this.store();
+    const product = this.product();
+    if (!store || !product || this.sharing()) return;
+    this.sharing.set(true);
+    this.shareMessage.set(null);
+    this.storesApi.getProductShare(store.slug, product.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: async (response) => {
+          const result = await this.productShare.share(response.data);
+          this.sharing.set(false);
+          if (result === 'cancelled') return;
+          this.shareMessage.set(
+            result === 'copied'
+              ? 'Caption and product link copied. Paste it into your WhatsApp status.'
+              : result === 'shared'
+                ? 'Share sheet opened. Choose WhatsApp, Instagram or another app.'
+                : 'Could not open sharing. Try copying the product link instead.',
+          );
+        },
+        error: () => {
+          this.sharing.set(false);
+          this.shareMessage.set('Could not prepare this share. Please try again.');
+        },
+      });
   }
 
   private load(slug: string, productId: string): void {

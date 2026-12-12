@@ -150,9 +150,9 @@ export class SellProductComponent implements OnInit {
   ));
 
   protected readonly pageTitle = computed(() => {
-    if (this.tab() === 'new') return this.editingId() ? 'Edit product' : 'Sell a product';
+    if (this.tab() === 'new') return this.editingId() ? 'Edit product' : 'List a new product';
     if (this.tab() === 'orders') return 'Supplier orders';
-    return 'Manage products';
+    return 'Manage supplied products';
   });
 
   protected readonly pageMeta = computed(() => {

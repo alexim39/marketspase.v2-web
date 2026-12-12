@@ -93,6 +93,26 @@ export interface StoreProductDetail {
   product: StoreProductPublic;
 }
 
+export interface StoreProductShare {
+  title: string;
+  description: string;
+  caption: string;
+  price: number;
+  priceLabel: string;
+  currency: string;
+  image: string;
+  storeName: string;
+  storeSlug: string;
+  productId: string;
+  productUrl: string;
+  shareUrl: string;
+}
+
+export interface StoreProductShareEnvelope {
+  success: boolean;
+  data: StoreProductShare;
+}
+
 export interface StoreListEnvelope {
   success: boolean;
   data: StorePublic[];

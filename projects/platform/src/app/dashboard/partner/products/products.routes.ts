@@ -10,7 +10,7 @@ export const ProductsRoutes: Routes = [
     path: '',
     pathMatch: 'full',
     loadComponent: () => import('./catalog/index.component').then((r) => r.ProductCatalogIndexComponent),
-    title: 'Products - Shop for use or resale',
+    title: 'Browse marketplace - Shop for use or resale',
   },
   {
     path: 'eshop',
@@ -21,18 +21,18 @@ export const ProductsRoutes: Routes = [
     path: 'sell',
     data: { supplierTab: 'new' },
     loadComponent: () => import('./sell/sell.component').then((r) => r.SellProductComponent),
-    title: 'Sell a product - MarketSpase',
+    title: 'List a new product - MarketSpase',
   },
   {
     path: 'manage',
     data: { supplierTab: 'products' },
     loadComponent: () => import('./sell/sell.component').then((r) => r.SellProductComponent),
-    title: 'Manage products - MarketSpase',
+    title: 'Manage supplied products - MarketSpase',
   },
   {
     path: 'my-store',
     loadComponent: () => import('./my-store/index.component').then((r) => r.MyStoreIndexComponent),
-    title: 'My store - Publish and manage your public shop',
+    title: 'My storefront - Publish and manage your public shop',
   },
   {
     path: 'store-orders',
@@ -42,17 +42,17 @@ export const ProductsRoutes: Routes = [
   {
     path: 'order-history',
     loadComponent: () => import('./purchases/index.component').then((r) => r.PurchasesIndexComponent),
-    title: 'My orders - Track and reorder products',
+    title: 'My purchases - Track and reorder products',
   },
   {
     path: 'guides',
     loadComponent: () => import('./guides/index.component').then((r) => r.ProductGuidesIndexComponent),
-    title: 'Product guides - Buying, delivery and support',
+    title: 'Buying & selling guides - Buying, resale, delivery and payouts',
   },
   {
     path: 'resell',
     loadComponent: () => import('./resale/index.component').then((r) => r.ResaleHubIndexComponent),
-    title: 'Resell - Partner pricing and margin',
+    title: 'Find products to resell - Partner pricing and margin',
   },
   {
     path: ':id',
