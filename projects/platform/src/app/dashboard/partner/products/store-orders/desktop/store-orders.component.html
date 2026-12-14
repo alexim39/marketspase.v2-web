@@ -14,6 +14,22 @@
       <p class="subtitle">Fulfil customer orders, add tracking and start the escrow release clock when delivery is complete.</p>
     </div>
     <div class="head-actions">
+      <label class="statement-control">
+        <span>Statement</span>
+        <select [value]="statementPeriod()" (change)="statementPeriod.set($any($event.target).value)" aria-label="Statement period">
+          <option value="this-month">This month</option>
+          <option value="last-month">Last month</option>
+          <option value="last-30">Last 30 days</option>
+        </select>
+      </label>
+      <button mat-stroked-button type="button" (click)="downloadStatement()" [disabled]="statementBusy()">
+        <mat-icon aria-hidden="true">receipt_long</mat-icon>
+        {{ statementBusy() ? 'Preparing…' : 'Download' }}
+      </button>
+      <button mat-stroked-button type="button" (click)="exportCsv()" [disabled]="filteredOrders().length === 0">
+        <mat-icon aria-hidden="true">download</mat-icon>
+        Export CSV
+      </button>
       <button mat-stroked-button type="button" (click)="reload()" [disabled]="loading()">
         <mat-icon aria-hidden="true">refresh</mat-icon>
         Refresh

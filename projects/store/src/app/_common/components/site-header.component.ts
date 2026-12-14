@@ -18,7 +18,9 @@ import { CartService } from '../../store/cart/cart.service';
         </a>
 
         <nav class="desktop-nav" aria-label="Primary navigation">
+          <a routerLink="/shop" routerLinkActive="active">Shop</a>
           <a routerLink="/stores" routerLinkActive="active">Find a store</a>
+          <a routerLink="/orders" routerLinkActive="active">My orders</a>
           <a routerLink="/support" routerLinkActive="active">Support</a>
           <a routerLink="/cart" routerLinkActive="active" class="cart-link">
             <mat-icon aria-hidden="true">shopping_bag</mat-icon>
@@ -47,7 +49,9 @@ import { CartService } from '../../store/cart/cart.service';
 
       @if (menuOpen()) {
         <nav id="store-mobile-nav" class="mobile-nav" aria-label="Mobile navigation">
+          <a routerLink="/shop" (click)="close()">Shop products</a>
           <a routerLink="/stores" (click)="close()">Find a store</a>
+          <a routerLink="/orders" (click)="close()">My orders</a>
           <a routerLink="/support" (click)="close()">Support</a>
           <a routerLink="/cart" (click)="close()" class="cart-link">
             <mat-icon aria-hidden="true">shopping_bag</mat-icon>

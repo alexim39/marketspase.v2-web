@@ -25,6 +25,16 @@
   flex-wrap: wrap;
 }
 
+.head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.head-actions button,
+.head-actions a { min-height: 40px; font-size: 0.74rem; }
+
 .section-head h2 {
   margin: 2px 0 0;
   font-size: 1.12rem;
@@ -266,6 +276,61 @@
   white-space: nowrap;
 }
 
+.product-copy .product-metrics {
+  color: var(--ms-primary-strong);
+  font-size: 0.64rem;
+}
+
+.product-copy .variant-summary {
+  color: var(--ms-text-muted);
+  font-size: 0.64rem;
+  font-style: italic;
+}
+
+.variant-price { font-size: 0.78rem; color: var(--ms-primary-strong); }
+
+.low-stock {
+  width: fit-content;
+  margin-top: 2px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--ms-warning-soft);
+  color: var(--ms-warning);
+  font-size: 0.58rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.low-stock-editor {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 4px;
+}
+.low-stock-editor input {
+  width: 42px;
+  min-height: 26px;
+  padding: 0 5px;
+  border: 1px solid var(--ms-line);
+  border-radius: 6px;
+  background: var(--ms-surface);
+  color: var(--ms-text);
+  font: inherit;
+  font-size: 0.68rem;
+}
+.low-stock-editor button {
+  min-height: 26px;
+  padding: 0 6px;
+  border: 1px solid var(--ms-line);
+  border-radius: 6px;
+  background: var(--ms-surface-2);
+  color: var(--ms-text-muted);
+  font: inherit;
+  font-size: 0.62rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 .status-cell {
   display: flex;
 }
@@ -350,6 +415,17 @@
   display: flex;
   align-items: center;
   gap: 5px;
+  flex-wrap: wrap;
+}
+
+.price-input--compare {
+  flex-basis: 100%;
+  height: 30px;
+}
+
+.price-input--compare > span {
+  font-size: 0.62rem;
+  text-transform: uppercase;
 }
 
 .price-input {

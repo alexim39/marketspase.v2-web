@@ -5,10 +5,21 @@
       <h2>Your listings</h2>
       <p class="meta">{{ products().length }} {{ products().length === 1 ? 'product' : 'products' }} · {{ counts().published }} live · {{ counts().paused }} paused</p>
     </div>
-    <a mat-flat-button color="primary" routerLink="/dashboard/products/resell">
-      <mat-icon aria-hidden="true">add</mat-icon>
-      Add stock
-    </a>
+    <div class="head-actions">
+      <button mat-stroked-button type="button" (click)="exportProductsCsv()" [disabled]="bulkBusy() || products().length === 0">
+        <mat-icon aria-hidden="true">download</mat-icon>
+        Export
+      </button>
+      <button mat-stroked-button type="button" (click)="csvInput.click()" [disabled]="bulkBusy()">
+        <mat-icon aria-hidden="true">upload_file</mat-icon>
+        Import
+      </button>
+      <input #csvInput type="file" accept=".csv,text/csv" hidden (change)="importProductsCsv($event)">
+      <a mat-flat-button color="primary" routerLink="/dashboard/products/resell">
+        <mat-icon aria-hidden="true">add</mat-icon>
+        Add stock
+      </a>
+    </div>
   </header>
 
   @if (products().length === 0) {
@@ -86,6 +97,13 @@
                 <span class="product-copy">
                   <strong>{{ product.name }}</strong>
                   <small>{{ product.category }}</small>
+                  @if (product.variants?.length) {
+                    <small class="variant-summary">{{ product.optionName }} · {{ product.variants.length }} values</small>
+                  }
+                  <small class="product-metrics">{{ product.views ?? 0 }} views · {{ product.revenue ?? 0 | currency:'₦':'symbol':'1.0-0' }} sales</small>
+                  @if (product.stock > 0 && product.stock <= (product.lowStockThreshold || 5)) {
+                    <span class="low-stock">Low stock</span>
+                  }
                 </span>
               </div>
 
@@ -94,7 +112,10 @@
               </div>
 
               <div class="stock-cell" role="cell" [class.is-out]="product.stock <= 0">
-                @if (product.supplier?.type === 'partner') {
+                @if (product.variants?.length) {
+                  <strong>{{ product.stock }}</strong>
+                  <small>across {{ product.variants.length }} values</small>
+                } @else if (product.supplier?.type === 'partner') {
                   <div class="stock-editor">
                     <input
                       type="number"
@@ -113,27 +134,58 @@
                   <strong>{{ product.stock }}</strong>
                   <small>units</small>
                 }
+                <span class="low-stock-editor">
+                  <input
+                    type="number"
+                    min="0"
+                    [value]="lowStockFor(product)"
+                    (input)="setLowStock(product.id, $any($event.target).value)"
+                    [attr.aria-label]="'Low-stock alert level for ' + product.name"
+                  >
+                  <button type="button" (click)="saveLowStock(product)" [disabled]="busyId() === product.id" title="Save low-stock alert level">Alert</button>
+                </span>
               </div>
 
               <div class="price-cell" role="cell">
-                <span class="price-input">
-                  <span aria-hidden="true">₦</span>
-                  <input
-                    type="number"
-                    inputmode="decimal"
-                    min="0"
-                    step="0.01"
-                    [value]="priceFor(product)"
-                    (input)="setPrice(product.id, $any($event.target).value)"
-                    [attr.aria-label]="'Retail price of ' + product.name"
-                  >
-                </span>
-                <button mat-stroked-button type="button" (click)="saveListing(product)" [disabled]="busyId() === product.id">
-                  {{ busyId() === product.id ? 'Saving…' : 'Save' }}
-                </button>
+                @if (product.variants?.length) {
+                  <strong class="variant-price">From {{ product.retailPrice | currency:'₦':'symbol':'1.0-0' }}</strong>
+                } @else {
+                  <span class="price-input">
+                    <span aria-hidden="true">₦</span>
+                    <input
+                      type="number"
+                      inputmode="decimal"
+                      min="0"
+                      step="0.01"
+                      [value]="priceFor(product)"
+                      (input)="setPrice(product.id, $any($event.target).value)"
+                      [attr.aria-label]="'Retail price of ' + product.name"
+                    >
+                  </span>
+                  <span class="price-input price-input--compare">
+                    <span aria-hidden="true">Was</span>
+                    <input
+                      type="number"
+                      inputmode="decimal"
+                      min="0"
+                      step="0.01"
+                      [value]="compareAtFor(product)"
+                      (input)="setCompareAt(product.id, $any($event.target).value)"
+                      [attr.aria-label]="'Compare-at price of ' + product.name"
+                      placeholder="Optional"
+                    >
+                  </span>
+                  <button mat-stroked-button type="button" (click)="saveListing(product)" [disabled]="busyId() === product.id">
+                    {{ busyId() === product.id ? 'Saving…' : 'Save' }}
+                  </button>
+                }
               </div>
 
               <div class="action-cell" role="cell">
+                <button mat-stroked-button type="button" (click)="openVariants(product)">
+                  <mat-icon aria-hidden="true">tune</mat-icon>
+                  Options
+                </button>
                 @if (product.status === 'published') {
                   <button mat-stroked-button type="button" (click)="shareListing(product)">
                     <mat-icon aria-hidden="true">ios_share</mat-icon>
@@ -167,5 +219,13 @@
         </p>
       }
     }
+  }
+
+  @if (variantProduct(); as product) {
+    <async-store-variants-editor
+      [product]="product"
+      (closed)="closeVariants()"
+      (saved)="variantsSaved()"
+    />
   }
 </section>

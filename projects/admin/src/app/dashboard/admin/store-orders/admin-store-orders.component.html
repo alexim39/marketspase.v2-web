@@ -330,7 +330,7 @@
                 <div class="info-card">
                   @for (item of order.items; track item.storeProductId) {
                     <div class="price-line">
-                      <span>{{ item.quantity }} × {{ item.name }}</span>
+                      <span>{{ item.quantity }} × {{ item.name }}@if (item.variantLabel) { · {{ item.variantLabel }} }</span>
                       <strong>{{ money(item.lineTotal) }}</strong>
                     </div>
                   }

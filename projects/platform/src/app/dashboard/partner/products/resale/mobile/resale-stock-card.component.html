@@ -47,7 +47,7 @@
         <mat-icon aria-hidden="true">{{ outOfStock(product) ? 'block' : (isPartnerProduct(product) ? 'add_business' : 'add_shopping_cart') }}</mat-icon>
         {{ outOfStock(product) ? 'Out of stock' : (isPartnerProduct(product) ? (addingToStore() === product._id ? 'Adding…' : 'Add to my store') : 'Add to resale cart') }}
       </button>
-      <button mat-stroked-button type="button" class="share-btn" (click)="share(product)" aria-label="Copy share caption">
+      <button mat-stroked-button type="button" class="share-btn" (click)="share(product)" [attr.aria-label]="'Share or copy a caption for ' + product.name">
         <mat-icon aria-hidden="true">share</mat-icon>
       </button>
     </div>

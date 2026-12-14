@@ -54,8 +54,9 @@ export const NEW_NAV_PRIMARY: NavPrimary[] = [
     children: [
       { label: 'Browse marketplace', link: '/dashboard/products', exact: true, title: 'Shop products for personal use or resale' },
       { label: 'Find products to resell', link: '/dashboard/products/resell', title: 'Choose approved products for your storefront and keep the margin' },
-      { label: 'My storefront', link: '/dashboard/products/my-store', title: 'Publish and manage your public shop' },
+      { label: 'My store', link: '/dashboard/products/my-store', title: 'Performance, products and settings for your public shop' },
       { label: 'Store orders', link: '/dashboard/products/store-orders', title: 'Fulfil customer orders and track escrow' },
+      { label: 'Store customers', link: '/dashboard/prospects/customer-leads', title: 'Customers who checked out in your store' },
       { label: 'My purchases', link: '/dashboard/products/order-history', title: 'Orders you placed, delivery and reorder' },
       {
         label: 'Products I supply',
@@ -80,7 +81,6 @@ export const NEW_NAV_PRIMARY: NavPrimary[] = [
       { label: 'All prospects', link: '/dashboard/prospects/pipeline', title: 'Every prospect and their current stage' },
       { label: 'Follow-up reminders', link: '/dashboard/prospects/reminders', title: 'Follow-up promises due' },
       { label: 'Deal board', link: '/dashboard/prospects/board', title: 'Move deals forward' },
-      { label: 'Store customers', link: '/dashboard/prospects/customer-leads', title: 'Customers who checked out in your store' },
     ],
   },
   {

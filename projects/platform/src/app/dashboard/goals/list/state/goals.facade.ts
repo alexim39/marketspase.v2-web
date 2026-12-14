@@ -438,7 +438,7 @@ export class GoalsFacade {
       case 'conversion': return 'Prospects moved to Converted in your pipeline.';
       case 'new_prospects': return 'New prospects added to your pipeline.';
       case 'follow_ups': return 'Prospects with at least one logged follow-up.';
-      case 'training': return 'Confirmed IPO, QSG and SMO stamps.';
+      case 'training': return 'Confirmed Orientation, Selling and Sales OS stamps.';
       default: return '';
     }
   }

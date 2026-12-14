@@ -1,12 +1,13 @@
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize } from 'rxjs';
 import { StoreService } from '../../../../../core/store/store.service';
 import { StoreCustomerLead } from '../../../../../core/store/store.models';
 import { ApiError, userError } from '../../../../../core/http/api-error';
 
 const STATUSES = ['New', 'Contacted', 'Qualified', 'Converted', 'Closed'] as const;
 
-export type CustomerSegment = 'all' | 'new' | 'repeat' | 'dormant' | 'loyal';
+export type CustomerSegment = 'all' | 'new' | 'repeat' | 'dormant' | 'loyal' | 'abandoned';
 
 export interface CustomerSegmentOption {
   id: CustomerSegment;
@@ -32,7 +33,7 @@ export class CustomerLeadsFacade {
   readonly statusCounts = signal<Record<string, number>>({});
   readonly summary = signal<{
     totalLeads: number; repeatCustomers: number; paidOrders: number; revenue: number; newThisMonth: number;
-    segments?: { new: number; repeat: number; dormant: number; loyal: number };
+    segments?: { new: number; repeat: number; dormant: number; loyal: number; abandoned?: number };
   } | null>(null);
   readonly query = signal('');
   readonly status = signal('');
@@ -42,6 +43,10 @@ export class CustomerLeadsFacade {
   readonly selected = signal<StoreCustomerLead | null>(null);
   readonly draftStatus = signal<StoreCustomerLead['status']>('New');
   readonly draftNotes = signal('');
+  readonly communicationChannel = signal<'whatsapp' | 'email' | 'call' | 'note'>('note');
+  readonly communicationOutcome = signal<'connected' | 'no_answer' | 'interested' | 'ordered' | 'not_interested' | 'other'>('connected');
+  readonly communicationNote = signal('');
+  readonly loggingConversation = signal(false);
   readonly hasNext = computed(() => this.pageIndex() + this.pageSize < this.total());
   readonly pageCount = computed(() => Math.max(1, Math.ceil(this.total() / this.pageSize)));
   readonly pageNumber = computed(() => this.pageIndex() + 1);
@@ -59,6 +64,7 @@ export class CustomerLeadsFacade {
       { id: 'repeat', label: 'Repeat', icon: 'repeat', count: segments?.repeat ?? 0 },
       { id: 'loyal', label: 'Loyal', icon: 'workspace_premium', count: segments?.loyal ?? 0 },
       { id: 'dormant', label: 'Reorder due', icon: 'schedule', count: segments?.dormant ?? 0 },
+      { id: 'abandoned', label: 'Checkout follow-up', icon: 'shopping_cart_checkout', count: segments?.abandoned ?? 0 },
     ];
   });
   readonly segmentLabel = computed(() => {
@@ -171,6 +177,9 @@ export class CustomerLeadsFacade {
     this.selected.set(row);
     this.draftStatus.set(row.status);
     this.draftNotes.set(row.partnerNotes ?? '');
+    this.communicationChannel.set('note');
+    this.communicationOutcome.set('connected');
+    this.communicationNote.set('');
     this.notice.set(null);
   }
 
@@ -214,6 +223,35 @@ export class CustomerLeadsFacade {
         },
         error: () => { /* tracking is best-effort */ },
       });
+  }
+
+  logConversation(): void {
+    const customer = this.selected();
+    if (!customer || this.loggingConversation()) return;
+    this.loggingConversation.set(true);
+    this.notice.set(null);
+    this.store.recordCustomerCommunication(customer.id, {
+      channel: this.communicationChannel(),
+      outcome: this.communicationOutcome(),
+      note: this.communicationNote().trim(),
+    }).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => this.loggingConversation.set(false)),
+    ).subscribe({
+      next: (res) => {
+        const fresh = res.data;
+        this.rows.update((rows) => rows.map((item) => (item.id === fresh.id ? fresh : item)));
+        this.selected.set(fresh);
+        this.communicationNote.set('');
+        this.notice.set('Conversation logged.');
+      },
+      error: (err: ApiError) => this.error.set(userError(err)),
+    });
+  }
+
+  communicationLabel(entry: { channel: string; outcome: string }): string {
+    const channel = entry.channel === 'note' ? 'Note' : entry.channel.charAt(0).toUpperCase() + entry.channel.slice(1);
+    return `${channel} · ${entry.outcome.replaceAll('_', ' ')}`;
   }
 
   segmentFor(row: StoreCustomerLead): { label: string; tone: 'new' | 'repeat' | 'loyal' | 'dormant' } {

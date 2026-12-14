@@ -1,0 +1,178 @@
+<section class="feedback-grid">
+  <article class="feedback-card dp-card">
+    <header class="panel-head">
+      <div>
+        <p class="eyebrow">Product Q&amp;A</p>
+        <h2>Customer questions</h2>
+      </div>
+      @if (pendingQuestionCount() > 0) {
+        <span class="count-pill">{{ pendingQuestionCount() }} waiting</span>
+      }
+    </header>
+
+    @if (questions().length === 0) {
+      <p class="empty">No questions yet. Shoppers can ask from any product page.</p>
+    } @else {
+      <div class="feedback-list">
+        @for (question of questions(); track question.id) {
+          <article class="item" [class.is-hidden]="question.status === 'hidden'">
+            <div class="item-head">
+              <span class="thumb">
+                @if (question.productImage) {
+                  <img [src]="imageUrl(question.productImage)" alt="" loading="lazy">
+                } @else {
+                  <mat-icon aria-hidden="true">inventory_2</mat-icon>
+                }
+              </span>
+              <div class="item-copy">
+                <strong>{{ question.customerName }}</strong>
+                <small>{{ question.productName }} · {{ question.createdAt | date:'mediumDate' }}</small>
+              </div>
+              <span [class]="'status status--' + question.status">{{ questionStatusLabel(question) }}</span>
+            </div>
+
+            <p class="question">{{ question.question }}</p>
+
+            @if (question.answer && question.status === 'answered') {
+              <div class="answer">
+                <strong>Your public answer</strong>
+                <p>{{ question.answer }}</p>
+              </div>
+            }
+
+            <label class="answer-box">
+              <span>{{ question.answer ? 'Edit your answer' : 'Write an answer' }}</span>
+              <textarea
+                rows="3"
+                maxlength="1000"
+                [value]="questionDraftFor(question)"
+                (input)="setQuestionDraft(question, $any($event.target).value)"
+                placeholder="Share delivery, sizing or product details."
+              ></textarea>
+            </label>
+
+            <div class="item-actions">
+              <button
+                mat-flat-button
+                color="primary"
+                type="button"
+                (click)="saveQuestionAnswer(question)"
+                [disabled]="questionBusyId() === question.id"
+              >
+                {{ questionBusyId() === question.id ? 'Saving…' : question.answer ? 'Update answer' : 'Publish answer' }}
+              </button>
+              @if (question.status === 'hidden') {
+                <button
+                  mat-stroked-button
+                  type="button"
+                  (click)="setQuestionStatus(question, 'pending')"
+                  [disabled]="questionBusyId() === question.id"
+                >
+                  Restore
+                </button>
+              } @else {
+                <button
+                  mat-stroked-button
+                  type="button"
+                  (click)="setQuestionStatus(question, 'hidden')"
+                  [disabled]="questionBusyId() === question.id"
+                >
+                  Hide
+                </button>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </article>
+
+  <article class="feedback-card dp-card">
+    <header class="panel-head">
+      <div>
+        <p class="eyebrow">Customer feedback</p>
+        <h2>Latest reviews</h2>
+      </div>
+    </header>
+
+    @if (reviews().length === 0) {
+      <p class="empty">No reviews yet. Review requests go out after delivery.</p>
+    } @else {
+      <div class="feedback-list">
+        @for (review of reviews(); track review.id) {
+          <article class="item">
+            <div class="item-head">
+              <span class="thumb">
+                @if (review.productImage) {
+                  <img [src]="imageUrl(review.productImage)" alt="" loading="lazy">
+                } @else {
+                  <mat-icon aria-hidden="true">inventory_2</mat-icon>
+                }
+              </span>
+              <div class="item-copy">
+                <strong>{{ review.customerName }}</strong>
+                <small>{{ review.productName }} · {{ review.createdAt | date:'mediumDate' }}</small>
+              </div>
+              <span class="review-rating"><mat-icon aria-hidden="true">star</mat-icon>{{ review.rating }}</span>
+            </div>
+
+            @if (review.title) { <strong class="review-title">{{ review.title }}</strong> }
+            @if (review.body) { <p class="question">{{ review.body }}</p> }
+
+            @if (review.media?.length) {
+              <div class="review-thumbs">
+                @for (media of review.media; track media.url) {
+                  @if (media.type === 'video') {
+                    <video [src]="media.url" [poster]="media.thumbnailUrl" muted playsinline preload="metadata"></video>
+                  } @else {
+                    <img [src]="media.url" alt="" loading="lazy">
+                  }
+                }
+              </div>
+            }
+
+            @if (review.partnerReply?.body) {
+              <div class="answer">
+                <strong>Your public reply</strong>
+                <p>{{ review.partnerReply?.body }}</p>
+              </div>
+            }
+
+            <label class="answer-box">
+              <span>{{ review.partnerReply?.body ? 'Edit your reply' : 'Reply publicly' }}</span>
+              <textarea
+                rows="3"
+                maxlength="800"
+                [value]="replyFor(review)"
+                (input)="setReplyDraft(review, $any($event.target).value)"
+                placeholder="Thank the buyer or explain how you resolved their concern."
+              ></textarea>
+            </label>
+
+            <div class="item-actions">
+              <button
+                mat-flat-button
+                color="primary"
+                type="button"
+                (click)="saveReply(review)"
+                [disabled]="replyBusyId() === review.id"
+              >
+                {{ replyBusyId() === review.id ? 'Saving…' : review.partnerReply?.body ? 'Update reply' : 'Publish reply' }}
+              </button>
+              @if (review.partnerReply?.body) {
+                <button
+                  mat-stroked-button
+                  type="button"
+                  (click)="setReplyDraft(review, ''); saveReply(review)"
+                  [disabled]="replyBusyId() === review.id"
+                >
+                  Remove reply
+                </button>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </article>
+</section>

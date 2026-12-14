@@ -104,11 +104,11 @@ import { ApiError } from '../../../core/http/api-error';
           @if (teamSummary(); as s) {
             <p class="muted">{{ s.fullyCertified }} fully certified · {{ s.inProgress }} in progress · {{ s.notStarted }} not started@if (teamCapped()) { · showing first {{ team().length }} of {{ teamTotal() }} }</p>
           } @else {
-            <p class="muted">Your downline — who has finished IPO / QSG / SMO / Leadership.</p>
+            <p class="muted">Your downline — who has finished Orientation / Selling / Sales OS / Leadership.</p>
           }
           @if (team().length > 0) {
             <table>
-              <tr><th>Member</th><th>Depth</th><th>Overall</th><th>Certs</th><th>IPO</th><th>QSG</th><th>SMO</th><th>Leadership</th></tr>
+              <tr><th>Member</th><th>Depth</th><th>Overall</th><th>Certs</th><th>Orientation</th><th>Selling</th><th>Sales OS</th><th>Leadership</th></tr>
               @for (m of team().slice(0, 50); track m.partnerId) {
                 <tr class="member-row" (click)="toggleMember(m)" (keydown.enter)="toggleMember(m)" tabindex="0">
                   <td><button mat-button>{{ m.member?.name ?? m.partnerId.slice(-6) }}</button></td>

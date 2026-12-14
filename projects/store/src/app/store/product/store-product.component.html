@@ -43,22 +43,86 @@
           <section class="info">
             <p class="eyebrow">{{ p.category || 'Product' }}</p>
             <h1>{{ p.name }}</h1>
-            @if (p.supplier?.type === 'partner') {
-              <span class="partner-fulfil">Fulfilled by the partner who listed this product</span>
+            @if (p.ratingCount > 0) {
+              <a class="rating-line" href="#reviews">
+                <span class="stars" aria-hidden="true">
+                  @for (star of stars(p.ratingAvg); track $index) {
+                    <mat-icon>{{ star ? 'star' : 'star_border' }}</mat-icon>
+                  }
+                </span>
+                <strong>{{ p.ratingAvg | number:'1.1-1' }}</strong>
+                <span>({{ p.ratingCount }} {{ p.ratingCount === 1 ? 'review' : 'reviews' }})</span>
+              </a>
             }
             <p class="summary">{{ p.shortDesc }}</p>
 
             <div class="price-row">
-              <strong>{{ p.retailPrice | currency:'₦':'symbol':'1.0-0' }}</strong>
-              @if (p.stock > 0) {
-                <span class="stock ok">In stock</span>
+              <strong>{{ displayPrice() | currency:'₦':'symbol':'1.0-0' }}</strong>
+              @if (displayCompareAt() > displayPrice()) {
+                <span class="compare-price">{{ displayCompareAt() | currency:'₦':'symbol':'1.0-0' }}</span>
+                <span class="save-badge">Save {{ discountPercent() }}%</span>
+              }
+              @if (displayStock() > 0) {
+                <span class="stock ok">{{ displayStock() }} in stock</span>
               } @else {
                 <span class="stock out">Out of stock</span>
               }
             </div>
 
+            @if (s.paused) {
+              <div class="paused-note" role="status">
+                <mat-icon aria-hidden="true">pause_circle</mat-icon>
+                <div>
+                  <strong>This store is temporarily paused.</strong>
+                  <p>{{ s.pauseNote || 'Please check back soon or contact the store.' }}</p>
+                </div>
+              </div>
+            }
+
+            @if (variants().length > 0) {
+              <div class="variant-picker" role="group" [attr.aria-label]="p.optionName || 'Product option'">
+                <span class="variant-label">{{ p.optionName || 'Choose an option' }}</span>
+                <div class="variant-values">
+                  @for (option of firstValues(); track option.value) {
+                    <button
+                      type="button"
+                      class="variant-chip"
+                      [class.is-active]="selectedVariant()?.value === option.value"
+                      [attr.aria-pressed]="selectedVariant()?.value === option.value"
+                      [disabled]="!option.available"
+                      (click)="selectFirst(option.value)"
+                    >
+                      {{ option.value }}
+                      @if (!option.available) { <small>Sold out</small> }
+                    </button>
+                  }
+                </div>
+              </div>
+
+              @if (p.optionName2 && secondValues().length > 0) {
+                <div class="variant-picker" role="group" [attr.aria-label]="p.optionName2">
+                  <span class="variant-label">{{ p.optionName2 }}</span>
+                  <div class="variant-values">
+                    @for (option of secondValues(); track option.value) {
+                      <button
+                        type="button"
+                        class="variant-chip"
+                        [class.is-active]="selectedVariant()?.value2 === option.value"
+                        [attr.aria-pressed]="selectedVariant()?.value2 === option.value"
+                        [disabled]="!option.available"
+                        (click)="selectSecond(option.value)"
+                      >
+                        {{ option.value }}
+                        @if (!option.available) { <small>Sold out</small> }
+                      </button>
+                    }
+                  </div>
+                </div>
+              }
+            }
+
             <div class="order-box">
-              @if (p.stock > 0) {
+              @if (canBuy()) {
                 <button class="btn primary" type="button" (click)="addToCart()">
                   <mat-icon aria-hidden="true">shopping_bag</mat-icon> Add to cart
                 </button>
@@ -72,12 +136,17 @@
                 <p class="order-note">
                   Secure Paystack checkout. Payment is held in escrow until delivery plus the return window.
                 </p>
+              } @else if (s.paused) {
+                <p class="order-note">Checkout is paused while this store is away.</p>
+                <a class="btn ghost" [routerLink]="['/', s.slug]">Back to store</a>
+              } @else if (needsVariant()) {
+                <p class="order-note">Choose a {{ p.optionName || 'option' }} to continue.</p>
               } @else {
                 <p class="order-note">This product is currently out of stock. Check the store for alternatives.</p>
                 <a class="btn ghost" [routerLink]="['/', s.slug]">Back to store</a>
               }
               @if (whatsappLink()) {
-                <a class="btn ghost" [href]="whatsappLink()" target="_blank" rel="noopener">Ask the partner</a>
+                <a class="btn ghost" [href]="whatsappLink()" target="_blank" rel="noopener" (click)="trackWhatsapp()">Ask a question</a>
               }
               <button class="btn ghost" type="button" (click)="share()" [disabled]="sharing()">
                 <mat-icon aria-hidden="true">ios_share</mat-icon>
@@ -107,8 +176,15 @@
             <div class="info-grid">
               <div>
                 <span>Delivery</span>
-                <p>{{ s.deliveryNote || 'Delivery details are confirmed with the partner.' }}</p>
-                <p class="fee-line">{{ s.deliveryFee > 0 ? (s.deliveryFee | currency:'₦':'symbol':'1.0-0') + ' delivery fee' : 'Free delivery' }}</p>
+                <p>{{ s.deliveryEstimate || s.deliveryNote || 'Delivery details are confirmed with the partner.' }}</p>
+                @if (s.pickupEnabled) {
+                  <p class="fee-line">Pickup available{{ s.pickupAddress ? ' · ' + s.pickupAddress : '' }}</p>
+                } @else {
+                  <p class="fee-line">{{ s.deliveryFee > 0 ? (s.deliveryFee | currency:'₦':'symbol':'1.0-0') + ' delivery fee' : 'Free delivery' }}</p>
+                }
+                @if (s.freeDeliveryThreshold > 0) {
+                  <p class="fee-line">Free delivery over {{ s.freeDeliveryThreshold | currency:'₦':'symbol':'1.0-0' }}</p>
+                }
               </div>
               <div><span>Returns</span><p>{{ s.returnPolicy || 'Contact the partner before ordering.' }}</p></div>
             </div>
@@ -119,6 +195,155 @@
           <section class="description">
             <p class="eyebrow">About this product</p>
             <div class="prose" [innerHTML]="p.description"></div>
+          </section>
+        }
+
+        <section class="reviews" id="reviews" aria-labelledby="product-reviews-title">
+          <div class="reviews-head">
+            <div>
+              <p class="eyebrow">Verified buyers</p>
+              <h2 id="product-reviews-title">Customer reviews</h2>
+            </div>
+            @if (reviews(); as r) {
+              @if (r.ratingCount > 0) {
+                <span class="reviews-summary">
+                  <strong>{{ r.ratingAvg | number:'1.1-1' }}</strong>
+                  <span class="stars" aria-hidden="true">
+                    @for (star of stars(r.ratingAvg); track $index) {
+                      <mat-icon>{{ star ? 'star' : 'star_border' }}</mat-icon>
+                    }
+                  </span>
+                  <small>{{ r.ratingCount }} {{ r.ratingCount === 1 ? 'review' : 'reviews' }}</small>
+                </span>
+              }
+            }
+          </div>
+
+          @if (reviews()?.reviews?.length) {
+            <div class="review-list">
+              @for (review of reviews()!.reviews; track review.id) {
+                <article class="review-card">
+                  <header>
+                    <span class="review-avatar">{{ review.customerName.slice(0, 1) }}</span>
+                    <div>
+                      <strong>{{ review.customerName }}</strong>
+                      <small>{{ reviewDate(review.createdAt) }}</small>
+                    </div>
+                    <span class="stars" aria-label="{{ review.rating }} out of 5">
+                      @for (star of stars(review.rating); track $index) {
+                        <mat-icon>{{ star ? 'star' : 'star_border' }}</mat-icon>
+                      }
+                    </span>
+                  </header>
+                  @if (review.title) { <h3>{{ review.title }}</h3> }
+                  @if (review.body) { <p>{{ review.body }}</p> }
+                  @if (review.media?.length) {
+                    <div class="review-media">
+                      @for (media of review.media; track media.url) {
+                        @if (media.type === 'video') {
+                          <video [src]="media.url" [poster]="media.thumbnailUrl" controls playsinline preload="metadata"></video>
+                        } @else {
+                          <img [src]="media.url" [alt]="'Review photo for ' + p.name" loading="lazy">
+                        }
+                      }
+                    </div>
+                  }
+                  @if (review.partnerReply?.body) {
+                    <div class="partner-reply">
+                      <span><mat-icon aria-hidden="true">storefront</mat-icon> Reply from {{ s.name }}</span>
+                      <p>{{ review.partnerReply?.body }}</p>
+                    </div>
+                  }
+                </article>
+              }
+            </div>
+          } @else {
+            <p class="review-empty">No reviews yet. Buyers can review this product after delivery.</p>
+          }
+        </section>
+
+        <section class="questions" id="questions" aria-labelledby="product-questions-title">
+          <div class="reviews-head">
+            <div>
+              <p class="eyebrow">Before you buy</p>
+              <h2 id="product-questions-title">Questions &amp; answers</h2>
+            </div>
+          </div>
+
+          <div class="qa-grid">
+            <div class="qa-list">
+              @if (questions().length > 0) {
+                @for (item of questions(); track item.id) {
+                  <article class="qa-card">
+                    <span class="qa-label">Q</span>
+                    <div>
+                      <p class="qa-question">{{ item.question }}</p>
+                      <small>{{ item.customerName }} · {{ reviewDate(item.answeredAt || item.createdAt) }}</small>
+                    </div>
+                    <span class="qa-label is-answer">A</span>
+                    <div>
+                      <p class="qa-answer">{{ item.answer }}</p>
+                      <small>Answered by {{ s.name }}</small>
+                    </div>
+                  </article>
+                }
+              } @else {
+                <p class="review-empty">No questions answered yet. Ask this store below.</p>
+              }
+            </div>
+
+            <form class="question-form" (submit)="askQuestion($event)">
+              <h3>Ask the store</h3>
+              <p>Questions are answered publicly so other shoppers can benefit.</p>
+              <label>
+                <span>Your name</span>
+                <input maxlength="80" [value]="questionName()" (input)="questionName.set($any($event.target).value)" placeholder="Ada O." required>
+              </label>
+              <label>
+                <span>Email <small>Optional, never shown</small></span>
+                <input type="email" maxlength="254" [value]="questionEmail()" (input)="questionEmail.set($any($event.target).value)" placeholder="you@example.com">
+              </label>
+              <label>
+                <span>Your question</span>
+                <textarea rows="4" maxlength="500" [value]="questionText()" (input)="questionText.set($any($event.target).value)" placeholder="Does this come in a larger size?" required></textarea>
+              </label>
+              @if (questionError(); as message) {
+                <p class="question-note is-error" role="alert">{{ message }}</p>
+              }
+              @if (questionMessage(); as message) {
+                <p class="question-note" role="status">{{ message }}</p>
+              }
+              <button class="btn primary" type="submit" [disabled]="questionBusy()">
+                {{ questionBusy() ? 'Sending…' : 'Send question' }}
+              </button>
+            </form>
+          </div>
+        </section>
+
+        @if (related().length > 0) {
+          <section class="related" aria-labelledby="related-title">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">More from {{ s.name }}</p>
+                <h2 id="related-title">You may also like</h2>
+              </div>
+              <a class="text-link" [routerLink]="['/', s.slug]">Visit store <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+            </div>
+            <div class="related-grid">
+              @for (item of related(); track item.id) {
+                <a class="related-card" [routerLink]="['/', s.slug, 'product', item.id]">
+                  <span class="related-image">
+                    @if (image(item)) {
+                      <img [src]="image(item)" [alt]="item.name" loading="lazy">
+                    } @else {
+                      <mat-icon aria-hidden="true">inventory_2</mat-icon>
+                    }
+                  </span>
+                  <strong>{{ item.name }}</strong>
+                  <span class="related-price">{{ item.retailPrice | currency:'₦':'symbol':'1.0-0' }}</span>
+                </a>
+              }
+            </div>
           </section>
         }
 

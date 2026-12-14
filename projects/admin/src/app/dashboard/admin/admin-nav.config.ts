@@ -97,6 +97,12 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         keywords: ['escrow', 'settlements', 'payouts', 'fees', 'releases'],
       },
       {
+        label: 'Store reviews',
+        link: '/store-reviews',
+        icon: 'reviews',
+        keywords: ['reviews', 'ratings', 'feedback', 'moderation'],
+      },
+      {
         label: 'Products',
         link: '/products',
         icon: 'inventory_2',

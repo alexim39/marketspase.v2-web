@@ -41,7 +41,7 @@
       <div class="form-grid">
         <label class="field field--wide">
           <span>Course title</span>
-          <input [value]="newTitle()" (input)="newTitle.set($any($event.target).value)" maxlength="120" placeholder="e.g. IPO Foundations 2027" />
+          <input [value]="newTitle()" (input)="newTitle.set($any($event.target).value)" maxlength="120" placeholder="e.g. Product Selling Essentials 2027" />
         </label>
         <label class="field field--wide">
           <span>Short tagline</span>
@@ -51,9 +51,9 @@
           <span>Rank credit</span>
           <select [value]="newMilestone() ?? ''" (change)="newMilestone.set($any($event.target).value || null)">
             <option value="">No rank credit — elective</option>
-            <option value="ipo">IPO</option>
-            <option value="qsg">QSG</option>
-            <option value="smo">SMO</option>
+            <option value="ipo">Orientation</option>
+            <option value="qsg">Selling</option>
+            <option value="smo">Sales OS</option>
             <option value="leadership">Leadership</option>
           </select>
         </label>
@@ -169,9 +169,9 @@
                 <span>Rank credit</span>
                 <select [value]="courseMilestone() ?? ''" (change)="courseMilestone.set($any($event.target).value || null)">
                   <option value="">No rank credit — elective</option>
-                  <option value="ipo">IPO</option>
-                  <option value="qsg">QSG</option>
-                  <option value="smo">SMO</option>
+                  <option value="ipo">Orientation</option>
+                  <option value="qsg">Selling</option>
+                  <option value="smo">Sales OS</option>
                   <option value="leadership">Leadership</option>
                 </select>
               </label>

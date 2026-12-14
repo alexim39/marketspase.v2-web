@@ -11,6 +11,8 @@ import {
   AdminStoreReturnsEnvelope,
   AdminStoreSettingsEnvelope,
   AdminStoreSummary,
+  AdminStoreReviewEnvelope,
+  AdminStoreReviewsEnvelope,
 } from './admin-store.models';
 
 @Injectable({ providedIn: 'root' })
@@ -65,6 +67,15 @@ export class AdminStoreService {
   returns(status?: string): Observable<AdminStoreReturnsEnvelope> {
     const suffix = status ? `?status=${encodeURIComponent(status)}` : '';
     return this.api.get<AdminStoreReturnsEnvelope>(`v1/admin/store-returns${suffix}`);
+  }
+
+  reviews(status?: 'approved' | 'hidden'): Observable<AdminStoreReviewsEnvelope> {
+    const suffix = status ? `?status=${encodeURIComponent(status)}` : '';
+    return this.api.get<AdminStoreReviewsEnvelope>(`v1/admin/store-reviews${suffix}`);
+  }
+
+  moderateReview(id: string, status: 'approved' | 'hidden', reason = ''): Observable<AdminStoreReviewEnvelope> {
+    return this.api.patch<AdminStoreReviewEnvelope>(`v1/admin/store-reviews/${id}`, { status, reason });
   }
 
   refundReturn(returnId: string, reason: string, adminNote = ''): Observable<AdminStoreReturnEnvelope> {

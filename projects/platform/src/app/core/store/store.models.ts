@@ -18,7 +18,19 @@ export interface StoreProfile {
   youtube: string;
   deliveryNote: string;
   deliveryFee: number;
+  freeDeliveryThreshold: number;
+  pickupEnabled: boolean;
+  pickupAddress: string;
+  deliveryEstimate: string;
+  deliveryZones: Array<{ states: string[]; fee: number }>;
   returnPolicy: string;
+  paused: boolean;
+  pauseNote: string;
+  recoveryEnabled: boolean;
+  recoveryDelayHours: number;
+  reviewRequestEnabled: boolean;
+  reviewRequestDelayDays: number;
+  lowStockAlertsEnabled: boolean;
   status: StoreStatus;
   autoPublish: boolean;
   productCount?: number;
@@ -36,8 +48,35 @@ export interface StoreProduct {
   category: string;
   shortDesc: string;
   retailPrice: number;
+  compareAtPrice: number;
+  optionName: string;
+  optionName2?: string;
+  variants: Array<{
+    id: string;
+    value: string;
+    value2?: string;
+    price: number;
+    compareAtPrice: number;
+    stock: number;
+    soldCount: number;
+    media?: Array<{
+      type: 'image' | 'video';
+      url: string;
+      thumbnailUrl?: string;
+      width?: number | null;
+      height?: number | null;
+      duration?: number | null;
+      order?: number;
+    }>;
+  }>;
   stock: number;
+  lowStockThreshold: number;
   soldCount: number;
+  ratingAvg: number;
+  ratingCount: number;
+  views?: number;
+  revenue?: number;
+  paidUnits?: number;
   status: StoreListingStatus;
   supplier?: {
     id: string | null;
@@ -89,6 +128,18 @@ export interface StoreProductsEnvelope {
   success: boolean;
   message?: string;
   data: StoreProduct[];
+}
+
+export interface StoreProductImportResult {
+  updated: number;
+  total: number;
+  errors: Array<{ row: number; message: string }>;
+}
+
+export interface StoreProductImportEnvelope {
+  success: boolean;
+  message?: string;
+  data: StoreProductImportResult;
 }
 
 export interface StoreReceiptsEnvelope {
@@ -150,6 +201,8 @@ export interface StoreOrderSummary {
     name: string;
     image: string;
     category: string;
+    variantId?: string;
+    variantLabel?: string;
     unitPrice: number;
     quantity: number;
     lineTotal: number;
@@ -183,6 +236,8 @@ export interface StoreOrderSummary {
     releaseAt: string | null;
     releasedAt: string | null;
   };
+  deliveryMethod?: 'delivery' | 'pickup';
+  shareChannel?: string;
   fulfilment: {
     courier: string;
     trackingNumber: string;
@@ -283,6 +338,14 @@ export interface StoreCustomerLead {
   lastOutreachAt?: string | null;
   lastOutreachChannel?: string;
   outreachCount?: number;
+  recoverySentAt?: string | null;
+  recoveredAt?: string | null;
+  communications?: Array<{
+    channel: 'whatsapp' | 'email' | 'call' | 'note';
+    outcome: 'connected' | 'no_answer' | 'interested' | 'ordered' | 'not_interested' | 'other';
+    note: string;
+    at: string | null;
+  }>;
 }
 
 export interface StoreCustomerLeadsEnvelope {
@@ -314,4 +377,121 @@ export interface StoreCustomerLeadEnvelope {
   success: boolean;
   message?: string;
   data: StoreCustomerLead;
+}
+
+export interface StoreAnalytics {
+  days: number;
+  store: { slug: string; name: string; status: string };
+  visits: number;
+  productViews: number;
+  addToCart: number;
+  paidOrders: number;
+  grossSales: number;
+  earnings: number;
+  deliveryFees: number;
+  conversion: number | null;
+  repeatRate: number | null;
+  repeatCustomers: number;
+  customers: number;
+  recoveredCustomers?: number;
+  averageOrder: number;
+  tasks: {
+    pendingFulfilment: number;
+    lowStock: number;
+    abandonedCheckouts: number;
+  };
+  topProducts: Array<{
+    id: string;
+    name: string;
+    image: string;
+    units: number;
+    revenue: number;
+    views: number;
+  }>;
+  channels: Array<{
+    channel: string;
+    visits: number;
+    orders: number;
+    revenue: number;
+  }>;
+  currency: string;
+}
+
+export interface StoreAnalyticsEnvelope {
+  success: boolean;
+  data: StoreAnalytics;
+}
+
+export interface StoreReview {
+  id: string;
+  productId: string;
+  productName: string;
+  productImage: string;
+  customerName: string;
+  rating: number;
+  title: string;
+  body: string;
+  media?: Array<{
+    type: 'image' | 'video';
+    url: string;
+    thumbnailUrl: string;
+    width?: number | null;
+    height?: number | null;
+    duration?: number | null;
+  }>;
+  partnerReply?: {
+    body: string;
+    repliedAt: string | null;
+  } | null;
+  status: 'approved' | 'hidden';
+  createdAt: string | null;
+}
+
+export interface StoreReviewsEnvelope {
+  success: boolean;
+  data: StoreReview[];
+}
+
+export interface StoreReviewEnvelope {
+  success: boolean;
+  message?: string;
+  data: StoreReview;
+}
+
+export interface StoreQuestion {
+  id: string;
+  productId: string;
+  productName: string;
+  productImage: string;
+  customerName: string;
+  customerEmail?: string;
+  question: string;
+  answer: string;
+  status: 'pending' | 'answered' | 'hidden';
+  createdAt: string | null;
+  answeredAt: string | null;
+}
+
+export interface StoreQuestionsEnvelope {
+  success: boolean;
+  data: StoreQuestion[];
+}
+
+export interface StoreQuestionEnvelope {
+  success: boolean;
+  message?: string;
+  data: StoreQuestion;
+}
+
+export interface StoreMediaUploadEnvelope {
+  success: boolean;
+  message?: string;
+  data: {
+    type: 'image' | 'video';
+    url: string;
+    thumbnailUrl: string;
+    width: number | null;
+    height: number | null;
+    duration: number | null;
+  };
 }

@@ -286,7 +286,7 @@
 /* ── Section navigation ────────────────────────────────────────────────── */
 .section-nav {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 3px;
   margin: 12px 0;
   padding: 4px;
@@ -322,6 +322,26 @@
   width: 19px;
   height: 19px;
   font-size: 19px;
+}
+
+.section-nav .tab-count {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  display: grid;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--ms-warning);
+  color: var(--ms-ink-text);
+  font-size: 0.56rem;
+  font-weight: 800;
+}
+
+.section-nav button {
+  position: relative;
 }
 
 /* ── States ────────────────────────────────────────────────────────────── */

@@ -69,4 +69,33 @@ export class CustomerLeadsDesktopComponent implements OnInit {
   protected closeDetail(): void {
     this.facade.selected.set(null);
   }
+
+  protected exportCustomers(): void {
+    if (typeof document === 'undefined') return;
+    const escape = (value: unknown) => `"${String(value ?? '').replaceAll('"', '""')}"`;
+    const rows = [
+      ['Name', 'Phone', 'Email', 'City', 'State', 'Consent', 'Status', 'Paid orders', 'Checkouts', 'Lifetime value', 'Last order'],
+      ...this.facade.rows().map((row) => [
+        row.name,
+        row.phone,
+        row.email,
+        row.city,
+        row.state,
+        row.consentToContact ? 'yes' : 'no',
+        row.status,
+        row.paidOrders,
+        row.checkoutCount,
+        row.totalSpent,
+        row.lastPaidAt,
+      ]),
+    ];
+    const csv = rows.map((row) => row.map(escape).join(',')).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `store-customers-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
 }

@@ -4,24 +4,24 @@
       <div>
         <p class="eyebrow">Training coverage</p>
         <h2 id="training-title">{{ facade.trainingStats().percent }}% fully trained</h2>
-        <p>IPO, QSG and SMO completion across the loaded activation board.</p>
+        <p>Orientation, Selling and Sales OS completion across the loaded activation board.</p>
       </div>
       <span class="count-badge">{{ facade.trainingStats().fullyTrained }}/{{ facade.trainingStats().total }}</span>
     </header>
 
     <div class="training-list">
       <div class="training-row">
-        <div class="training-copy"><span>IPO</span><small>{{ facade.trainingStats().ipo }} of {{ facade.trainingStats().total }} confirmed</small></div>
+        <div class="training-copy"><span>Orientation</span><small>{{ facade.trainingStats().ipo }} of {{ facade.trainingStats().total }} confirmed</small></div>
         <div class="training-track"><span [style.width.%]="percent(facade.trainingStats().ipo)"></span></div>
         <strong>{{ percent(facade.trainingStats().ipo) }}%</strong>
       </div>
       <div class="training-row">
-        <div class="training-copy"><span>QSG</span><small>{{ facade.trainingStats().qsg }} of {{ facade.trainingStats().total }} confirmed</small></div>
+        <div class="training-copy"><span>Selling</span><small>{{ facade.trainingStats().qsg }} of {{ facade.trainingStats().total }} confirmed</small></div>
         <div class="training-track"><span [style.width.%]="percent(facade.trainingStats().qsg)"></span></div>
         <strong>{{ percent(facade.trainingStats().qsg) }}%</strong>
       </div>
       <div class="training-row">
-        <div class="training-copy"><span>SMO</span><small>{{ facade.trainingStats().smo }} of {{ facade.trainingStats().total }} confirmed</small></div>
+        <div class="training-copy"><span>Sales OS</span><small>{{ facade.trainingStats().smo }} of {{ facade.trainingStats().total }} confirmed</small></div>
         <div class="training-track"><span [style.width.%]="percent(facade.trainingStats().smo)"></span></div>
         <strong>{{ percent(facade.trainingStats().smo) }}%</strong>
       </div>

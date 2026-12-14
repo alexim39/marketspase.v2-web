@@ -7,13 +7,18 @@ export interface AdminStoreSummary {
   banner: string;
   status: 'draft' | 'published' | 'suspended';
   deliveryFee: number;
+  paused?: boolean;
+  pauseNote?: string;
   suspensionReason?: string;
   suspendedAt?: string | null;
   productCount: number;
   publishedCount: number;
   stockUnits: number;
+  lowStockCount?: number;
   orderCount: number;
   paidOrders: number;
+  paidRevenue?: number;
+  lastOrderAt?: string | null;
   partner?: {
     id: string;
     username: string;
@@ -58,6 +63,8 @@ export interface AdminStoreOrder {
     name: string;
     image: string;
     category: string;
+    variantId?: string;
+    variantLabel?: string;
     unitPrice: number;
     quantity: number;
     lineTotal: number;
@@ -87,6 +94,8 @@ export interface AdminStoreOrder {
     releaseAt: string | null;
     releasedAt: string | null;
   };
+  deliveryMethod?: 'delivery' | 'pickup';
+  shareChannel?: string;
   fulfilment: {
     courier: string;
     trackingNumber: string;
@@ -194,4 +203,45 @@ export interface AdminStoreReturnEnvelope {
   success: boolean;
   message?: string;
   data: AdminStoreReturn;
+}
+
+export interface AdminStoreReview {
+  id: string;
+  productId: string;
+  productName: string;
+  productImage: string;
+  customerName: string;
+  rating: number;
+  title: string;
+  body: string;
+  media?: Array<{
+    type: 'image' | 'video';
+    url: string;
+    thumbnailUrl: string;
+    width?: number | null;
+    height?: number | null;
+    duration?: number | null;
+  }>;
+  partnerReply?: {
+    body: string;
+    repliedAt: string | null;
+  } | null;
+  status: 'approved' | 'hidden';
+  createdAt: string | null;
+  storeId: string;
+  partnerId: string;
+  orderId: string;
+  hiddenReason: string;
+  moderatedAt: string | null;
+}
+
+export interface AdminStoreReviewsEnvelope {
+  success: boolean;
+  data: AdminStoreReview[];
+}
+
+export interface AdminStoreReviewEnvelope {
+  success: boolean;
+  message?: string;
+  data: AdminStoreReview;
 }

@@ -46,14 +46,23 @@
     </header>
 
     <section class="ms-store-page conversion-strip" aria-label="Store facts">
-      <div><strong>{{ products().length }}</strong><span>products ready</span></div>
+      <div><strong>{{ products().length }}</strong><span>products</span></div>
       <div><strong>{{ totalSold() }}</strong><span>products sold</span></div>
-      <div><strong>{{ categories().length }}</strong><span>collections</span></div>
       <div><strong>{{ s.deliveryFee > 0 ? (s.deliveryFee | currency:'₦':'symbol':'1.0-0') : 'Free' }}</strong><span>delivery</span></div>
+      <div><strong>{{ s.deliveryEstimate || 'Tracked' }}</strong><span>delivery estimate</span></div>
       <div><strong>Secure</strong><span>checkout</span></div>
     </section>
 
     <main class="ms-store-page store-main">
+      @if (s.paused) {
+        <div class="paused-banner" role="status">
+          <mat-icon aria-hidden="true">pause_circle</mat-icon>
+          <div>
+            <strong>This store is temporarily paused.</strong>
+            <p>{{ s.pauseNote || 'Browsing is open, but checkout is unavailable right now.' }}</p>
+          </div>
+        </div>
+      }
       @if (hasBestSellers()) {
         <section class="collection-section" aria-label="Popular right now">
           <div class="section-head">
@@ -77,9 +86,6 @@
                 <span class="product-copy">
                   <small>{{ categoryLabel(product.category) }}</small>
                   <strong>{{ product.name }}</strong>
-                  @if (product.supplier?.type === 'partner') {
-                    <span class="partner-fulfil">Partner fulfilled</span>
-                  }
                   <span class="price">{{ product.retailPrice | currency:'₦':'symbol':'1.0-0' }}</span>
                 </span>
               </a>
@@ -137,9 +143,6 @@
                 <span class="product-copy">
                   <small>{{ categoryLabel(product.category) }}</small>
                   <strong>{{ product.name }}</strong>
-                  @if (product.supplier?.type === 'partner') {
-                    <span class="partner-fulfil">Partner fulfilled</span>
-                  }
                   @if (product.soldCount > 0) { <span class="sold-note">{{ product.soldCount }} sold</span> }
                   <span class="price">{{ product.retailPrice | currency:'₦':'symbol':'1.0-0' }}</span>
                 </span>
@@ -159,7 +162,12 @@
         <div>
           <p class="eyebrow">Delivery</p>
           <p>{{ s.deliveryNote || 'Delivery details are confirmed with the partner after you order.' }}</p>
-          <p class="fee-line">{{ s.deliveryFee > 0 ? (s.deliveryFee | currency:'₦':'symbol':'1.0-0') + ' delivery fee' : 'Free delivery' }}</p>
+          @if (s.deliveryEstimate) { <p class="fee-line">{{ s.deliveryEstimate }}</p> }
+          @if (s.freeDeliveryThreshold > 0) {
+            <p class="fee-line">Free delivery over {{ s.freeDeliveryThreshold | currency:'₦':'symbol':'1.0-0' }}</p>
+          } @else {
+            <p class="fee-line">{{ s.deliveryFee > 0 ? (s.deliveryFee | currency:'₦':'symbol':'1.0-0') + ' delivery fee' : 'Free delivery' }}</p>
+          }
         </div>
         <div>
           <p class="eyebrow">Returns</p>

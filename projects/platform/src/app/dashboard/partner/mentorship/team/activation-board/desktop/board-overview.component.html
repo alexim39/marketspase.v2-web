@@ -5,24 +5,24 @@
         <div>
           <p class="eyebrow">Training coverage</p>
           <h2 id="training-title">{{ facade.trainingStats().percent }}% fully trained</h2>
-          <p>IPO, QSG and SMO confirmation across the loaded activation board.</p>
+          <p>Orientation, Selling and Sales OS confirmation across the loaded activation board.</p>
         </div>
         <span class="count-badge">{{ facade.trainingStats().fullyTrained }}/{{ facade.trainingStats().total }}</span>
       </header>
 
       <div class="training-list">
         <div class="training-row">
-          <div class="training-copy"><span>IPO</span><small>{{ facade.trainingStats().ipo }} of {{ facade.trainingStats().total }} confirmed</small></div>
+          <div class="training-copy"><span>Orientation</span><small>{{ facade.trainingStats().ipo }} of {{ facade.trainingStats().total }} confirmed</small></div>
           <div class="training-track"><span [style.width.%]="percent(facade.trainingStats().ipo)"></span></div>
           <strong>{{ percent(facade.trainingStats().ipo) }}%</strong>
         </div>
         <div class="training-row">
-          <div class="training-copy"><span>QSG</span><small>{{ facade.trainingStats().qsg }} of {{ facade.trainingStats().total }} confirmed</small></div>
+          <div class="training-copy"><span>Selling</span><small>{{ facade.trainingStats().qsg }} of {{ facade.trainingStats().total }} confirmed</small></div>
           <div class="training-track"><span [style.width.%]="percent(facade.trainingStats().qsg)"></span></div>
           <strong>{{ percent(facade.trainingStats().qsg) }}%</strong>
         </div>
         <div class="training-row">
-          <div class="training-copy"><span>SMO</span><small>{{ facade.trainingStats().smo }} of {{ facade.trainingStats().total }} confirmed</small></div>
+          <div class="training-copy"><span>Sales OS</span><small>{{ facade.trainingStats().smo }} of {{ facade.trainingStats().total }} confirmed</small></div>
           <div class="training-track"><span [style.width.%]="percent(facade.trainingStats().smo)"></span></div>
           <strong>{{ percent(facade.trainingStats().smo) }}%</strong>
         </div>
@@ -143,9 +143,9 @@
       </header>
       <div class="path-steps">
         <span>Register</span><mat-icon aria-hidden="true">chevron_right</mat-icon>
-        <span>IPO</span><mat-icon aria-hidden="true">chevron_right</mat-icon>
-        <span>QSG</span><mat-icon aria-hidden="true">chevron_right</mat-icon>
-        <span>SMO</span><mat-icon aria-hidden="true">chevron_right</mat-icon>
+        <span>Orientation</span><mat-icon aria-hidden="true">chevron_right</mat-icon>
+        <span>Selling</span><mat-icon aria-hidden="true">chevron_right</mat-icon>
+        <span>Sales OS</span><mat-icon aria-hidden="true">chevron_right</mat-icon>
         <span class="path-final">Partner</span>
       </div>
       <p class="path-note"><mat-icon aria-hidden="true">info</mat-icon>Only mark a training stamp when the member has confirmed the skill. The next action follows the member’s real progress.</p>

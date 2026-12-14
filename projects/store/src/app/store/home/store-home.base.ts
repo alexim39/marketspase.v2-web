@@ -31,7 +31,7 @@ const HOME_CATEGORIES: StoreHomeCategory[] = [
   { label: 'Personal care', value: 'Personal care', icon: 'spa', note: 'Skin, scent and self-care' },
   { label: 'Wellness tech', value: 'Wellness tech', icon: 'devices', note: 'Smart tools for better days' },
   { label: 'Family health', value: 'Family health', icon: 'family_restroom', note: 'Everyday care for the home' },
-  { label: 'Style & scent', value: 'Style & scent', icon: 'checkroom', note: 'Fashion and signature fragrance' },
+  { label: 'Apparel', value: 'Apparel', icon: 'checkroom', note: 'Everyday style and accessories' },
   { label: 'Essentials', value: 'Essentials', icon: 'shopping_basket', note: 'The things you reach for daily' },
 ];
 
@@ -96,7 +96,7 @@ export abstract class StoreHomeBase implements OnInit {
   protected submitSearch(event?: Event): void {
     event?.preventDefault();
     const q = this.searchQuery().trim();
-    this.router.navigate(['/stores'], { queryParams: q ? { q } : {} });
+    this.router.navigate(['/shop'], { queryParams: q ? { q } : {} });
   }
 
   protected selectCategory(value: string): void {

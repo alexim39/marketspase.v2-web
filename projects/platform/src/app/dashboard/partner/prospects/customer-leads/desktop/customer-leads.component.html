@@ -2,7 +2,7 @@
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <a routerLink="/dashboard">Dashboard</a>
     <span aria-hidden="true">/</span>
-    <a routerLink="/dashboard/prospects/pipeline">Prospects</a>
+    <a routerLink="/dashboard/products/my-store">My store</a>
     <span aria-hidden="true">/</span>
     <span aria-current="page">Customers</span>
   </nav>
@@ -120,6 +120,11 @@
       <button type="button" class="toolbar-btn" (click)="load()" [disabled]="facade.loading()">
         <mat-icon aria-hidden="true">refresh</mat-icon>
         Refresh
+      </button>
+
+      <button type="button" class="toolbar-btn" (click)="exportCustomers()" [disabled]="facade.rows().length === 0">
+        <mat-icon aria-hidden="true">download</mat-icon>
+        Export
       </button>
 
       @if (facade.hasFilters()) {

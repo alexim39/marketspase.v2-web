@@ -190,6 +190,66 @@
         </span>
       </label>
 
+      <label class="field">
+        <span class="field-top"><span class="field-label">Free delivery over</span></span>
+        <span class="input-shell">
+          <span class="input-prefix">₦</span>
+          <input type="number" inputmode="decimal" min="0" step="0.01" [value]="form().freeDeliveryThreshold" (input)="setForm('freeDeliveryThreshold', $any($event.target).value)" placeholder="0 = off">
+        </span>
+        <small class="field-hint">Leave 0 to always charge the delivery fee.</small>
+      </label>
+
+      <label class="field">
+        <span class="field-top"><span class="field-label">Delivery estimate</span></span>
+        <span class="input-shell">
+          <input type="text" maxlength="120" [value]="form().deliveryEstimate" (input)="setForm('deliveryEstimate', $any($event.target).value)" placeholder="e.g. 1–3 working days">
+        </span>
+      </label>
+
+      <div class="field field--notes">
+        <span class="field-top"><span class="field-label">Delivery zones</span></span>
+        <small class="field-hint">Optional state-based fees. Other states pay the default delivery fee.</small>
+        @for (zone of form().deliveryZones; track $index) {
+          <div class="zone-row">
+            <input type="text" placeholder="Lagos, Abuja" [value]="zone.states" (input)="setDeliveryZone($index, 'states', $any($event.target).value)">
+            <span class="input-shell">
+              <span class="input-prefix">₦</span>
+              <input type="number" min="0" step="0.01" [value]="zone.fee" (input)="setDeliveryZone($index, 'fee', $any($event.target).value)" placeholder="Fee">
+            </span>
+            <button type="button" class="zone-remove" (click)="removeDeliveryZone($index)" aria-label="Remove delivery zone">×</button>
+          </div>
+        }
+        @if (form().deliveryZones.length < 20) {
+          <button type="button" class="zone-add" (click)="addDeliveryZone()">+ Add delivery zone</button>
+        }
+      </div>
+
+      <label class="field field--notes">
+        <span class="field-top"><span class="field-label">Pickup</span></span>
+        <span class="pickup-toggle">
+          <input type="checkbox" [checked]="form().pickupEnabled" (change)="setForm('pickupEnabled', $any($event.target).checked)">
+          <span>Allow customers to collect from your address</span>
+        </span>
+        @if (form().pickupEnabled) {
+          <span class="input-shell">
+            <input type="text" maxlength="500" [value]="form().pickupAddress" (input)="setForm('pickupAddress', $any($event.target).value)" placeholder="Pickup address">
+          </span>
+        }
+      </label>
+
+      <label class="field field--notes">
+        <span class="field-top"><span class="field-label">Store availability</span></span>
+        <span class="pickup-toggle">
+          <input type="checkbox" [checked]="form().paused" (change)="setForm('paused', $any($event.target).checked)">
+          <span>Pause the storefront and checkout</span>
+        </span>
+        @if (form().paused) {
+          <span class="input-shell">
+            <input type="text" maxlength="300" [value]="form().pauseNote" (input)="setForm('pauseNote', $any($event.target).value)" placeholder="Tell customers when you will be back">
+          </span>
+        }
+      </label>
+
       <label class="field field--notes">
         <span class="field-top">
           <span class="field-label">Return policy</span>
@@ -230,5 +290,56 @@
       <mat-icon aria-hidden="true">info</mat-icon>
       Images save automatically. Use the save bar below to apply the rest of your changes.
     </p>
+  </section>
+
+  <section class="form-card" aria-labelledby="retention-title">
+    <header class="section-head">
+      <span class="section-icon" aria-hidden="true"><mat-icon>autorenew</mat-icon></span>
+      <div>
+        <span class="section-index">06 · Retention</span>
+        <h3 id="retention-title">Recovery &amp; follow-up</h3>
+        <p>Automatic customer emails that bring buyers back and collect reviews.</p>
+      </div>
+    </header>
+
+    <div class="field-stack">
+      <label class="field">
+        <span class="field-top"><span class="field-label">Abandoned checkout email</span></span>
+        <span class="pickup-toggle">
+          <input type="checkbox" [checked]="form().recoveryEnabled" (change)="setForm('recoveryEnabled', $any($event.target).checked)">
+          <span>Email customers who started checkout but did not pay</span>
+        </span>
+      </label>
+      @if (form().recoveryEnabled) {
+        <label class="field">
+          <span class="field-top"><span class="field-label">Recovery delay (hours)</span></span>
+          <span class="input-shell">
+            <input type="number" min="1" max="168" [value]="form().recoveryDelayHours" (input)="setForm('recoveryDelayHours', $any($event.target).value)">
+          </span>
+        </label>
+      }
+      <label class="field">
+        <span class="field-top"><span class="field-label">Review request email</span></span>
+        <span class="pickup-toggle">
+          <input type="checkbox" [checked]="form().reviewRequestEnabled" (change)="setForm('reviewRequestEnabled', $any($event.target).checked)">
+          <span>Ask buyers for a review after delivery</span>
+        </span>
+      </label>
+      @if (form().reviewRequestEnabled) {
+        <label class="field">
+          <span class="field-top"><span class="field-label">Review delay (days)</span></span>
+          <span class="input-shell">
+            <input type="number" min="1" max="30" [value]="form().reviewRequestDelayDays" (input)="setForm('reviewRequestDelayDays', $any($event.target).value)">
+          </span>
+        </label>
+      }
+      <label class="field">
+        <span class="field-top"><span class="field-label">Low-stock alerts</span></span>
+        <span class="pickup-toggle">
+          <input type="checkbox" [checked]="form().lowStockAlertsEnabled" (change)="setForm('lowStockAlertsEnabled', $any($event.target).checked)">
+          <span>Notify me when a listing or option is running low</span>
+        </span>
+      </label>
+    </div>
   </section>
 </section>

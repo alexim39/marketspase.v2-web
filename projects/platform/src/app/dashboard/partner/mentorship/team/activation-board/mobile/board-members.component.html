@@ -95,9 +95,9 @@
           </div>
 
           <div class="training">
-            <span class="training-stamp" [class.done]="member.ipoDone"><mat-icon aria-hidden="true">{{ member.ipoDone ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>IPO</span>
-            <span class="training-stamp" [class.done]="member.qsgDone"><mat-icon aria-hidden="true">{{ member.qsgDone ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>QSG</span>
-            <span class="training-stamp" [class.done]="member.smoDone"><mat-icon aria-hidden="true">{{ member.smoDone ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>SMO</span>
+            <span class="training-stamp" [class.done]="member.ipoDone"><mat-icon aria-hidden="true">{{ member.ipoDone ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>Orientation</span>
+            <span class="training-stamp" [class.done]="member.qsgDone"><mat-icon aria-hidden="true">{{ member.qsgDone ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>Selling</span>
+            <span class="training-stamp" [class.done]="member.smoDone"><mat-icon aria-hidden="true">{{ member.smoDone ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>Sales OS</span>
             <span class="training-count">{{ facade.doneCount(member) }}/3</span>
           </div>
 

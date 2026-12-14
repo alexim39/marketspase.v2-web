@@ -1,0 +1,181 @@
+<section class="shop-page">
+  <header class="shop-hero">
+    <div class="ms-store-page">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a routerLink="/">Store</a>
+        <mat-icon aria-hidden="true">chevron_right</mat-icon>
+        <span>Shop</span>
+      </nav>
+
+      <div class="hero-copy">
+        <span class="hero-badge"><mat-icon aria-hidden="true">search</mat-icon> Marketplace search</span>
+        <h1>Find something good.</h1>
+        <p>Search every independent MarketSpase store by product, category or need.</p>
+
+        <form class="search-form" role="search" (submit)="search($event)">
+          <mat-icon aria-hidden="true">search</mat-icon>
+          <input
+            type="search"
+            name="q"
+            placeholder="What are you looking for?"
+            aria-label="Search products"
+            [value]="query()"
+            (input)="setQuery($any($event.target).value)"
+          />
+          <button type="submit">Search</button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <main class="ms-store-page shop-body">
+    <div class="filter-row">
+      <div class="category-chips" role="group" aria-label="Filter by category">
+        <button type="button" class="chip" [class.is-active]="!category()" (click)="clear()">All</button>
+        @for (item of categories(); track item) {
+          <button
+            type="button"
+            class="chip"
+            [class.is-active]="category() === item"
+            [attr.aria-pressed]="category() === item"
+            (click)="setCategory(item)"
+          >
+            {{ item }}
+            @if (categoryCounts()[item]) { <span class="chip-count">{{ categoryCounts()[item] }}</span> }
+          </button>
+        }
+      </div>
+
+      <label class="sort-control">
+        <span>Sort</span>
+        <select [value]="sort()" (change)="setSort($any($event.target).value)" aria-label="Sort products">
+          <option value="relevance">Recommended</option>
+          <option value="newest">Newest</option>
+          <option value="rating">Top rated</option>
+          <option value="price_asc">Price: low to high</option>
+          <option value="price_desc">Price: high to low</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="advanced-filters">
+      <label class="price-filter">
+        <span>Min ₦</span>
+        <input type="number" min="0" inputmode="numeric" placeholder="0" [value]="minPrice()" (input)="setPriceFilter('minPrice', $any($event.target).value)">
+      </label>
+      <label class="price-filter">
+        <span>Max ₦</span>
+        <input type="number" min="0" inputmode="numeric" placeholder="Any" [value]="maxPrice()" (input)="setPriceFilter('maxPrice', $any($event.target).value)">
+      </label>
+      <label class="price-filter">
+        <span>Rating</span>
+        <select [value]="minRating()" (change)="setRating($any($event.target).value)" aria-label="Minimum rating">
+          <option value="">Any rating</option>
+          <option value="4">4★ and up</option>
+          <option value="3">3★ and up</option>
+          <option value="2">2★ and up</option>
+        </select>
+      </label>
+      <button type="button" class="apply-filters" (click)="applyFilters()">Apply filters</button>
+    </div>
+
+    <div class="result-head">
+      <p>
+        @if (loading()) { Searching… }
+        @else { {{ resultCount() }} {{ resultCount() === 1 ? 'product' : 'products' }}{{ query().trim() ? ' for “' + query().trim() + '”' : '' }} }
+      </p>
+      @if (activeFilterCount() > 0) {
+        <button type="button" class="clear-link" (click)="clear()">Clear filters</button>
+      }
+    </div>
+
+    @if (didYouMean(); as suggestion) {
+      <p class="did-you-mean">
+        Did you mean
+        <button type="button" (click)="useSuggestion(suggestion)">{{ suggestion }}</button>?
+      </p>
+    }
+
+    @if (error(); as message) {
+      <div class="state-card" role="alert">
+        <mat-icon aria-hidden="true">wifi_off</mat-icon>
+        <h2>Search is taking a moment.</h2>
+        <p>{{ message }}</p>
+        <button type="button" class="btn" (click)="search()">Try again</button>
+      </div>
+    } @else if (loading()) {
+      <div class="product-grid" role="status" aria-label="Loading products">
+        @for (placeholder of [1, 2, 3, 4, 5, 6]; track placeholder) {
+          <div class="product-card skeleton-card" aria-hidden="true">
+            <div class="skeleton image"></div>
+            <div class="skeleton-copy">
+              <div class="skeleton line short"></div>
+              <div class="skeleton line"></div>
+              <div class="skeleton line medium"></div>
+            </div>
+          </div>
+        }
+      </div>
+    } @else if (products().length === 0) {
+      <div class="state-card">
+        <mat-icon aria-hidden="true">search_off</mat-icon>
+        <h2>No products found.</h2>
+        <p>Try a broader search or browse every partner store.</p>
+        <div class="state-actions">
+          <button type="button" class="btn" (click)="clear()">Clear filters</button>
+          <a class="btn ghost" routerLink="/stores">Browse stores</a>
+        </div>
+      </div>
+    } @else {
+      <div class="product-grid">
+        @for (product of products(); track product.id) {
+          <a class="product-card" [routerLink]="['/', product.store.slug, 'product', product.id]">
+            <span class="product-image">
+              @if (image(product)) {
+                <img [src]="image(product)" [alt]="product.name" loading="lazy" />
+              } @else {
+                <span class="image-fallback"><mat-icon aria-hidden="true">inventory_2</mat-icon></span>
+              }
+              @if (hasSale(product)) {
+                <span class="sale-badge">−{{ discount(product) }}%</span>
+              }
+              @if (product.stock <= 5) {
+                <span class="stock-badge">Only {{ product.stock }} left</span>
+              }
+            </span>
+            <span class="product-copy">
+              <span class="store-line">{{ product.store.name }}</span>
+              <strong>{{ product.name }}</strong>
+              <small>{{ product.shortDesc || product.category }}</small>
+              <span class="meta-line">
+                @if (product.ratingCount > 0) {
+                  <span class="rating"><mat-icon aria-hidden="true">star</mat-icon>{{ product.ratingAvg | number:'1.1-1' }} ({{ product.ratingCount }})</span>
+                } @else {
+                  <span class="rating muted">New arrival</span>
+                }
+                <span>{{ product.soldCount }} sold</span>
+              </span>
+              <span class="product-footer">
+                <span class="price">
+                  {{ product.retailPrice | currency:'₦':'symbol':'1.0-0' }}
+                  @if (hasSale(product)) {
+                    <small>{{ product.compareAtPrice | currency:'₦':'symbol':'1.0-0' }}</small>
+                  }
+                </span>
+                <span class="delivery">{{ deliveryLabel(product) }}</span>
+              </span>
+            </span>
+          </a>
+        }
+      </div>
+
+      @if (hasMore()) {
+        <div class="load-more">
+          <button type="button" class="btn ghost" (click)="loadMore()" [disabled]="loadingMore()">
+            {{ loadingMore() ? 'Loading…' : 'Load more products' }}
+          </button>
+        </div>
+      }
+    }
+  </main>
+</section>

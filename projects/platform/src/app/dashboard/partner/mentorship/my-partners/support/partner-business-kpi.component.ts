@@ -161,9 +161,9 @@ import { ApiError, userError } from '../../../../../core/http/api-error';
           <h4>Activation</h4>
           @if (activation(); as a) {
             <div class="chips">
-              <mat-chip highlighted>IPO: {{ a.ipoDone ? 'done' : 'pending' }}</mat-chip>
-              <mat-chip highlighted>QSG: {{ a.qsgDone ? 'done' : 'pending' }}</mat-chip>
-              <mat-chip highlighted>SMO: {{ a.smoDone ? 'done' : 'pending' }}</mat-chip>
+              <mat-chip highlighted>Orientation: {{ a.ipoDone ? 'done' : 'pending' }}</mat-chip>
+              <mat-chip highlighted>Selling: {{ a.qsgDone ? 'done' : 'pending' }}</mat-chip>
+              <mat-chip highlighted>Sales OS: {{ a.smoDone ? 'done' : 'pending' }}</mat-chip>
             </div>
             <p class="next"><strong>Next:</strong> {{ a.nextAction }}</p>
           } @else {

@@ -63,7 +63,7 @@ const ADMIN_ROUTES = [
   /^\/$/,
   /^\/signin$/,
   /^\/dashboard$/,
-  /^\/(?:roles|automation|partner-pipeline|pages|orders|stores|store-orders|store-settlements|activation|growth|feature-adoption|recurring-revenue|compensation|training-quizzes|audit|recycle-bin|tickets|moderation|rank-groups|broadcast|ora|subscriptions|bonuses|tutorials|weekly-videos|settings|products|partner-products)$/,
+  /^\/(?:roles|automation|partner-pipeline|pages|orders|stores|store-orders|store-settlements|store-reviews|activation|growth|feature-adoption|recurring-revenue|compensation|training-quizzes|audit|recycle-bin|tickets|moderation|rank-groups|broadcast|ora|subscriptions|bonuses|tutorials|weekly-videos|settings|products|partner-products)$/,
   /^\/summaries\/(?:overview|people|finance|commerce|growth|support|content|communications)$/,
   /^\/finance\/transactions$/,
   /^\/members\/[^/]+$/,

@@ -99,6 +99,45 @@ import { CustomerLeadsFacade } from '../state/customer-leads.facade';
             }
           </section>
 
+          <section class="info-card">
+            <h3><mat-icon aria-hidden="true">forum</mat-icon> Conversations</h3>
+            <div class="conv-form">
+              <select [value]="communicationChannel()" (change)="communicationChannel.set($any($event.target).value)" aria-label="Conversation channel">
+                <option value="note">Note</option>
+                <option value="whatsapp">WhatsApp</option>
+                <option value="call">Call</option>
+                <option value="email">Email</option>
+              </select>
+              <select [value]="communicationOutcome()" (change)="communicationOutcome.set($any($event.target).value)" aria-label="Conversation outcome">
+                <option value="connected">Connected</option>
+                <option value="no_answer">No answer</option>
+                <option value="interested">Interested</option>
+                <option value="ordered">Ordered</option>
+                <option value="not_interested">Not interested</option>
+                <option value="other">Other</option>
+              </select>
+              <input maxlength="500" [value]="communicationNote()" (input)="communicationNote.set($any($event.target).value)" placeholder="What was discussed?" aria-label="Conversation note">
+              <button mat-flat-button color="primary" type="button" (click)="logConversation()" [disabled]="loggingConversation()">
+                {{ loggingConversation() ? 'Saving…' : 'Log' }}
+              </button>
+            </div>
+            @if (customer.communications?.length) {
+              <ul class="conv-list">
+                @for (entry of customer.communications!.slice(-5).reverse(); track entry.at + entry.channel + entry.outcome) {
+                  <li>
+                    <div>
+                      <strong>{{ communicationLabel(entry) }}</strong>
+                      @if (entry.note) { <p>{{ entry.note }}</p> }
+                    </div>
+                    <small>{{ entry.at ? (entry.at | date:'short') : '' }}</small>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="muted">No conversations logged yet.</p>
+            }
+          </section>
+
           <section class="form-card">
             <h3><mat-icon aria-hidden="true">tune</mat-icon> Pipeline status</h3>
             <div class="status-grid" role="group" aria-label="Pipeline status">
@@ -175,6 +214,15 @@ import { CustomerLeadsFacade } from '../state/customer-leads.facade';
     .info-card p:last-child { margin-bottom: 0; }
     .info-card .muted { color: var(--ms-text-muted); font-size: 0.73rem; }
     .info-card blockquote { margin: 7px 0 0; padding: 7px 9px; border-left: 3px solid var(--ms-primary); border-radius: 0 8px 8px 0; background: var(--ms-canvas); color: var(--ms-text-muted); font-size: 0.9rem; line-height: 1.5; }
+    .conv-form { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+    .conv-form input { grid-column: 1 / -1; }
+    .conv-form select, .conv-form input { min-height: 42px; padding: 0 9px; border: 1px solid var(--ms-line); border-radius: 10px; background: var(--ms-surface-2); color: var(--ms-text); font: inherit; font-size: 0.86rem; }
+    .conv-form button { grid-column: 1 / -1; min-height: 42px; }
+    .conv-list { display: flex; flex-direction: column; gap: 7px; margin: 11px 0 0; padding: 0; list-style: none; }
+    .conv-list li { display: flex; justify-content: space-between; gap: 8px; padding-top: 7px; border-top: 1px solid var(--ms-line); }
+    .conv-list strong { font-size: 0.8rem; text-transform: capitalize; }
+    .conv-list p { margin: 2px 0 0; color: var(--ms-text-muted); font-size: 0.76rem; }
+    .conv-list small { flex: none; color: var(--ms-text-muted); font-size: 0.66rem; }
     .notes-title { margin-top: 13px !important; }
     .status-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 5px; }
     .status-option { min-height: 40px; padding: 5px 7px; border: 1px solid var(--ms-line); border-radius: 10px; background: var(--ms-surface-2); color: var(--ms-text); font: inherit; font-size: 0.73rem; font-weight: 650; cursor: pointer; }
@@ -217,9 +265,15 @@ export class CustomerDetailSheetComponent {
   protected readonly statuses = this.facade.statuses;
   protected readonly draftStatus = this.facade.draftStatus;
   protected readonly draftNotes = this.facade.draftNotes;
+  protected readonly communicationChannel = this.facade.communicationChannel;
+  protected readonly communicationOutcome = this.facade.communicationOutcome;
+  protected readonly communicationNote = this.facade.communicationNote;
+  protected readonly loggingConversation = this.facade.loggingConversation;
 
   protected load(): void { this.facade.load(); }
   protected save(): void { this.facade.save(); }
+  protected logConversation(): void { this.facade.logConversation(); }
+  protected communicationLabel(entry: { channel: string; outcome: string }): string { return this.facade.communicationLabel(entry); }
   protected initial(row: StoreCustomerLead): string { return this.facade.initial(row); }
   protected segmentFor(row: StoreCustomerLead) { return this.facade.segmentFor(row); }
   protected averageOrder(row: StoreCustomerLead): string { return this.facade.averageOrder(row); }

@@ -1,4 +1,4 @@
-import { CartService } from './cart.service';
+import { CartService, cartLineKey } from './cart.service';
 
 const store = { slug: 'ada', name: 'Ada Store', deliveryFee: 1500 };
 const coffee = {
@@ -7,6 +7,8 @@ const coffee = {
   name: 'Liven Coffee',
   image: 'liven-coffee.PNG',
   category: 'Wellness drinks',
+  variantId: '',
+  variantLabel: '',
   unitPrice: 18000,
   stock: 5,
 };
@@ -55,7 +57,7 @@ describe('CartService', () => {
   it('clears the store when the last line is removed', () => {
     const cart = new CartService();
     cart.addItem(coffee, store);
-    cart.remove(coffee.storeProductId);
+    cart.remove(cartLineKey(coffee.storeProductId, coffee.variantId));
 
     expect(cart.isEmpty()).toBeTrue();
     expect(cart.storeSlug()).toBe('');
@@ -84,9 +86,20 @@ describe('CartService', () => {
     expect(cart.groups().length).toBe(2);
     expect(cart.groups().map((group) => group.label)).toEqual(['Supplier A', 'MarketSpase']);
 
-    cart.removeItems(['listing-1']);
+    cart.removeItems([cartLineKey('listing-1', '')]);
     expect(cart.items().length).toBe(1);
     expect(cart.items()[0].storeProductId).toBe('listing-2');
     expect(cart.supplierConflict()).toBeFalse();
+  });
+
+  it('keeps two option values of the same product as separate cart lines', () => {
+    const cart = new CartService();
+    cart.addItem({ ...coffee, variantId: 'small', variantLabel: 'Small', stock: 3 }, store);
+    cart.addItem({ ...coffee, variantId: 'large', variantLabel: 'Large', stock: 2 }, store);
+
+    expect(cart.items().length).toBe(2);
+    expect(cart.items().map((item) => item.variantLabel)).toEqual(['Small', 'Large']);
+    expect(cart.itemCount()).toBe(2);
+    expect(cart.groups().length).toBe(1);
   });
 });

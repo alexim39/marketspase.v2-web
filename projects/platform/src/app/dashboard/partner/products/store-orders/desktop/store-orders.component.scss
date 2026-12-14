@@ -832,3 +832,21 @@ async-store-orders-insight {
     border-left: 0;
   }
 }
+
+.statement-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ms-text-muted);
+  font-size: 0.72rem;
+}
+.statement-control select {
+  min-height: 36px;
+  padding: 0 26px 0 8px;
+  border: 1px solid var(--ms-line);
+  border-radius: 8px;
+  background: var(--ms-surface);
+  color: var(--ms-text);
+  font: inherit;
+  font-size: 0.75rem;
+}

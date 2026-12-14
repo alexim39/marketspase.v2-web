@@ -191,6 +191,12 @@
                   @if (store.suspensionReason) {
                     <span class="suspension-line">Suspended: {{ store.suspensionReason }}</span>
                   }
+                  @if (store.paused) {
+                    <span class="health-flag is-warn">
+                      <mat-icon aria-hidden="true">pause_circle</mat-icon>
+                      Paused by partner{{ store.pauseNote ? ': ' + store.pauseNote : '' }}
+                    </span>
+                  }
 
                   @if (healthIssue(store); as issue) {
                     <span class="health-flag" [class.is-warn]="issue.tone === 'warn'">
@@ -204,6 +210,10 @@
                     <span><small>Stock</small><strong>{{ store.stockUnits | number }}</strong></span>
                     <span><small>Orders</small><strong>{{ store.orderCount | number }}</strong></span>
                     <span><small>Paid</small><strong>{{ store.paidOrders | number }}</strong></span>
+                    <span><small>Sales</small><strong>{{ (store.paidRevenue ?? 0) | currency:'₦':'symbol':'1.0-0' }}</strong></span>
+                    @if ((store.lowStockCount ?? 0) > 0) {
+                      <span class="low-stock"><small>Low stock</small><strong>{{ store.lowStockCount }}</strong></span>
+                    }
                     <span><small>Delivery</small><strong>{{ store.deliveryFee | currency: '₦' : 'symbol' : '1.0-0' }}</strong></span>
                   </span>
                 </span>

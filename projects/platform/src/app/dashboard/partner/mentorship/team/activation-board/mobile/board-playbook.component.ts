@@ -16,18 +16,18 @@ export class BoardPlaybookMobileComponent {
 
   protected readonly path = [
     { step: 'Register', caption: 'Account created and profile set up', icon: 'person_add' },
-    { step: 'IPO', caption: 'Introductory product overview confirmed', icon: 'school' },
-    { step: 'QSG', caption: 'Quick start guide confirmed', icon: 'menu_book' },
-    { step: 'SMO', caption: 'Social media overview confirmed', icon: 'campaign' },
+    { step: 'Orientation', caption: 'How the hybrid business works', icon: 'school' },
+    { step: 'Selling', caption: 'Product selling essentials confirmed', icon: 'menu_book' },
+    { step: 'Sales OS', caption: 'Weekly sales operating system confirmed', icon: 'campaign' },
     { step: 'Partner', caption: 'Fully activated partner account', icon: 'verified' },
   ];
 
   protected readonly firstWeek = [
     { label: 'Profile and goal set', caption: 'A clear first target for the member.' },
     { label: 'First prospect added', caption: 'One real conversation in the pipeline.' },
-    { label: 'IPO confirmed', caption: 'The product story is understood.' },
-    { label: 'QSG confirmed', caption: 'The first customer path is clear.' },
-    { label: 'SMO confirmed', caption: 'The member can start sharing consistently.' },
+    { label: 'Orientation confirmed', caption: 'The product story is understood.' },
+    { label: 'Selling confirmed', caption: 'The first customer path is clear.' },
+    { label: 'Sales OS confirmed', caption: 'The member can start sharing consistently.' },
     { label: 'First check-in logged', caption: 'You know exactly what to coach next.' },
   ];
 

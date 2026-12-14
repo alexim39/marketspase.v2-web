@@ -13,6 +13,7 @@ import {
   storeProductCover,
   storeProductHasVideo,
 } from '../store.service';
+import { StoreAnalyticsService } from '../analytics/store-analytics.service';
 import { scrollToSection } from '../../_common/utils/scroll-to-section';
 
 @Component({
@@ -27,6 +28,7 @@ export class StorefrontComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly storesApi = inject(StoreService);
   private readonly seo = inject(SeoService);
+  private readonly analytics = inject(StoreAnalyticsService);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly loading = signal(true);
@@ -143,12 +145,14 @@ export class StorefrontComponent implements OnInit {
   protected async shareStore(): Promise<void> {
     const store = this.store();
     if (!store) return;
-    const url = window.location.href;
+    const base = window.location.href.split('?')[0].replace(/\/+$/, '');
+    const url = `${base}?ref=share`;
     const text = `Shop ${store.name} on MarketSpase Store: ${url}`;
     const nav = typeof navigator === 'undefined' ? null : navigator;
     if (nav?.share) {
       try {
         await nav.share({ title: store.name, text, url });
+        this.analytics.track('share_click', { slug: store.slug });
         return;
       } catch (error) {
         if ((error as { name?: string })?.name === 'AbortError') return;
@@ -157,6 +161,7 @@ export class StorefrontComponent implements OnInit {
     try {
       if (nav?.clipboard?.writeText) {
         await nav.clipboard.writeText(text);
+        this.analytics.track('share_click', { slug: store.slug });
         this.shareNotice.set('Store link copied.');
         setTimeout(() => this.shareNotice.set(null), 2400);
       }
@@ -185,6 +190,7 @@ export class StorefrontComponent implements OnInit {
             path: `/${store.slug}`,
             image: store.banner || store.logo || undefined,
           });
+          this.analytics.track('store_view', { slug: store.slug });
         },
         error: (err: unknown) => {
           this.storesApi.resolveStore(slug)

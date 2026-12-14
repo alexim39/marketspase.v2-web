@@ -66,7 +66,7 @@ export const APP_RANKS: AppRankDefinition[] = [
     criteria: [
       'Complete signup and KYC',
       'Activate your account',
-      'Start IPO and QSG',
+      'Start Platform Orientation and Product Selling Essentials',
     ],
   },
   {
@@ -75,8 +75,8 @@ export const APP_RANKS: AppRankDefinition[] = [
     tagline: 'Build',
     commission: 'Levels 1–2 commission',
     criteria: [
-      'Complete IPO',
-      'Complete QSG',
+      'Complete Platform Orientation',
+      'Complete Product Selling Essentials',
       'Connect 1 personal recruit',
     ],
   },
@@ -86,7 +86,7 @@ export const APP_RANKS: AppRankDefinition[] = [
     tagline: 'Lead',
     commission: 'Levels 1–3 commission',
     criteria: [
-      'Complete SMO',
+      'Complete Sales Operating System',
       'Connect 3 personal recruits',
       'Grow 5 active team members',
     ],
@@ -97,7 +97,7 @@ export const APP_RANKS: AppRankDefinition[] = [
     tagline: 'Influence',
     commission: 'Levels 1–5 commission',
     criteria: [
-      'Complete Leadership Development',
+      'Complete Team & Sales Leadership',
       'Connect 5 personal recruits',
       'Raise 3 downline Leaders',
     ],
@@ -111,9 +111,9 @@ export const appRankIndex = (rank?: string | null): number => {
 
 /** The four training keys recorded automatically from course certificates. */
 export const TRAINING_TRACK: Array<{ key: 'ipo' | 'qsg' | 'smo' | 'leadership'; label: string; courseId: string }> = [
-  { key: 'ipo', label: 'IPO', courseId: 'ipo' },
-  { key: 'qsg', label: 'QSG', courseId: 'qsg' },
-  { key: 'smo', label: 'SMO', courseId: 'smo' },
+  { key: 'ipo', label: 'Orientation', courseId: 'ipo' },
+  { key: 'qsg', label: 'Selling', courseId: 'qsg' },
+  { key: 'smo', label: 'Sales OS', courseId: 'smo' },
   { key: 'leadership', label: 'Leadership', courseId: 'leadership' },
 ];
 

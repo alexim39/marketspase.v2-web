@@ -73,9 +73,9 @@
         <div class="hero-copy">
           <div class="hero-name-row">
             <h2>{{ s.name || s.slug }}</h2>
-            <span [class]="'store-status ' + (s.status === 'published' ? 'is-live' : s.status === 'suspended' ? 'is-suspended' : 'is-draft')">
+            <span [class]="'store-status ' + (s.paused ? 'is-draft' : s.status === 'published' ? 'is-live' : s.status === 'suspended' ? 'is-suspended' : 'is-draft')">
               <span class="status-dot" aria-hidden="true"></span>
-              {{ s.status === 'published' ? 'Live' : s.status === 'suspended' ? 'Suspended' : 'Draft' }}
+              {{ s.paused ? 'Paused' : s.status === 'published' ? 'Live' : s.status === 'suspended' ? 'Suspended' : 'Draft' }}
             </span>
           </div>
           <a class="store-url" [href]="storeUrl()" target="_blank" rel="noopener">{{ storeUrl() }}</a>
@@ -93,11 +93,6 @@
           Copy link
         </button>
       </div>
-
-      <button class="lead-link" type="button" (click)="copyLeadPageLink()">
-        <mat-icon aria-hidden="true">person_add</mat-icon>
-        Copy personal lead page link
-      </button>
 
       <div class="hero-stats">
         <button class="hero-stat" type="button" (click)="setTab('listings')">
@@ -145,6 +140,18 @@
       </button>
       <button
         type="button"
+        [class.active]="tab() === 'feedback'"
+        [attr.aria-current]="tab() === 'feedback' ? 'page' : null"
+        (click)="setTab('feedback')"
+      >
+        <mat-icon aria-hidden="true">forum</mat-icon>
+        <span>Feedback</span>
+        @if (pendingQuestionCount() > 0) {
+          <span class="tab-count">{{ pendingQuestionCount() }}</span>
+        }
+      </button>
+      <button
+        type="button"
         [class.active]="tab() === 'settings'"
         [attr.aria-current]="tab() === 'settings' ? 'page' : null"
         (click)="setTab('settings')"
@@ -158,6 +165,7 @@
       @case ('overview') { <async-store-overview /> }
       @case ('listings') { <async-store-listings /> }
       @case ('receipts') { <async-store-receipts /> }
+      @case ('feedback') { <async-store-feedback /> }
       @default { <async-store-settings /> }
     }
   }

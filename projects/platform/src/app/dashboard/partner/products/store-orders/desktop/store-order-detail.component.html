@@ -13,12 +13,17 @@
         <p class="detail-meta">
           {{ o.createdAt | date:'medium' }} · {{ totalUnits(o) }} {{ totalUnits(o) === 1 ? 'item' : 'items' }} · {{ o.customer.name }}
           · {{ o.payment.provider | titlecase }}
+          @if (o.deliveryMethod === 'pickup') { · Pickup }
         </p>
       </div>
       <div class="detail-money">
         <span>Order total</span>
         <strong>{{ o.amounts.total | currency:'₦':'symbol':'1.0-0' }}</strong>
         <small>You earn {{ o.amounts.partnerPending | currency:'₦':'symbol':'1.0-0' }}</small>
+        <button mat-stroked-button type="button" class="slip-btn" (click)="printPackingSlip(o)">
+          <mat-icon aria-hidden="true">print</mat-icon>
+          Packing slip
+        </button>
       </div>
     </header>
 
@@ -81,6 +86,7 @@
               </span>
               <span class="item-copy">
                 <strong>{{ item.name }}</strong>
+                @if (item.variantLabel) { <span>{{ item.variantLabel }}</span> }
                 <span>{{ item.quantity }} × {{ item.unitPrice | currency:'₦':'symbol':'1.0-0' }} · {{ item.category }}</span>
               </span>
               <strong class="item-total">{{ item.lineTotal | currency:'₦':'symbol':'1.0-0' }}</strong>

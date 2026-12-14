@@ -173,7 +173,7 @@ export class TeamHubFacade {
     if (!this.totalMembers()) return 'Share your referral link or start a team to begin building your downline.';
     const action = this.priorityCounts().action;
     if (action > 0) return 'Work the action queue and check in with these members before the week ends.';
-    if (this.priorityCounts().training > 0) return 'Training is the next unlock — help members finish IPO, QSG and SMO.';
+    if (this.priorityCounts().training > 0) return 'Training is the next unlock — help members finish Orientation, Selling and Sales OS.';
     return 'No urgent action right now. Keep follow-ups booked and celebrate the next activation.';
   });
 

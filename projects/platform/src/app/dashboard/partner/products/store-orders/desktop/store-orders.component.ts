@@ -1,11 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { CurrencyPipe, DatePipe, TitleCasePipe } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterModule } from '@angular/router';
 import { ErrorStateComponent } from '@marketspase/shared/ui/error-state/error-state.component';
 import { PageSkeletonComponent } from '@marketspase/shared/ui/page-skeleton/page-skeleton.component';
 import { StoreOrderSummary } from '../../../../../core/store/store.models';
+import { StoreService } from '../../../../../core/store/store.service';
+import { ApiError, userError } from '../../../../../core/http/api-error';
+import { UiFeedbackService } from '../../../../../core/ui/ui-feedback.service';
 import { StoreOrdersFacade } from '../state/store-orders.facade';
 import { StoreOrdersInsightComponent } from '../insight/store-orders-insight.component';
 import { StoreOrderDetailDesktopComponent } from './store-order-detail.component';
@@ -36,6 +41,9 @@ import { StoreOrderDetailDesktopComponent } from './store-order-detail.component
 })
 export class StoreOrdersDesktopComponent implements OnInit {
   private readonly facade = inject(StoreOrdersFacade);
+  private readonly storeApi = inject(StoreService);
+  private readonly ui = inject(UiFeedbackService);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly loading = this.facade.loading;
   protected readonly error = this.facade.error;
@@ -48,6 +56,8 @@ export class StoreOrdersDesktopComponent implements OnInit {
 
   protected readonly query = signal('');
   protected readonly selectedId = signal<string | null>(null);
+  protected readonly statementPeriod = signal<'this-month' | 'last-month' | 'last-30'>('this-month');
+  protected readonly statementBusy = signal(false);
 
   protected readonly actionOrderCount = computed(() => (
     this.orders().filter((order) => ['paid', 'processing', 'shipped'].includes(order.status)).length
@@ -78,6 +88,69 @@ export class StoreOrdersDesktopComponent implements OnInit {
   protected setFilter(filter: Parameters<StoreOrdersFacade['setFilter']>[0]): void { this.facade.setFilter(filter); }
   protected setQuery(value: string): void { this.query.set(value); }
   protected clearQuery(): void { this.query.set(''); }
+
+  protected exportCsv(): void {
+    if (typeof document === 'undefined') return;
+    const escape = (value: unknown) => `"${String(value ?? '').replaceAll('"', '""')}"`;
+    const rows = [
+      ['Order', 'Date', 'Status', 'Customer', 'Phone', 'Email', 'Items', 'Total', 'Earnings', 'Delivery'],
+      ...this.filteredOrders().map((order) => [
+        order.orderNumber,
+        order.createdAt,
+        order.status,
+        order.customer.name,
+        order.customer.phone,
+        order.customer.email,
+        order.items.map((item) => `${item.quantity}x ${item.name}`).join(' | '),
+        order.amounts.total,
+        order.amounts.partnerPending,
+        order.deliveryMethod === 'pickup' ? 'Pickup' : 'Delivery',
+      ]),
+    ];
+    const csv = rows.map((row) => row.map(escape).join(',')).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `store-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  protected downloadStatement(): void {
+    if (this.statementBusy()) return;
+    const now = new Date();
+    let from: Date;
+    let to: Date;
+    if (this.statementPeriod() === 'last-month') {
+      from = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1));
+      to = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 0, 23, 59, 59, 999));
+    } else if (this.statementPeriod() === 'last-30') {
+      to = now;
+      from = new Date(now.getTime() - 29 * 86400000);
+    } else {
+      from = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+      to = now;
+    }
+    const iso = (value: Date) => value.toISOString().slice(0, 10);
+    this.statementBusy.set(true);
+    this.storeApi.statement(iso(from), iso(to)).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => this.statementBusy.set(false)),
+    ).subscribe({
+      next: (blob) => {
+        if (typeof document === 'undefined') return;
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `marketspase-statement-${iso(from)}-${iso(to)}.csv`;
+        link.click();
+        URL.revokeObjectURL(url);
+        this.ui.success('Statement downloaded');
+      },
+      error: (err: ApiError) => this.ui.error(userError(err)),
+    });
+  }
   protected selectOrder(id: string): void { this.selectedId.set(id); }
   protected decideReturn(request: Parameters<StoreOrdersFacade['decideReturn']>[0], action: 'approve' | 'reject' | 'receive'): void {
     this.facade.decideReturn(request, action);

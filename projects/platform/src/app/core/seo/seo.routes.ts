@@ -170,7 +170,7 @@ const howToSchema = () => ({
       '@type': 'HowToStep',
       position: 3,
       name: 'Meet Ora and explore the Academy',
-      text: 'Ask Ora for your first plan and start the IPO course in the Academy.',
+      text: 'Ask Ora for your first plan and start the Platform Orientation course in the Academy.',
     },
     {
       '@type': 'HowToStep',

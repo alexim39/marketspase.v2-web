@@ -350,7 +350,7 @@ export class HomeFacade {
       { key: 'profile', label: 'Complete your profile', link: '/dashboard/settings/profiles', done: !this.profileIncomplete() },
       { key: 'prospect', label: 'Submit at least one contact/prospect', link: '/dashboard/prospects/new', done: this.hasProspect() },
       { key: 'goal', label: 'Set your first goal', link: '/dashboard/goals', done: (this.overview()?.goals.total ?? 1) > 0 },
-      { key: 'ipo', label: 'Take the IPO course', link: '/dashboard/training', done: this.ipoDone() },
+      { key: 'ipo', label: 'Take the Platform Orientation course', link: '/dashboard/training', done: this.ipoDone() },
     ];
   }
 
@@ -366,7 +366,7 @@ export class HomeFacade {
   roleFocus(): string | null {
     if (!this.journey()) return null;
     const rank = this.rankLabel();
-    if (rank === 'Partner') return 'Focus: complete IPO and QSG, then connect your first personal recruit';
+    if (rank === 'Partner') return 'Focus: complete Platform Orientation and Product Selling Essentials, then connect your first personal recruit';
     if (rank === 'Builder') return 'Focus: build your retail customer base and your frontline partners';
     if (rank === 'Leader') return 'Focus: develop Builders and lead your frontline teams';
     return 'Focus: organisation volume, leadership depth and Ambassador recognition';

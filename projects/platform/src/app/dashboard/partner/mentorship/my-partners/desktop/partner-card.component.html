@@ -30,9 +30,9 @@
     <div class="stamp-block">
       @if (facade.info(partner._id); as info) {
         <div class="stamp-row" role="group" aria-label="Training stamps">
-          <span class="stamp" [class.is-done]="info.ipoDone"><mat-icon aria-hidden="true">{{ info.ipoDone ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>IPO</span>
-          <span class="stamp" [class.is-done]="info.qsgDone"><mat-icon aria-hidden="true">{{ info.qsgDone ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>QSG</span>
-          <span class="stamp" [class.is-done]="info.smoDone"><mat-icon aria-hidden="true">{{ info.smoDone ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>SMO</span>
+          <span class="stamp" [class.is-done]="info.ipoDone"><mat-icon aria-hidden="true">{{ info.ipoDone ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>Orientation</span>
+          <span class="stamp" [class.is-done]="info.qsgDone"><mat-icon aria-hidden="true">{{ info.qsgDone ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>Selling</span>
+          <span class="stamp" [class.is-done]="info.smoDone"><mat-icon aria-hidden="true">{{ info.smoDone ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>Sales OS</span>
           <span class="stamp-count">{{ facade.stampProgress(partner) }}/3 gates</span>
         </div>
         @if (info.overdue) {

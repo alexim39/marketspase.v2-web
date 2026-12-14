@@ -7,6 +7,7 @@ import { PageSkeletonComponent } from '@marketspase/shared/ui/page-skeleton/page
 import { MyStoreFacade } from '../state/my-store.facade';
 import { StoreListingsComponent } from './store-listings.component';
 import { StoreOverviewComponent } from './store-overview.component';
+import { StoreFeedbackComponent } from '../components/store-feedback.component';
 import { StoreReceiptsComponent } from './store-receipts.component';
 import { StoreSettingsComponent } from './store-settings.component';
 
@@ -27,6 +28,7 @@ import { StoreSettingsComponent } from './store-settings.component';
     RouterModule,
     StoreListingsComponent,
     StoreOverviewComponent,
+    StoreFeedbackComponent,
     StoreReceiptsComponent,
     StoreSettingsComponent,
   ],
@@ -41,6 +43,7 @@ export class MyStoreMobileComponent implements OnInit {
   protected readonly error = this.facade.error;
   protected readonly store = this.facade.store;
   protected readonly counts = this.facade.counts;
+  protected readonly pendingQuestionCount = this.facade.pendingQuestionCount;
   protected readonly tab = this.facade.tab;
   protected readonly isPartner = this.facade.isPartner;
   protected readonly kycReady = this.facade.kycReady;

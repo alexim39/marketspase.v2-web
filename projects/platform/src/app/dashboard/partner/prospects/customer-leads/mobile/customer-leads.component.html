@@ -1,4 +1,4 @@
-<async-mobile-page-shell eyebrow="Prospects" title="Customers" [showBack]="false">
+<async-mobile-page-shell eyebrow="Store" title="Customers" [showBack]="false">
   <button mobileActions type="button" class="app-action" (click)="focusSearch()" aria-label="Search customers">
     <mat-icon aria-hidden="true">search</mat-icon>
   </button>
@@ -42,7 +42,7 @@
     } @else if (facade.error() && facade.rows().length === 0) {
       <async-error-state [message]="facade.error() ?? ''" context="your customer leads">
         <button type="button" class="secondary-btn" (click)="load()">Try again</button>
-        <a class="cancel-link" routerLink="/dashboard/prospects/pipeline">Back to pipeline</a>
+        <a class="cancel-link" routerLink="/dashboard/products/my-store">Back to my store</a>
       </async-error-state>
     } @else {
       @if (facade.error(); as message) {

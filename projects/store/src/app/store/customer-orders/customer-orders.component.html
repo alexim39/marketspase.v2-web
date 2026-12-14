@@ -1,0 +1,103 @@
+<section class="orders-page">
+  <header class="orders-hero">
+    <div class="ms-store-page">
+      <span class="eyebrow"><mat-icon aria-hidden="true">receipt_long</mat-icon> Your orders</span>
+      <h1>Find your orders.</h1>
+      <p>Enter the email you used at checkout. We’ll send a secure link to your recent MarketSpase Store orders — no password needed.</p>
+
+      @if (!token) {
+        <form class="email-form" (submit)="$event.preventDefault(); request()">
+          <mat-icon aria-hidden="true">mail_outline</mat-icon>
+          <input
+            type="email"
+            name="email"
+            autocomplete="email"
+            placeholder="you@example.com"
+            aria-label="Email used at checkout"
+            [value]="email()"
+            (input)="email.set($any($event.target).value)"
+            required
+          >
+          <button type="submit" [disabled]="requesting() || !email().trim()">
+            {{ requesting() ? 'Sending…' : 'Email me a link' }}
+          </button>
+        </form>
+        @if (notice(); as message) { <p class="notice" role="status">{{ message }}</p> }
+        @if (error(); as message) { <p class="error" role="alert">{{ message }}</p> }
+      }
+    </div>
+  </header>
+
+  <main class="ms-store-page orders-body">
+    @if (token) {
+      @if (loading()) {
+        <div class="state-card"><mat-icon aria-hidden="true">hourglass_top</mat-icon><h2>Loading your orders…</h2></div>
+      } @else if (error(); as message) {
+        <div class="state-card" role="alert">
+          <mat-icon aria-hidden="true">link_off</mat-icon>
+          <h2>This link is no longer valid.</h2>
+          <p>{{ message }}</p>
+          <form class="email-form" (submit)="$event.preventDefault(); request()">
+            <mat-icon aria-hidden="true">mail_outline</mat-icon>
+            <input type="email" name="email" placeholder="you@example.com" aria-label="Email used at checkout" [value]="email()" (input)="email.set($any($event.target).value)" required>
+            <button type="submit" [disabled]="requesting() || !email().trim()">{{ requesting() ? 'Sending…' : 'Send a new link' }}</button>
+          </form>
+          @if (notice(); as message) { <p class="notice" role="status">{{ message }}</p> }
+        </div>
+      } @else if (orders().length === 0) {
+        <div class="state-card">
+          <mat-icon aria-hidden="true">inventory_2</mat-icon>
+          <h2>No orders found yet.</h2>
+          <p>Orders appear here after payment is confirmed.</p>
+          <a class="btn" routerLink="/shop">Browse products</a>
+        </div>
+      } @else {
+        <div class="orders-head">
+          <div>
+            <span class="eyebrow">Order history</span>
+            <h2>{{ orders().length }} {{ orders().length === 1 ? 'order' : 'orders' }}</h2>
+          </div>
+          <a class="text-link" routerLink="/shop">Keep shopping <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+        </div>
+
+        <div class="order-list">
+          @for (order of orders(); track order.id) {
+            <article class="order-card">
+              <header>
+                <div>
+                  <span class="order-number">{{ order.orderNumber }}</span>
+                  <small>{{ order.createdAt | date:'mediumDate' }} · {{ order.store.name }}</small>
+                </div>
+                <span [class]="'status status--' + statusTone(order)">{{ statusLabel(order) }}</span>
+              </header>
+
+              <div class="order-items">
+                @for (item of order.items; track item.name + item.variantLabel) {
+                  <div class="order-item">
+                    <span class="item-image">
+                      @if (image(item.image)) {
+                        <img [src]="image(item.image)" [alt]="item.name" loading="lazy">
+                      } @else {
+                        <mat-icon aria-hidden="true">inventory_2</mat-icon>
+                      }
+                    </span>
+                    <span class="item-copy">
+                      <strong>{{ item.name }}</strong>
+                      @if (item.variantLabel) { <small>{{ item.variantLabel }}</small> }
+                    </span>
+                    <span class="item-qty">×{{ item.quantity }}</span>
+                  </div>
+                }
+              </div>
+
+              <footer>
+                <span><strong>{{ order.total | currency:'₦':'symbol':'1.0-0' }}</strong><small>{{ order.itemCount }} {{ order.itemCount === 1 ? 'item' : 'items' }}</small></span>
+                <a class="track-link" [href]="order.trackingUrl">View and track <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+              </footer>
+            </article>
+          }
+        </div>
+      }
+    }
+  </main>
+</section>

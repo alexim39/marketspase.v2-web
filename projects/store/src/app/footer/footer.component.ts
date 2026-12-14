@@ -14,13 +14,15 @@ import { environment } from '../../environments/environment';
             <async-brand-logo class="brand-logo" variant="full-white" height="34px" alt="" />
             <span class="brand-store" aria-hidden="true">Store</span>
           </a>
-          <p>Independent partner stores. Real people. Secure checkout. Activation from ₦12,500.</p>
+          <p>Independent partner stores. Real people. Secure checkout. Start your online business when you are ready.</p>
           <a class="partner-cta" [href]="platformUrl + '/partner/signup'">Open your own store →</a>
         </div>
 
         <div class="footer-col">
           <h2>Shop</h2>
+          <a routerLink="/shop">Shop products</a>
           <a routerLink="/stores">Find a store</a>
+          <a routerLink="/orders">My orders</a>
           <a routerLink="/support">Support</a>
         </div>
 

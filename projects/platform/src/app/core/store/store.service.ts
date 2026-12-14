@@ -11,11 +11,18 @@ import {
   StoreOrdersEnvelope,
   StoreProductEnvelope,
   StoreProductsEnvelope,
+  StoreProductImportEnvelope,
   StoreProfileEnvelope,
   StoreReceiptConfirmEnvelope,
   StoreReceiptsEnvelope,
   StoreReturnEnvelope,
   StoreReturnsEnvelope,
+  StoreAnalyticsEnvelope,
+  StoreReviewsEnvelope,
+  StoreReviewEnvelope,
+  StoreQuestionsEnvelope,
+  StoreQuestionEnvelope,
+  StoreMediaUploadEnvelope,
 } from './store.models';
 
 /** Partner storefront management — authenticated platform endpoints. */
@@ -39,8 +46,24 @@ export class StoreService {
     return this.api.upload<StoreImageUploadEnvelope>('v1/stores/me/images', form);
   }
 
+  uploadMedia(file: File): Observable<StoreMediaUploadEnvelope> {
+    const form = new FormData();
+    form.append('file', file);
+    return this.api.upload<StoreMediaUploadEnvelope>('v1/stores/me/media', form);
+  }
+
   myProducts(): Observable<StoreProductsEnvelope> {
     return this.api.get<StoreProductsEnvelope>('v1/stores/me/products');
+  }
+
+  exportProducts(): Observable<Blob> {
+    return this.api.download('v1/stores/me/products/export');
+  }
+
+  importProducts(file: File): Observable<StoreProductImportEnvelope> {
+    const form = new FormData();
+    form.append('file', file);
+    return this.api.upload<StoreProductImportEnvelope>('v1/stores/me/products/import', form);
   }
 
   updateProduct(id: string, body: Record<string, unknown>): Observable<StoreProductEnvelope> {
@@ -84,6 +107,34 @@ export class StoreService {
     return this.api.get<StoreEarningsEnvelope>('v1/stores/me/earnings');
   }
 
+  analytics(days = 30): Observable<StoreAnalyticsEnvelope> {
+    return this.api.get<StoreAnalyticsEnvelope>(`v1/stores/me/analytics?days=${days}`);
+  }
+
+  statement(from: string, to: string): Observable<Blob> {
+    const params = new URLSearchParams({ from, to });
+    return this.api.download(`v1/stores/me/statement?${params.toString()}`);
+  }
+
+  reviews(): Observable<StoreReviewsEnvelope> {
+    return this.api.get<StoreReviewsEnvelope>('v1/stores/me/reviews');
+  }
+
+  replyToReview(reviewId: string, body: string): Observable<StoreReviewEnvelope> {
+    return this.api.patch<StoreReviewEnvelope>(`v1/stores/me/reviews/${reviewId}/reply`, { body });
+  }
+
+  questions(): Observable<StoreQuestionsEnvelope> {
+    return this.api.get<StoreQuestionsEnvelope>('v1/stores/me/questions');
+  }
+
+  updateQuestion(
+    questionId: string,
+    body: { answer?: string; status?: 'pending' | 'answered' | 'hidden' },
+  ): Observable<StoreQuestionEnvelope> {
+    return this.api.patch<StoreQuestionEnvelope>(`v1/stores/me/questions/${questionId}`, body);
+  }
+
   updateOrder(orderId: string, body: Record<string, unknown>): Observable<StoreOrderEnvelope> {
     return this.api.patch<StoreOrderEnvelope>(`v1/stores/me/orders/${orderId}`, body);
   }
@@ -118,5 +169,19 @@ export class StoreService {
 
   recordCustomerOutreach(id: string, channel: 'whatsapp' | 'email' | 'call'): Observable<StoreCustomerLeadEnvelope> {
     return this.api.post<StoreCustomerLeadEnvelope>(`v1/stores/me/customer-leads/${id}/outreach`, { channel });
+  }
+
+  recordCustomerCommunication(
+    id: string,
+    body: {
+      channel: 'whatsapp' | 'email' | 'call' | 'note';
+      outcome: 'connected' | 'no_answer' | 'interested' | 'ordered' | 'not_interested' | 'other';
+      note?: string;
+    },
+  ): Observable<StoreCustomerLeadEnvelope> {
+    return this.api.post<StoreCustomerLeadEnvelope>(
+      `v1/stores/me/customer-leads/${id}/communications`,
+      body,
+    );
   }
 }

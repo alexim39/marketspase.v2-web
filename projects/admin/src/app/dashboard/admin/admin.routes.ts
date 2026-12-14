@@ -19,6 +19,7 @@ import { AdminDashboardComponent } from './dashboard/admin-dashboard.component';
 import { AdminStoresComponent } from './stores/admin-stores.component';
 import { AdminStoreOrdersComponent } from './store-orders/admin-store-orders.component';
 import { AdminStoreSettlementsComponent } from './store-settlements/admin-store-settlements.component';
+import { AdminStoreReviewsComponent } from './store-reviews/admin-store-reviews.component';
 import { AdminSettingsComponent } from './settings/admin-settings.component';
 import { AdminMemberViewComponent } from './members/admin-member-view.component';
 import { AdminRecycleBinComponent } from './recycle-bin/admin-recycle-bin.component';
@@ -136,6 +137,11 @@ export const AdminRoutes: Routes = [
     path: 'store-settlements',
     component: AdminStoreSettlementsComponent,
     title: 'Escrow and settlements - MarketSpase Admin',
+  },
+  {
+    path: 'store-reviews',
+    component: AdminStoreReviewsComponent,
+    title: 'Store reviews - MarketSpase Admin',
   },
   {
     path: 'activation',

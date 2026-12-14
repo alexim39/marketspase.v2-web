@@ -67,7 +67,7 @@
           </div>
 
           <div class="cart-list">
-            @for (item of cart.items(); track item.storeProductId) {
+            @for (item of cart.items(); track item.lineKey) {
               <article class="cart-item">
                 <a class="item-image" [routerLink]="['/', cart.storeSlug(), 'product', item.storeProductId]">
                   @if (imageUrl(item.image)) {
@@ -80,6 +80,7 @@
                 <div class="item-copy">
                   <span class="category">{{ item.category }}</span>
                   <a class="item-name" [routerLink]="['/', cart.storeSlug(), 'product', item.storeProductId]">{{ item.name }}</a>
+                  @if (item.variantLabel) { <span class="variant-note">{{ item.variantLabel }}</span> }
                   <span class="unit-price">{{ item.unitPrice | currency:'₦':'symbol':'1.0-0' }} each</span>
                   @if (item.stock <= 5) {
                     <span class="stock-note">Only {{ item.stock }} left</span>
@@ -89,7 +90,7 @@
                 <div class="quantity" aria-label="Quantity">
                   <button
                     type="button"
-                    (click)="cart.decrement(item.storeProductId)"
+                    (click)="cart.decrement(item.lineKey)"
                     [attr.aria-label]="'Decrease ' + item.name"
                     [disabled]="item.quantity <= 1">
                     <mat-icon aria-hidden="true">remove</mat-icon>
@@ -97,7 +98,7 @@
                   <span aria-live="polite">{{ item.quantity }}</span>
                   <button
                     type="button"
-                    (click)="cart.increment(item.storeProductId)"
+                    (click)="cart.increment(item.lineKey)"
                     [attr.aria-label]="'Increase ' + item.name"
                     [disabled]="item.quantity >= item.stock">
                     <mat-icon aria-hidden="true">add</mat-icon>
@@ -109,7 +110,7 @@
                   <strong>{{ item.unitPrice * item.quantity | currency:'₦':'symbol':'1.0-0' }}</strong>
                 </div>
 
-                <button class="remove" type="button" (click)="cart.remove(item.storeProductId)" [attr.aria-label]="'Remove ' + item.name">
+                <button class="remove" type="button" (click)="cart.remove(item.lineKey)" [attr.aria-label]="'Remove ' + item.name">
                   <mat-icon aria-hidden="true">delete_outline</mat-icon>
                 </button>
               </article>
@@ -141,6 +142,24 @@
           </header>
 
           <div class="summary-rows">
+            @if (cart.paused()) {
+              <div class="paused-note" role="status">
+                <mat-icon aria-hidden="true">pause_circle</mat-icon>
+                <span>{{ cart.pauseNote() || 'This store is temporarily paused. Checkout is unavailable.' }}</span>
+              </div>
+            }
+            @if (cart.freeDeliveryThreshold() > 0) {
+              <div class="free-delivery-note" [class.is-ready]="cart.freeDeliveryEligible()">
+                <mat-icon aria-hidden="true">{{ cart.freeDeliveryEligible() ? 'local_shipping' : 'add_shopping_cart' }}</mat-icon>
+                <span>
+                  @if (cart.freeDeliveryEligible()) {
+                    You unlocked free delivery.
+                  } @else {
+                    Add {{ cart.freeDeliveryRemaining() | currency:'₦':'symbol':'1.0-0' }} more for free delivery.
+                  }
+                </span>
+              </div>
+            }
             <div class="summary-row"><span>Subtotal</span><strong>{{ cart.subtotal() | currency:'₦':'symbol':'1.0-0' }}</strong></div>
             <div class="summary-row">
               <span>Delivery</span>
@@ -150,6 +169,9 @@
                 <strong>{{ cart.deliveryFee() | currency:'₦':'symbol':'1.0-0' }}</strong>
               }
             </div>
+            @if (cart.deliveryZones().length > 0) {
+              <p class="zone-note">Final delivery fee is based on your state at checkout.</p>
+            }
             <div class="summary-row total"><span>Total</span><strong>{{ cart.total() | currency:'₦':'symbol':'1.0-0' }}</strong></div>
           </div>
 
@@ -158,7 +180,7 @@
             <p>Your payment is held in escrow until delivery and the return window ends.</p>
           </div>
 
-          <a class="btn btn-primary btn-full" routerLink="/checkout">Continue to checkout <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+          <a class="btn btn-primary btn-full" [routerLink]="cart.paused() ? null : '/checkout'" [class.is-disabled]="cart.paused()" [attr.aria-disabled]="cart.paused()">Continue to checkout <mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
           <a class="summary-link" routerLink="/stores">Keep shopping</a>
 
           <ul class="summary-trust">

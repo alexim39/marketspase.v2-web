@@ -796,3 +796,61 @@ a:focus-visible {
     animation: none;
   }
 }
+
+.field-hint {
+  color: var(--ms-text-muted);
+  font-size: 0.72rem;
+}
+
+.pickup-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ms-text-muted);
+  font-size: 0.82rem;
+}
+
+.pickup-toggle input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--ms-primary);
+}
+
+.zone-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px 28px;
+  gap: 6px;
+  align-items: center;
+  margin-top: 6px;
+}
+.zone-row > input {
+  min-height: 38px;
+  padding: 0 9px;
+  border: 1px solid var(--ms-line);
+  border-radius: 8px;
+  background: var(--ms-surface);
+  color: var(--ms-text);
+  font: inherit;
+  font-size: 0.8rem;
+}
+.zone-row .input-shell { min-height: 38px; }
+.zone-remove {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--ms-line);
+  border-radius: 50%;
+  background: var(--ms-surface);
+  color: var(--ms-error);
+  cursor: pointer;
+}
+.zone-add {
+  width: fit-content;
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ms-primary-strong);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}

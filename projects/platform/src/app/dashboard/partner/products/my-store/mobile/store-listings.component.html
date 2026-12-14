@@ -9,6 +9,15 @@
       <mat-icon aria-hidden="true">add</mat-icon>
       Add stock
     </a>
+    <button mat-stroked-button type="button" (click)="exportProductsCsv()" [disabled]="bulkBusy() || products().length === 0">
+      <mat-icon aria-hidden="true">download</mat-icon>
+      Export
+    </button>
+    <button mat-stroked-button type="button" (click)="csvInput.click()" [disabled]="bulkBusy()">
+      <mat-icon aria-hidden="true">upload_file</mat-icon>
+      Import
+    </button>
+    <input #csvInput type="file" accept=".csv,text/csv" hidden (change)="importProductsCsv($event)">
   </header>
 
   @if (products().length === 0) {
@@ -39,45 +48,77 @@
                 <span [class]="'status-chip status-chip--' + tone(product.status)">{{ statusLabel(product.status) }}</span>
               </div>
               <span class="listing-meta">{{ product.category }} · {{ product.stock }} in stock</span>
+              @if (product.variants?.length) {
+                <span class="listing-meta listing-metrics">{{ product.optionName }} · {{ product.variants.length }} values · from ₦{{ product.retailPrice.toLocaleString('en-NG') }}</span>
+              }
+              <span class="listing-meta listing-metrics">{{ product.views ?? 0 }} views · ₦{{ (product.revenue ?? 0).toLocaleString('en-NG') }} sales</span>
+              @if (product.stock > 0 && product.stock <= (product.lowStockThreshold || 5)) {
+                <span class="low-stock">Low stock</span>
+              }
             </div>
           </div>
 
-          <div class="price-row">
-            <label class="price-label" [for]="'retail-' + product.id">Retail price</label>
-            <div class="price-input">
-              <span aria-hidden="true">₦</span>
-              <input
-                [id]="'retail-' + product.id"
-                type="number"
-                inputmode="decimal"
-                min="0"
-                step="0.01"
-                [value]="priceFor(product)"
-                (input)="setPrice(product.id, $any($event.target).value)"
-              >
-            </div>
-            <button mat-stroked-button type="button" (click)="saveListing(product)" [disabled]="busyId() === product.id">
-              {{ busyId() === product.id ? 'Saving…' : 'Save' }}
+          @if (product.variants?.length) {
+            <button mat-stroked-button type="button" class="toggle-btn" (click)="openVariants(product)">
+              <mat-icon aria-hidden="true">tune</mat-icon>
+              Edit options
             </button>
-          </div>
-
-          @if (product.supplier?.type === 'partner') {
+          } @else {
             <div class="price-row">
-              <label class="price-label" [for]="'stock-' + product.id">Listing stock</label>
+              <label class="price-label" [for]="'retail-' + product.id">Retail price</label>
               <div class="price-input">
+                <span aria-hidden="true">₦</span>
                 <input
-                  [id]="'stock-' + product.id"
+                  [id]="'retail-' + product.id"
                   type="number"
-                  inputmode="numeric"
+                  inputmode="decimal"
                   min="0"
-                  [value]="stockFor(product)"
-                  (input)="setStock(product.id, $any($event.target).value)"
+                  step="0.01"
+                  [value]="priceFor(product)"
+                  (input)="setPrice(product.id, $any($event.target).value)"
                 >
               </div>
-              <button mat-stroked-button type="button" (click)="saveStock(product)" [disabled]="busyId() === product.id">
-                Save
+              <button mat-stroked-button type="button" (click)="saveListing(product)" [disabled]="busyId() === product.id">
+                {{ busyId() === product.id ? 'Saving…' : 'Save' }}
               </button>
             </div>
+
+            <div class="price-row">
+              <label class="price-label" [for]="'compare-' + product.id">Compare-at</label>
+              <div class="price-input">
+                <span aria-hidden="true">₦</span>
+                <input
+                  [id]="'compare-' + product.id"
+                  type="number"
+                  inputmode="decimal"
+                  min="0"
+                  step="0.01"
+                  [value]="compareAtFor(product)"
+                  (input)="setCompareAt(product.id, $any($event.target).value)"
+                  placeholder="Optional"
+                >
+              </div>
+              <span class="price-hint">Shows a sale price</span>
+            </div>
+
+            @if (product.supplier?.type === 'partner') {
+              <div class="price-row">
+                <label class="price-label" [for]="'stock-' + product.id">Listing stock</label>
+                <div class="price-input">
+                  <input
+                    [id]="'stock-' + product.id"
+                    type="number"
+                    inputmode="numeric"
+                    min="0"
+                    [value]="stockFor(product)"
+                    (input)="setStock(product.id, $any($event.target).value)"
+                  >
+                </div>
+                <button mat-stroked-button type="button" (click)="saveStock(product)" [disabled]="busyId() === product.id">
+                  Save
+                </button>
+              </div>
+            }
           }
 
           @if (product.stock <= 0) {
@@ -86,6 +127,23 @@
               Out of stock. Add stock or wait for a supplier restock before publishing.
             </p>
           }
+
+          <div class="price-row">
+            <label class="price-label" [for]="'low-stock-' + product.id">Low-stock alert</label>
+            <div class="price-input">
+              <input
+                [id]="'low-stock-' + product.id"
+                type="number"
+                inputmode="numeric"
+                min="0"
+                [value]="lowStockFor(product)"
+                (input)="setLowStock(product.id, $any($event.target).value)"
+              >
+            </div>
+            <button mat-stroked-button type="button" (click)="saveLowStock(product)" [disabled]="busyId() === product.id">
+              Save
+            </button>
+          </div>
 
           @if (product.status === 'published') {
             <button mat-stroked-button type="button" class="toggle-btn" (click)="shareListing(product)">
@@ -112,5 +170,13 @@
         </article>
       }
     </div>
+  }
+
+  @if (variantProduct(); as product) {
+    <async-store-variants-editor
+      [product]="product"
+      (closed)="closeVariants()"
+      (saved)="variantsSaved()"
+    />
   }
 </section>

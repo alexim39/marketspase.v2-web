@@ -3,7 +3,7 @@ export const LEARN_HELP_HTML = `
 <h2>Your learning workspace</h2>
 <p>The Learn hub pulls your rank path, courses, weekly briefing and goals into one place. Everything here reads the same Academy data used by the full training centre.</p>
 <h3>Rank progress</h3>
-<p>Your rank moves when the criteria for the next rank are met. Core trainings (IPO, QSG, SMO and Leadership) are recorded automatically when the matching course is completed. Other requirements, such as recruits and active team members, update as your business grows.</p>
+<p>Your rank moves when the criteria for the next rank are met. Core trainings (Platform Orientation, Product Selling Essentials, Sales Operating System and Team & Sales Leadership) are recorded automatically when the matching course is completed. Other requirements, such as recruits and active team members, update as your business grows.</p>
 <h3>Courses</h3>
 <p>Courses are created by the MarketSpase team. Open a course to watch lessons, take quizzes and earn a certificate. Your place is saved, so “Continue learning” always takes you to the next unfinished lesson.</p>
 <h3>Video of the week</h3>

@@ -496,3 +496,17 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
+
+.paused-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 18px;
+  padding: 13px 14px;
+  border: 1px solid var(--ms-warning-soft);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-warning-soft);
+  color: var(--ms-warning);
+}
+.paused-banner mat-icon { flex: none; }
+.paused-banner p { margin: 2px 0 0; color: var(--ms-warning); font-size: 0.82rem; }

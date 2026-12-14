@@ -55,7 +55,7 @@ type ReturnDraft = { reason: string; note: string };
           </section>
 
           <section class="card">
-            <h2>Delivery</h2>
+            <h2>{{ o.deliveryMethod === 'pickup' ? 'Pickup' : 'Delivery' }}</h2>
             <p><strong>{{ o.customer.name }}</strong></p>
             <p>{{ o.customer.street }}, {{ o.customer.city }}, {{ o.customer.state }}</p>
             <p class="muted">{{ o.customer.country }}</p>
@@ -80,9 +80,59 @@ type ReturnDraft = { reason: string; note: string };
             <div class="lines">
               @for (item of o.items; track item.storeProductId) {
                 <div class="line">
-                  <span>{{ item.quantity }} × {{ item.name }}</span>
+                  <span>{{ item.quantity }} × {{ item.name }}@if (item.variantLabel) { <small> · {{ item.variantLabel }}</small> }</span>
                   <strong>{{ item.lineTotal | currency:'₦':'symbol':'1.0-0' }}</strong>
                 </div>
+                <div class="line-actions">
+                  <a class="text-link" [routerLink]="['/', o.store.slug, 'product', item.storeProductId]">Buy again</a>
+                  @if (o.status === 'delivered') {
+                    <button class="text-link" type="button" (click)="openReview(item.storeProductId)">Leave a review</button>
+                  }
+                </div>
+                @if (reviewProductId() === item.storeProductId) {
+                  <div class="review-form">
+                    <div class="review-stars" role="group" aria-label="Rating">
+                      @for (star of stars(reviewRating()); track $index) {
+                        <button type="button" (click)="reviewRating.set($index + 1)" [attr.aria-label]="($index + 1) + ' stars'">
+                          <mat-icon>{{ star ? 'star' : 'star_border' }}</mat-icon>
+                        </button>
+                      }
+                    </div>
+                    <label class="ms-field">
+                      <span class="ms-field-label">Headline <small>Optional</small></span>
+                      <input maxlength="120" [value]="reviewTitle()" (input)="reviewTitle.set($any($event.target).value)" placeholder="Great quality" />
+                    </label>
+                    <label class="ms-field">
+                      <span class="ms-field-label">Review <small>Optional</small></span>
+                      <textarea rows="3" maxlength="1000" [value]="reviewBody()" (input)="reviewBody.set($any($event.target).value)" placeholder="What did you like?"></textarea>
+                    </label>
+                    <div class="review-media">
+                      @for (media of reviewMedia(); track media.url; let i = $index) {
+                        <span class="review-media-item">
+                          @if (media.type === 'video') {
+                            <video [src]="media.url" [poster]="media.thumbnailUrl" muted playsinline></video>
+                          } @else {
+                            <img [src]="media.url" alt="">
+                          }
+                          <button type="button" (click)="removeReviewMedia(i)" aria-label="Remove review media">×</button>
+                        </span>
+                      }
+                      @if (reviewMedia().length < 3) {
+                        <label class="review-media-add" [class.is-busy]="reviewMediaBusy()">
+                          <input type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,video/mp4,video/webm,video/quicktime" (change)="uploadReviewMedia($event)" [disabled]="reviewMediaBusy()">
+                          <mat-icon aria-hidden="true">{{ reviewMediaBusy() ? 'hourglass_top' : 'add_photo_alternate' }}</mat-icon>
+                          <span>{{ reviewMediaBusy() ? 'Uploading…' : 'Add photo/video' }}</span>
+                        </label>
+                      }
+                    </div>
+                    <div class="review-actions">
+                      <button class="btn ghost small" type="button" (click)="cancelReview()">Cancel</button>
+                      <button class="btn small" type="button" (click)="submitReview()" [disabled]="reviewBusy()">
+                        {{ reviewBusy() ? 'Publishing…' : 'Publish review' }}
+                      </button>
+                    </div>
+                  </div>
+                }
               }
               <div class="line muted"><span>Delivery</span><strong>{{ o.amounts.delivery | currency:'₦':'symbol':'1.0-0' }}</strong></div>
               <div class="line total"><span>Total paid</span><strong>{{ o.amounts.total | currency:'₦':'symbol':'1.0-0' }}</strong></div>
@@ -154,6 +204,21 @@ type ReturnDraft = { reason: string; note: string };
     .lines { display: flex; flex-direction: column; gap: 0.45em; }
     .line { display: flex; justify-content: space-between; gap: 1em; }
     .line.total { border-top: 1px solid #eee; padding-top: 0.55em; font-weight: 800; }
+    .line-actions { display: flex; gap: 0.8em; flex-wrap: wrap; margin: -0.15em 0 0.35em; }
+    .text-link { border: 0; background: transparent; color: var(--ms-primary-strong, #8a5a12); font-size: 0.8em; font-weight: 700; padding: 0; text-decoration: none; cursor: pointer; }
+    .review-form { display: grid; gap: 0.6em; margin: 0.3em 0 0.8em; padding: 0.8em; border: 1px solid #eee; border-radius: 12px; background: #faf9f6; }
+    .review-stars { display: flex; gap: 2px; }
+    .review-stars button { min-height: 0; padding: 0; border: 0; background: transparent; color: #f59e0b; cursor: pointer; }
+    .review-stars mat-icon { width: 22px; height: 22px; font-size: 22px; }
+    .review-actions { display: flex; gap: 0.5em; justify-content: flex-end; }
+    .review-media { display: flex; flex-wrap: wrap; gap: 6px; }
+    .review-media-item { position: relative; width: 54px; height: 54px; overflow: hidden; border-radius: 8px; border: 1px solid #eee; background: #f5f3ee; }
+    .review-media-item img, .review-media-item video { width: 100%; height: 100%; object-fit: cover; }
+    .review-media-item button { position: absolute; top: -3px; right: -3px; width: 16px; height: 16px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: #b91c1c; color: #fff; font-size: 10px; line-height: 1; cursor: pointer; }
+    .review-media-add { display: flex; align-items: center; gap: 4px; min-height: 54px; padding: 0 9px; border: 1px dashed #cfc7b8; border-radius: 8px; color: #6b6b6b; font-size: 0.72rem; cursor: pointer; }
+    .review-media-add input { display: none; }
+    .review-media-add mat-icon { width: 17px; height: 17px; font-size: 17px; }
+    .review-media-add.is-busy { opacity: 0.6; cursor: default; }
     .ms-field { width: 100%; }
     .btn, button { min-height: 42px; }
     .btn { display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; padding: 0.55em 1.1em; background: var(--ms-primary, #b8892f); color: #fff; text-decoration: none; font-weight: 700; width: fit-content; }
@@ -183,6 +248,13 @@ export class StoreOrderTrackComponent implements OnInit {
     return Boolean(order?.deliveredAt) && order?.status === 'delivered';
   });
   protected draft: ReturnDraft = { reason: '', note: '' };
+  protected readonly reviewProductId = signal('');
+  protected readonly reviewRating = signal(5);
+  protected readonly reviewTitle = signal('');
+  protected readonly reviewBody = signal('');
+  protected readonly reviewMedia = signal<Array<{ type: 'image' | 'video'; url: string; thumbnailUrl: string }>>([]);
+  protected readonly reviewMediaBusy = signal(false);
+  protected readonly reviewBusy = signal(false);
   private reference = '';
   private token = '';
 
@@ -199,8 +271,7 @@ export class StoreOrderTrackComponent implements OnInit {
     this.load();
   }
 
-  protected statusLabel(status: string): string {
-    const labels: Record<string, string> = {
+  protected statusLabel(status: string): string {    const labels: Record<string, string> = {
       pending_payment: 'Awaiting payment',
       paid: 'Paid · preparing',
       processing: 'Being prepared',
@@ -263,6 +334,77 @@ export class StoreOrderTrackComponent implements OnInit {
         },
         error: (err: unknown) => this.actionError.set(storeError(err)),
       });
+  }
+
+  protected openReview(storeProductId: string): void {
+    this.reviewProductId.set(storeProductId);
+    this.reviewRating.set(5);
+    this.reviewTitle.set('');
+    this.reviewBody.set('');
+    this.reviewMedia.set([]);
+    this.actionError.set(null);
+  }
+
+  protected cancelReview(): void {
+    this.reviewProductId.set('');
+  }
+
+  protected submitReview(): void {
+    const order = this.order();
+    const productId = this.reviewProductId();
+    if (!order || !productId || this.reviewBusy()) return;
+    this.reviewBusy.set(true);
+    this.actionError.set(null);
+    this.storesApi.submitReview(this.reference, this.token, {
+      storeProductId: productId,
+      rating: this.reviewRating(),
+      title: this.reviewTitle().trim(),
+      body: this.reviewBody().trim(),
+      media: this.reviewMedia(),
+    })
+      .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.reviewBusy.set(false)))
+      .subscribe({
+        next: () => {
+          this.reviewProductId.set('');
+          this.notice.set('Review published — thank you.');
+        },
+        error: (err: unknown) => this.actionError.set(storeError(err)),
+      });
+  }
+
+  protected stars(rating: number): number[] {
+    return [1, 2, 3, 4, 5].map((step) => (rating >= step ? 1 : 0));
+  }
+
+  protected uploadReviewMedia(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0] ?? null;
+    input.value = '';
+    if (!file || this.reviewMediaBusy() || this.reviewMedia().length >= 3) return;
+    const video = file.type.startsWith('video/');
+    if (!video && file.size > 8 * 1024 * 1024) {
+      this.actionError.set('Images must be 8 MB or smaller.');
+      return;
+    }
+    if (video && file.size > 50 * 1024 * 1024) {
+      this.actionError.set('Videos must be 50 MB or smaller.');
+      return;
+    }
+    this.reviewMediaBusy.set(true);
+    this.actionError.set(null);
+    this.storesApi.uploadReviewMedia(this.reference, this.token, file).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => this.reviewMediaBusy.set(false)),
+    ).subscribe({
+      next: (response) => {
+        this.reviewMedia.update((items) => [...items, response.data].slice(0, 3));
+      },
+      error: (err: unknown) => this.actionError.set(storeError(err)),
+    });
+  }
+
+  protected removeReviewMedia(index: number): void {
+    this.reviewMedia.update((items) => items.filter((_, i) => i !== index));
   }
 
   private load(): void {

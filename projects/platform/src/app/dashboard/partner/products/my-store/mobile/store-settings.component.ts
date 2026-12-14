@@ -21,6 +21,12 @@ export class StoreSettingsComponent {
     this.facade.setForm(field, value);
   }
 
+  protected addDeliveryZone(): void { this.facade.addDeliveryZone(); }
+  protected removeDeliveryZone(index: number): void { this.facade.removeDeliveryZone(index); }
+  protected setDeliveryZone(index: number, field: 'states' | 'fee', value: unknown): void {
+    this.facade.setDeliveryZone(index, field, value);
+  }
+
   protected imageUrl(image: string): string { return this.facade.imageUrl(image); }
   protected uploadImage(event: Event, kind: 'logo' | 'banner'): void { this.facade.uploadImage(event, kind); }
   protected removeImage(kind: 'logo' | 'banner'): void { this.facade.removeImage(kind); }

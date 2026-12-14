@@ -8,6 +8,16 @@ const defaultHeight = '630';
 
 const pages = [
   {
+    path: '/shop',
+    title: 'Shop products | MarketSpase Store',
+    description: 'Search products from independent MarketSpase partner stores. Compare price, delivery and ratings.'
+  },
+  {
+    path: '/orders',
+    title: 'My orders | MarketSpase Store',
+    description: 'Find your MarketSpase Store orders and track delivery with a secure email link.'
+  },
+  {
     path: '/stores',
     title: 'Find a store | MarketSpase Store',
     description: 'Browse independent MarketSpase partner stores and shop directly from real people.'

@@ -282,17 +282,28 @@ export class ResaleHubFacade {
     this.ui.success(`${product.name} added at partner price.`);
   }
 
-  share(product: ResaleProductInterface): void {
+  async share(product: ResaleProductInterface): Promise<void> {
     const retail = this.retailOf(product);
     const summary = productSummary(product);
+    const url = this.publicUrl();
     const text = [
       product.name,
       `Suggested retail: ${this.money(retail)}`,
       summary,
-      `Shop or join through my MarketSpase page: ${this.publicUrl()}`,
     ].join('\n');
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: product.name, text, url });
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === 'AbortError') return;
+      }
+    }
+
+    const caption = `${text}\nShop or join through my MarketSpase page: ${url}`;
     if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(text).then(
+      navigator.clipboard.writeText(caption).then(
         () => this.ui.success('Share caption copied.'),
         () => this.ui.info('Copy failed. Select the product details and share manually.'),
       );

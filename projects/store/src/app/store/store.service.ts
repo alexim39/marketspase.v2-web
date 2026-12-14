@@ -9,12 +9,19 @@ import {
   StoreOrderCreateEnvelope,
   StoreOrderEnvelope,
   StoreOrderVerifyEnvelope,
+  StoreCustomerAccessEnvelope,
+  StoreCustomerOrdersEnvelope,
   StoreProductEnvelope,
   StoreProductMedia,
   StoreProductPublic,
+  StoreProductReviewsEnvelope,
+  StoreProductQuestionsEnvelope,
+  StoreQuestionEnvelope,
+  StoreProductSearchEnvelope,
+  StoreCategoriesEnvelope,
   StoreProductShareEnvelope,
-  StoreReturnEnvelope,
-  PublicLeadPageEnvelope,
+  StoreReviewEnvelope,
+  StoreReturnEnvelope,  PublicLeadPageEnvelope,
   PublicLeadSubmitEnvelope,
 } from './store.models';
 
@@ -41,6 +48,113 @@ export class StoreService {
     return this.api.get<StoreDetailEnvelope>(`v1/stores/${encodeURIComponent(slug)}`);
   }
 
+  searchProducts(params: {
+    q?: string;
+    category?: string;
+    state?: string;
+    city?: string;
+    minPrice?: number | null;
+    maxPrice?: number | null;
+    minRating?: number | null;
+    sort?: 'relevance' | 'newest' | 'price_asc' | 'price_desc' | 'rating';
+    cursor?: string | null;
+    limit?: number;
+  } = {}): Observable<StoreProductSearchEnvelope> {
+    const search = new URLSearchParams();
+    if (params.q?.trim()) search.set('q', params.q.trim());
+    if (params.category?.trim()) search.set('category', params.category.trim());
+    if (params.state?.trim()) search.set('state', params.state.trim());
+    if (params.city?.trim()) search.set('city', params.city.trim());
+    if (params.minPrice !== null && params.minPrice !== undefined) search.set('minPrice', String(params.minPrice));
+    if (params.maxPrice !== null && params.maxPrice !== undefined) search.set('maxPrice', String(params.maxPrice));
+    if (params.minRating !== null && params.minRating !== undefined && params.minRating > 0) search.set('minRating', String(params.minRating));
+    if (params.sort) search.set('sort', params.sort);
+    if (params.cursor) search.set('cursor', params.cursor);
+    if (params.limit) search.set('limit', String(params.limit));
+    const suffix = search.toString() ? `?${search.toString()}` : '';
+    return this.api.get<StoreProductSearchEnvelope>(`v1/stores/products/search${suffix}`);
+  }
+
+  trackEvent(event: {
+    type: 'store_view' | 'product_view' | 'add_to_cart' | 'checkout_started' | 'share_click' | 'whatsapp_click';
+    slug: string;
+    productId?: string | null;
+    sessionKey: string;
+    channel?: string;
+    referrer?: string;
+    path?: string;
+  }): Observable<{ success: boolean; data: { recorded: boolean } }> {
+    return this.api.post<{ success: boolean; data: { recorded: boolean } }>(
+      'v1/stores/analytics/events',
+      event,
+    );
+  }
+
+  getProductReviews(slug: string, productId: string): Observable<StoreProductReviewsEnvelope> {
+    return this.api.get<StoreProductReviewsEnvelope>(
+      `v1/stores/${encodeURIComponent(slug)}/products/${productId}/reviews`,
+    );
+  }
+
+  getProductQuestions(slug: string, productId: string): Observable<StoreProductQuestionsEnvelope> {
+    return this.api.get<StoreProductQuestionsEnvelope>(
+      `v1/stores/${encodeURIComponent(slug)}/products/${productId}/questions`,
+    );
+  }
+
+  askProductQuestion(
+    slug: string,
+    productId: string,
+    body: { customerName: string; customerEmail?: string; question: string },
+  ): Observable<StoreQuestionEnvelope> {
+    return this.api.post<StoreQuestionEnvelope>(
+      `v1/stores/${encodeURIComponent(slug)}/products/${productId}/questions`,
+      body,
+    );
+  }
+
+  productCategories(): Observable<StoreCategoriesEnvelope> {
+    return this.api.get<StoreCategoriesEnvelope>('v1/stores/products/categories');
+  }
+
+  submitReview(
+    reference: string,
+    token: string,
+    body: {
+      storeProductId: string;
+      rating: number;
+      title?: string;
+      body?: string;
+      media?: Array<{
+        type: 'image' | 'video';
+        url: string;
+        thumbnailUrl?: string;
+        width?: number | null;
+        height?: number | null;
+        duration?: number | null;
+      }>;
+    },
+  ): Observable<StoreReviewEnvelope> {
+    return this.api.post<StoreReviewEnvelope>(
+      `v1/stores/orders/${encodeURIComponent(reference)}/reviews`,
+      body,
+      new HttpHeaders({ 'x-order-token': token }),
+    );
+  }
+
+  uploadReviewMedia(
+    reference: string,
+    token: string,
+    file: File,
+  ): Observable<{ success: boolean; data: { type: 'image' | 'video'; url: string; thumbnailUrl: string; width: number | null; height: number | null; duration: number | null } }> {
+    const form = new FormData();
+    form.append('file', file);
+    return this.api.upload(
+      `v1/stores/orders/${encodeURIComponent(reference)}/review-media`,
+      form,
+    );
+  }
+
   resolveStore(handle: string): Observable<{ success: boolean; data: { slug: string; canonical: boolean } }> {
     return this.api.get<{ success: boolean; data: { slug: string; canonical: boolean } }>(
       `v1/stores/resolve/${encodeURIComponent(handle)}`,
@@ -63,6 +177,8 @@ export class StoreService {
     slug: string,
     body: {
       items: Array<{ storeProductId: string; quantity: number }>;
+      deliveryMethod?: 'delivery' | 'pickup';
+      shareChannel?: string;
       customer: {
         name: string;
         email: string;
@@ -106,6 +222,15 @@ export class StoreService {
       {},
       new HttpHeaders({ 'x-order-token': token }),
     );
+  }
+
+  requestCustomerOrders(email: string): Observable<StoreCustomerAccessEnvelope> {
+    return this.api.post<StoreCustomerAccessEnvelope>('v1/stores/customer/access', { email });
+  }
+
+  customerOrders(token: string): Observable<StoreCustomerOrdersEnvelope> {
+    const params = new HttpParams().set('token', token);
+    return this.api.get<StoreCustomerOrdersEnvelope>('v1/stores/customer/orders', params);
   }
 
   requestReturn(

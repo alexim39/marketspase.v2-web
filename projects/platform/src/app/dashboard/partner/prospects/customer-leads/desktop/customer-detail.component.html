@@ -70,6 +70,61 @@
         </div>
       }
 
+      <section class="conversation-card" aria-labelledby="conversation-title">
+        <div class="form-head">
+          <div>
+            <h3 id="conversation-title"><mat-icon aria-hidden="true">forum</mat-icon>Conversation log</h3>
+            <p>Record what happened after a call, WhatsApp or email.</p>
+          </div>
+        </div>
+
+        <div class="conversation-form">
+          <label>
+            <span>Channel</span>
+            <select [value]="facade.communicationChannel()" (change)="facade.communicationChannel.set($any($event.target).value)">
+              <option value="note">Note</option>
+              <option value="whatsapp">WhatsApp</option>
+              <option value="call">Call</option>
+              <option value="email">Email</option>
+            </select>
+          </label>
+          <label>
+            <span>Outcome</span>
+            <select [value]="facade.communicationOutcome()" (change)="facade.communicationOutcome.set($any($event.target).value)">
+              <option value="connected">Connected</option>
+              <option value="no_answer">No answer</option>
+              <option value="interested">Interested</option>
+              <option value="ordered">Ordered</option>
+              <option value="not_interested">Not interested</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+          <label class="conversation-note">
+            <span>Note</span>
+            <input maxlength="500" [value]="facade.communicationNote()" (input)="facade.communicationNote.set($any($event.target).value)" placeholder="What did you discuss?">
+          </label>
+          <button type="button" class="save-btn" (click)="facade.logConversation()" [disabled]="facade.loggingConversation()">
+            {{ facade.loggingConversation() ? 'Saving…' : 'Log' }}
+          </button>
+        </div>
+
+        @if (customer.communications?.length) {
+          <ul class="conversation-list">
+            @for (entry of customer.communications; track entry.at + entry.channel + entry.outcome) {
+              <li>
+                <div>
+                  <strong>{{ facade.communicationLabel(entry) }}</strong>
+                  @if (entry.note) { <p>{{ entry.note }}</p> }
+                </div>
+                <small>{{ entry.at ? (entry.at | date:'medium') : '' }}</small>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="conversation-empty">No conversations logged yet.</p>
+        }
+      </section>
+
       <section class="stats" aria-label="Customer value">
         <div><span>Lifetime value</span><strong>{{ customer.totalSpent | currency:'NGN':'symbol-narrow':'1.0-0' }}</strong></div>
         <div><span>Paid orders</span><strong>{{ customer.paidOrders }}</strong></div>
@@ -93,6 +148,12 @@
             <li><span>Last checkout</span><strong>{{ customer.lastCheckoutAt ? (customer.lastCheckoutAt | date:'mediumDate') : '—' }}</strong></li>
             <li><span>Last paid order</span><strong>{{ customer.lastPaidAt ? (customer.lastPaidAt | date:'mediumDate') : '—' }}</strong></li>
             <li><span>Last outreach</span><strong>{{ facade.lastOutreachLabel(customer) }}</strong></li>
+            @if (customer.recoverySentAt) {
+              <li><span>Recovery email</span><strong>{{ customer.recoverySentAt | date:'mediumDate' }}</strong></li>
+            }
+            @if (customer.recoveredAt) {
+              <li><span>Recovered</span><strong>{{ customer.recoveredAt | date:'mediumDate' }}</strong></li>
+            }
           </ul>
         </section>
       </div>

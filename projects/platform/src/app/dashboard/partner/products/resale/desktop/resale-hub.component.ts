@@ -3,6 +3,7 @@ import { CurrencyPipe } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterModule } from '@angular/router';
 import { PageSkeletonComponent } from '@marketspase/shared/ui/page-skeleton/page-skeleton.component';
 import { StoreCartComponent } from '../../catalog/desktop/store-cart.component';
@@ -28,6 +29,7 @@ interface SortOption {
     MatButtonModule,
     MatIconModule,
     MatMenuModule,
+    MatTooltipModule,
     PageSkeletonComponent,
     RouterModule,
     StoreCartComponent,
@@ -87,7 +89,40 @@ export class ResaleHubDesktopComponent {
   protected addToCart(product: Parameters<ResaleHubFacade['addToCart']>[0], event?: Event): void { this.facade.addToCart(product, event); }
   protected isPartnerProduct(product: Parameters<ResaleHubFacade['isPartnerProduct']>[0]): boolean { return this.facade.isPartnerProduct(product); }
   protected addingToStore(): string | null { return this.facade.addingToStore(); }
-  protected share(product: Parameters<ResaleHubFacade['share']>[0]): void { this.facade.share(product); }
+  protected share(product: Parameters<ResaleHubFacade['share']>[0]): void { void this.facade.share(product); }
+
+  protected addActionLabel(product: Parameters<ResaleHubFacade['addToCart']>[0]): string {
+    if (this.outOfStock(product)) return 'Out of stock';
+    if (this.partnerPrice(product) <= 0) return 'Unavailable';
+    if (this.isPartnerProduct(product)) {
+      return this.addingToStore() === product._id ? 'Adding…' : 'Add to store';
+    }
+    return 'Add to cart';
+  }
+
+  protected addActionIcon(product: Parameters<ResaleHubFacade['addToCart']>[0]): string {
+    if (this.outOfStock(product)) return 'block';
+    if (this.partnerPrice(product) <= 0) return 'info';
+    if (this.isPartnerProduct(product)) {
+      return this.addingToStore() === product._id ? 'hourglass_top' : 'add_business';
+    }
+    return 'add_shopping_cart';
+  }
+
+  protected addActionAria(product: Parameters<ResaleHubFacade['addToCart']>[0]): string {
+    if (this.outOfStock(product)) return `${product.name} is out of stock`;
+    if (this.partnerPrice(product) <= 0) return `${product.name} does not have a partner price yet`;
+    if (this.isPartnerProduct(product)) {
+      return this.addingToStore() === product._id
+        ? `Adding ${product.name} to your store`
+        : `Add ${product.name} to your store`;
+    }
+    return `Add ${product.name} to the resale cart`;
+  }
+
+  protected shareTooltip(product: Parameters<ResaleHubFacade['share']>[0]): string {
+    return `Share ${product.name} or copy a ready-to-share caption`;
+  }
   protected hideBrokenImage(event: Event): void { this.facade.hideBrokenImage(event); }
 
   protected scrollToCatalog(): void {

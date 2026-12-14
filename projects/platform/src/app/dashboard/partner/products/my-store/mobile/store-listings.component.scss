@@ -304,3 +304,26 @@
     width: 100%;
   }
 }
+
+.listing-metrics {
+  color: var(--ms-primary-strong);
+  font-size: 0.68rem;
+}
+
+.low-stock {
+  width: fit-content;
+  margin-top: 2px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--ms-warning-soft);
+  color: var(--ms-warning);
+  font-size: 0.6rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.price-hint {
+  color: var(--ms-text-muted);
+  font-size: 0.62rem;
+  text-align: right;
+}

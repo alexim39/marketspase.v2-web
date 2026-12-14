@@ -37,7 +37,14 @@ export interface StorePublic {
   youtube: string;
   deliveryNote: string;
   deliveryFee: number;
+  freeDeliveryThreshold: number;
+  pickupEnabled: boolean;
+  pickupAddress: string;
+  deliveryEstimate: string;
+  deliveryZones: Array<{ states: string[]; fee: number }>;
   returnPolicy: string;
+  paused: boolean;
+  pauseNote: string;
   location?: {
     country?: string;
     state?: string;
@@ -60,6 +67,17 @@ export interface StoreProductMedia {
   order?: number;
 }
 
+export interface StoreProductVariant {
+  id: string;
+  value: string;
+  value2: string;
+  price: number;
+  compareAtPrice: number;
+  stock: number;
+  soldCount: number;
+  media: StoreProductMedia[];
+}
+
 export interface StoreProductPublic {
   id: string;
   productId: string;
@@ -71,8 +89,15 @@ export interface StoreProductPublic {
   shortDesc: string;
   description?: string;
   retailPrice: number;
+  compareAtPrice: number;
+  optionName: string;
+  optionName2: string;
+  variants: StoreProductVariant[];
   stock: number;
+  lowStockThreshold: number;
   soldCount: number;
+  ratingAvg: number;
+  ratingCount: number;
   status: string;
   supplier?: {
     id: string | null;
@@ -86,6 +111,106 @@ export interface StoreProductPublic {
 export interface StoreDetail {
   store: StorePublic;
   products: StoreProductPublic[];
+}
+
+export interface StoreProductSearchResult extends StoreProductPublic {
+  store: {
+    slug: string;
+    name: string;
+    logo: string;
+    deliveryFee: number;
+    freeDeliveryThreshold: number;
+    pickupEnabled: boolean;
+    deliveryEstimate: string;
+    deliveryZones: Array<{ states: string[]; fee: number }>;
+    location?: StorePublic['location'];
+  };
+}
+
+export interface StoreProductSearchEnvelope {
+  success: boolean;
+  data: StoreProductSearchResult[];
+  meta?: {
+    count?: number;
+    limit?: number;
+    hasMore?: boolean;
+    nextCursor?: string | null;
+    facets?: {
+      categories?: Array<{ value: string; count: number }>;
+    };
+    didYouMean?: string;
+  };
+}
+
+export interface StoreCategoriesEnvelope {
+  success: boolean;
+  data: string[];
+}
+
+export interface StoreReview {
+  id: string;
+  productId: string;
+  productName: string;
+  productImage: string;
+  customerName: string;
+  rating: number;
+  title: string;
+  body: string;
+  media: Array<{
+    type: 'image' | 'video';
+    url: string;
+    thumbnailUrl: string;
+    width?: number | null;
+    height?: number | null;
+    duration?: number | null;
+  }>;
+  partnerReply?: {
+    body: string;
+    repliedAt: string | null;
+  } | null;
+  status: 'approved' | 'hidden';
+  createdAt: string | null;
+}
+
+export interface StoreQuestion {
+  id: string;
+  productId: string;
+  productName: string;
+  productImage: string;
+  customerName: string;
+  question: string;
+  answer: string;
+  status: 'pending' | 'answered' | 'hidden';
+  createdAt: string | null;
+  answeredAt: string | null;
+}
+
+export interface StoreProductQuestionsEnvelope {
+  success: boolean;
+  data: StoreQuestion[];
+}
+
+export interface StoreQuestionEnvelope {
+  success: boolean;
+  message?: string;
+  data: StoreQuestion;
+}
+
+export interface StoreProductReviews {
+  ratingAvg: number;
+  ratingCount: number;
+  reviews: StoreReview[];
+}
+
+export interface StoreProductReviewsEnvelope {
+  success: boolean;
+  data: StoreProductReviews;
+}
+
+export interface StoreReviewEnvelope {
+  success: boolean;
+  message?: string;
+  data: StoreReview;
 }
 
 export interface StoreProductDetail {
@@ -141,6 +266,8 @@ export interface StoreOrderItem {
   name: string;
   image: string;
   category: string;
+  variantId: string;
+  variantLabel: string;
   unitPrice: number;
   quantity: number;
   lineTotal: number;
@@ -178,6 +305,8 @@ export interface StoreOrder {
     country: string;
     note: string;
   };
+  deliveryMethod: 'delivery' | 'pickup';
+  shareChannel: string;
   items: StoreOrderItem[];
   amounts: {
     merchandise: number;
@@ -245,6 +374,33 @@ export interface StoreOrderEnvelope {
   success: boolean;
   message?: string;
   data: StoreOrder;
+}
+
+export interface StoreCustomerOrderSummary {
+  id: string;
+  reference: string;
+  orderNumber: string;
+  store: { slug: string; name: string };
+  status: string;
+  paymentStatus: string;
+  total: number;
+  itemCount: number;
+  items: Array<{ name: string; image: string; quantity: number; variantLabel: string }>;
+  createdAt: string;
+  deliveredAt: string | null;
+  trackingUrl: string;
+}
+
+export interface StoreCustomerOrdersEnvelope {
+  success: boolean;
+  message?: string;
+  data: StoreCustomerOrderSummary[];
+}
+
+export interface StoreCustomerAccessEnvelope {
+  success: boolean;
+  message?: string;
+  data: { requested: boolean };
 }
 
 export interface StoreOrderVerifyEnvelope {

@@ -29,11 +29,17 @@ export class StoreSettingsDesktopComponent {
   protected uploadImage(event: Event, kind: 'logo' | 'banner'): void { this.facade.uploadImage(event, kind); }
   protected removeImage(kind: 'logo' | 'banner'): void { this.facade.removeImage(kind); }
   protected saveSettings(): void { this.facade.saveSettings(); }
+  protected addDeliveryZone(): void { this.facade.addDeliveryZone(); }
+  protected removeDeliveryZone(index: number): void { this.facade.removeDeliveryZone(index); }
+  protected setDeliveryZone(index: number, field: 'states' | 'fee', value: unknown): void {
+    this.facade.setDeliveryZone(index, field, value);
+  }
   protected publishStore(): void { this.facade.publishStore(); }
   protected setStoreStatus(status: 'draft' | 'published'): void { this.facade.setStoreStatus(status); }
 
   protected statusLabel(): string {
     const status = this.store()?.status;
+    if (this.store()?.paused) return 'Paused';
     if (status === 'published') return 'Live';
     if (status === 'suspended') return 'Suspended';
     return 'Draft';
@@ -41,6 +47,7 @@ export class StoreSettingsDesktopComponent {
 
   protected statusClass(): string {
     const status = this.store()?.status;
+    if (this.store()?.paused) return 'is-draft';
     if (status === 'published') return 'is-live';
     if (status === 'suspended') return 'is-suspended';
     return 'is-draft';

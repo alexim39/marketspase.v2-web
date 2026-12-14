@@ -10,6 +10,15 @@
       <a class="btn primary" routerLink="/stores">Browse stores</a>
     </async-empty-state>
   } @else {
+    @if (cart.paused()) {
+      <div class="paused-banner" role="status">
+        <mat-icon aria-hidden="true">pause_circle</mat-icon>
+        <div>
+          <strong>This store is temporarily paused.</strong>
+          <p>{{ cart.pauseNote() || 'Checkout will reopen when the partner returns.' }}</p>
+        </div>
+      </div>
+    }
     <div class="checkout-layout">
       <form class="checkout-form" #checkoutForm="ngForm" (ngSubmit)="submit(checkoutForm)" (input)="persist()" novalidate>
         <section class="form-card">
@@ -54,67 +63,112 @@
         <section class="form-card">
           <div class="card-head">
             <span>02</span>
-            <div><h2>Delivery</h2><p>Your partner fulfils this order directly.</p></div>
+            <div><h2>Delivery</h2><p>Choose how you want to receive this order.</p></div>
           </div>
-          <div class="ms-form-grid">
-            <div class="field span-2">
-              <label class="ms-field" [class.is-invalid]="street.invalid && street.touched">
-                <span class="ms-field-label">Street address <em>*</em></span>
-                <span class="ms-field-control">
-                  <mat-icon aria-hidden="true">location_on</mat-icon>
-                  <input #street="ngModel" name="street" [(ngModel)]="form.street" required minlength="3" maxlength="300" autocomplete="street-address" placeholder="54 Nkpor Road" />
-                </span>
-              </label>
-              <async-field-error [control]="street.control" label="street address" />
+
+          @if (cart.pickupEnabled()) {
+            <div class="delivery-options" role="group" aria-label="Delivery method">
+              <button
+                type="button"
+                class="delivery-option"
+                [class.is-active]="deliveryMethod() === 'delivery'"
+                [attr.aria-pressed]="deliveryMethod() === 'delivery'"
+                (click)="deliveryMethod.set('delivery')"
+              >
+                <mat-icon aria-hidden="true">local_shipping</mat-icon>
+                <span><strong>Deliver to me</strong><small>{{ cart.deliveryFee() > 0 ? (cart.deliveryFee() | currency:'₦':'symbol':'1.0-0') : 'Free delivery' }}</small></span>
+              </button>
+              <button
+                type="button"
+                class="delivery-option"
+                [class.is-active]="deliveryMethod() === 'pickup'"
+                [attr.aria-pressed]="deliveryMethod() === 'pickup'"
+                (click)="deliveryMethod.set('pickup')"
+              >
+                <mat-icon aria-hidden="true">storefront</mat-icon>
+                <span><strong>Pick up</strong><small>{{ cart.pickupAddress() || 'Collect from the store' }}</small></span>
+              </button>
             </div>
-            <div class="field">
-              <label class="ms-field" [class.is-invalid]="city.invalid && city.touched">
-                <span class="ms-field-label">City <em>*</em></span>
-                <span class="ms-field-control">
-                  <input #city="ngModel" name="city" [(ngModel)]="form.city" required minlength="2" maxlength="120" autocomplete="address-level2" placeholder="Port Harcourt" />
-                </span>
+          }
+
+          @if (deliveryMethod() === 'delivery') {
+            <div class="ms-form-grid">
+              <div class="field span-2">
+                <label class="ms-field" [class.is-invalid]="street.invalid && street.touched">
+                  <span class="ms-field-label">Street address <em>*</em></span>
+                  <span class="ms-field-control">
+                    <mat-icon aria-hidden="true">location_on</mat-icon>
+                    <input #street="ngModel" name="street" [(ngModel)]="form.street" required minlength="3" maxlength="300" autocomplete="street-address" placeholder="54 Nkpor Road" />
+                  </span>
+                </label>
+                <async-field-error [control]="street.control" label="street address" />
+              </div>
+              <div class="field">
+                <label class="ms-field" [class.is-invalid]="city.invalid && city.touched">
+                  <span class="ms-field-label">City <em>*</em></span>
+                  <span class="ms-field-control">
+                    <input #city="ngModel" name="city" [(ngModel)]="form.city" required minlength="2" maxlength="120" autocomplete="address-level2" placeholder="Port Harcourt" />
+                  </span>
+                </label>
+                <async-field-error [control]="city.control" label="city" />
+              </div>
+              <div class="field">
+                <label class="ms-field" [class.is-invalid]="state.invalid && state.touched">
+                  <span class="ms-field-label">State <em>*</em></span>
+                  <span class="ms-field-control">
+                    <input #state="ngModel" name="state" [(ngModel)]="form.state" required minlength="2" maxlength="120" autocomplete="address-level1" placeholder="Rivers" />
+                  </span>
+                </label>
+                <async-field-error [control]="state.control" label="state" />
+              </div>
+              <div class="field">
+                <label class="ms-field">
+                  <span class="ms-field-label">Country</span>
+                  <span class="ms-field-control">
+                    <mat-icon aria-hidden="true">public</mat-icon>
+                    <select #country="ngModel" name="country" [(ngModel)]="form.country">
+                      <option value="Nigeria">Nigeria</option>
+                      <option value="Ghana">Ghana</option>
+                      <option value="Kenya">Kenya</option>
+                      <option value="South Africa">South Africa</option>
+                      <option value="Other">Other</option>
+                    </select>
+                    <mat-icon class="ms-select-chevron" aria-hidden="true">expand_more</mat-icon>
+                  </span>
+                </label>
+                <async-field-error [control]="country.control" label="country" />
+              </div>
+              <div class="field">
+                <label class="ms-field">
+                  <span class="ms-field-label">Order note <small>Optional</small></span>
+                  <span class="ms-field-control">
+                    <input name="note" [(ngModel)]="form.note" maxlength="1000" placeholder="Landmark, preferred time, etc." />
+                  </span>
+                </label>
+              </div>
+              <label class="ms-form-consent ms-field--full">
+                <input type="checkbox" name="consentToContact" [(ngModel)]="form.consentToContact" />
+                <span>Keep me updated about offers and new products from this store. Optional.</span>
               </label>
-              <async-field-error [control]="city.control" label="city" />
             </div>
-            <div class="field">
-              <label class="ms-field" [class.is-invalid]="state.invalid && state.touched">
-                <span class="ms-field-label">State <em>*</em></span>
-                <span class="ms-field-control">
-                  <input #state="ngModel" name="state" [(ngModel)]="form.state" required minlength="2" maxlength="120" autocomplete="address-level1" placeholder="Rivers" />
-                </span>
-              </label>
-              <async-field-error [control]="state.control" label="state" />
-            </div>
-            <div class="field">
-              <label class="ms-field">
-                <span class="ms-field-label">Country</span>
-                <span class="ms-field-control">
-                  <mat-icon aria-hidden="true">public</mat-icon>
-                  <select #country="ngModel" name="country" [(ngModel)]="form.country">
-                    <option value="Nigeria">Nigeria</option>
-                    <option value="Ghana">Ghana</option>
-                    <option value="Kenya">Kenya</option>
-                    <option value="South Africa">South Africa</option>
-                    <option value="Other">Other</option>
-                  </select>
-                  <mat-icon class="ms-select-chevron" aria-hidden="true">expand_more</mat-icon>
-                </span>
-              </label>
-              <async-field-error [control]="country.control" label="country" />
+          } @else {
+            <div class="pickup-card">
+              <mat-icon aria-hidden="true">storefront</mat-icon>
+              <div>
+                <strong>Collect from {{ cart.storeName() }}</strong>
+                <p>{{ cart.pickupAddress() || 'The partner will confirm the pickup address.' }}</p>
+                @if (cart.deliveryEstimate()) { <small>{{ cart.deliveryEstimate() }}</small> }
+              </div>
             </div>
             <div class="field">
               <label class="ms-field">
                 <span class="ms-field-label">Order note <small>Optional</small></span>
                 <span class="ms-field-control">
-                  <input name="note" [(ngModel)]="form.note" maxlength="1000" placeholder="Landmark, preferred time, etc." />
+                  <input name="note" [(ngModel)]="form.note" maxlength="1000" placeholder="Preferred pickup time, etc." />
                 </span>
               </label>
             </div>
-            <label class="ms-form-consent ms-field--full">
-              <input type="checkbox" name="consentToContact" [(ngModel)]="form.consentToContact" />
-              <span>Keep me updated about offers and new products from this store. Optional.</span>
-            </label>
-          </div>
+          }
         </section>
 
         @if (cart.supplierConflict()) {
@@ -132,7 +186,7 @@
                   class="ms-form-submit"
                   type="button"
                   (click)="submitGroup(group, checkoutForm)"
-                  [disabled]="submitting() || checkoutForm.invalid"
+                  [disabled]="submitting() || checkoutForm.invalid || cart.paused()"
                 >
                   <mat-icon aria-hidden="true">lock</mat-icon>
                   {{ submitting() ? 'Opening payment…' : 'Pay ' + group.label }}
@@ -141,7 +195,7 @@
             }
           </section>
         } @else {
-          <button class="ms-form-submit" type="submit" [disabled]="submitting() || checkoutForm.invalid">
+          <button class="ms-form-submit" type="submit" [disabled]="submitting() || checkoutForm.invalid || cart.paused()">
             <mat-icon aria-hidden="true">lock</mat-icon>
             {{ submitting() ? 'Opening secure payment…' : 'Pay securely with Paystack' }}
           </button>
@@ -158,7 +212,7 @@
         <p class="ms-eyebrow">Your order</p>
         <a class="store-line" [routerLink]="['/', cart.storeSlug()]">{{ cart.storeName() }}</a>
         <div class="summary-items">
-          @for (item of cart.items(); track item.storeProductId) {
+          @for (item of cart.items(); track item.lineKey) {
             <div class="summary-item">
               <span class="thumb">
                 @if (imageUrl(item.image)) {
@@ -170,6 +224,7 @@
               </span>
               <span class="item-copy">
                 <strong>{{ item.name }}</strong>
+                @if (item.variantLabel) { <small>{{ item.variantLabel }}</small> }
                 <small>{{ item.quantity }} × {{ item.unitPrice | currency:'₦':'symbol':'1.0-0' }}</small>
               </span>
               <strong class="line-total">{{ item.unitPrice * item.quantity | currency:'₦':'symbol':'1.0-0' }}</strong>

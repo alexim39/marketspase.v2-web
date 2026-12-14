@@ -37,7 +37,7 @@ export const TrainingRoutes: Routes = [
       {
         path: '',
         component: TrainingListIndexComponent,
-        title: 'Courses - IPO, QSG, SMO and Leadership',
+        title: 'Courses - Platform, sales, marketing and drop-shipping',
       },
       {
         path: ':courseId/lessons/:lessonId',

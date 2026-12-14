@@ -7,7 +7,7 @@ import { ErrorStateComponent } from '@marketspase/shared/ui/error-state/error-st
 import { PageSkeletonComponent } from '@marketspase/shared/ui/page-skeleton/page-skeleton.component';
 import { StoreOrder } from '../store.models';
 import { getOrderToken, storeError, StoreService } from '../store.service';
-import { CartService } from '../cart/cart.service';
+import { CartService, cartLineKey } from '../cart/cart.service';
 
 @Component({
   selector: 'async-store-checkout-result',
@@ -59,7 +59,9 @@ export class StoreCheckoutResultComponent implements OnInit {
           this.order.set(response.data.order);
           this.status.set(response.data.status);
           if (response.data.status === 'paid') {
-            this.cart.removeItems((response.data.order.items ?? []).map((item) => item.storeProductId));
+            this.cart.removeItems((response.data.order.items ?? []).map(
+              (item) => cartLineKey(item.storeProductId, item.variantId ?? ''),
+            ));
             if (this.cart.isEmpty() && typeof sessionStorage !== 'undefined') {
               sessionStorage.removeItem('ms_store_checkout_customer_v1');
             }

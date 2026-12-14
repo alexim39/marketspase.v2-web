@@ -170,15 +170,15 @@
           <section class="stamps" aria-label="Training stamps">
             <div class="stamp" [class.done]="member.ipoDone">
               <mat-icon aria-hidden="true">{{ member.ipoDone ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
-              <span><strong>IPO</strong><small>{{ member.ipoDone ? 'Confirmed' : 'Pending' }}</small></span>
+              <span><strong>Orientation</strong><small>{{ member.ipoDone ? 'Confirmed' : 'Pending' }}</small></span>
             </div>
             <div class="stamp" [class.done]="member.qsgDone">
               <mat-icon aria-hidden="true">{{ member.qsgDone ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
-              <span><strong>QSG</strong><small>{{ member.qsgDone ? 'Confirmed' : 'Pending' }}</small></span>
+              <span><strong>Selling</strong><small>{{ member.qsgDone ? 'Confirmed' : 'Pending' }}</small></span>
             </div>
             <div class="stamp" [class.done]="member.smoDone">
               <mat-icon aria-hidden="true">{{ member.smoDone ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
-              <span><strong>SMO</strong><small>{{ member.smoDone ? 'Confirmed' : 'Pending' }}</small></span>
+              <span><strong>Sales OS</strong><small>{{ member.smoDone ? 'Confirmed' : 'Pending' }}</small></span>
             </div>
           </section>
 

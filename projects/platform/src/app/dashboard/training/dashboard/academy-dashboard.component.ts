@@ -16,10 +16,10 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { ApiError } from '../../../core/http/api-error';
 
 const MILESTONES: Array<{ key: TrainingMilestone; label: string; note: string }> = [
-  { key: 'ipo', label: 'IPO', note: 'Understand the business' },
-  { key: 'qsg', label: 'QSG', note: 'Build the habit' },
-  { key: 'smo', label: 'SMO', note: 'Lead the system' },
-  { key: 'leadership', label: 'Leadership', note: 'Develop leaders' },
+  { key: 'ipo', label: 'Orientation', note: 'How the hybrid business works' },
+  { key: 'qsg', label: 'Selling', note: 'Sell products with confidence' },
+  { key: 'smo', label: 'Sales OS', note: 'Run the weekly sales system' },
+  { key: 'leadership', label: 'Leadership', note: 'Coach and duplicate' },
 ];
 
 /**

@@ -34,6 +34,6 @@ export class ResaleStockCardComponent {
   protected addToCart(product: ResaleProductInterface, event?: Event): void { this.facade.addToCart(product, event); }
   protected isPartnerProduct(product: ResaleProductInterface): boolean { return this.facade.isPartnerProduct(product); }
   protected addingToStore(): string | null { return this.facade.addingToStore(); }
-  protected share(product: ResaleProductInterface): void { this.facade.share(product); }
+  protected share(product: ResaleProductInterface): void { void this.facade.share(product); }
   protected hideBrokenImage(event: Event): void { this.facade.hideBrokenImage(event); }
 }

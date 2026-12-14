@@ -300,3 +300,21 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.mobile-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 10px 0;
+}
+.mobile-kpis div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 8px;
+  border: 1px solid var(--ms-line);
+  border-radius: var(--ms-radius-sm);
+  background: var(--ms-canvas);
+}
+.mobile-kpis span { color: var(--ms-text-muted); font-size: 0.62rem; font-weight: 700; text-transform: uppercase; }
+.mobile-kpis strong { font-size: 0.9rem; }

@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { PageNotFoundComponent } from './page-not-found.component';
 import { StoreHomeIndexComponent } from './store/home/index.component';
+import { StoreShopComponent } from './store/shop/store-shop.component';
 import { StoreDirectoryIndexComponent } from './store/directory/index.component';
 import { StorefrontIndexComponent } from './store/front/index.component';
 import { StoreProductIndexComponent } from './store/product/index.component';
@@ -10,6 +11,7 @@ import { StoreCheckoutIndexComponent } from './store/checkout/checkout-index.com
 import { StoreCheckoutResultIndexComponent } from './store/checkout/checkout-result-index.component';
 import { PersonalLeadPageIndexComponent } from './store/lead-page/index.component';
 import { StoreOrderTrackIndexComponent } from './store/order-track/index.component';
+import { CustomerOrdersComponent } from './store/customer-orders/customer-orders.component';
 
 export const routes: Routes = [
   {
@@ -21,6 +23,11 @@ export const routes: Routes = [
     path: 'stores',
     component: StoreDirectoryIndexComponent,
     title: 'Find a store | MarketSpase Store',
+  },
+  {
+    path: 'shop',
+    component: StoreShopComponent,
+    title: 'Shop products | MarketSpase Store',
   },
   {
     path: 'support',
@@ -46,6 +53,11 @@ export const routes: Routes = [
     path: 'order/:reference',
     component: StoreOrderTrackIndexComponent,
     title: 'Track order | MarketSpase Store',
+  },
+  {
+    path: 'orders',
+    component: CustomerOrdersComponent,
+    title: 'My orders | MarketSpase Store',
   },
   {
     path: 'legal',
